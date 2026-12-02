@@ -4,10 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PARIS ⇄ TOKYO — notre planète</title>
-<link rel="stylesheet" href="fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;500;700;900&family=Zen+Kaku+Gothic+New:wght@300;400;500;700;900&family=Yomogi&family=Reenie+Beanie&display=swap" rel="stylesheet">
 <style>
 /* VOICE: vertigineux, tendre, cinématographique
    IDEA: la vraie Terre, éclairée par le vrai soleil de maintenant ; on plonge dedans jusqu'à Paris ou Tokyo
@@ -16,38 +15,48 @@
    LAYOUT: planète plein écran, mot-titre en haut à gauche, boutons-jouets en haut à droite, annotations manuscrites */
 :root{--ink:#17132b;--red:#ff3b2f;--paper:#fff8f0}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#02030a;color:var(--paper);font:16px/1.45 'Switzer',system-ui,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:#02030a;color:var(--paper);font:16px/1.45 'Zen Kaku Gothic New',system-ui,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .word{position:fixed;left:36px;top:30px;z-index:10;pointer-events:none;transition:opacity .6s}
-.word h1{margin:0;font:800 clamp(40px,5.4vw,88px)/.86 'Zodiak',serif;letter-spacing:-.04em;text-transform:uppercase}
+.word h1{margin:0;font:800 clamp(40px,5.4vw,88px)/.86 'Zen Old Mincho',serif;letter-spacing:-.04em;text-transform:uppercase}
 .word h1 span{display:block}
 .word h1 .swap{color:var(--red);font-weight:300;font-size:.5em;letter-spacing:0;margin:.18em 0 .1em}
 .word p{margin:14px 0 0;max-width:340px;font-size:15px;color:#bcb6d6}
 .nav{position:fixed;right:30px;top:30px;z-index:12;display:flex;gap:10px}
-.chip{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:24px;background:var(--paper);color:var(--ink);font:500 13px 'Zodiak',serif;text-transform:uppercase;letter-spacing:.02em;text-decoration:none;box-shadow:0 5px 0 var(--red);transition:transform .15s,box-shadow .15s}
+.chip{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:24px;background:var(--paper);color:var(--ink);font:500 13px 'Zen Old Mincho',serif;text-transform:uppercase;letter-spacing:.02em;text-decoration:none;box-shadow:0 5px 0 var(--red);transition:transform .15s,box-shadow .15s}
 .chip:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--red)}
 .chip .d{width:10px;height:10px;border-radius:50%;background:var(--red)}
 .clocks{position:fixed;left:36px;bottom:30px;z-index:12;display:flex;gap:12px}
 .tick{background:var(--paper);color:var(--ink);border-radius:16px;padding:8px 14px;box-shadow:0 5px 0 var(--red);min-width:128px}
-.tick b{display:block;font:800 26px/1 'Zodiak',serif;font-variant-numeric:tabular-nums}
+.tick b{display:block;font:800 26px/1 'Zen Old Mincho',serif;font-variant-numeric:tabular-nums}
 .tick span{font-size:12px;text-transform:uppercase;letter-spacing:.08em}
 .tick i{font-style:normal;font-size:12px;color:#6b6585}
-.hint{position:fixed;right:30px;bottom:34px;z-index:12;font:italic 400 20px/1 'Zodiak',serif;color:var(--paper);opacity:.85;transition:opacity .5s}
-.note{position:fixed;z-index:11;font:italic 400 26px/.9 'Zodiak',serif;color:var(--paper);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .5s;transform:translate(-50%,-100%);text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.hint{position:fixed;right:30px;bottom:34px;z-index:12;font:400 21px/1 'Yomogi',cursive;color:var(--paper);opacity:.85;transition:opacity .5s}
+.note{position:fixed;z-index:11;font:400 27px/.9 'Yomogi',cursive;color:var(--paper);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .5s;transform:translate(-50%,-100%);text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.7)}
 .note.on{opacity:1;pointer-events:auto}
-.note small{display:inline-block;margin-top:6px;font:500 11px 'Zodiak',serif;color:var(--ink);background:var(--paper);border-radius:10px;padding:4px 9px;text-transform:uppercase;letter-spacing:.06em;text-shadow:none;box-shadow:0 3px 0 var(--red)}
-.alt{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:12;font:500 12px 'Zodiak',serif;letter-spacing:.08em;text-transform:uppercase;color:#d8d3ee;opacity:0;transition:opacity .4s;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.note small{display:inline-block;margin-top:6px;font:500 11px 'Zen Old Mincho',serif;color:var(--ink);background:var(--paper);border-radius:10px;padding:4px 9px;text-transform:uppercase;letter-spacing:.06em;text-shadow:none;box-shadow:0 3px 0 var(--red)}
+.alt{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:12;font:500 12px 'Zen Old Mincho',serif;letter-spacing:.08em;text-transform:uppercase;color:#d8d3ee;opacity:0;transition:opacity .4s;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 .alt.on{opacity:1}
 .alt b{color:var(--paper);font-weight:800;font-size:24px;letter-spacing:0;margin:0 8px;font-variant-numeric:tabular-nums}
 .veil{position:fixed;inset:0;z-index:40;background:var(--paper);opacity:0;pointer-events:none;transition:opacity .6s}
 .veil.on{opacity:1}
 .intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#02030a;transition:opacity 1.4s}
 .intro.out{opacity:0;pointer-events:none}
-.intro b{font:800 56px/1 'Zodiak',serif;letter-spacing:-.04em}
+.intro b{font:800 56px/1 'Zen Old Mincho',serif;letter-spacing:-.04em}
 .intro b i{font-style:normal;color:var(--red);font-weight:300}
 .intro span{display:block;text-align:center;margin-top:12px;font-size:13px;color:#8d87a8}
+/* 2026 */
+.word h1{font:400 clamp(46px,6vw,104px)/.95 'Zen Old Mincho',serif!important;letter-spacing:.01em!important;text-transform:none!important}
+.word h1 .swap{display:block;font:500 11px/1 'Zen Kaku Gothic New',sans-serif!important;letter-spacing:.32em;text-transform:uppercase;margin:16px 0 14px;opacity:.8}
+.chip{height:auto!important;padding:10px 14px!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--paper)!important;font:500 11px/1 'Zen Kaku Gothic New',sans-serif!important;letter-spacing:.2em!important;opacity:.6;transition:opacity .4s!important;transform:none!important}
+.chip:hover{opacity:1}.chip .d{width:5px!important;height:5px!important}
+.tick{background:none!important;box-shadow:none!important;border-radius:0!important;border-top:1px solid rgba(244,237,227,.35);padding:10px 0 0!important;color:var(--paper)!important;min-width:120px}
+.tick b{font:400 30px/1 'Zen Old Mincho',serif!important}
+.tick span{font:500 9px 'Zen Kaku Gothic New',sans-serif!important;letter-spacing:.24em!important}
+.tick i{color:rgba(244,237,227,.6)!important;font-size:10px!important}
+.note small{background:none!important;box-shadow:none!important;color:var(--paper)!important;border:1px solid rgba(244,237,227,.5);border-radius:999px!important;font:500 9px 'Zen Kaku Gothic New',sans-serif!important;letter-spacing:.22em!important;padding:6px 10px!important}
 </style>
 </head>
 <body data-page="monde">

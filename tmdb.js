@@ -35,5 +35,5 @@ export function attach(input, onPick, { dark = false } = {}) {
 .tmdb-it{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;padding:6px;border-radius:12px;cursor:pointer;text-align:left;font:inherit;color:inherit}
 .tmdb-it:hover,.tmdb-it.on{background:#ece3d5}
 .tmdb-po{flex:none;width:40px;height:60px;border-radius:5px;background:#d9cfc0 center/cover}
-.tmdb-tx b{display:block;font:italic 400 18px/1.15 'Zodiak',serif}.tmdb-tx small{font:400 12px 'Switzer',sans-serif;color:#7a7066}` ; document.head.appendChild(s) }
+.tmdb-tx b{display:block;font:400 19px/1.15 'Yomogi',cursive}.tmdb-tx small{font:400 12px 'Zen Kaku Gothic New',sans-serif;color:#7a7066}` ; document.head.appendChild(s) }
 }

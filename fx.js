@@ -10,35 +10,35 @@ css.textContent = `
 .nj-cursor.big{width:54px;height:54px;margin:-27px 0 0 -27px}
 .nj-dot{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ff3b2f}
 .nj-tools{position:fixed;right:28px;top:86px;z-index:30;display:flex;gap:10px;align-items:center}
-.nj-sound{position:relative;height:36px;padding:0 14px 0 10px;border-radius:18px;border:2px solid #17132b;background:#fff8f0;color:#17132b;font:500 11px 'Zodiak',serif;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 #ff3b2f}
+.nj-sound{position:relative;height:34px;padding:0 14px 0 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:500 10px 'Zen Kaku Gothic New',sans-serif;text-transform:uppercase;letter-spacing:.2em;display:flex;align-items:center;gap:8px;mix-blend-mode:difference;color:#fff}
 .nj-sound i{display:flex;gap:2px;align-items:flex-end;height:14px}
 .nj-sound i b{width:3px;background:#ff3b2f;border-radius:2px;height:4px;transition:height .2s}
 .nj-sound.on i b{animation:njeq .9s ease-in-out infinite}
 .nj-sound.on i b:nth-child(2){animation-delay:.2s}.nj-sound.on i b:nth-child(3){animation-delay:.4s}
 @keyframes njeq{50%{height:14px}}
-.nj-here{position:fixed;left:50%;top:84px;transform:translate(-50%,-140px);z-index:30;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:20px;background:#fff8f0;color:#17132b;border:2px solid #17132b;box-shadow:0 4px 0 #ff3b2f;font:500 13px 'Switzer',sans-serif;transition:transform .6s cubic-bezier(.2,.9,.2,1.2)}
+.nj-here{position:fixed;left:50%;top:84px;transform:translate(-50%,-140px);z-index:30;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:999px;background:rgba(255,248,240,.75);backdrop-filter:blur(14px);color:#17132b;border:1px solid rgba(23,19,43,.15);letter-spacing:.04em;font:500 13px 'Zen Kaku Gothic New',sans-serif;transition:transform .6s cubic-bezier(.2,.9,.2,1.2)}
 .nj-here.on{transform:translate(-50%,0)}
 .nj-here i{width:10px;height:10px;border-radius:50%;background:#30d67a;box-shadow:0 0 0 0 rgba(48,214,122,.6);animation:njping 1.6s infinite}
 @keyframes njping{70%{box-shadow:0 0 0 10px rgba(48,214,122,0)}100%{box-shadow:0 0 0 0 rgba(48,214,122,0)}}
 .nj-here b{font-weight:600}
 body:has(.panel.on) .nj-tools,body:has(.wl.on) .nj-tools{opacity:0;pointer-events:none}
-.nj-bell{width:36px;height:36px;border-radius:18px;border:2px solid #17132b;background:#fff8f0;color:#17132b;display:grid;place-items:center;box-shadow:0 3px 0 #ff3b2f;padding:0;position:relative}
+.nj-bell{width:34px;height:34px;border-radius:50%;border:1px solid currentColor;background:transparent;color:#fff;mix-blend-mode:difference;display:grid;place-items:center;padding:0;position:relative}
 .nj-bell svg{width:18px;height:18px;transform-origin:50% 10%}
 .nj-bell:hover svg,.nj-bell.ring svg{animation:njring .9s ease}
 .nj-bell.off::after{content:'';position:absolute;left:8px;right:8px;top:50%;height:2px;background:#ff3b2f;transform:rotate(-40deg)}
 @keyframes njring{15%{transform:rotate(18deg)}30%{transform:rotate(-16deg)}45%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
 .nj-np{position:fixed;inset:0;z-index:60;background:rgba(23,19,43,.45);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
 .nj-np.on{opacity:1;pointer-events:auto}
-.nj-np .sh{position:absolute;right:24px;top:24px;bottom:24px;width:min(430px,calc(100vw - 48px));overflow:auto;background:#fff8f0;color:#17132b;border:2px solid #17132b;border-radius:28px;box-shadow:0 8px 0 #ff3b2f;padding:26px 26px 22px;transform:translateX(110%) rotate(4deg);transition:transform .7s cubic-bezier(.2,.9,.2,1.15);font:400 15px/1.45 'Switzer',sans-serif}
+.nj-np .sh{position:absolute;right:24px;top:24px;bottom:24px;width:min(430px,calc(100vw - 48px));overflow:auto;background:#fff8f0;color:#17132b;border:2px solid #17132b;border-radius:28px;box-shadow:0 8px 0 #ff3b2f;padding:26px 26px 22px;transform:translateX(110%) rotate(4deg);transition:transform .7s cubic-bezier(.2,.9,.2,1.15);font:400 15px/1.45 'Zen Kaku Gothic New',sans-serif}
 .nj-np.on .sh{transform:none}
-.nj-np h2{margin:0 0 4px;font:800 24px/1 'Zodiak',serif;letter-spacing:-.03em}
+.nj-np h2{margin:0 0 4px;font:800 24px/1 'Zen Old Mincho',serif;letter-spacing:-.03em}
 .nj-np .lead{margin:0 0 18px;color:#6b6585}
 .nj-np .st{display:flex;gap:12px;margin:0 0 16px;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
 .nj-np.on .st{opacity:1;transform:none}
-.nj-np .st>b{flex:none;width:30px;height:30px;border-radius:50%;background:#ff3b2f;color:#fff8f0;display:grid;place-items:center;font:800 13px 'Zodiak',serif}
+.nj-np .st>b{flex:none;width:30px;height:30px;border-radius:50%;background:#ff3b2f;color:#fff8f0;display:grid;place-items:center;font:800 13px 'Zen Old Mincho',serif}
 .nj-np .st p{margin:0 0 8px}
 .nj-np .seg2{display:flex;gap:8px}
-.nj-np .seg2 button,.nj-np .b{border:2px solid #17132b;border-radius:14px;background:#fff8f0;color:#17132b;padding:9px 14px;font:500 13px 'Switzer',sans-serif;box-shadow:0 3px 0 #17132b}
+.nj-np .seg2 button,.nj-np .b{border:2px solid #17132b;border-radius:14px;background:#fff8f0;color:#17132b;padding:9px 14px;font:500 13px 'Zen Kaku Gothic New',sans-serif;box-shadow:0 3px 0 #17132b}
 .nj-np .seg2 button[aria-pressed=true]{background:#17132b;color:#fff8f0;box-shadow:0 3px 0 #ff3b2f}
 .nj-np .b.red{background:#ff3b2f;color:#fff8f0}
 .nj-np .code{display:flex;align-items:center;gap:8px;margin:6px 0 8px}
@@ -168,3 +168,28 @@ q('#njOn').addEventListener('change', e => { setNotifOn(e.target.checked); refre
 q('#njBaseOk').addEventListener('click', () => { const v = q('#njBase').value.trim().replace(/[^\w-]/g, ''); if (v.length >= 8) setNtfyBase(v); refreshNP() })
 refreshNP()
 window.njRing = () => { bell.classList.remove('ring'); void bell.offsetWidth; bell.classList.add('ring') }
+
+/* ---------- signature verticale, transitions entre pages, boutons aimantés ---------- */
+const sig = document.createElement('div'); sig.className = 'nj-sig'; sig.setAttribute('aria-hidden', 'true'); sig.innerHTML = '<b>パリと東京</b><span>Paris ⇄ Tokyo · ' + ({ monde: '地球', journal: '手紙', carnet: '手帳', musique: '音楽', films: '映画' }[page] || '') + '</span>'
+const sigCss = document.createElement('style'); sigCss.textContent = `
+.nj-sig{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:19;writing-mode:vertical-rl;display:flex;gap:10px;align-items:center;pointer-events:none;mix-blend-mode:difference;color:#fff}
+.nj-sig b{font:400 15px 'Zen Old Mincho',serif;letter-spacing:.5em}
+.nj-sig span{font:500 8.5px 'Zen Kaku Gothic New',sans-serif;letter-spacing:.32em;text-transform:uppercase;opacity:.7}
+.nj-veil{position:fixed;inset:0;z-index:2147483640;pointer-events:none;display:grid;place-items:center;background:#17132b;color:#f4ede3;clip-path:inset(0 0 0 0);transition:clip-path .9s cubic-bezier(.76,0,.24,1)}
+.nj-veil.gone{clip-path:inset(0 0 100% 0)}
+.nj-veil.come{clip-path:inset(100% 0 0 0);transition:none}
+.nj-veil b{font:400 clamp(60px,9vw,140px)/1 'Zen Old Mincho',serif;letter-spacing:.1em;writing-mode:vertical-rl;opacity:.9}
+@media (max-width:760px){.nj-sig{display:none}}`
+document.head.appendChild(sigCss); document.body.appendChild(sig)
+const KANJI = { 'index.html': '地球', 'journal.html': '手紙', 'carnet.html': '手帳', 'musique.html': '音楽', 'films.html': '映画' }
+const veil = document.createElement('div'); veil.className = 'nj-veil'; veil.innerHTML = '<b>' + ({ monde: '地球', journal: '手紙', carnet: '手帳', musique: '音楽', films: '映画' }[page] || '') + '</b>'; document.body.appendChild(veil)
+requestAnimationFrame(() => setTimeout(() => veil.classList.add('gone'), 250))
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || a.target === '_blank') return
+  const href = a.getAttribute('href'); if (!/^[\w-]+\.html(\?|#|$)/.test(href) || a.dataset.go) return
+  e.preventDefault(); const k = KANJI[href.split(/[?#]/)[0]] || ''; veil.querySelector('b').textContent = k; veil.classList.remove('gone'); veil.classList.add('come'); void veil.offsetWidth; veil.classList.remove('come'); setTimeout(() => { location.href = href }, 850)
+}, true)
+addEventListener('pageshow', e => { if (e.persisted) veil.classList.add('gone') })
+if (matchMedia('(pointer:fine)').matches) addEventListener('pointermove', e => {
+  document.querySelectorAll('.btn,.nj-bell,.nj-sound').forEach(b => { const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy); if (d < 90 && r.width) b.style.translate = `${dx * .18}px ${dy * .25}px`; else if (b.style.translate) b.style.translate = '' })
+}, { passive: true })

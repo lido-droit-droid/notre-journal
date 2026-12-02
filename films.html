@@ -4,10 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notre journal — Films</title>
-<link rel="stylesheet" href="fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&family=Gochi+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;500;700;900&family=Zen+Kaku+Gothic+New:wght@300;400;500;700;900&family=Yomogi&family=Reenie+Beanie&family=Gochi+Hand&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css">
 <style>
 /* VOICE: complice, cinéma de quartier, deux places réservées
@@ -19,12 +18,12 @@ html,body{background:#2b1530;color:#fff8f0}
 .top .brand,.clk b{color:#fff8f0}
 .clk{color:#d9c6e6}
 .info{position:fixed;left:36px;top:110px;z-index:15;width:min(380px,30vw)}
-.info .k{font:500 11px 'Zodiak',serif;letter-spacing:.1em;text-transform:uppercase;color:#d9c6e6}
-.info h1{margin:8px 0 4px;font:800 clamp(30px,3.6vw,56px)/.92 'Zodiak',serif;letter-spacing:-.04em;text-transform:uppercase}
-.info .y{font:300 16px 'Zodiak',serif;color:#d9c6e6}
-.info .q{font:italic 400 22px/1 'Zodiak',serif;color:#ff8a7a;margin:12px 0 4px;min-height:30px}
-.info .ov{font:400 14px/1.5 'Switzer',sans-serif;color:#d9c6e6;max-height:4.5em;overflow:hidden;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-.tmdbc{position:fixed;left:36px;bottom:6px;z-index:15;font:400 10px 'Switzer',sans-serif;color:#a48fae;letter-spacing:.04em}
+.info .k{font:500 11px 'Zen Old Mincho',serif;letter-spacing:.1em;text-transform:uppercase;color:#d9c6e6}
+.info h1{margin:8px 0 4px;font:800 clamp(30px,3.6vw,56px)/.92 'Zen Old Mincho',serif;letter-spacing:-.04em;text-transform:uppercase}
+.info .y{font:300 16px 'Zen Old Mincho',serif;color:#d9c6e6}
+.info .q{font:400 23px/1 'Yomogi',cursive;color:#ff8a7a;margin:12px 0 4px;min-height:30px}
+.info .ov{font:400 14px/1.5 'Zen Kaku Gothic New',sans-serif;color:#d9c6e6;max-height:4.5em;overflow:hidden;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.tmdbc{position:fixed;left:36px;bottom:6px;z-index:15;font:400 10px 'Zen Kaku Gothic New',sans-serif;color:#a48fae;letter-spacing:.04em}
 .rates{display:flex;gap:22px;margin:12px 0}
 .rates>div{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#d9c6e6}
 .rates .st{font-size:20px;letter-spacing:2px;color:#ff3b2f}
@@ -34,14 +33,14 @@ html,body{background:#2b1530;color:#fff8f0}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .cd{margin-top:16px;background:#fff8f0;color:#17132b;border-radius:16px;padding:10px 14px;box-shadow:0 5px 0 #ff3b2f;display:none}
 .cd.on{display:block}
-.cd b{display:block;font:800 26px/1 'Zodiak',serif;font-variant-numeric:tabular-nums}
+.cd b{display:block;font:800 26px/1 'Zen Old Mincho',serif;font-variant-numeric:tabular-nums}
 .cd span{font-size:12px}
 .strip{position:fixed;left:0;right:0;bottom:22px;z-index:15;display:flex;gap:14px;align-items:flex-end;padding:20px 36px 0;overflow-x:auto;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
 .poster{flex:none;width:86px;aspect-ratio:3/4.2;border-radius:8px;border:2px solid transparent;padding:0;background:#17132b center/cover;box-shadow:0 8px 18px -8px rgba(0,0,0,.6);transition:transform .35s cubic-bezier(.2,.9,.2,1.3),border-color .2s}
 .poster:hover{transform:translateY(-6px)}
 .poster[aria-pressed=true]{transform:translateY(-14px) scale(1.12);border-color:#fff8f0}
-.poster.add{display:grid;place-items:center;background:#fff8f0;color:#17132b;font:800 26px 'Zodiak',serif;box-shadow:0 5px 0 #ff3b2f}
+.poster.add{display:grid;place-items:center;background:#fff8f0;color:#17132b;font:800 26px 'Zen Old Mincho',serif;box-shadow:0 5px 0 #ff3b2f}
 .trailer{position:fixed;z-index:14;display:none;background:#000}
 .trailer.on{display:block}
 .trailer iframe{width:100%;height:100%;border:0;display:block}
@@ -53,21 +52,21 @@ html,body{background:#2b1530;color:#fff8f0}
 .ticket .main{width:430px;padding:26px 30px;border-radius:14px 0 0 14px;background:#fff8f0}
 .ticket .stub{width:140px;padding:26px 18px;border-radius:0 14px 14px 0;border-left:3px dashed #d9c6e6;text-align:center;transition:transform .9s cubic-bezier(.3,.1,.2,1),opacity .9s;cursor:pointer;background:#ff3b2f;color:#fff8f0}
 .ticket .stub.torn{transform:translate(120px,60px) rotate(24deg);opacity:0}
-.ticket .k{font:500 10px 'Zodiak',serif;letter-spacing:.14em;text-transform:uppercase;color:#7b6b86}
-.ticket h3{margin:6px 0 10px;font:800 30px/.95 'Zodiak',serif;letter-spacing:-.03em;text-transform:uppercase}
+.ticket .k{font:500 10px 'Zen Old Mincho',serif;letter-spacing:.14em;text-transform:uppercase;color:#7b6b86}
+.ticket h3{margin:6px 0 10px;font:800 30px/.95 'Zen Old Mincho',serif;letter-spacing:-.03em;text-transform:uppercase}
 .ticket .row{display:flex;gap:24px;margin-top:12px}
-.ticket .row b{display:block;font:800 22px 'Zodiak',serif}
+.ticket .row b{display:block;font:800 22px 'Zen Old Mincho',serif}
 .ticket .row span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#7b6b86}
-.ticket .stub b{display:block;font:800 34px/1 'Zodiak',serif;margin:10px 0}
-.ticket .stub span{font:italic 400 17px/1 'Zodiak',serif}
+.ticket .stub b{display:block;font:800 34px/1 'Zen Old Mincho',serif;margin:10px 0}
+.ticket .stub span{font:400 18px/1 'Yomogi',cursive}
 .modal .close{position:absolute;right:30px;top:30px}
 .sess{background:#fff8f0;color:#17132b;border-radius:24px;padding:26px;width:min(420px,92vw);box-shadow:0 8px 0 #ff3b2f}
-.sess h2{margin:0 0 6px;font:800 26px 'Zodiak',serif;letter-spacing:-.03em}
+.sess h2{margin:0 0 6px;font:800 26px 'Zen Old Mincho',serif;letter-spacing:-.03em}
 .sess p{margin:0 0 14px;color:#6b6585}
-.sess input{width:100%;border:2px solid #17132b;border-radius:14px;padding:12px;font:500 16px 'Switzer'}
-.sess .both{margin:12px 0 16px;font:italic 400 20px 'Zodiak',serif;color:#ff3b2f;min-height:30px}
+.sess input{width:100%;border:2px solid #17132b;border-radius:14px;padding:12px;font:500 16px 'Zen Kaku Gothic New'}
+.sess .both{margin:12px 0 16px;font:400 21px 'Yomogi',cursive;color:#ff3b2f;min-height:30px}
 .panel{color:#17132b}
-.wlBtn{position:fixed;right:36px;bottom:170px;z-index:16;display:flex;align-items:center;gap:10px;padding:12px 18px 12px 14px;border:2px solid #17132b;border-radius:20px;background:#ffd9a0;color:#17132b;font:800 13px 'Zodiak',serif;text-transform:uppercase;letter-spacing:.02em;box-shadow:0 5px 0 #ff3b2f;transition:transform .3s cubic-bezier(.2,.9,.2,1.4)}
+.wlBtn{position:fixed;right:36px;bottom:170px;z-index:16;display:flex;align-items:center;gap:10px;padding:12px 18px 12px 14px;border:2px solid #17132b;border-radius:20px;background:#ffd9a0;color:#17132b;font:800 13px 'Zen Old Mincho',serif;text-transform:uppercase;letter-spacing:.02em;box-shadow:0 5px 0 #ff3b2f;transition:transform .3s cubic-bezier(.2,.9,.2,1.4)}
 .wlBtn:hover{transform:translateY(-3px) rotate(-2deg)}
 .wlBtn em{font-style:normal;font-size:22px;display:inline-block;animation:pop 2.4s ease-in-out infinite}
 .wlBtn b{min-width:26px;height:26px;border-radius:13px;background:#ff3b2f;color:#fff8f0;display:grid;place-items:center;font-size:12px}
@@ -76,34 +75,41 @@ html,body{background:#2b1530;color:#fff8f0}
 .wl.on{display:block}
 .wl .spot{position:absolute;left:50%;top:-10%;width:70vw;height:120vh;transform:translateX(-50%);background:conic-gradient(from 180deg at 50% 0%,transparent 160deg,rgba(255,240,210,.13) 175deg,rgba(255,240,210,.18) 180deg,rgba(255,240,210,.13) 185deg,transparent 200deg);pointer-events:none;filter:blur(6px)}
 .wl .hd{position:absolute;left:40px;right:40px;top:28px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;z-index:3}
-.wl h2{margin:0;font:800 clamp(34px,4.6vw,74px)/.9 'Zodiak',serif;letter-spacing:-.05em;text-transform:uppercase}
+.wl h2{margin:0;font:800 clamp(34px,4.6vw,74px)/.9 'Zen Old Mincho',serif;letter-spacing:-.05em;text-transform:uppercase}
 .wl h2 span{display:inline-block}
-.wl .sub{font:italic 400 20px/1 'Zodiak',serif;color:#ff8a7a;margin-top:6px}
+.wl .sub{font:400 21px/1 'Yomogi',cursive;color:#ff8a7a;margin-top:6px}
 .wl form{display:flex;gap:8px;align-items:center;background:#fff8f0;border:2px solid #17132b;border-radius:20px;padding:6px;box-shadow:0 5px 0 #ff3b2f}
-.wl form input{border:0;background:none;font:500 15px 'Switzer';color:#17132b;padding:8px 10px;outline:none}
+.wl form input{border:0;background:none;font:500 15px 'Zen Kaku Gothic New';color:#17132b;padding:8px 10px;outline:none}
 .wl form input[name=t]{width:220px}.wl form input[name=y]{width:62px;border-left:2px dashed #d9c6e6}
 .wl .stage{position:absolute;left:0;right:0;top:20vh;height:52vh;perspective:1400px;cursor:grab;touch-action:pan-y;z-index:2}
 .wl .stage:active{cursor:grabbing}
 .wl .cf{position:absolute;left:50%;top:50%;width:min(26vh,230px);aspect-ratio:3/4.2;margin-left:calc(min(26vh,230px)/-2);margin-top:calc(min(26vh,230px)*-.7);transform-style:preserve-3d;will-change:transform}
 .wl .cf .pp{position:absolute;inset:0;border-radius:10px;background:#17132b center/cover;box-shadow:0 30px 40px -18px rgba(0,0,0,.8)}
 .wl .cf .pp::after{content:'';position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,rgba(255,255,255,.25),rgba(255,255,255,0) 40%)}
-.wl .cf .both{position:absolute;left:50%;top:-16px;transform:translateX(-50%) rotate(-6deg);padding:6px 12px;border-radius:14px;background:#ff3b2f;color:#fff8f0;font:800 11px 'Zodiak',serif;white-space:nowrap;box-shadow:0 0 0 0 rgba(255,59,47,.6);animation:glow 1.6s infinite;z-index:2}
+.wl .cf .both{position:absolute;left:50%;top:-16px;transform:translateX(-50%) rotate(-6deg);padding:6px 12px;border-radius:14px;background:#ff3b2f;color:#fff8f0;font:800 11px 'Zen Old Mincho',serif;white-space:nowrap;box-shadow:0 0 0 0 rgba(255,59,47,.6);animation:glow 1.6s infinite;z-index:2}
 @keyframes glow{70%{box-shadow:0 0 0 16px rgba(255,59,47,0)}}
 .wl .refl{position:absolute;left:0;right:0;top:100%;height:45%;margin-top:10px;transform:scaleY(-1);background:inherit;opacity:.12;filter:blur(2px);border-radius:10px;pointer-events:none}
 .wl .det{position:absolute;left:0;right:0;bottom:12vh;text-align:center;z-index:3}
-.wl .det h3{margin:0;font:800 clamp(22px,2.6vw,38px)/1 'Zodiak',serif;letter-spacing:-.03em;text-transform:uppercase}
+.wl .det h3{margin:0;font:800 clamp(22px,2.6vw,38px)/1 'Zen Old Mincho',serif;letter-spacing:-.03em;text-transform:uppercase}
 .wl .det h3 .ch{display:inline-block}
 .wl .det p{margin:8px 0 0;color:#d9c6e6;font-size:14px}
 .wl .wants{display:flex;gap:10px;justify-content:center;margin-top:12px}
-.wl .wants button{border:2px solid #fff8f0;border-radius:16px;background:transparent;color:#fff8f0;padding:7px 14px;font:500 13px 'Switzer'}
+.wl .wants button{border:2px solid #fff8f0;border-radius:16px;background:transparent;color:#fff8f0;padding:7px 14px;font:500 13px 'Zen Kaku Gothic New'}
 .wl .wants button[aria-pressed=true]{background:#ff3b2f;border-color:#ff3b2f}
 .wl .wants button[disabled]{opacity:.75;cursor:default}
 .wl .bar{position:absolute;left:0;right:0;bottom:3.5vh;display:flex;justify-content:center;gap:12px;z-index:3;flex-wrap:wrap}
-.wl .empty{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);text-align:center;font:italic 400 26px/1.1 'Zodiak',serif;color:#ff8a7a;z-index:3}
+.wl .empty{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);text-align:center;font:400 27px/1.1 'Yomogi',cursive;color:#ff8a7a;z-index:3}
 .wl .nav{position:absolute;top:44%;z-index:4;width:52px;height:52px;border-radius:26px;border:2px solid #fff8f0;background:rgba(23,19,43,.4);color:#fff8f0;font-size:24px}
 .wl .nav.l{left:30px}.wl .nav.r{right:30px}
 .wl .x{position:absolute;right:40px;top:110px;z-index:4}
 .conf{position:fixed;z-index:80;width:10px;height:14px;pointer-events:none;border-radius:2px}
+.wlBtn{background:rgba(23,10,26,.35)!important;backdrop-filter:blur(12px);color:#fff8f0!important;border:1px solid rgba(255,248,240,.5)!important;box-shadow:none!important;border-radius:999px!important;font:500 10.5px 'Zen Kaku Gothic New',sans-serif!important;letter-spacing:.2em!important;padding:12px 16px 12px 14px!important}
+.wlBtn b{background:#fff8f0!important;color:#2b1530!important;font:500 11px 'Zen Old Mincho',serif!important}
+.poster.add{background:transparent!important;color:#fff8f0!important;border:1px solid rgba(255,248,240,.5)!important;box-shadow:none!important;font:300 28px 'Zen Old Mincho',serif!important}
+.wl h2{font:400 clamp(40px,5.4vw,86px)/1 'Zen Old Mincho',serif!important;letter-spacing:.01em!important;text-transform:none!important}
+.wl .det h3{font:400 clamp(24px,2.8vw,42px)/1.1 'Zen Old Mincho',serif!important;text-transform:none!important;letter-spacing:.01em!important}
+.wl form{border:0!important;border-bottom:1px solid rgba(255,248,240,.4)!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+.wl form input{color:#fff8f0!important}
 </style>
 </head>
 <body data-page="films">
@@ -233,12 +239,12 @@ function seat(x, z, col, label) {
 }
 for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) { if (r === 0 && (i === 4 || i === 5)) continue; seat((i - 4) * .92, 1.2 - r * 1.6, r === 0 ? '#7b3a74' : '#6a3264') }
 const seatP = seat(0, 1.2, '#ff3b2f', 'PARIS'), seatT = seat(.92, 1.2, '#ff3b2f', 'TOKYO')
-function drawPlates() { for (const s of [seatP, seatT]) { const x = s.userData.plate.getContext('2d'); x.fillStyle = '#c9a35b'; x.fillRect(0, 0, 256, 64); x.fillStyle = '#2a1424'; x.font = '800 34px Zodiak'; x.textAlign = 'center'; x.fillText(s.userData.label, 128, 46); s.userData.plateT.needsUpdate = true } }
+function drawPlates() { for (const s of [seatP, seatT]) { const x = s.userData.plate.getContext('2d'); x.fillStyle = '#c9a35b'; x.fillRect(0, 0, 256, 64); x.fillStyle = '#2a1424'; x.font = '800 34px "Zen Old Mincho"'; x.textAlign = 'center'; x.fillText(s.userData.label, 128, 46); s.userData.plateT.needsUpdate = true } }
 for (const s of [seatP, seatT]) { const l = new THREE.PointLight('#ff8a7a', 1.2, 2.2); l.position.set(s.position.x, 1.8, s.position.z + .6); S.add(l) }
 
 /* posters */
 function poster(g, w, h, it) {
-  if (it.placeholder) { g.fillStyle = '#3a1c3d'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff8f0'; g.textAlign = 'center'; g.font = `800 ${w * .06}px Zodiak`; g.fillText('VOTRE PREMIER FILM', w / 2, h * .48); g.font = `italic ${w * .05 * .7}px Zodiak`; g.fillStyle = '#ff8a7a'; g.fillText('ajoutez-le en bas, avec le +', w / 2, h * .6); g.textAlign = 'left'; return }
+  if (it.placeholder) { g.fillStyle = '#3a1c3d'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff8f0'; g.textAlign = 'center'; g.font = `800 ${w * .06}px 'Zen Old Mincho'`; g.fillText('VOTRE PREMIER FILM', w / 2, h * .48); g.font = `400 ${w * .05 * .7}px Yomogi`; g.fillStyle = '#ff8a7a'; g.fillText('ajoutez-le en bas, avec le +', w / 2, h * .6); g.textAlign = 'left'; return }
   const pim = posterImg(it.poster); if (pim) { const r = Math.max(w / pim.naturalWidth, h / pim.naturalHeight); g.drawImage(pim, (w - pim.naturalWidth * r) / 2, (h - pim.naturalHeight * r) / 2, pim.naturalWidth * r, pim.naturalHeight * r); return }
   const hh = hash(it.title + it.year), P = PALETTES[hh % PALETTES.length], st = (hh >> 3) % 3
   g.fillStyle = P[1]; g.fillRect(0, 0, w, h); g.fillStyle = P[0]
@@ -246,19 +252,19 @@ function poster(g, w, h, it) {
   else if (st === 1) { g.beginPath(); g.ellipse(w * .5, h * .42, w * .34, h * .28, -.3, 0, 7); g.fill() }
   else { for (let i = 0; i < 9; i++) g.fillRect(w * .08 + i * w * .1, h * .12, w * .045, h * .5) }
   grain(g, w, h, .08); g.fillStyle = P[2]
-  const t = it.title.toUpperCase(), fs = fitText(g, t, w * .84, h * .17, '800 $px Zodiak'), L = wrap(g, t, w * .84).slice(0, 3)
+  const t = it.title.toUpperCase(), fs = fitText(g, t, w * .84, h * .17, '800 $px "Zen Old Mincho"'), L = wrap(g, t, w * .84).slice(0, 3)
   L.forEach((l, i) => g.fillText(l, w * .08, h * .82 - (L.length - 1 - i) * fs * .95))
-  g.font = `500 ${h * .035}px 'Switzer'`; g.fillText([it.year, it.status === 'avoir' ? 'À VOIR ENSEMBLE' : 'VU ENSEMBLE'].filter(Boolean).join(' · '), w * .08, h * .92)
+  g.font = `500 ${h * .035}px 'Zen Kaku Gothic New'`; g.fillText([it.year, it.status === 'avoir' ? 'À VOIR ENSEMBLE' : 'VU ENSEMBLE'].filter(Boolean).join(' · '), w * .08, h * .92)
 }
 function drawScreen() {
   const g = screenC.getContext('2d'), w = screenC.width, h = screenC.height, it = items[sel]; if (!it) return
   if (it.placeholder) poster(g, w, h, it)
   else {
     g.fillStyle = '#17132b'; g.fillRect(0, 0, w, h); const pc = document.createElement('canvas'); pc.width = 600; pc.height = 840; poster(pc.getContext('2d'), 600, 840, it); g.drawImage(pc, w / 2 - 300, 30, 600, 840)
-    g.fillStyle = 'rgba(255,248,240,.85)'; g.font = '500 26px Zodiak'; g.fillText('SÉANCE POUR DEUX', 60, 80); g.textAlign = 'right'; g.fillText('PARIS ⇄ TOKYO', w - 60, 80); g.textAlign = 'left'
+    g.fillStyle = 'rgba(255,248,240,.85)'; g.font = '500 26px "Zen Old Mincho"'; g.fillText('SÉANCE POUR DEUX', 60, 80); g.textAlign = 'right'; g.fillText('PARIS ⇄ TOKYO', w - 60, 80); g.textAlign = 'left'
     const ses = it.session || 0, now = Date.now()
-    if (ses > now) { g.fillStyle = 'rgba(23,19,43,.8)'; g.fillRect(0, h - 210, w, 210); g.fillStyle = '#fff8f0'; g.textAlign = 'center'; g.font = '800 96px Zodiak'; g.fillText(fmt(ses - now), w / 2, h - 90); g.font = "italic 28px Zodiak"; g.fillStyle = '#ff8a7a'; g.fillText(`séance à ${at(ses, 'Europe/Paris', { hour: '2-digit', minute: '2-digit' })} à Paris · ${at(ses, 'Asia/Tokyo', { hour: '2-digit', minute: '2-digit' })} à Tokyo`, w / 2, h - 40); g.textAlign = 'left' }
-    else if (ses && now - ses < 3 * 3600e3) { g.fillStyle = 'rgba(255,59,47,.9)'; g.fillRect(0, h - 170, w, 170); g.fillStyle = '#fff8f0'; g.textAlign = 'center'; g.font = '800 80px Zodiak'; g.fillText('C’EST L’HEURE !', w / 2, h - 75); g.textAlign = 'left' }
+    if (ses > now) { g.fillStyle = 'rgba(23,19,43,.8)'; g.fillRect(0, h - 210, w, 210); g.fillStyle = '#fff8f0'; g.textAlign = 'center'; g.font = '800 96px "Zen Old Mincho"'; g.fillText(fmt(ses - now), w / 2, h - 90); g.font = "400 28px Yomogi"; g.fillStyle = '#ff8a7a'; g.fillText(`séance à ${at(ses, 'Europe/Paris', { hour: '2-digit', minute: '2-digit' })} à Paris · ${at(ses, 'Asia/Tokyo', { hour: '2-digit', minute: '2-digit' })} à Tokyo`, w / 2, h - 40); g.textAlign = 'left' }
+    else if (ses && now - ses < 3 * 3600e3) { g.fillStyle = 'rgba(255,59,47,.9)'; g.fillRect(0, h - 170, w, 170); g.fillStyle = '#fff8f0'; g.textAlign = 'center'; g.font = '800 80px "Zen Old Mincho"'; g.fillText('C’EST L’HEURE !', w / 2, h - 75); g.textAlign = 'left' }
   }
   screenT.needsUpdate = true
 }
@@ -446,7 +452,7 @@ function frame() {
 }
 async function boot() {
   clocks()
-  try { await Promise.race([Promise.all(['800 120px Zodiak', '500 26px Zodiak', "italic 28px Zodiak", "500 24px 'Switzer'"].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
+  try { await Promise.race([Promise.all(['800 120px "Zen Old Mincho"', '500 26px "Zen Old Mincho"', "400 28px Yomogi", "500 24px 'Zen Kaku Gothic New'"].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
   drawPlates(); await store.ready; watch('films', onFilms); beam.material.uniforms.k.value = .25
   cam.position.set(CAM.x, 3.4, 9); requestAnimationFrame(frame)
   setTimeout(() => { $('#loader').classList.add('out'); setCurtain(true, 2.4) }, 400)

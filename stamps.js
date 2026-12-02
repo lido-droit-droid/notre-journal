@@ -7,7 +7,7 @@ export function drawStampOn(g, w, h, kind) {
   g.globalCompositeOperation = 'source-over'
   const X = 22, Y = 22, W = w - 44, Hh = h - 44
   g.save(); g.beginPath(); g.rect(X, Y, W, Hh); g.clip()
-  const lab = (t, col, y = Y + Hh - 22) => { g.fillStyle = col; g.font = '600 22px "Switzer"'; g.textAlign = 'left'; g.fillText(t, X + 14, y); g.textAlign = 'right'; g.font = '40px Zodiak'; g.fillText('8 h', X + W - 12, y + 4); g.textAlign = 'left' }
+  const lab = (t, col, y = Y + Hh - 22) => { g.fillStyle = col; g.font = '600 22px "Zen Kaku Gothic New"'; g.textAlign = 'left'; g.fillText(t, X + 14, y); g.textAlign = 'right'; g.font = '40px "Zen Old Mincho"'; g.fillText('8 h', X + W - 12, y + 4); g.textAlign = 'left' }
   if (kind === 'fuji') {
     let gr = g.createLinearGradient(0, Y, 0, Y + Hh); gr.addColorStop(0, '#f6d7c3'); gr.addColorStop(.6, '#f3b8a2'); gr.addColorStop(1, '#e9e2d2'); g.fillStyle = gr; g.fillRect(X, Y, W, Hh)
     g.fillStyle = '#d63a2b'; g.beginPath(); g.arc(X + W * .66, Y + 78, 34, 0, 7); g.fill()
@@ -31,7 +31,7 @@ export function drawStampOn(g, w, h, kind) {
     lab('AMOUR', '#fffdf8')
   } else {
     const gr = g.createLinearGradient(X, Y, X + W, Y + Hh); gr.addColorStop(0, '#ffd2dc'); gr.addColorStop(1, '#ef8aa6'); g.fillStyle = gr; g.fillRect(X, Y, W, Hh)
-    g.fillStyle = '#7a1230'; g.textAlign = 'center'; g.font = '600 30px "Switzer"'; g.fillText('PAR', X + W / 2, Y + 96); g.fillText('AVION', X + W / 2, Y + 134); g.font = '800 56px Zodiak'; g.fillText('8 h', X + W / 2, Y + 210); g.textAlign = 'left'
+    g.fillStyle = '#7a1230'; g.textAlign = 'center'; g.font = '600 30px "Zen Kaku Gothic New"'; g.fillText('PAR', X + W / 2, Y + 96); g.fillText('AVION', X + W / 2, Y + 134); g.font = '800 56px "Zen Old Mincho"'; g.fillText('8 h', X + W / 2, Y + 210); g.textAlign = 'left'
   }
   g.restore()
 }
