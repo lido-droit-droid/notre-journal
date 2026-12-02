@@ -1,0 +1,73 @@
+// Shared helpers for Notre journal pages (data, names, clocks, sound, UI bits)
+export const $ = s => document.querySelector(s)
+export const pad = n => String(n).padStart(2, '0')
+export const hm = (tz, d = new Date()) => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(d)
+export const dayShort = (d, tz = 'Europe/Paris') => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: tz }).format(d)
+
+export function toast(t) { const e = $('#toast'); if (!e) return; e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 3200) }
+
+export function clocks() {
+  const tick = () => { const p = $('#cP'), t = $('#cT'); if (p) p.textContent = hm('Europe/Paris'); if (t) t.textContent = hm('Asia/Tokyo') }
+  tick(); setInterval(tick, 10000)
+}
+
+/* data: claude db when available, otherwise this browser only */
+export const store = { me: 'moi', owner: true, db: null, user: null, names: {}, ready: null }
+store.ready = (async () => {
+  if (window.claude && window.claude.use) {
+    try { store.user = await window.claude.use('user') } catch (e) { }
+    try { store.db = await window.claude.use('db') } catch (e) { }
+  }
+  if (store.user) { try { store.me = (await store.user.id()) || 'moi' } catch (e) { } try { store.owner = (await store.user.isOwner()) ?? true } catch (e) { } }
+})()
+export const myCity = () => store.owner ? 'Paris' : 'Tokyo'
+export async function resolveNames(ids) {
+  if (!store.user || !store.user.profiles) return
+  try { const ps = await store.user.profiles([...new Set(ids.concat([store.me]))]); for (const id in ps) { const n = ((ps[id] && ps[id].name) || '').split(' ')[0]; if (n) store.names[id] = n } } catch (e) { }
+}
+export const nameOf = id => store.names[id] || (id === store.me ? 'moi' : 'toi')
+
+export function watch(col, cb) {
+  if (store.db) { store.db.collection(col).onSnapshot(s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), () => { }); return }
+  const k = 'nj-' + col, read = () => { try { return JSON.parse(localStorage.getItem(k)) || [] } catch (e) { return [] } }
+  cb(read()); addEventListener('storage', e => { if (e.key === k) cb(read()) })
+  watch._local = watch._local || {}; watch._local[col] = { k, read, cb }
+}
+export async function add(col, obj) {
+  if (store.db) { await store.db.collection(col).doc().set(obj); return }
+  const L = watch._local[col]; const a = L.read(); a.push({ id: Math.random().toString(36).slice(2), ...obj }); try { localStorage.setItem(L.k, JSON.stringify(a)) } catch (e) { } L.cb(a)
+}
+export async function update(col, id, patch) {
+  if (store.db) { await store.db.collection(col).doc(id).update(patch); return }
+  for (const k of Object.keys(patch)) if (k.includes('.')) delete patch[k]
+  const L = watch._local[col]; const a = L.read(); const x = a.find(y => y.id === id); if (x) Object.assign(x, patch); try { localStorage.setItem(L.k, JSON.stringify(a)) } catch (e) { } L.cb(a)
+}
+export const errMsg = e => e && e.code === 'invalid_argument' ? 'Lecture seule : il faut être invité·e comme éditeur.' : 'L’enregistrement a échoué, réessaie.'
+export const safeLink = u => { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : '' } catch (e) { return '' } }
+
+/* small sound kit */
+let AC = null
+const ac = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); return AC } catch (e) { return null } }
+export const sfx = {
+  tick() { const a = ac(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 1800; g.gain.setValueAtTime(.05, a.currentTime); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + .05); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .06) },
+  thump() { const a = ac(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(120, a.currentTime); o.frequency.exponentialRampToValueAtTime(45, a.currentTime + .2); g.gain.setValueAtTime(.4, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .3) },
+  crackle(on) {
+    const a = ac(); if (!a) return
+    if (!on) { if (sfx._cr) { sfx._cr.g.gain.setTargetAtTime(0, a.currentTime, .2); const s = sfx._cr.s; setTimeout(() => { try { s.stop() } catch (e) { } }, 800); sfx._cr = null } return }
+    if (sfx._cr) return
+    const n = a.sampleRate * 2, b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0)
+    for (let i = 0; i < n; i++) x[i] = Math.random() < .0009 ? (Math.random() * 2 - 1) * .9 : (Math.random() * 2 - 1) * .012
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; s.loop = true; f.type = 'highpass'; f.frequency.value = 900; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(a.destination); s.start(); g.gain.setTargetAtTime(.5, a.currentTime, .3); sfx._cr = { s, g }
+  }
+}
+
+/* deterministic palette + hash for generated covers */
+export function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
+export const PALETTES = [
+  ['#d63a2b', '#f3e7d3', '#1c1c1e'], ['#1f2d63', '#f2c9b8', '#fbf8f1'], ['#24503c', '#e9dcc2', '#d63a2b'], ['#f0b429', '#1c1c1e', '#f6f1e7'],
+  ['#e8a0b4', '#2b2a6b', '#fdf6ee'], ['#0f3b46', '#e7b35a', '#f4efe6'], ['#b23a6f', '#f7d9a8', '#1b1b1f'], ['#c9d6e8', '#1d2a44', '#e2563d'],
+  ['#2f2a26', '#d9c3a0', '#e94f37'], ['#9bb59a', '#1f2b22', '#f8f1e4']
+]
+export function grain(g, w, h, a = .06) { for (let i = 0; i < w * h / 18; i++) { g.fillStyle = Math.random() < .5 ? `rgba(0,0,0,${Math.random() * a})` : `rgba(255,255,255,${Math.random() * a})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5) } }
+export function fitText(g, text, maxW, size, font) { let s = size; g.font = font.replace('$', s); while (g.measureText(text).width > maxW && s > 12) { s -= 2; g.font = font.replace('$', s) } return s }
+export function wrap(g, text, maxW) { const out = []; let line = ''; for (const w of String(text).split(/\s+/)) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { out.push(line); line = w } else line = t } if (line) out.push(line); return out }

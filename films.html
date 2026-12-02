@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notre journal — Films</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+<style>
+/* VOICE: cinéphile, complice, éditorial
+   IDEA: vos films sont des boîtiers posés en cercle ; on les fait tourner comme une étagère de vidéoclub
+   PICTURE: anneau de boîtiers brillants, jaquettes graphiques, titre géant entouré au feutre rouge, étoiles des deux côtés
+   COLOUR and TYPE: blanc cassé éditorial, noir, rouge ; Instrument Serif capitales, Inter Tight, Caveat
+   LAYOUT: titre géant centré en haut, anneau 3D au centre, notes de Paris et de Tokyo de part et d'autre */
+html,body{background:#f4f1ec}
+.head{position:fixed;left:0;right:0;top:92px;text-align:center;z-index:15;pointer-events:none}
+.head .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.tw{position:relative;display:inline-block;margin-top:6px}
+.head h1{margin:0;font:400 clamp(54px,7.4vw,120px)/.9 'Instrument Serif',serif;text-transform:uppercase;letter-spacing:-1px;padding:0 10px}
+.head .y{font:400 24px 'Instrument Serif',serif;color:var(--mute);margin-top:4px}
+.scribble{position:absolute;left:-30px;top:-18px;width:calc(100% + 60px);height:calc(100% + 36px);pointer-events:none;overflow:visible}
+.scribble path{fill:none;stroke:var(--red);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1500;stroke-dashoffset:1500}
+.scribble.draw path{animation:dr 1.1s cubic-bezier(.6,.1,.2,1) forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.side{position:fixed;bottom:120px;z-index:15;width:min(300px,24vw)}
+.side.l{left:44px}.side.r{right:44px;text-align:right}
+.side .who{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.side .st{font-size:26px;letter-spacing:3px;color:var(--red);margin:6px 0}
+.side .st .off{color:#d8d0c4}
+.side .q{font:400 28px/1.1 'Caveat',cursive;color:var(--blue)}
+.side .rate{display:inline-flex;gap:2px;margin-top:8px}
+.side .rate button{border:0;background:none;font-size:22px;color:#d8d0c4;padding:2px}
+.side .rate button.on{color:var(--red)}
+.badge{display:inline-block;margin-top:10px;font-size:12px;border:1px solid var(--ink);border-radius:14px;padding:3px 10px}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><div class="grain"></div>
+<header class="top">
+  <a class="brand" href="index.html">Notre <i>journal</i></a>
+  <nav class="pill glass" aria-label="Pages"><a href="index.html">journal</a><a href="musique.html">musique</a><a href="films.html" aria-current="page">films</a></nav>
+  <div class="right"><div class="clk"><b id="cP">--:--</b>Paris</div><div class="clk"><b id="cT">--:--</b>Tokyo</div></div>
+</header>
+
+<section class="head" aria-live="polite">
+  <div class="k" id="fk">Nos films</div>
+  <div class="tw"><svg class="scribble" id="scr" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true"><path d="M60 96 C 30 36, 280 8, 480 24 C 596 36, 596 126, 470 142 C 310 162, 64 150, 40 104 C 22 74, 140 36, 230 32"/></svg><h1 id="ft">—</h1></div>
+  <div class="y" id="fy"></div>
+</section>
+<section class="side l"><div class="who" id="lwho">Paris</div><div class="st" id="lst"></div><div class="q" id="lq"></div><div id="lrate"></div></section>
+<section class="side r"><div class="who" id="rwho">Tokyo</div><div class="st" id="rst"></div><div class="q" id="rq"></div><div id="rbadge"></div></section>
+
+<div class="dock glass">
+  <button class="iconbtn" id="prev" aria-label="Film précédent">‹</button>
+  <button class="iconbtn" id="next" aria-label="Film suivant">›</button>
+  <span class="hint">Fais tourner l’étagère · clique pour retourner le boîtier</span>
+  <button class="btn" id="addBtn">+ Ajouter un film</button>
+</div>
+
+<aside class="panel glass" id="panel" aria-label="Ajouter un film">
+  <h2>Un film</h2>
+  <p class="s">Vu ensemble à distance, ou à voir ensemble.</p>
+  <form id="form">
+    <label class="field"><span>Titre</span><input name="title" required maxlength="80" autocomplete="off"></label>
+    <label class="field"><span>Année</span><input name="year" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+    <div class="field"><span>Statut</span><div class="seg" id="seg"><button type="button" data-v="vu" aria-pressed="true">Vu ensemble</button><button type="button" data-v="avoir" aria-pressed="false">À voir</button></div></div>
+    <div class="field"><span>Ta note</span><div class="stars" id="stars"></div></div>
+    <label class="field"><span>Un mot</span><textarea name="note" maxlength="160" placeholder="la scène du train…"></textarea></label>
+    <div style="display:flex;gap:10px"><button class="btn ghost" type="button" id="cancel">Annuler</button><button class="btn red" type="submit">Ajouter le film</button></div>
+  </form>
+</aside>
+<div class="toast glass" id="toast"></div>
+<div class="loader" id="loader" style="background:#f4f1ec"><div><b>Nos <i>films</i></b><span>Paris ⇄ Tokyo</span></div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script type="module">
+import * as THREE from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { $, toast, clocks, store, watch, add, update, errMsg, sfx, nameOf, resolveNames, hash, PALETTES, grain, fitText, wrap } from './lib.js'
+const G = window.gsap; G.ticker.lagSmoothing(0)
+
+const canvas = $('#gl'), R = new THREE.WebGLRenderer({ canvas, antialias: true })
+R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap
+const S = new THREE.Scene(); S.background = new THREE.Color('#f4f1ec'); S.fog = new THREE.Fog('#f4f1ec', 6, 13)
+S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture
+const cam = new THREE.PerspectiveCamera(28, 1, .05, 50), CAM = new THREE.Vector3(0, 1.15, 6.4), LOOK = new THREE.Vector3(0, .62, 0)
+S.add(new THREE.HemisphereLight('#ffffff', '#cfc6b8', .6))
+const sun = new THREE.DirectionalLight('#fff3e2', 2.2); sun.position.set(-2.5, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 10; sun.shadow.blurSamples = 16; Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); S.add(sun)
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: .16 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; S.add(floor)
+function ctex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t }
+
+/* jackets */
+const CW = .74, CH = 1.04, CD = .07
+function front(it) {
+  return ctex(740, 1040, (g, w, h) => {
+    if (it.placeholder) { g.fillStyle = '#ebe5da'; g.fillRect(0, 0, w, h); grain(g, w, h, .06); g.strokeStyle = 'rgba(0,0,0,.25)'; g.setLineDash([10, 12]); g.lineWidth = 3; g.strokeRect(50, 50, w - 100, h - 100); g.setLineDash([]); g.fillStyle = 'rgba(0,0,0,.55)'; g.font = '64px Caveat'; g.textAlign = 'center'; g.fillText(it.first ? '+ votre premier film' : 'à ajouter', w / 2, h / 2); return }
+    const hh = hash(it.title + it.year), P = PALETTES[hh % PALETTES.length], st = (hh >> 3) % 3
+    g.fillStyle = P[1]; g.fillRect(0, 0, w, h)
+    g.fillStyle = P[0]
+    if (st === 0) { g.fillRect(0, h * .52, w, h * .48); g.fillStyle = P[1]; g.beginPath(); g.arc(w * .68, h * .52, w * .2, Math.PI, 0); g.fill() }
+    else if (st === 1) { g.beginPath(); g.ellipse(w * .5, h * .4, w * .36, h * .26, -.3, 0, 7); g.fill() }
+    else { for (let i = 0; i < 9; i++) { g.fillRect(w * .08 + i * w * .1, h * .12, w * .045, h * .52) } }
+    grain(g, w, h, .1)
+    g.fillStyle = P[2]; const t = it.title.toUpperCase(); const fs = fitText(g, t, w * .84, 120, "$px 'Instrument Serif'"); const lines = wrap(g, t, w * .84).slice(0, 3)
+    lines.forEach((l, i) => g.fillText(l, w * .08, h * .84 - (lines.length - 1 - i) * fs * .9))
+    g.font = "600 24px 'Inter Tight'"; g.fillText((it.year || '').toString(), w * .08, h * .93)
+    g.textAlign = 'right'; g.font = "600 22px 'Inter Tight'"; g.fillText(it.status === 'avoir' ? 'À VOIR' : 'VU ENSEMBLE', w * .92, h * .93); g.textAlign = 'left'
+  })
+}
+function back(it) {
+  return ctex(740, 1040, (g, w, h) => {
+    g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, w, h); grain(g, w, h, .05)
+    g.fillStyle = '#1c1c1e'; g.font = "40px 'Instrument Serif'"; g.fillText((it.title || '').toUpperCase().slice(0, 28), 50, 100)
+    g.strokeStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.moveTo(50, 130); g.lineTo(w - 50, 130); g.stroke()
+    g.fillStyle = '#1f2d63'; g.font = '50px Caveat'; wrap(g, it.note || '…', w - 100).slice(0, 8).forEach((l, i) => g.fillText(l, 50, 220 + i * 62))
+    let y = h - 260; for (const id in (it.ratings || {})) { g.fillStyle = '#6f6a62'; g.font = "600 22px 'Inter Tight'"; g.fillText(nameOf(id).toUpperCase(), 50, y); g.fillStyle = '#d63a2b'; g.font = '40px serif'; g.fillText('★'.repeat(it.ratings[id] || 0), 50, y + 48); y += 110 }
+  })
+}
+const plastic = new THREE.MeshPhysicalMaterial({ color: '#141416', roughness: .25, clearcoat: 1, clearcoatRoughness: .1 })
+const geo = new RoundedBoxGeometry(CW, CH, CD, 4, .012)
+let items = [], cases = [], sel = 0, rot = 0, flipped = -1
+const RADIUS = 2.15
+function build() {
+  cases.forEach(c => { ring.remove(c); c.children.forEach(m => m.material.map && m.material.map.dispose()) }); cases = []
+  const n = Math.max(items.length, 8)
+  items.forEach((it, i) => {
+    const grp = new THREE.Group(), body = new THREE.Mesh(geo, plastic); body.castShadow = true; grp.add(body)
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(CW * .96, CH * .96), new THREE.MeshPhysicalMaterial({ map: front(it), roughness: .4, clearcoat: .9, clearcoatRoughness: .08 })); f.position.z = CD / 2 + .001; grp.add(f)
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(CW * .96, CH * .96), new THREE.MeshPhysicalMaterial({ map: it.placeholder ? null : back(it), color: it.placeholder ? '#ebe5da' : '#fff', roughness: .5, clearcoat: .6 })); b.position.z = -CD / 2 - .001; b.rotation.y = Math.PI; grp.add(b)
+    const a = i / n * Math.PI * 2; grp.position.set(Math.sin(a) * RADIUS, CH / 2 + .02, Math.cos(a) * RADIUS); grp.rotation.y = a; grp.userData = { i, a, flip: 0 }
+    body.userData.i = f.userData.i = b.userData.i = i; ring.add(grp); cases.push(grp)
+  })
+  ring.userData.n = n
+}
+const ring = new THREE.Group(); S.add(ring)
+const stand = new THREE.Mesh(new THREE.CylinderGeometry(RADIUS + .5, RADIUS + .55, .02, 128), new THREE.MeshPhysicalMaterial({ color: '#ece6dc', roughness: .6, clearcoat: .3 })); stand.position.y = .01; stand.receiveShadow = true; S.add(stand)
+
+/* UI */
+const stars = n => { const s = document.createElement('span'); for (let i = 1; i <= 5; i++) { const e = document.createElement('span'); e.textContent = '★'; if (i > n) e.className = 'off'; s.appendChild(e) } return s }
+function show() {
+  const it = items[sel]; if (!it) return
+  $('#fk').textContent = it.placeholder ? 'Nos films' : (it.status === 'avoir' ? 'À voir ensemble' : 'Vu ensemble') + ' · ' + (sel + 1) + ' / ' + items.length
+  $('#ft').textContent = it.placeholder ? (it.first ? 'Votre premier film' : 'À ajouter') : it.title
+  $('#fy').textContent = it.year || ''
+  const sc = $('#scr'); sc.classList.remove('draw'); void sc.offsetWidth; sc.classList.add('draw')
+  const ids = Object.keys(it.ratings || {}), other = ids.find(x => x !== store.me)
+  $('#lwho').textContent = store.owner ? 'Paris · ' + nameOf(store.me) : 'Tokyo · ' + nameOf(store.me)
+  $('#rwho').textContent = (store.owner ? 'Tokyo' : 'Paris') + (other ? ' · ' + nameOf(other) : '')
+  for (const [el, id] of [['#rst', other]]) { const e = $(el); e.textContent = ''; if (!it.placeholder && id && it.ratings[id]) e.appendChild(stars(it.ratings[id])) }
+  $('#lq').textContent = it.by === store.me ? (it.note || '') : ''; $('#rq').textContent = it.by !== store.me ? (it.note || '') : ''
+  const lr = $('#lrate'); lr.textContent = ''
+  if (!it.placeholder) { const w = document.createElement('div'); w.className = 'rate'; w.setAttribute('aria-label', 'Ta note'); for (let i = 1; i <= 5; i++) { const b = document.createElement('button'); b.textContent = '★'; b.setAttribute('aria-label', i + ' étoile' + (i > 1 ? 's' : '')); if (i <= ((it.ratings || {})[store.me] || 0)) b.className = 'on'; b.onclick = async () => { try { await update('films', it.id, { ['ratings.' + store.me]: i, ...(store.db ? {} : { ratings: { ...(it.ratings || {}), [store.me]: i } }) }); toast('Note enregistrée.') } catch (e) { toast(errMsg(e)) } }; w.appendChild(b) } lr.appendChild(w) }
+  const bd = $('#rbadge'); bd.textContent = ''; if (it.status === 'avoir') { const s = document.createElement('span'); s.className = 'badge'; s.textContent = 'à voir ensemble'; bd.appendChild(s) }
+}
+function select(i) { const n = items.length; i = ((i % n) + n) % n; if (i === sel) return; unflip(); sel = i; sfx.tick(); show() }
+function unflip() { if (flipped >= 0 && cases[flipped]) G.to(cases[flipped].userData, { flip: 0, duration: .8, ease: 'power3.inOut' }); flipped = -1 }
+$('#prev').onclick = () => select(sel - 1); $('#next').onclick = () => select(sel + 1)
+addEventListener('keydown', e => { if (e.target.closest('input,textarea')) return; if (e.key === 'ArrowLeft') select(sel - 1); if (e.key === 'ArrowRight') select(sel + 1) })
+let wt = 0; addEventListener('wheel', e => { if (e.target.closest('.panel')) return; const n = performance.now(); if (n - wt < 200) return; wt = n; select(sel + (e.deltaY + e.deltaX > 0 ? 1 : -1)) }, { passive: true })
+let drag = null; const ray = new THREE.Raycaster(), mp = new THREE.Vector2()
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, moved: false } })
+canvas.addEventListener('pointermove', e => { par.x = e.clientX / innerWidth - .5; if (drag && Math.abs(e.clientX - drag.x) > 60) { select(sel + (e.clientX < drag.x ? 1 : -1)); drag.x = e.clientX; drag.moved = true } mp.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mp, cam); canvas.style.cursor = ray.intersectObjects(cases, true).length ? 'pointer' : 'grab' })
+canvas.addEventListener('pointerup', e => {
+  const d = drag; drag = null; if (!d || d.moved) return
+  mp.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mp, cam); const h = ray.intersectObjects(cases, true)[0]; if (!h) return
+  const i = h.object.userData.i; if (i !== sel) return select(i)
+  if (items[i].placeholder) return openPanel()
+  if (flipped === i) return unflip(); flipped = i; sfx.thump(); G.to(cases[i].userData, { flip: 1, duration: .9, ease: 'power3.inOut' })
+})
+const par = { x: 0 }
+
+/* form */
+let status = 'vu', myStars = 0
+const sb = $('#stars'); for (let i = 1; i <= 5; i++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.setAttribute('aria-label', i + ' étoiles'); b.onclick = () => { myStars = i; [...sb.children].forEach((c, k) => c.classList.toggle('on', k < i)) }; sb.appendChild(b) }
+$('#seg').querySelectorAll('button').forEach(b => b.onclick = () => { status = b.dataset.v; $('#seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))) })
+function openPanel() { $('#panel').classList.add('on'); setTimeout(() => $('#form').title.focus(), 400) }
+$('#addBtn').onclick = openPanel; $('#cancel').onclick = () => $('#panel').classList.remove('on')
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, title = f.title.value.trim(); if (!title) return
+  const year = (f.year.value.match(/\d{4}/) || [''])[0]
+  try { await add('films', { title: title.slice(0, 80), year, status, note: f.note.value.trim().slice(0, 160), ratings: myStars ? { [store.me]: myStars } : {}, by: store.me, at: Date.now() }); f.reset(); myStars = 0; [...sb.children].forEach(c => c.classList.remove('on')); $('#panel').classList.remove('on'); toast('Film ajouté à l’étagère.'); goLast = true } catch (err) { toast(errMsg(err)) }
+})
+let goLast = false
+
+function onFilms(list) {
+  const real = list.filter(x => x && x.title).sort((a, b) => (a.at || 0) - (b.at || 0))
+  items = real.length ? real : Array.from({ length: 6 }, (_, i) => ({ placeholder: true, first: i === 0 }))
+  if (goLast) { sel = real.length - 1; goLast = false } else sel = Math.min(sel, items.length - 1)
+  flipped = -1; build(); show(); resolveNames(real.flatMap(x => [x.by, ...Object.keys(x.ratings || {})])).then(() => { build(); show() })
+}
+
+/* loop */
+function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
+addEventListener('resize', size); size()
+const clock = new THREE.Clock()
+function frame() {
+  const dt = Math.min(clock.getDelta(), .05), k = 1 - Math.pow(.002, dt)
+  const n = ring.userData.n || 8, target = -sel / n * Math.PI * 2
+  let d = target - rot; d = Math.atan2(Math.sin(d), Math.cos(d)); rot += d * k; ring.rotation.y = rot
+  cases.forEach((c, i) => { const isSel = i === sel, u = c.userData; const lift = isSel ? .12 : 0, out = isSel ? .55 : 0; c.position.set(Math.sin(u.a) * (RADIUS + out), CH / 2 + .02 + lift, Math.cos(u.a) * (RADIUS + out)); c.rotation.set(isSel ? -.04 : 0, u.a + u.flip * Math.PI, 0) })
+  cam.position.x += (CAM.x + par.x * .6 - cam.position.x) * k * .4; cam.position.y = CAM.y; cam.position.z = CAM.z; cam.lookAt(LOOK)
+  R.render(S, cam); requestAnimationFrame(frame)
+}
+async function boot() {
+  clocks()
+  try { await Promise.race([Promise.all(['120px "Instrument Serif"', '600 24px "Inter Tight"', '50px Caveat'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
+  await store.ready; watch('films', onFilms); requestAnimationFrame(frame)
+  setTimeout(() => { $('#loader').classList.add('out'); G.from(ring.rotation, { y: -2.5, duration: 2.2, ease: 'expo.out' }); G.from(ring.position, { y: -1.2, duration: 1.8, ease: 'expo.out' }) }, 300)
+}
+boot()
+</script>
+</body>
+</html>
