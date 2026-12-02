@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polices — Paris ⇄ Tokyo</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=zodiak@400,401,700&f[]=switzer@400,500,600&f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&f[]=gambarino@400&f[]=general-sans@400,500,600&f[]=tanker@400&f[]=cabinet-grotesk@400,500,800&f[]=melodrama@400,500,700&f[]=author@400,500,600&f[]=panchang@500,700,800&f[]=sentient@400,401,500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html{scroll-snap-type:y proximity}
+body{background:#0e0d0c;color:#f4efe7;-webkit-font-smoothing:antialiased}
+.intro{min-height:70vh;display:flex;flex-direction:column;justify-content:flex-end;padding:8vw 6vw 5vw;font-family:'Switzer',sans-serif}
+.intro small{font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+.intro h1{font:600 clamp(44px,9vw,150px)/.88 'Clash Display';letter-spacing:-.03em;margin:18px 0}
+.intro p{max-width:620px;font-size:clamp(16px,1.6vw,20px);line-height:1.5;opacity:.8}
+section{min-height:100vh;padding:5vw 6vw;display:grid;grid-template-rows:auto 1fr auto;gap:3vw;scroll-snap-align:start;position:relative;overflow:hidden}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:20px;font:500 13px/1.3 'Switzer',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.meta b{font-size:clamp(40px,5vw,70px);letter-spacing:-.02em;line-height:.8}
+.meta span{opacity:.7;text-align:right}
+.big{align-self:center;font-size:clamp(64px,13vw,230px);line-height:.86;letter-spacing:-.035em}
+.big .l{display:block;overflow:hidden;padding-bottom:.06em}
+.big .l>span{display:inline-block;transform:translateY(105%);transition:transform 1.2s cubic-bezier(.16,1,.3,1)}
+.big .l:nth-child(2)>span{transition-delay:.12s}
+section.in .big .l>span{transform:none}
+.row{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:3vw;align-items:end;opacity:0;transform:translateY(30px);transition:opacity 1s .4s,transform 1s .4s}
+section.in .row{opacity:1;transform:none}
+.row p{font-size:clamp(15px,1.25vw,18px);line-height:1.55;max-width:440px}
+.ui{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.ui .nav{display:flex;gap:18px;font-size:15px}
+.ui .nav i{font-style:normal;opacity:.5}
+.ui .btn{padding:14px 22px;border-radius:999px;font-size:14px;letter-spacing:.02em}
+.card{padding:18px 20px;border-radius:14px}
+.card small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin-bottom:6px}
+.card b{display:block;font-size:30px;line-height:1;font-weight:inherit}
+.who{position:absolute;right:6vw;bottom:5vw;font:500 12px 'Switzer',sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.5}
+/* A — Éditorial */
+.A{background:#efe9df;color:#1b1714}
+.A .big{font-family:'Zodiak';font-weight:400}.A .big em{font-style:italic}
+.A .meta,.A .row{font-family:'Switzer'}.A .meta b{font-family:'Zodiak';font-style:italic;font-weight:400;text-transform:none}
+.A .btn{background:#1b1714;color:#efe9df}.A .card{background:#c63d2f;color:#efe9df}.A .card b{font-family:'Zodiak';font-style:italic}
+/* B — Studio graphique */
+.B{background:#e8ff59;color:#101010}
+.B .big{font-family:'Clash Display';font-weight:600;text-transform:uppercase}
+.B .meta,.B .row{font-family:'Satoshi'}.B .meta b{font-family:'Clash Display';font-weight:600}
+.B .btn{background:#101010;color:#e8ff59}.B .card{background:#101010;color:#e8ff59}.B .card b{font-family:'Clash Display';font-weight:600;text-transform:uppercase}
+/* C — Cinéma d'auteur */
+.C{background:#2a1424;color:#f6e3cf}
+.C .big{font-family:'Gambarino'}
+.C .meta,.C .row{font-family:'General Sans'}.C .meta b{font-family:'Gambarino';font-weight:400}
+.C .btn{background:#f06a4a;color:#2a1424}.C .card{border:1px solid #f6e3cf55}.C .card b{font-family:'Gambarino'}
+/* D — Affiche brute */
+.D{background:#d8322b;color:#f8efe2}
+.D .big{font-family:'Tanker';text-transform:uppercase;font-size:clamp(90px,19vw,330px);letter-spacing:-.01em;line-height:.8}
+.D .meta,.D .row{font-family:'Cabinet Grotesk';font-weight:500}.D .meta b{font-family:'Tanker';font-weight:400}
+.D .btn{background:#f8efe2;color:#d8322b;font-weight:800}.D .card{background:#1a1110}.D .card b{font-family:'Tanker';font-size:40px}
+/* E — Romantique */
+.E{background:#f3d9dc;color:#35121b}
+.E .big{font-family:'Melodrama';font-weight:500;font-size:clamp(80px,15vw,260px)}
+.E .meta,.E .row{font-family:'Author'}.E .meta b{font-family:'Melodrama';font-weight:500}
+.E .btn{background:#35121b;color:#f3d9dc}.E .card{background:#fff6f4}.E .card b{font-family:'Melodrama';font-weight:500}
+/* F — Large et moderne */
+.F{background:#0f1a2b;color:#e9eef5}
+.F .big{font-family:'Panchang';font-weight:800;font-size:clamp(46px,9vw,160px);letter-spacing:-.02em;text-transform:uppercase}
+.F .meta,.F .row{font-family:'Sentient'}.F .meta b{font-family:'Panchang';font-weight:800;font-size:clamp(30px,4vw,56px)}
+.F .row p{font-size:clamp(16px,1.4vw,20px)}
+.F .btn{background:#e9eef5;color:#0f1a2b;font-family:'Panchang';font-weight:700;font-size:12px}.F .card{border:1px solid #e9eef544}.F .card b{font-family:'Sentient';font-style:italic}
+.end{min-height:50vh;padding:6vw;font:400 clamp(18px,2vw,26px)/1.5 'Switzer';opacity:.8}
+@media (max-width:760px){.row{grid-template-columns:1fr}.who{display:none}}
+</style>
+</head>
+<body>
+<div class="intro"><small>Paris ⇄ Tokyo · choix des polices</small><h1>Six familles de polices professionnelles</h1><p>Polices de fonderie (Indian Type Foundry, sur Fontshare), gratuites et autorisées pour le web. Ce sont celles qu’on retrouve sur les sites primés. Fais défiler : chaque écran montre le site habillé avec une seule combinaison.</p></div>
+
+<section class="A"><div class="meta"><b>A</b><span>Éditorial<br>Zodiak + Switzer</span></div>
+<div class="big"><span class="l"><span>Paris <em>et</em></span></span><span class="l"><span><em>Tokyo</em></span></span></div>
+<div class="row"><p>Mon Evan, ici il pleut sur les toits. Je t’écris depuis la fenêtre, avec le bruit du métro en dessous et ta photo posée contre la tasse.</p><div class="ui"><div class="nav"><span>Journal</span><i>Musique</i><i>Films</i></div><span class="btn">Envoyer la lettre</span></div><div class="card"><small>Face A · dédicace</small><b>Notre chanson</b>arrive dans 7 h 42</div></div></section>
+
+<section class="B"><div class="meta"><b>B</b><span>Studio graphique<br>Clash Display + Satoshi</span></div>
+<div class="big"><span class="l"><span>Paris ⇄</span></span><span class="l"><span>Tokyo</span></span></div>
+<div class="row"><p>Mon Evan, ici il pleut sur les toits. Je t’écris depuis la fenêtre, avec le bruit du métro en dessous et ta photo posée contre la tasse.</p><div class="ui"><div class="nav"><span>Journal</span><i>Musique</i><i>Films</i></div><span class="btn">Envoyer la lettre</span></div><div class="card"><small>Face A · dédicace</small><b>Notre chanson</b>arrive dans 7 h 42</div></div></section>
+
+<section class="C"><div class="meta"><b>C</b><span>Cinéma d’auteur<br>Gambarino + General Sans</span></div>
+<div class="big"><span class="l"><span>Paris ⇄</span></span><span class="l"><span>Tokyo</span></span></div>
+<div class="row"><p>Mon Evan, ici il pleut sur les toits. Je t’écris depuis la fenêtre, avec le bruit du métro en dessous et ta photo posée contre la tasse.</p><div class="ui"><div class="nav"><span>Journal</span><i>Musique</i><i>Films</i></div><span class="btn">Réserver nos places</span></div><div class="card"><small>Séance pour deux</small><b>Ce soir, 21 h</b>rang A · Paris &amp; Tokyo</div></div></section>
+
+<section class="D"><div class="meta"><b>D</b><span>Affiche brute<br>Tanker + Cabinet Grotesk</span></div>
+<div class="big"><span class="l"><span>Paris</span></span><span class="l"><span>Tokyo</span></span></div>
+<div class="row"><p>Mon Evan, ici il pleut sur les toits. Je t’écris depuis la fenêtre, avec le bruit du métro en dessous et ta photo posée contre la tasse.</p><div class="ui"><div class="nav"><span>Journal</span><i>Musique</i><i>Films</i></div><span class="btn">Poser le disque</span></div><div class="card"><small>Face A · dédicace</small><b>Notre chanson</b>arrive dans 7 h 42</div></div></section>
+
+<section class="E"><div class="meta"><b>E</b><span>Romantique<br>Melodrama + Author</span></div>
+<div class="big"><span class="l"><span>Paris</span></span><span class="l"><span>&amp; Tokyo</span></span></div>
+<div class="row"><p>Mon Evan, ici il pleut sur les toits. Je t’écris depuis la fenêtre, avec le bruit du métro en dessous et ta photo posée contre la tasse.</p><div class="ui"><div class="nav"><span>Journal</span><i>Musique</i><i>Films</i></div><span class="btn">Casser le cachet</span></div><div class="card"><small>Lettre de Paris</small><b>Pour toi</b>arrivée à 9 h 14, heure de Tokyo</div></div></section>
+
+<section class="F"><div class="meta"><b>F</b><span>Large et moderne<br>Panchang + Sentient</span></div>
+<div class="big"><span class="l"><span>Paris</span></span><span class="l"><span>Tokyo</span></span></div>
+<div class="row"><p>Mon Evan, ici il pleut sur les toits. Je t’écris depuis la fenêtre, avec le bruit du métro en dessous et ta photo posée contre la tasse.</p><div class="ui"><div class="nav"><span>Journal</span><i>Musique</i><i>Films</i></div><span class="btn">Envoyer</span></div><div class="card"><small>Face A · dédicace</small><b>Notre chanson</b>arrive dans 7 h 42</div></div></section>
+
+<div class="end">Dis-moi la lettre qui te plaît. L’écriture manuscrite des lettres se choisit à part.</div>
+<script>
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .35 })
+document.querySelectorAll('section').forEach(s => io.observe(s))
+</script>
+</body>
+</html>
