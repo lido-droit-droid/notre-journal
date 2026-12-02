@@ -182,7 +182,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { $, toast, clocks, store, watch, add, update, errMsg, sfx, nameOf, resolveNames, hash, PALETTES, grain, fitText, wrap, safeLink, notify, NAME, who, otherWho } from './lib.js'
 import { attach as tmdbAttach, IMG, runtimeLabel } from './tmdb.js'
-import { universe } from './univers.js'
 const posterImgs = {}
 let repaintT = 0
 function posterImg(path) { if (!path) return null; let im = posterImgs[path]; if (!im) { im = posterImgs[path] = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { clearTimeout(repaintT); repaintT = setTimeout(() => { buildStrip(); drawScreen(); if (wlOpen) wlBuild() }, 120) }; im.src = IMG(path, 'w780') } return im.complete && im.naturalWidth ? im : null }
@@ -440,9 +439,6 @@ $('#wlForm').addEventListener('submit', async e => {
 })
 addEventListener('resize', () => wlOpen && wlRender())
 
-/* univers cinéma en motion design */
-const UNI = universe({ scene: S, camera: cam, theme: 'films', scale: 1.5, view: { pos: CAM, look: LOOK }, zones: [[-.98, -.68, -.45, .35], [.74, .9, -.3, .55]], depth: [6.5, 11], gap: 1 })
-
 /* loop */
 const par = { x: 0, y: 0 }; addEventListener('pointermove', e => { par.x = e.clientX / innerWidth - .5; par.y = e.clientY / innerHeight - .5 })
 function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
@@ -452,14 +448,14 @@ function frame() {
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime, k = 1 - Math.pow(.02, dt)
   cam.position.x += (CAM.x + par.x * .5 - cam.position.x) * k; cam.position.y += (CAM.y - par.y * .25 - cam.position.y) * k; cam.position.z += (CAM.z - cam.position.z) * k; cam.lookAt(LOOK)
   beam.material.uniforms.t.value = t; dust.rotation.y = Math.sin(t * .05) * .05; glow.intensity = 5 + Math.sin(t * 7) * .3 + Math.sin(t * 13) * .2
-  UNI.update(dt, t); placeTrailer(); R.render(S, cam); requestAnimationFrame(frame)
+  placeTrailer(); R.render(S, cam); requestAnimationFrame(frame)
 }
 async function boot() {
   clocks()
   try { await Promise.race([Promise.all(['800 120px "Zen Old Mincho"', '500 26px "Zen Old Mincho"', "400 28px Yomogi", "500 24px 'Zen Kaku Gothic New'"].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
   drawPlates(); await store.ready; watch('films', onFilms); beam.material.uniforms.k.value = .25
   cam.position.set(CAM.x, 3.4, 9); requestAnimationFrame(frame)
-  setTimeout(() => { $('#loader').classList.add('out'); setCurtain(true, 2.4); UNI.intro(.8) }, 400)
+  setTimeout(() => { $('#loader').classList.add('out'); setCurtain(true, 2.4) }, 400)
 }
 boot()
 </script>

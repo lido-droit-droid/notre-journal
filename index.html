@@ -85,7 +85,6 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { paperPlane, trail } from './plane3d.js'
-import { universe } from './univers.js'
 const $ = s => document.querySelector(s), G = window.gsap; G.ticker.lagSmoothing(0)
 
 const R = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true })
@@ -214,9 +213,6 @@ const dayword = p => { const s = p.clone().normalize().dot(sunDir()); return s >
 const clk = () => { $('#cP').textContent = hm('Europe/Paris'); $('#cT').textContent = hm('Asia/Tokyo'); $('#dP').textContent = dayword(PARIS); $('#dT').textContent = dayword(TOKYO); const s = sunDir(); earthMat.uniforms.sun.value.copy(s); atmo.material.uniforms.sun.value.copy(s) }
 clk(); setInterval(clk, 30000)
 
-/* univers Paris ⇄ Tokyo en orbite */
-const UNI = universe({ scene: S, camera: cam, theme: 'monde', scale: .55, shell: [1.75, 2.7], gap: .45, emissive: .28 })
-
 /* loop */
 function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
 addEventListener('resize', size); size()
@@ -230,10 +226,10 @@ function frame() {
   const ma = t * .04 + 2.1; moon.position.set(Math.cos(ma) * 3.2, .85 + Math.sin(ma * .7) * .3, Math.sin(ma) * 3.2); moon.rotation.y = -ma
   moonLight.position.copy(moon.position).add(sunDir().multiplyScalar(10))
   place('#n-journal', pinP, .03); place('#n-musique', pinT, .03); place('#n-films', moon, .3)
-  UNI.update(Math.min(t - (frame.lt || t), .05), t); frame.lt = t; R.render(S, cam); requestAnimationFrame(frame)
+  R.render(S, cam); requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
-setTimeout(() => { $('#intro').classList.add('out'); UNI.intro(1.2) }, 300)
+setTimeout(() => $('#intro').classList.add('out'), 300)
 { const end = cam.position.clone(); cam.position.multiplyScalar(2.4); G.to(cam.position, { x: end.x, y: end.y, z: end.z, duration: 3.4, ease: 'expo.out' }) }
 </script>
 <script type="module">
