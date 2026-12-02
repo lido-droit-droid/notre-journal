@@ -102,6 +102,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { $, toast, clocks, store, watch, add, update, errMsg, safeLink, sfx, nameOf, resolveNames, dayShort, hash, PALETTES, grain, fitText, wrap, notify, NAME, who } from './lib.js'
 import { openStudio } from './studio.js'
+import { universe } from './univers.js'
 const G = window.gsap; G.ticker.lagSmoothing(0)
 
 /* renderer */
@@ -383,6 +384,9 @@ function onSongs(list) {
   buildSleeves(); restoreTable(); show()
 }
 
+/* univers jazz en motion design */
+const UNI = universe({ scene: S, camera: cam, theme: 'musique', scale: .9, view: { pos: CAM, look: LOOK }, zones: [[-.98, -.62, .0, .85], [-.6, -.18, .5, .82], [.7, .93, .05, .8], [-.98, -.62, .0, .85], [.7, .93, .05, .8]], depth: [6.5, 11], gap: .7 })
+
 /* loop */
 function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
 addEventListener('resize', size); size()
@@ -393,7 +397,7 @@ function frame() {
   sleeves.forEach((m, i) => { const md = m.userData.mode; if (md === 'drag' || md === 'table') { const kk = md === 'drag' ? 1 - Math.pow(.00002, dt) : 1 - Math.pow(.002, dt); m.position.lerp(m.userData.tp, kk); const q = new THREE.Quaternion().setFromEuler(m.userData.tr); m.quaternion.slerp(q, kk); return } const d = i - cur, p = slot(i, d); m.position.x += (0 - m.position.x) * k; m.position.y += (p.y - m.position.y) * k; m.position.z += (p.z - m.position.z) * k; m.rotation.x += (p.rx - m.rotation.x) * k; m.rotation.z += (0 - m.rotation.z) * k; m.rotation.y = m.userData.spin || 0 })
   if (playing >= 0 && !busy) disc.rotation.y -= dt * 3.49
   cam.position.x += (CAM.x + par.x * .35 - cam.position.x) * k * .5; cam.position.y += (CAM.y - par.y * .15 - cam.position.y) * k * .5; cam.position.z = CAM.z; cam.lookAt(LOOK)
-  R.render(S, cam); requestAnimationFrame(frame)
+  UNI.update(dt, clock.elapsedTime); R.render(S, cam); requestAnimationFrame(frame)
 }
 
 let assets = null
@@ -402,7 +406,7 @@ async function boot() {
   try { await Promise.race([Promise.all(['150px "Zen Old Mincho"', '600 30px "Zen Kaku Gothic New"', '44px \"Gochi Hand\"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
   await store.ready; watch('songs', onSongs); if (window.claude && window.claude.use) { try { assets = await window.claude.use('assets') } catch (e) { } } if (!assets) $('#ownWrap').hidden = true
   drawNeon('#ff4f9a'); setMood(items[sel], false); cam.position.copy(CAM).add(new THREE.Vector3(0, 1.2, 2)); cam.lookAt(LOOK); requestAnimationFrame(frame)
-  setTimeout(() => { $('#loader').classList.add('out'); G.from(tt.position, { y: -.5, duration: 1.6, ease: 'expo.out' }); G.from(tt.rotation, { y: -.8, duration: 1.8, ease: 'expo.out' }) }, 300)
+  setTimeout(() => { $('#loader').classList.add('out'); G.from(tt.position, { y: -.5, duration: 1.6, ease: 'expo.out' }); G.from(tt.rotation, { y: -.8, duration: 1.8, ease: 'expo.out' }); UNI.intro(.4) }, 300)
 }
 boot()
 </script>

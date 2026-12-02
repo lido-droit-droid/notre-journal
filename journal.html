@@ -220,6 +220,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { universe, petals } from './univers.js'
 import { notify as njNotify, NAME as NJNAME } from './lib.js'
 
 const $ = s => document.querySelector(s)
@@ -856,6 +857,10 @@ let AC = null; const ac = () => { try { AC = AC || new (window.AudioContext || w
 function noise(d, f0, f1, v) { const a = ac(); if (!a) return; const n = a.sampleRate * d, b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (Math.random() < .3 ? 1 : .4); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(f0, a.currentTime); f.frequency.exponentialRampToValueAtTime(f1, a.currentTime + d); g.gain.setValueAtTime(v, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + d); s.connect(f); f.connect(g); g.connect(a.destination); s.start() }
 const sfx = { tear: () => noise(.7, 900, 4200, .35), fold: () => noise(.2, 600, 300, .2), seal: () => { const a = ac(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(140, a.currentTime); o.frequency.exponentialRampToValueAtTime(50, a.currentTime + .18); g.gain.setValueAtTime(.5, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .3) }, whoosh: () => noise(1.1, 300, 2400, .18), ding: () => { const a = ac(); if (!a) return;[880, 1320].forEach((fr, i) => { const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i * .12; o.frequency.value = fr; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + .9); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 1) }) } }
 
+/* univers du courrier : objets qui flottent autour du bureau, pétales qui tombent */
+const UNI = universe({ scene: desk, camera: cam, theme: 'journal', scale: .36, view: { pos: CAM0, look: LOOK0 }, zones: [[-1, -.76, -.75, .75], [.76, .95, -.75, .7]], depth: [2.3, 3.6], gap: .3 })
+const PET = petals(desk, { n: 70, box: [[-2.2, 2.2], [-.2, 2.2], [-1.8, 1.2]], size: .022 })
+
 /* ---------------- loop ---------------- */
 const clock = new THREE.Clock(), tmpV = new THREE.Vector3()
 function project(v, el) { tmpV.copy(v).applyMatrix4(globe.matrixWorld).project(gcam); el.style.left = ((tmpV.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - tmpV.y) / 2 * innerHeight) + 'px' }
@@ -868,7 +873,7 @@ function frame() {
     cam.position.x += (camTarget.x + par.x * .18 - cam.position.x) * k; cam.position.y += (camTarget.y - par.y * .08 - cam.position.y) * k; cam.position.z += (camTarget.z - cam.position.z) * k
     camLook.set(camTarget.lx, camTarget.ly, camTarget.lz); cam.lookAt(camLook)
     bokeh.uniforms.focus.value = cam.position.distanceTo(state === 'desk' ? LOOK0 : new THREE.Vector3(0, .9, .55))
-    composer.render(dt)
+    UNI.update(dt, t); PET(dt, t); composer.render(dt)
   } else {
     if (!mini) rebuildMini()
     const p = arcPoint(Math.min(1, gp), arcFrom, arcTo), p2 = arcPoint(Math.min(1, gp + .01), arcFrom, arcTo)
@@ -893,7 +898,7 @@ async function boot() {
   connect().then(() => { drawRight(); drawLeft(); applyEnvStyle(ST) })
   gcam.position.copy(PARIS.clone().normalize().multiplyScalar(5.3)); gcam.lookAt(0, 0, 0)
   requestAnimationFrame(frame); lbar(1)
-  loadWeather(); setTimeout(() => { $('#loader').classList.add('out'); playCity(() => { G.from(book.position, { y: -.4, duration: 1.6, ease: 'expo.out' }); G.from(book.rotation, { y: -.25, duration: 1.8, ease: 'expo.out' }); G.fromTo(camTarget, { y: 3.6, z: 2.9 }, { y: CAM0.y, z: CAM0.z, duration: 2.2, ease: 'expo.out' }) }) }, 350)
+  loadWeather(); setTimeout(() => { $('#loader').classList.add('out'); playCity(() => { G.from(book.position, { y: -.4, duration: 1.6, ease: 'expo.out' }); G.from(book.rotation, { y: -.25, duration: 1.8, ease: 'expo.out' }); G.fromTo(camTarget, { y: 3.6, z: 2.9 }, { y: CAM0.y, z: CAM0.z, duration: 2.2, ease: 'expo.out' }); UNI.intro(.6) }) }, 350)
 }
 boot()
 </script>

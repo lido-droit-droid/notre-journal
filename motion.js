@@ -28,7 +28,7 @@ document.head.appendChild(css)
 function split(el) {
   if (!el || el.dataset.mgSplit === el.textContent) return []
   const txt = el.textContent; el.dataset.mgSplit = txt
-  const keep = el.querySelector('em,i,br') ? null : txt
+  const keep = el.children.length ? null : txt
   if (!keep) { // keep inner markup (spans, em): split text nodes only
     const chars = []; const walk = n => { [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(w => { if (!w) return; if (/^\s+$/.test(w)) { f.appendChild(document.createTextNode(w)); return } const ws = document.createElement('span'); ws.className = 'mg-w'; for (const ch of w) { const s = document.createElement('span'); s.className = 'mg-c'; s.textContent = ch; ws.appendChild(s); chars.push(s) } f.appendChild(ws) }); c.replaceWith(f) } else if (c.nodeType === 1 && !c.classList.contains('mg-c')) walk(c) }) }; walk(el); return chars
   }

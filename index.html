@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .word{position:fixed;left:36px;top:30px;z-index:10;pointer-events:none;transition:opacity .6s}
 .word h1{margin:0;font:800 clamp(40px,5.4vw,88px)/.86 'Zen Old Mincho',serif;letter-spacing:-.04em;text-transform:uppercase}
-.word h1 span{display:block}
+.word h1>span{display:block}
 .word h1 .swap{color:var(--red);font-weight:300;font-size:.5em;letter-spacing:0;margin:.18em 0 .1em}
 .word p{margin:14px 0 0;max-width:340px;font-size:15px;color:#bcb6d6}
 .nav{position:fixed;right:30px;top:30px;z-index:12;display:flex;gap:10px}
@@ -85,6 +85,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { paperPlane, trail } from './plane3d.js'
+import { universe } from './univers.js'
 const $ = s => document.querySelector(s), G = window.gsap; G.ticker.lagSmoothing(0)
 
 const R = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true })
@@ -213,6 +214,9 @@ const dayword = p => { const s = p.clone().normalize().dot(sunDir()); return s >
 const clk = () => { $('#cP').textContent = hm('Europe/Paris'); $('#cT').textContent = hm('Asia/Tokyo'); $('#dP').textContent = dayword(PARIS); $('#dT').textContent = dayword(TOKYO); const s = sunDir(); earthMat.uniforms.sun.value.copy(s); atmo.material.uniforms.sun.value.copy(s) }
 clk(); setInterval(clk, 30000)
 
+/* univers Paris ⇄ Tokyo en orbite */
+const UNI = universe({ scene: S, camera: cam, theme: 'monde', scale: .55, shell: [1.75, 2.7], gap: .45, emissive: .28 })
+
 /* loop */
 function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
 addEventListener('resize', size); size()
@@ -226,10 +230,10 @@ function frame() {
   const ma = t * .04 + 2.1; moon.position.set(Math.cos(ma) * 3.2, .85 + Math.sin(ma * .7) * .3, Math.sin(ma) * 3.2); moon.rotation.y = -ma
   moonLight.position.copy(moon.position).add(sunDir().multiplyScalar(10))
   place('#n-journal', pinP, .03); place('#n-musique', pinT, .03); place('#n-films', moon, .3)
-  R.render(S, cam); requestAnimationFrame(frame)
+  UNI.update(Math.min(t - (frame.lt || t), .05), t); frame.lt = t; R.render(S, cam); requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
-setTimeout(() => $('#intro').classList.add('out'), 300)
+setTimeout(() => { $('#intro').classList.add('out'); UNI.intro(1.2) }, 300)
 { const end = cam.position.clone(); cam.position.multiplyScalar(2.4); G.to(cam.position, { x: end.x, y: end.y, z: end.z, duration: 3.4, ease: 'expo.out' }) }
 </script>
 <script type="module">

@@ -15,7 +15,7 @@ const cv = document.createElement('canvas'); cv.className = 'm3d'; cv.setAttribu
 const css = document.createElement('style'); css.textContent = `
 .m3d{position:fixed;inset:0;width:100%;height:100%;z-index:2147483641;pointer-events:none}
 .m3d-cap{position:fixed;left:0;right:0;bottom:12vh;z-index:2147483642;text-align:center;color:#f4ede3;font:500 10px 'Zen Kaku Gothic New',sans-serif;letter-spacing:.42em;text-transform:uppercase;pointer-events:none;opacity:0}
-.kin{display:inline-block;perspective:600px}.kin>span{display:inline-block;transform-origin:50% 100% -20px;backface-visibility:hidden;will-change:transform}
+.kin{display:inline;perspective:600px}.kin .kw{display:inline-block;white-space:nowrap;perspective:600px}.kin .kw>span{display:inline-block;transform-origin:50% 100% -20px;backface-visibility:hidden;will-change:transform}
 .nj-veil{display:none!important}`
 document.head.appendChild(css); document.body.appendChild(cv)
 const cap = document.createElement('div'); cap.className = 'm3d-cap'; document.body.appendChild(cap)
@@ -114,17 +114,10 @@ window.njLeave = leave
 /* ---------- titres qui se lèvent lettre par lettre ---------- */
 function kinetic(el) {
   if (!el || reduce) return; const txt = el.textContent; if (!txt.trim()) return
-  el.textContent = ''; const w = document.createElement('span'); w.className = 'kin'
-  for (const ch of txt) { const s = document.createElement('span'); s.textContent = ch === ' ' ? ' ' : ch; w.appendChild(s) }
+  el.textContent = ''; const w = document.createElement('span'); w.className = 'kin'; const letters = []
+  txt.split(/(\s+)/).forEach(part => { if (!part) return; if (/^\s+$/.test(part)) { w.appendChild(document.createTextNode(' ')); return } const word = document.createElement('span'); word.className = 'kw'; for (const ch of part) { const s = document.createElement('span'); s.textContent = ch; word.appendChild(s); letters.push(s) } w.appendChild(word) })
   el.appendChild(w)
-  G.fromTo(w.children, { rotateX: -100, y: '.4em', opacity: 0 }, { rotateX: 0, y: 0, opacity: 1, duration: 1, stagger: .028, ease: 'back.out(1.7)' })
+  G.fromTo(letters, { rotateX: -100, y: '.4em', opacity: 0 }, { rotateX: 0, y: 0, opacity: 1, duration: 1, stagger: .028, ease: 'back.out(1.7)' })
 }
 window.njKinetic = kinetic
-const watched = ['#nt', '#ft', '.word h1 span:not(.swap)', '.tcover b', '.loader b']
-setTimeout(() => {
-  document.querySelectorAll(watched.join(',')).forEach(el => {
-    kinetic(el)
-    let lock = false
-    new MutationObserver(() => { if (lock) return; lock = true; requestAnimationFrame(() => { if (!el.querySelector('.kin')) kinetic(el); lock = false }) }).observe(el, { childList: true, characterData: true, subtree: false })
-  })
-}, seen === 'go' ? 900 : 2400)
+// les titres sont animés lettre par lettre par motion.js (un seul système pour éviter les doublons)
