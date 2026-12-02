@@ -99,11 +99,15 @@ async function intro() {
 if (!reduce && seen !== '1') intro()
 
 /* ---------- transition 3D vers une autre page ---------- */
+let leaving = false
 export function leave(href) {
+  if (leaving) return; leaving = true
+  const go = () => { sessionStorage.setItem('m3d-in', 'go'); location.href = href }
+  setTimeout(go, 2600)
   const k = KANJI_OF[href.split(/[?#]/)[0]] || '・'; setKanji(k); busy = true; flakes.visible = true
   flakeM.uniforms.uP.value = 0; flakeM.uniforms.uOut.value = 0; cap.textContent = LABEL[k] || ''
   G.timeline().to(bd.material, { opacity: 1, duration: .7, ease: 'power2.inOut' }).to(flakeM.uniforms.uP, { value: 1, duration: 1.2, ease: 'power3.out' }, '<').to(cap, { opacity: .8, duration: .4 }, '-=.5')
-    .add(() => { sessionStorage.setItem('m3d-in', 'go'); location.href = href }, '+=.15')
+    .add(go, '+=.15')
 }
 window.njLeave = leave
 
