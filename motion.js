@@ -78,7 +78,8 @@ function roll(el) {
   let last = el.textContent
   new MutationObserver(() => { const now = el.textContent; if (now === last || el.dataset.mgR === now) return; const prev = last; last = now; if (reduce || !G() || !prev || prev === '--:--') return; el.dataset.mgR = now; el.innerHTML = ''; [...now].forEach((c, i) => { const box = document.createElement('span'); box.className = 'mg-roll'; const a = document.createElement('span'), b = document.createElement('span'); a.textContent = prev[i] || ''; b.textContent = c; box.append(a, b); el.appendChild(box); if (a.textContent !== c) G().fromTo(box.children, { yPercent: 0 }, { yPercent: -100, duration: .7, ease: 'expo.inOut', delay: i * .04 }); else box.firstChild.remove() }); setTimeout(() => { el.textContent = now; el.dataset.mgR = now }, 900) }).observe(el, { childList: true, characterData: true, subtree: true })
 }
-document.querySelectorAll('#cP,#cT').forEach(roll)
+// désactivé : l'observateur se redéclenchait lui-même à chaque minute et figeait la page
+// document.querySelectorAll('#cP,#cT').forEach(roll)
 
 /* ---------- 5. traînée en pointillés derrière l'avion-curseur ---------- */
 if (matchMedia('(pointer:fine)').matches && !reduce) {
