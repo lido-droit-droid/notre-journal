@@ -64,6 +64,43 @@ html,body{background:#2b1530;color:#fff8f0}
 .sess input{width:100%;border:2px solid #17132b;border-radius:14px;padding:12px;font:500 16px 'Familjen Grotesk'}
 .sess .both{margin:12px 0 16px;font:400 30px 'Reenie Beanie',cursive;color:#ff3b2f;min-height:30px}
 .panel{color:#17132b}
+.wlBtn{position:fixed;right:36px;bottom:170px;z-index:16;display:flex;align-items:center;gap:10px;padding:12px 18px 12px 14px;border:2px solid #17132b;border-radius:20px;background:#ffd9a0;color:#17132b;font:800 13px 'Unbounded',sans-serif;text-transform:uppercase;letter-spacing:.02em;box-shadow:0 5px 0 #ff3b2f;transition:transform .3s cubic-bezier(.2,.9,.2,1.4)}
+.wlBtn:hover{transform:translateY(-3px) rotate(-2deg)}
+.wlBtn em{font-style:normal;font-size:22px;display:inline-block;animation:pop 2.4s ease-in-out infinite}
+.wlBtn b{min-width:26px;height:26px;border-radius:13px;background:#ff3b2f;color:#fff8f0;display:grid;place-items:center;font-size:12px}
+@keyframes pop{0%,70%,100%{transform:none}80%{transform:translateY(-6px) rotate(-12deg)}90%{transform:translateY(0) rotate(8deg)}}
+.wl{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 55%,#5a2357 0%,#2b1530 55%,#160a1a 100%);color:#fff8f0;display:none;overflow:hidden}
+.wl.on{display:block}
+.wl .spot{position:absolute;left:50%;top:-10%;width:70vw;height:120vh;transform:translateX(-50%);background:conic-gradient(from 180deg at 50% 0%,transparent 160deg,rgba(255,240,210,.13) 175deg,rgba(255,240,210,.18) 180deg,rgba(255,240,210,.13) 185deg,transparent 200deg);pointer-events:none;filter:blur(6px)}
+.wl .hd{position:absolute;left:40px;right:40px;top:28px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;z-index:3}
+.wl h2{margin:0;font:800 clamp(34px,4.6vw,74px)/.9 'Unbounded',sans-serif;letter-spacing:-.05em;text-transform:uppercase}
+.wl h2 span{display:inline-block}
+.wl .sub{font:400 30px/1 'Reenie Beanie',cursive;color:#ff8a7a;margin-top:6px}
+.wl form{display:flex;gap:8px;align-items:center;background:#fff8f0;border:2px solid #17132b;border-radius:20px;padding:6px;box-shadow:0 5px 0 #ff3b2f}
+.wl form input{border:0;background:none;font:500 15px 'Familjen Grotesk';color:#17132b;padding:8px 10px;outline:none}
+.wl form input[name=t]{width:220px}.wl form input[name=y]{width:62px;border-left:2px dashed #d9c6e6}
+.wl .stage{position:absolute;left:0;right:0;top:20vh;height:52vh;perspective:1400px;cursor:grab;touch-action:pan-y;z-index:2}
+.wl .stage:active{cursor:grabbing}
+.wl .cf{position:absolute;left:50%;top:50%;width:min(26vh,230px);aspect-ratio:3/4.2;margin-left:calc(min(26vh,230px)/-2);margin-top:calc(min(26vh,230px)*-.7);transform-style:preserve-3d;will-change:transform}
+.wl .cf .pp{position:absolute;inset:0;border-radius:10px;background:#17132b center/cover;box-shadow:0 30px 40px -18px rgba(0,0,0,.8)}
+.wl .cf .pp::after{content:'';position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,rgba(255,255,255,.25),rgba(255,255,255,0) 40%)}
+.wl .cf .both{position:absolute;left:50%;top:-16px;transform:translateX(-50%) rotate(-6deg);padding:6px 12px;border-radius:14px;background:#ff3b2f;color:#fff8f0;font:800 11px 'Unbounded',sans-serif;white-space:nowrap;box-shadow:0 0 0 0 rgba(255,59,47,.6);animation:glow 1.6s infinite;z-index:2}
+@keyframes glow{70%{box-shadow:0 0 0 16px rgba(255,59,47,0)}}
+.wl .refl{position:absolute;left:0;right:0;top:100%;height:45%;margin-top:10px;transform:scaleY(-1);background:inherit;opacity:.12;filter:blur(2px);border-radius:10px;pointer-events:none}
+.wl .det{position:absolute;left:0;right:0;bottom:12vh;text-align:center;z-index:3}
+.wl .det h3{margin:0;font:800 clamp(22px,2.6vw,38px)/1 'Unbounded',sans-serif;letter-spacing:-.03em;text-transform:uppercase}
+.wl .det h3 .ch{display:inline-block}
+.wl .det p{margin:8px 0 0;color:#d9c6e6;font-size:14px}
+.wl .wants{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.wl .wants button{border:2px solid #fff8f0;border-radius:16px;background:transparent;color:#fff8f0;padding:7px 14px;font:500 13px 'Familjen Grotesk'}
+.wl .wants button[aria-pressed=true]{background:#ff3b2f;border-color:#ff3b2f}
+.wl .wants button[disabled]{opacity:.75;cursor:default}
+.wl .bar{position:absolute;left:0;right:0;bottom:3.5vh;display:flex;justify-content:center;gap:12px;z-index:3;flex-wrap:wrap}
+.wl .empty{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);text-align:center;font:400 40px/1.1 'Reenie Beanie',cursive;color:#ff8a7a;z-index:3}
+.wl .nav{position:absolute;top:44%;z-index:4;width:52px;height:52px;border-radius:26px;border:2px solid #fff8f0;background:rgba(23,19,43,.4);color:#fff8f0;font-size:24px}
+.wl .nav.l{left:30px}.wl .nav.r{right:30px}
+.wl .x{position:absolute;right:40px;top:110px;z-index:4}
+.conf{position:fixed;z-index:80;width:10px;height:14px;pointer-events:none;border-radius:2px}
 </style>
 </head>
 <body data-page="films">
@@ -111,6 +148,18 @@ html,body{background:#2b1530;color:#fff8f0}
     <div style="display:flex;gap:10px"><button class="btn ghost" type="button" id="cancel">Annuler</button><button class="btn red" type="submit">Ajouter le film</button></div>
   </form>
 </aside>
+<button class="wlBtn" id="wlBtn" type="button"><em>🍿</em>À voir ensemble <b id="wlN">0</b></button>
+<section class="wl" id="wl" aria-label="Notre liste de films à voir">
+  <div class="spot"></div>
+  <div class="hd"><div><h2 id="wlH">À voir ensemble</h2><div class="sub">les films qu’on se garde pour une séance à deux</div></div>
+  <form id="wlForm" autocomplete="off"><label class="vh" for="wlT">Titre du film</label><input id="wlT" name="t" maxlength="80" placeholder="Un film qu’on veut voir…" required><label class="vh" for="wlY">Année</label><input id="wlY" name="y" inputmode="numeric" maxlength="4" placeholder="année"><button class="btn red" type="submit">+ Ajouter</button></form></div>
+  <button class="btn ghost x" id="wlClose" type="button">Retour à la salle</button>
+  <div class="stage" id="wlStage"></div>
+  <button class="nav l" id="wlPrev" aria-label="Film précédent">‹</button><button class="nav r" id="wlNext" aria-label="Film suivant">›</button>
+  <div class="empty" id="wlEmpty" hidden>Votre liste est vide.<br>Ajoutez le premier film qu’on veut voir ensemble ↗</div>
+  <div class="det" id="wlDet" aria-live="polite"><h3 id="wlTitle"></h3><p id="wlMeta"></p><div class="wants" id="wlWants"></div></div>
+  <div class="bar" id="wlBar"><button class="btn" id="wlDice" type="button">🎲 Tirer au sort</button><button class="btn red" id="wlGo" type="button">🎟 On le regarde : réserver</button><button class="btn ghost" id="wlSeen" type="button">✓ On l’a vu</button></div>
+</section>
 <div class="toast glass" id="toast" style="color:#17132b"></div>
 <div class="loader" id="loader" style="background:#2b1530;color:#fff8f0"><div><b>Nos <i>films</i></b><span style="color:#d9c6e6">la salle s’allume…</span></div></div>
 
@@ -120,7 +169,7 @@ html,body{background:#2b1530;color:#fff8f0}
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { $, toast, clocks, store, watch, add, update, errMsg, sfx, nameOf, resolveNames, hash, PALETTES, grain, fitText, wrap, safeLink } from './lib.js'
+import { $, toast, clocks, store, watch, add, update, errMsg, sfx, nameOf, resolveNames, hash, PALETTES, grain, fitText, wrap, safeLink, notify, NAME, who, otherWho } from './lib.js'
 const G = window.gsap; G.ticker.lagSmoothing(0)
 const fmt = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), p = n => String(n).padStart(2, '0'); return (d ? d + ' j ' : '') + p(Math.floor(s / 3600) % 24) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60) }
 const at = (ms, tz, o) => new Intl.DateTimeFormat('fr-FR', { timeZone: tz, ...o }).format(new Date(ms))
@@ -205,7 +254,7 @@ function drawScreen() {
 
 /* data + UI */
 let items = [], sel = 0
-function posterURL(it) { const c = document.createElement('canvas'); c.width = 240; c.height = 336; poster(c.getContext('2d'), 240, 336, it); return c.toDataURL('image/jpeg', .85) }
+function posterURL(it, w = 240) { const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 1.4); poster(c.getContext('2d'), w, c.height, it); return c.toDataURL('image/jpeg', .85) }
 function buildStrip() {
   const s = $('#strip'); s.textContent = ''
   items.forEach((it, i) => { if (it.placeholder) return; const b = document.createElement('button'); b.className = 'poster'; b.style.backgroundImage = `url(${posterURL(it)})`; b.setAttribute('aria-label', it.title); b.setAttribute('aria-pressed', String(i === sel)); b.onclick = () => select(i); s.appendChild(b) })
@@ -250,7 +299,10 @@ const toParisInput = ms => new Date(ms).toLocaleString('sv-SE', { timeZone: 'Eur
 $('#bSess').onclick = () => { const it = items[sel], base = it.session && it.session > Date.now() ? it.session : Math.ceil((Date.now() + 86400e3) / 36e5) * 36e5; $('#sessAt').value = toParisInput(base); sessBoth(); $('#mSess').classList.add('on') }
 function sessBoth() { const v = $('#sessAt').value; if (!v) return; const ms = parisLocalToUTC(v); $('#sessBoth').textContent = `${at(ms, 'Europe/Paris', { weekday: 'long', hour: '2-digit', minute: '2-digit' })} à Paris → ${at(ms, 'Asia/Tokyo', { weekday: 'long', hour: '2-digit', minute: '2-digit' })} à Tokyo` }
 $('#sessAt').addEventListener('input', sessBoth)
-$('#sessOk').onclick = async () => { const v = $('#sessAt').value; if (!v) return; const ms = parisLocalToUTC(v); if (ms < Date.now()) return toast('Choisis une heure à venir.'); try { await update('films', items[sel].id, { session: ms }); $('#mSess').classList.remove('on'); toast('Séance réservée : deux places, rang A.'); sfx.thump() } catch (e) { toast(errMsg(e)) } }
+$('#sessOk').onclick = async () => { const v = $('#sessAt').value; if (!v) return; const ms = parisLocalToUTC(v); if (ms < Date.now()) return toast('Choisis une heure à venir.'); try { const it = items[sel]; await update('films', it.id, { session: ms }); $('#mSess').classList.remove('on'); toast('Séance réservée : deux places, rang A.'); sfx.thump()
+    const hP = at(ms, 'Europe/Paris', { weekday: 'long', hour: '2-digit', minute: '2-digit' }), hT = at(ms, 'Asia/Tokyo', { weekday: 'long', hour: '2-digit', minute: '2-digit' })
+    notify({ title: '🎟 ' + NAME[who()] + ' a réservé vos places', message: '« ' + it.title + ' » : ' + hP + ' à Paris, ' + hT + ' à Tokyo.', tags: ['ticket'], page: 'films.html' })
+    for (const w of [who(), otherWho()]) notify({ to: w, title: '🍿 La séance commence dans 15 min', message: '« ' + it.title + ' » · rendez-vous dans la salle, rang A.', tags: ['popcorn'], at: ms - 15 * 60e3, page: 'films.html' }) } catch (e) { toast(errMsg(e)) } }
 
 /* ticket */
 $('#bTicket').onclick = () => { const it = items[sel], ms = it.session || it.at || Date.now(); $('#tkT').textContent = it.title; $('#tkP').textContent = at(ms, 'Europe/Paris', { hour: '2-digit', minute: '2-digit' }); $('#tkJ').textContent = at(ms, 'Asia/Tokyo', { hour: '2-digit', minute: '2-digit' }); $('#tkD').textContent = at(ms, 'Europe/Paris', { day: 'numeric', month: 'short' }); $('#tkS').classList.remove('torn'); $('#mTicket').classList.add('on'); G.fromTo('.ticket', { y: 300, rotate: 12, opacity: 0 }, { y: 0, rotate: -3, opacity: 1, duration: .9, ease: 'back.out(1.6)' }) }
@@ -268,14 +320,100 @@ let goLast = false
 $('#form').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, title = f.title.value.trim(); if (!title) return
   const tr = f.trailer.value.trim(); if (tr && !ytId(tr)) return toast('Colle un lien YouTube pour la bande-annonce.')
-  try { await add('films', { title: title.slice(0, 80), year: (f.year.value.match(/\d{4}/) || [''])[0], status, note: f.note.value.trim().slice(0, 160), trailer: tr ? safeLink(tr) : '', session: 0, ratings: myStars ? { [store.me]: myStars } : {}, by: store.me, at: Date.now() }); f.reset(); myStars = 0; [...sb.children].forEach(c => c.classList.remove('on')); $('#panel').classList.remove('on'); toast('Film ajouté à l’affiche.'); goLast = true } catch (err) { toast(errMsg(err)) }
+  try { await add('films', { title: title.slice(0, 80), year: (f.year.value.match(/\d{4}/) || [''])[0], status, note: f.note.value.trim().slice(0, 160), trailer: tr ? safeLink(tr) : '', session: 0, ratings: myStars ? { [store.me]: myStars } : {}, wants: status === 'avoir' ? { [who()]: true } : {}, by: store.me, byWho: who(), at: Date.now() }); f.reset(); myStars = 0; [...sb.children].forEach(c => c.classList.remove('on')); $('#panel').classList.remove('on'); toast('Film ajouté à l’affiche.'); goLast = true; notify({ title: (status === 'avoir' ? '🍿 ' : '🎬 ') + NAME[who()] + ' a ajouté un film', message: '« ' + title.slice(0, 80) + ' » ' + (status === 'avoir' ? 'rejoint votre liste à voir ensemble.' : 'est à l’affiche de votre salle.'), tags: ['movie_camera'], page: 'films.html' }) } catch (err) { toast(errMsg(err)) }
 })
 function onFilms(list) {
   const real = list.filter(x => x && x.title).sort((a, b) => (a.at || 0) - (b.at || 0)), prevId = items[sel] && items[sel].id
   items = real.length ? real : [{ placeholder: true }]
   if (goLast) { sel = real.length - 1; goLast = false } else { const k = items.findIndex(x => x.id === prevId); sel = k >= 0 ? k : Math.min(sel, items.length - 1) }
-  buildStrip(); drawScreen(); show(); resolveNames(real.flatMap(x => [x.by, ...Object.keys(x.ratings || {})])).then(show)
+  buildStrip(); drawScreen(); show(); wlData(real); resolveNames(real.flatMap(x => [x.by, ...Object.keys(x.ratings || {})])).then(show)
 }
+
+/* ---------- watchlist : à voir ensemble ---------- */
+let wl = [], wlState = { pos: 0 }, wlCards = [], wlOpen = false, wlLast = -1, wlFocusId = null, wlArrive = null
+const wants = it => it.wants || {}
+function wlData(real) {
+  const prev = wl[Math.round(wlState.pos)] && wl[Math.round(wlState.pos)].id
+  wl = real.filter(x => x.status === 'avoir').sort((a, b) => (Object.keys(wants(b)).filter(k => wants(b)[k]).length - Object.keys(wants(a)).filter(k => wants(a)[k]).length) || (b.at || 0) - (a.at || 0))
+  $('#wlN').textContent = wl.length
+  const ai = wlArrive ? wl.findIndex(x => x.title === wlArrive) : -1
+  if (ai >= 0) { wlArrive = null; wlState.pos = ai; if (wlOpen) { wlBuild(ai) } return }
+  const want = wlFocusId || prev; wlFocusId = null
+  const k = wl.findIndex(x => x.id === want); wlState.pos = k >= 0 ? k : Math.min(Math.round(wlState.pos), Math.max(0, wl.length - 1))
+  if (wlOpen) wlBuild(k >= 0 && want !== prev ? k : -1)
+}
+function wlBuild(arrive = -1) {
+  const st = $('#wlStage'); st.textContent = ''; wlCards = []
+  wl.forEach((it, i) => {
+    const c = document.createElement('div'); c.className = 'cf'; const url = posterURL(it, 360)
+    const p = document.createElement('div'); p.className = 'pp'; p.style.backgroundImage = `url(${url})`; c.appendChild(p)
+    const r = document.createElement('div'); r.className = 'refl'; r.style.background = `url(${url}) center/cover`; c.appendChild(r)
+    const w = wants(it); if (w.lina && w.evan) { const b = document.createElement('div'); b.className = 'both'; b.textContent = 'vous deux ♥'; c.appendChild(b) }
+    c.addEventListener('click', () => { if (wlMoved) return; if (i !== Math.round(wlState.pos)) wlGo(i) })
+    st.appendChild(c); wlCards.push(c)
+    if (i === arrive) G.from(p, { y: -innerHeight, rotate: 25, duration: 1.2, ease: 'bounce.out' })
+  })
+  $('#wlEmpty').hidden = !!wl.length; $('#wlBar').style.visibility = $('#wlDet').style.visibility = wl.length ? '' : 'hidden'
+  $('#wlPrev').hidden = $('#wlNext').hidden = wl.length < 2
+  wlLast = -1; wlRender()
+}
+function wlRender() {
+  const pos = wlState.pos, u = Math.min(innerHeight * .26, 230)
+  wlCards.forEach((c, i) => {
+    const d = i - pos, a = Math.abs(d), sg = Math.sign(d)
+    const x = a <= 1 ? d * u * 1.05 : sg * (u * 1.05 + (a - 1) * u * .55), z = -Math.min(a, 6) * u * .9, ry = Math.max(-58, Math.min(58, -d * 48))
+    c.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${ry}deg) scale(${1 - Math.min(a, 1) * .08})`
+    c.style.zIndex = 100 - Math.round(a * 10); c.style.opacity = a > 5 ? 0 : 1 - Math.max(0, a - 3) * .5; c.style.filter = `brightness(${1 - Math.min(a, 3) * .22})`
+  })
+  const k = Math.round(pos); if (k !== wlLast && wl[k]) { wlLast = k; sfx.tick(); wlDetail(wl[k]) }
+}
+function wlDetail(it) {
+  const h = $('#wlTitle'); h.textContent = ''; for (const ch of it.title) { const sp = document.createElement('span'); sp.className = 'ch'; sp.textContent = ch === ' ' ? ' ' : ch; h.appendChild(sp) }
+  G.fromTo(h.children, { y: 26, opacity: 0, rotate: 8 }, { y: 0, opacity: 1, rotate: 0, duration: .5, stagger: .018, ease: 'back.out(2)' })
+  $('#wlMeta').textContent = [it.year, it.byWho ? 'ajouté par ' + NAME[it.byWho] : it.by ? 'ajouté par ' + nameOf(it.by) : '', it.note].filter(Boolean).join(' · ')
+  const wb = $('#wlWants'); wb.textContent = ''; const w = wants(it)
+  for (const p of ['lina', 'evan']) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(!!w[p])); b.textContent = (w[p] ? '♥ ' : '♡ ') + NAME[p] + (w[p] ? ' veut le voir' : (p === who() ? ' : moi aussi ?' : ' n’a pas encore dit')); if (p !== who()) b.disabled = true; else b.onclick = () => wlWant(it); wb.appendChild(b) }
+}
+async function wlWant(it) {
+  const me = who(), v = !wants(it)[me], next = { ...wants(it), [me]: v }
+  try { await update('films', it.id, store.db ? { ['wants.' + me]: v } : { wants: next }); if (v) { sfx.thump(); burst(innerWidth / 2, innerHeight * .78, 26); if (next[otherWho()]) notify({ title: '💞 Vous voulez tous les deux le voir', message: '« ' + it.title + ' » : il ne manque plus qu’une séance.', tags: ['two_hearts'], page: 'films.html' }) } } catch (e) { toast(errMsg(e)) }
+}
+function wlGo(i, d = .8) { i = Math.max(0, Math.min(wl.length - 1, i)); G.to(wlState, { pos: i, duration: d, ease: 'power3.out', onUpdate: wlRender }) }
+function burst(x, y, n = 60) {
+  const cols = ['#ff3b2f', '#ffd9a0', '#ff8a7a', '#fff8f0', '#7ff6ff', '#ffd23f']
+  for (let i = 0; i < n; i++) { const e = document.createElement('div'); e.className = 'conf'; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.background = cols[i % cols.length]; document.body.appendChild(e)
+    const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 320
+    G.to(e, { x: Math.cos(a) * v, y: Math.sin(a) * v - 160, rotate: Math.random() * 720, duration: .9, ease: 'power2.out' }); G.to(e, { y: '+=' + (300 + Math.random() * 200), opacity: 0, duration: 1.2, delay: .8, ease: 'power1.in', onComplete: () => e.remove() }) }
+}
+function wlShow(on) {
+  wlOpen = on; const el = $('#wl')
+  if (on) { el.classList.add('on'); wlBuild(); G.fromTo(el, { clipPath: 'circle(0% at 92% 80%)' }, { clipPath: 'circle(150% at 92% 80%)', duration: 1, ease: 'power3.inOut' }); const h = $('#wlH'); if (!h.dataset.split) { h.dataset.split = 1; const t = h.textContent; h.textContent = ''; t.split(' ').forEach((w, i) => { const s = document.createElement('span'); s.textContent = w + (i < t.split(' ').length - 1 ? ' ' : ''); h.appendChild(s) }) } G.from(h.children, { y: 80, opacity: 0, rotate: -6, stagger: .08, duration: .9, delay: .35, ease: 'expo.out' }); G.from(wlCards.map(c => c.querySelector('.pp')), { y: 300, opacity: 0, rotateX: -40, stagger: .05, duration: 1, delay: .4, ease: 'expo.out' }); G.from(['#wlBar', '#wlForm'], { y: 30, opacity: 0, duration: .7, delay: .7, stagger: .1 }) }
+  else G.to(el, { clipPath: 'circle(0% at 92% 80%)', duration: .7, ease: 'power3.in', onComplete: () => { el.classList.remove('on'); el.style.clipPath = '' } })
+}
+$('#wlBtn').onclick = () => wlShow(true); $('#wlClose').onclick = () => wlShow(false)
+$('#wlPrev').onclick = () => wlGo(Math.round(wlState.pos) - 1); $('#wlNext').onclick = () => wlGo(Math.round(wlState.pos) + 1)
+addEventListener('keydown', e => { if (!wlOpen || e.target.closest('input')) return; if (e.key === 'ArrowLeft') wlGo(Math.round(wlState.pos) - 1); if (e.key === 'ArrowRight') wlGo(Math.round(wlState.pos) + 1); if (e.key === 'Escape') wlShow(false) })
+$('#wlStage').addEventListener('wheel', e => { e.preventDefault(); G.killTweensOf(wlState); wlState.pos = Math.max(-.4, Math.min(wl.length - .6, wlState.pos + (e.deltaX || e.deltaY) / 400)); wlRender(); clearTimeout(window._wlw); window._wlw = setTimeout(() => wlGo(Math.round(wlState.pos), .5), 140) }, { passive: false })
+let wlDrag = null, wlMoved = false
+$('#wlStage').addEventListener('pointerdown', e => { wlDrag = { x: e.clientX, p: wlState.pos, t: performance.now() }; wlMoved = false; G.killTweensOf(wlState) })
+addEventListener('pointermove', e => { if (!wlDrag) return; const dx = e.clientX - wlDrag.x; if (Math.abs(dx) > 6) wlMoved = true; wlState.pos = Math.max(-.5, Math.min(wl.length - .5, wlDrag.p - dx / 230)); wlRender() })
+addEventListener('pointerup', e => { if (!wlDrag) return; const dx = e.clientX - wlDrag.x, v = dx / Math.max(16, performance.now() - wlDrag.t); wlDrag = null; if (wlMoved) wlGo(Math.round(wlState.pos - v * 1.6), .9); setTimeout(() => wlMoved = false, 0) })
+$('#wlDice').onclick = () => {
+  if (wl.length < 2) return toast('Il faut au moins deux films pour tirer au sort.')
+  const n = wl.length - 1, target = Math.floor(Math.random() * wl.length), o = { v: 0 }, cur0 = Math.round(wlState.pos), end = 2 * n * 3 + target
+  const pp = v => n - Math.abs((v % (2 * n)) - n)
+  o.v = n - cur0; G.to(o, { v: end, duration: 3.2, ease: 'power4.out', onUpdate: () => { wlState.pos = pp(o.v); wlRender() }, onComplete: () => { wlState.pos = target; wlRender(); sfx.thump(); burst(innerWidth / 2, innerHeight * .45, 90); const c = wlCards[target]; c && G.fromTo(c.querySelector('.pp'), { scale: 1.25 }, { scale: 1, duration: .9, ease: 'elastic.out(1,.4)' }) } })
+}
+$('#wlGo').onclick = () => { const it = wl[Math.round(wlState.pos)]; if (!it) return; const i = items.findIndex(x => x.id === it.id); wlShow(false); setTimeout(() => { if (i >= 0 && i !== sel) select(i); setTimeout(() => $('#bSess').click(), 700) }, 500) }
+$('#wlSeen').onclick = async () => { const k = Math.round(wlState.pos), it = wl[k]; if (!it) return; const c = wlCards[k] && wlCards[k].querySelector('.pp'); if (c) await new Promise(r => G.to(c, { y: innerHeight, rotate: 30, opacity: 0, duration: .7, ease: 'power2.in', onComplete: r })); try { await update('films', it.id, { status: 'vu' }); toast('« ' + it.title + ' » rejoint vos films vus ensemble.'); sfx.thump() } catch (e) { toast(errMsg(e)) } }
+$('#wlForm').addEventListener('submit', async e => {
+  e.preventDefault(); const t = $('#wlT').value.trim(); if (!t) return
+  try { wlArrive = t.slice(0, 80); const y = ($('#wlY').value.match(/\d{4}/) || [''])[0]; await add('films', { title: t.slice(0, 80), year: y, status: 'avoir', note: '', trailer: '', session: 0, ratings: {}, wants: { [who()]: true }, by: store.me, byWho: who(), at: Date.now() })
+    $('#wlT').value = ''; $('#wlY').value = ''; sfx.thump(); burst(innerWidth - 200, 80, 40)
+    notify({ title: '🍿 ' + NAME[who()] + ' veut voir un film avec toi', message: '« ' + t.slice(0, 80) + ' » rejoint votre liste à voir ensemble.', tags: ['popcorn'], page: 'films.html' })
+  } catch (err) { toast(errMsg(err)) }
+})
+addEventListener('resize', () => wlOpen && wlRender())
 
 /* loop */
 const par = { x: 0, y: 0 }; addEventListener('pointermove', e => { par.x = e.clientX / innerWidth - .5; par.y = e.clientY / innerHeight - .5 })

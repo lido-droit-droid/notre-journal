@@ -220,6 +220,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { notify as njNotify, NAME as NJNAME } from './lib.js'
 
 const $ = s => document.querySelector(s)
 const G = window.gsap
@@ -321,7 +322,8 @@ async function connect() {
 }
 async function resolveNames() { if (!userNS || !userNS.profiles) return; try { const ids = [...new Set(letters.map(l => l.from).concat([me]))]; const ps = await userNS.profiles(ids); for (const id in ps) { const n = (ps[id] && ps[id].name || '').split(' ')[0]; if (n) names[id] = n } } catch (e) { } }
 const nameOf = id => names[id] || (id === me ? 'moi' : 'toi')
-const myCity = () => iAmOwner ? 'Paris' : 'Tokyo', otherCity = () => iAmOwner ? 'Tokyo' : 'Paris'
+const njW = () => { try { const w = localStorage.getItem('nj-who'); if (w === 'lina' || w === 'evan') return w } catch (e) { } return iAmOwner ? 'lina' : 'evan' }
+const myCity = () => njW() === 'lina' ? 'Paris' : 'Tokyo', otherCity = () => njW() === 'lina' ? 'Tokyo' : 'Paris'
 const tzOf = c => c === 'Paris' ? 'Europe/Paris' : 'Asia/Tokyo'
 async function addLetter(L) {
   if (db) { const r = db.collection('letters').doc(); await r.set(L); return }
@@ -732,6 +734,9 @@ $('#send').addEventListener('click', async () => {
   } catch (e) { toast('Les photos n’ont pas pu partir. Réessaie.'); state = 'sealed'; show('#dock2', true); return }
   const sentAt = Date.now(), L = { from: me, fromCity: myCity(), toCity: otherCity(), text: curText.slice(0, 6000), sentAt, arriveAt: sentAt + H8, opened: false, style: { tool: ST.tool, ink: ST.ink, paper: ST.paper, env: ST.env, wax: ST.wax, stamp: ST.stamp }, photos: ids, objs: curObjs.slice(0, 3) }
   try { await addLetter(L) } catch (e) { toast(e && e.code === 'invalid_argument' ? 'Lecture seule : demande à être invité·e comme éditeur.' : 'L’envoi a échoué, réessaie.'); state = 'sealed'; show('#dock2', true); return }
+  { const nm = NJNAME[njW()], hh = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: otherCity() === 'Tokyo' ? 'Asia/Tokyo' : 'Europe/Paris' }).format(new Date(L.arriveAt))
+    njNotify({ title: '✉️ ' + nm + ' t’a écrit', message: 'La lettre a quitté ' + L.fromCity + '. Elle arrive à ' + hh + ', dans 8 heures.', tags: ['love_letter'], page: 'journal.html' })
+    njNotify({ title: '💌 Ta lettre est arrivée', message: 'La lettre de ' + nm + ' vient d’arriver dans ta boîte. Casse le cachet !', tags: ['postbox'], at: L.arriveAt, page: 'journal.html' }); try { window.njRing && window.njRing() } catch (e) { } }
   sfx.whoosh()
   G.timeline()
     .to(env.rotation, { z: -.25, duration: .5, ease: 'power2.in' })

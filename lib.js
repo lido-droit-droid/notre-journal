@@ -20,7 +20,29 @@ store.ready = (async () => {
   }
   if (store.user) { try { store.me = (await store.user.id()) || 'moi' } catch (e) { } try { store.owner = (await store.user.isOwner()) ?? true } catch (e) { } }
 })()
-export const myCity = () => store.owner ? 'Paris' : 'Tokyo'
+/* who is on this device: Lina (Paris) or Evan (Tokyo). The shared version knows from the account; elsewhere it is chosen once in the bell panel */
+export const NAME = { lina: 'Lina', evan: 'Evan' }
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch (e) { return null } }
+export const who = () => { const w = ls('nj-who'); return w === 'lina' || w === 'evan' ? w : (store.owner ? 'lina' : 'evan') }
+export const setWho = w => ls('nj-who', w)
+export const otherWho = () => who() === 'lina' ? 'evan' : 'lina'
+export const myCity = () => who() === 'lina' ? 'Paris' : 'Tokyo'
+
+/* phone notifications through ntfy.sh (free, no account): each of you subscribes to your own topic in the ntfy app */
+const NTFY_DEFAULT = 'pte24abe26af42'
+export const ntfyBase = () => ls('nj-ntfy') || NTFY_DEFAULT
+export const setNtfyBase = v => ls('nj-ntfy', v && v !== NTFY_DEFAULT ? v : null)
+export const topicOf = w => ntfyBase() + '-' + w
+export const notifOn = () => ls('nj-notif') !== 'off'
+export const setNotifOn = on => ls('nj-notif', on ? null : 'off')
+export async function notify({ to = otherWho(), title, message, tags = [], at = 0, page = '' }) {
+  if (!notifOn() || !title) return false
+  if (at && at - Date.now() > 3 * 86400e3 - 60e3) return false
+  const body = { topic: topicOf(to), title: String(title).slice(0, 120), message: String(message || '').slice(0, 300), tags }
+  if (at && at - Date.now() > 20e3) body.delay = String(Math.round(at / 1000))
+  if (page && /^https:$/.test(location.protocol) && !/claudeusercontent|claude\.ai/.test(location.hostname)) { try { body.click = new URL(page, location.href).href } catch (e) { } }
+  try { const r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(body) }); return r.ok } catch (e) { return false }
+}
 export async function resolveNames(ids) {
   if (!store.user || !store.user.profiles) return
   try { const ps = await store.user.profiles([...new Set(ids.concat([store.me]))]); for (const id in ps) { const n = ((ps[id] && ps[id].name) || '').split(' ')[0]; if (n) store.names[id] = n } } catch (e) { }

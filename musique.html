@@ -44,6 +44,7 @@ html,body{background:#ffe3d6}
 .check{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;font-size:14px}
 .check input{width:20px;height:20px;margin-top:2px;accent-color:#ff3b2f}
 .count{position:fixed;right:44px;bottom:126px;z-index:15;font:300 18px 'Unbounded',sans-serif;color:var(--mute)}
+.covpick{display:flex;gap:14px;align-items:center}.covpick canvas{width:80px;height:80px;border-radius:6px;background:repeating-linear-gradient(45deg,#f3e7d3 0 8px,#fff8f0 8px 16px);border:2px dashed #17132b;transition:transform .5s cubic-bezier(.2,.9,.2,1.4)}.covpick canvas.done{border-style:solid;transform:rotate(-4deg)}.covpick small{display:block;margin-top:6px;color:#6b6585;font-size:12px}
 .count b{font-weight:800;color:var(--ink);font-size:40px}
 </style>
 </head>
@@ -61,7 +62,7 @@ html,body{background:#ffe3d6}
   <div class="a" id="na"></div>
   <div class="n" id="nn"></div>
   <div class="by" id="nb"></div>
-  <div class="acts"><button class="btn red" id="play">Poser le disque</button><a class="btn ghost" id="listen" target="_blank" rel="noopener" hidden>Écouter</a></div>
+  <div class="acts"><button class="btn red" id="play">Poser le disque</button><button class="btn ghost" id="bCover">🎨 Pochette</button><a class="btn ghost" id="listen" target="_blank" rel="noopener" hidden>Écouter</a></div>
 </section>
 <div class="count" id="count"></div>
 <div class="ded" id="ded" role="status"><div><b id="dedT">Une dédicace est arrivée</b><br><span id="dedS"></span></div><button class="btn red" id="dedGo">La poser</button></div>
@@ -81,7 +82,7 @@ html,body{background:#ffe3d6}
     <label class="field"><span>Titre</span><input name="title" required maxlength="80" autocomplete="off"></label>
     <label class="field"><span>Artiste</span><input name="artist" maxlength="80" autocomplete="off"></label>
     <label class="field"><span>Lien Spotify, YouTube, Deezer, SoundCloud ou Apple Music (il jouera sur la platine)</span><input name="link" type="url" maxlength="400" placeholder="https://" autocomplete="off"></label>
-    <label class="field"><span>Photo de pochette (facultatif)</span><input name="cover" type="file" accept="image/*"></label>
+    <div class="field"><span>Pochette</span><div class="covpick"><canvas id="cpv" width="160" height="160" aria-hidden="true"></canvas><div><button type="button" class="btn ghost" id="cpBtn">🎨 Créer la pochette</button><small>couleurs, photo, autocollants, dessin…</small></div></div></div>
     <label class="check"><input type="checkbox" name="ded"><span><b>Dédicace</b> : la chanson voyage 8 heures avant d’arriver sur la platine de l’autre.</span></label>
     <label class="field" id="ownWrap"><span>Ou un son à vous (vocal, mp3, m4a)</span><input name="own" type="file" accept="audio/*"></label>
     <label class="field"><span>Un mot</span><textarea name="note" maxlength="200" placeholder="ça me fait penser à toi…"></textarea></label>
@@ -97,7 +98,8 @@ html,body{background:#ffe3d6}
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { $, toast, clocks, store, watch, add, errMsg, safeLink, sfx, nameOf, resolveNames, dayShort, hash, PALETTES, grain, fitText, wrap } from './lib.js'
+import { $, toast, clocks, store, watch, add, update, errMsg, safeLink, sfx, nameOf, resolveNames, dayShort, hash, PALETTES, grain, fitText, wrap, notify, NAME, who } from './lib.js'
+import { openStudio } from './studio.js'
 const G = window.gsap; G.ticker.lagSmoothing(0)
 
 /* renderer */
@@ -195,6 +197,7 @@ function sticker(g, w, it) {
 function coverSrc(it) { if (it.cover && /^[\w-]+$/.test(it.cover)) return '/_blob/' + it.cover; if (it.coverData && /^data:image\/(jpeg|png|webp);base64,/.test(it.coverData)) return it.coverData; return '' }
 function photoCover(tex, it) {
   const src = coverSrc(it); if (!src) return; const im = new Image(); im.onload = () => { const c = tex.image, g = c.getContext('2d'), w = c.width, r = Math.max(w / im.width, w / im.height); g.drawImage(im, (w - im.width * r) / 2, (w - im.height * r) / 2, im.width * r, im.height * r)
+    if (it.coverFull) { sticker(g, w, it); tex.needsUpdate = true; return }
     const gr = g.createLinearGradient(0, w * .55, 0, w); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.65)'); g.fillStyle = gr; g.fillRect(0, w * .5, w, w * .5)
     g.fillStyle = '#fff8f0'; const t = (it.title || '').toUpperCase(), fs = fitText(g, t, w * .84, w * .13, '800 $px Unbounded'), L = wrap(g, t, w * .84).slice(0, 2); L.forEach((l, i) => g.fillText(l, w * .08, w * .84 - (L.length - 1 - i) * fs * .92)); g.font = `600 ${w * .03}px 'Familjen Grotesk'`; g.fillText((it.artist || '').toUpperCase(), w * .08, w * .93); sticker(g, w, it); tex.needsUpdate = true }; im.src = src
 }
@@ -208,10 +211,10 @@ function drawLabel(it) {
 const backTex = ctex(512, 512, (g, w, h) => { g.fillStyle = '#efe6d5'; g.fillRect(0, 0, w, h); grain(g, w, h, .1) })
 const edgeMat = new THREE.MeshStandardMaterial({ color: '#e7dcc8', roughness: .85 }), backMat = new THREE.MeshStandardMaterial({ map: backTex, roughness: .85 })
 const sleeveGeo = new THREE.BoxGeometry(1, 1, .022); sleeveGeo.translate(0, .5, 0)
-let items = [], sleeves = [], sel = 0, cur = 0
+let items = [], sleeves = [], sel = 0, cur = 0, spinId = null
 function buildSleeves() {
   sleeves.forEach(s => { crate.remove(s); s.material[4].map.dispose() }); sleeves = []
-  items.forEach((it, i) => { const m = new THREE.Mesh(sleeveGeo, [edgeMat, edgeMat, edgeMat, edgeMat, (() => { const t = coverArt(it); photoCover(t, it); return new THREE.MeshPhysicalMaterial({ map: t, roughness: .55, clearcoat: .25, clearcoatRoughness: .5 }) })(), backMat]); m.castShadow = true; m.userData.i = i; m.scale.setScalar(1.12); m.position.set(0, .06, .5 - i * .06); crate.add(m); sleeves.push(m) })
+  items.forEach((it, i) => { const m = new THREE.Mesh(sleeveGeo, [edgeMat, edgeMat, edgeMat, edgeMat, (() => { const t = coverArt(it); photoCover(t, it); return new THREE.MeshPhysicalMaterial({ map: t, roughness: .55, clearcoat: .25, clearcoatRoughness: .5 }) })(), backMat]); m.castShadow = true; m.userData.i = i; m.userData.spin = 0; if (it.id && it.id === spinId) { spinId = null; G.fromTo(m.userData, { spin: Math.PI * 2 }, { spin: 0, duration: 1.6, ease: 'power3.out', delay: .2 }) } m.scale.setScalar(1.12); m.position.set(0, .06, .5 - i * .06); crate.add(m); sleeves.push(m) })
 }
 function slot(i, d) {
   const n = Math.max(items.length, 1), sp = Math.min(.08, 1.25 / n), z = .58 - i * sp, cl = x => Math.max(0, Math.min(1, x))
@@ -228,7 +231,7 @@ function show() {
   $('#nn').textContent = it.note || ''
   $('#nb').textContent = it.placeholder ? '' : 'ajoutée par ' + nameOf(it.by) + (it.at ? ' · ' + dayShort(new Date(it.at)) : '')
   const l = safeLink(it.link || ''); const a = $('#listen'); a.hidden = !l; if (l) a.href = l
-  $('#play').textContent = it.placeholder ? '+ Ajouter un son' : (playing === sel ? 'Retirer le disque' : 'Poser le disque')
+  $('#bCover').hidden = !!it.placeholder; $('#play').textContent = it.placeholder ? '+ Ajouter un son' : (playing === sel ? 'Retirer le disque' : 'Poser le disque')
   const sc = $('#scr'); sc.classList.remove('draw'); void sc.offsetWidth; sc.classList.add('draw')
   $('#count').innerHTML = ''; const real = items.filter(x => !x.placeholder).length; if (real) { const b = document.createElement('b'); b.textContent = real; $('#count').append(b, document.createTextNode(real > 1 ? ' sons' : ' son')) }
 }
@@ -296,6 +299,17 @@ function play(i) {
 }
 $('#play').onclick = () => { if (busy) return; const it = items[sel]; if (!it || it.placeholder) return openPanel(); if (playing === sel) return stop(); stop(() => play(sel)) }
 
+/* cover studio */
+let pendingCover = null
+async function coverFields(res) {
+  const c = res.canvas; let cover = '', coverData = ''
+  if (assets) { const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .86)); cover = (await assets.upload(b)).id } else coverData = c.toDataURL('image/jpeg', .8)
+  let design = res.design; try { if (JSON.stringify(design).length > 24000) design = { ...design, strokes: [] } } catch (e) { design = null }
+  return { cover, coverData, coverFull: true, design }
+}
+$('#cpBtn').onclick = async () => { const f = $('#form'); const res = await openStudio({ title: f.title.value.trim() || 'Notre chanson', artist: f.artist.value.trim(), design: pendingCover && pendingCover.design }); if (!res) return; pendingCover = res; const g = $('#cpv').getContext('2d'); g.drawImage(res.canvas, 0, 0, 160, 160); $('#cpv').classList.add('done'); $('#cpBtn').textContent = '🎨 Modifier la pochette'; sfx.thump() }
+$('#bCover').onclick = async () => { const it = items[sel]; if (!it || it.placeholder) return openPanel(); const res = await openStudio({ title: it.title, artist: it.artist, design: it.design }); if (!res) return; try { toast('On imprime la nouvelle pochette…'); const fields = await coverFields(res); spinId = it.id; await update('songs', it.id, fields); sfx.thump(); toast('Nouvelle pochette posée.') } catch (e) { toast(errMsg(e)) } }
+
 /* add form */
 function openPanel() { $('#panel').classList.add('on'); setTimeout(() => $('#form').title.focus(), 400) }
 $('#addBtn').onclick = openPanel; $('#cancel').onclick = () => $('#panel').classList.remove('on')
@@ -305,11 +319,14 @@ $('#form').addEventListener('submit', async e => {
   let audio = ''
   const file = f.own.files[0]
   if (file) { if (!assets) return toast('Les sons à vous marchent sur la version partagée du site.'); if (file.size > 19e6) return toast('Fichier trop lourd (20 Mo maximum).'); try { toast('Envoi du son…'); audio = (await assets.upload(file)).id } catch (err) { return toast('Le son n’a pas pu être envoyé.') } }
-  let cover = '', coverData = ''
-  const cf = f.cover.files[0]
-  if (cf) { try { const im = new Image(), u = URL.createObjectURL(cf); im.src = u; await im.decode(); const c = document.createElement('canvas'), k = Math.min(1, 640 / Math.max(im.naturalWidth, im.naturalHeight)); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); if (assets) { const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); cover = (await assets.upload(b)).id } else coverData = c.toDataURL('image/jpeg', .72) } catch (err) { return toast('La photo n’a pas pu être lue.') } }
+  let cf = { cover: '', coverData: '' }
+  if (pendingCover) { try { cf = await coverFields(pendingCover) } catch (err) { return toast('La pochette n’a pas pu être enregistrée.') } }
   const dedicate = !!f.ded.checked, now0 = Date.now()
-  try { await add('songs', { cover, coverData, dedicate, arriveAt: dedicate ? now0 + 8 * 3600e3 : 0, audio, title: title.slice(0, 80), artist: f.artist.value.trim().slice(0, 80), link: safeLink(link), note: f.note.value.trim().slice(0, 200), by: store.me, at: Date.now() }); f.reset(); $('#panel').classList.remove('on'); toast(dedicate ? 'Dédicace envoyée : elle arrive dans 8 heures sur sa platine.' : 'Pochette ajoutée.'); pendingSel = 'last' } catch (err) { toast(errMsg(err)) }
+  try { await add('songs', { ...cf, dedicate, arriveAt: dedicate ? now0 + 8 * 3600e3 : 0, audio, title: title.slice(0, 80), artist: f.artist.value.trim().slice(0, 80), link: safeLink(link), note: f.note.value.trim().slice(0, 200), by: store.me, at: Date.now() }); const nm = NAME[who()], tt = title.slice(0, 80)
+    if (dedicate) { notify({ title: '🎶 ' + nm + ' t’envoie une chanson', message: 'Une dédicace voyage vers ta platine. Elle arrive dans 8 heures.', tags: ['notes'], page: 'musique.html' }); notify({ title: '💿 Ta dédicace est arrivée', message: nm + ' t’a dédicacé « ' + tt + ' ». Elle est sur ta platine.', tags: ['cd'], at: now0 + 8 * 3600e3, page: 'musique.html' }) }
+    else notify({ title: '🎧 Nouveau son de ' + nm, message: '« ' + tt + ' » vient d’arriver dans votre bac à vinyles.', tags: ['headphones'], page: 'musique.html' })
+    pendingCover = null; $('#cpv').getContext('2d').clearRect(0, 0, 160, 160); $('#cpv').classList.remove('done'); $('#cpBtn').textContent = '🎨 Créer la pochette'
+    f.reset(); $('#panel').classList.remove('on'); toast(dedicate ? 'Dédicace envoyée : elle arrive dans 8 heures sur sa platine.' : 'Pochette ajoutée.'); pendingSel = 'last' } catch (err) { toast(errMsg(err)) }
 })
 let pendingSel = null
 
@@ -340,7 +357,7 @@ const clock = new THREE.Clock()
 function frame() {
   const dt = Math.min(clock.getDelta(), .05), k = 1 - Math.pow(.0008, dt)
   cur += (sel - cur) * k
-  sleeves.forEach((m, i) => { const d = i - cur, p = slot(i, d); m.position.x += (0 - m.position.x) * k; m.position.y += (p.y - m.position.y) * k; m.position.z += (p.z - m.position.z) * k; m.rotation.x += (p.rx - m.rotation.x) * k; m.rotation.y = 0 })
+  sleeves.forEach((m, i) => { const d = i - cur, p = slot(i, d); m.position.x += (0 - m.position.x) * k; m.position.y += (p.y - m.position.y) * k; m.position.z += (p.z - m.position.z) * k; m.rotation.x += (p.rx - m.rotation.x) * k; m.rotation.y = m.userData.spin || 0 })
   if (playing >= 0 && !busy) disc.rotation.y -= dt * 3.49
   cam.position.x += (CAM.x + par.x * .35 - cam.position.x) * k * .5; cam.position.y += (CAM.y - par.y * .15 - cam.position.y) * k * .5; cam.position.z = CAM.z; cam.lookAt(LOOK)
   R.render(S, cam); requestAnimationFrame(frame)

@@ -1,5 +1,5 @@
 // Notre journal — shared finishing touches: custom cursor, ambient sound, presence of the other
-import { store, resolveNames, nameOf } from './lib.js'
+import { store, resolveNames, nameOf, NAME, who, setWho, topicOf, ntfyBase, setNtfyBase, notifOn, setNotifOn, notify } from './lib.js'
 
 const page = document.body.dataset.page || 'monde'
 const css = document.createElement('style')
@@ -9,7 +9,8 @@ css.textContent = `
 .nj-cursor svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
 .nj-cursor.big{width:54px;height:54px;margin:-27px 0 0 -27px}
 .nj-dot{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ff3b2f}
-.nj-sound{position:fixed;right:28px;top:86px;z-index:30;height:36px;padding:0 14px 0 10px;border-radius:18px;border:2px solid #17132b;background:#fff8f0;color:#17132b;font:500 11px 'Unbounded',sans-serif;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 #ff3b2f}
+.nj-tools{position:fixed;right:28px;top:86px;z-index:30;display:flex;gap:10px;align-items:center}
+.nj-sound{position:relative;height:36px;padding:0 14px 0 10px;border-radius:18px;border:2px solid #17132b;background:#fff8f0;color:#17132b;font:500 11px 'Unbounded',sans-serif;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 #ff3b2f}
 .nj-sound i{display:flex;gap:2px;align-items:flex-end;height:14px}
 .nj-sound i b{width:3px;background:#ff3b2f;border-radius:2px;height:4px;transition:height .2s}
 .nj-sound.on i b{animation:njeq .9s ease-in-out infinite}
@@ -19,7 +20,37 @@ css.textContent = `
 .nj-here.on{transform:translate(-50%,0)}
 .nj-here i{width:10px;height:10px;border-radius:50%;background:#30d67a;box-shadow:0 0 0 0 rgba(48,214,122,.6);animation:njping 1.6s infinite}
 @keyframes njping{70%{box-shadow:0 0 0 10px rgba(48,214,122,0)}100%{box-shadow:0 0 0 0 rgba(48,214,122,0)}}
-.nj-here b{font-weight:600}`
+.nj-here b{font-weight:600}
+body:has(.panel.on) .nj-tools,body:has(.wl.on) .nj-tools{opacity:0;pointer-events:none}
+.nj-bell{width:36px;height:36px;border-radius:18px;border:2px solid #17132b;background:#fff8f0;color:#17132b;display:grid;place-items:center;box-shadow:0 3px 0 #ff3b2f;padding:0;position:relative}
+.nj-bell svg{width:18px;height:18px;transform-origin:50% 10%}
+.nj-bell:hover svg,.nj-bell.ring svg{animation:njring .9s ease}
+.nj-bell.off::after{content:'';position:absolute;left:8px;right:8px;top:50%;height:2px;background:#ff3b2f;transform:rotate(-40deg)}
+@keyframes njring{15%{transform:rotate(18deg)}30%{transform:rotate(-16deg)}45%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
+.nj-np{position:fixed;inset:0;z-index:60;background:rgba(23,19,43,.45);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
+.nj-np.on{opacity:1;pointer-events:auto}
+.nj-np .sh{position:absolute;right:24px;top:24px;bottom:24px;width:min(430px,calc(100vw - 48px));overflow:auto;background:#fff8f0;color:#17132b;border:2px solid #17132b;border-radius:28px;box-shadow:0 8px 0 #ff3b2f;padding:26px 26px 22px;transform:translateX(110%) rotate(4deg);transition:transform .7s cubic-bezier(.2,.9,.2,1.15);font:400 15px/1.45 'Familjen Grotesk',sans-serif}
+.nj-np.on .sh{transform:none}
+.nj-np h2{margin:0 0 4px;font:800 24px/1 'Unbounded',sans-serif;letter-spacing:-.03em}
+.nj-np .lead{margin:0 0 18px;color:#6b6585}
+.nj-np .st{display:flex;gap:12px;margin:0 0 16px;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+.nj-np.on .st{opacity:1;transform:none}
+.nj-np .st>b{flex:none;width:30px;height:30px;border-radius:50%;background:#ff3b2f;color:#fff8f0;display:grid;place-items:center;font:800 13px 'Unbounded',sans-serif}
+.nj-np .st p{margin:0 0 8px}
+.nj-np .seg2{display:flex;gap:8px}
+.nj-np .seg2 button,.nj-np .b{border:2px solid #17132b;border-radius:14px;background:#fff8f0;color:#17132b;padding:9px 14px;font:500 13px 'Familjen Grotesk',sans-serif;box-shadow:0 3px 0 #17132b}
+.nj-np .seg2 button[aria-pressed=true]{background:#17132b;color:#fff8f0;box-shadow:0 3px 0 #ff3b2f}
+.nj-np .b.red{background:#ff3b2f;color:#fff8f0}
+.nj-np .code{display:flex;align-items:center;gap:8px;margin:6px 0 8px}
+.nj-np .code code{flex:1;font:700 17px/1 'Courier New',monospace;background:#17132b;color:#ffd9a0;border-radius:12px;padding:12px;letter-spacing:.04em;word-break:break-all}
+.nj-np a{color:#ff3b2f;font-weight:600}
+.nj-np .stores{display:flex;gap:8px;flex-wrap:wrap}
+.nj-np .tg{display:flex;align-items:center;gap:10px;margin:4px 0 14px;font-weight:500}
+.nj-np .tg input{width:20px;height:20px;accent-color:#ff3b2f}
+.nj-np .fine{font-size:12.5px;color:#6b6585;border-top:2px dashed #e5d9c6;padding-top:12px;margin-top:6px}
+.nj-np details{margin-top:10px;font-size:13px}.nj-np details input{width:100%;border:2px solid #17132b;border-radius:12px;padding:9px;font:600 14px monospace;margin:6px 0}
+.nj-np .x{position:absolute;right:16px;top:16px;width:34px;height:34px;border-radius:17px;border:2px solid #17132b;background:#fff8f0;font-size:18px;line-height:1}
+.nj-np .msg{min-height:20px;font-weight:600;color:#1f8a4c;margin-top:6px}`
 document.head.appendChild(css)
 
 /* ---------- custom cursor: a little envelope (a nib on the journal) ---------- */
@@ -43,7 +74,8 @@ let on = (() => { try { return localStorage.getItem('nj-sound') !== 'off' } catc
 const btn = document.createElement('button'); btn.className = 'nj-sound'; btn.type = 'button'
 btn.innerHTML = '<i><b></b><b></b><b></b></i><span></span>'
 const label = () => { btn.querySelector('span').textContent = on ? 'son' : 'son coupé'; btn.classList.toggle('on', on && started); btn.setAttribute('aria-pressed', String(on)) }
-label(); document.body.appendChild(btn)
+const tools = document.createElement('div'); tools.className = 'nj-tools'; document.body.appendChild(tools)
+label(); tools.appendChild(btn)
 btn.addEventListener('click', () => { on = !on; try { localStorage.setItem('nj-sound', on ? 'on' : 'off') } catch (e) { } if (on) start(); else stop(); label() })
 addEventListener('pointerdown', () => { if (on && !started) start() }, { once: false })
 addEventListener('keydown', () => { if (on && !started) start() })
@@ -82,14 +114,57 @@ const pageName = { monde: 'la planète', journal: 'le journal', musique: 'la mus
   if (!(window.claude && window.claude.use)) return
   let room = null; try { room = await window.claude.use('room') } catch (e) { }
   if (!room) return
-  try { await room.presence({ page, city: store.owner ? 'Paris' : 'Tokyo' }) } catch (e) { }
+  try { await room.presence({ page, city: who() === 'lina' ? 'Paris' : 'Tokyo' }) } catch (e) { }
   room.onPeers(async ch => {
     const others = ch.peers.filter(p => !p.isMe && p.kind === 'viewer')
     window.dispatchEvent(new CustomEvent('nj-presence', { detail: others.map(p => ({ city: p.presence && p.presence.city, page: p.presence && p.presence.page })) }))
     if (!others.length) { here.classList.remove('on'); return }
     const o = others[0]; if (o.by) await resolveNames([o.by])
-    const who = o.by ? nameOf(o.by) : 'Ton amour'
-    here.querySelector('span').textContent = `${who === 'toi' ? 'L’autre' : who} est là, en ce moment, sur ${pageName[o.presence && o.presence.page] || 'le site'}`
+    const wn = o.by ? nameOf(o.by) : 'Ton amour'
+    here.querySelector('span').textContent = `${wn === 'toi' ? 'L’autre' : wn} est là, en ce moment, sur ${pageName[o.presence && o.presence.page] || 'le site'}`
     here.classList.add('on')
   }, () => { })
 })()
+
+/* ---------- phone notifications (ntfy) ---------- */
+const bell = document.createElement('button'); bell.type = 'button'; bell.className = 'nj-bell'; bell.setAttribute('aria-label', 'Notifications sur le téléphone')
+bell.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>'
+tools.prepend(bell)
+const np = document.createElement('div'); np.className = 'nj-np'; np.setAttribute('role', 'dialog'); np.setAttribute('aria-modal', 'true'); np.setAttribute('aria-label', 'Notifications')
+np.innerHTML = `<div class="sh"><button class="x" aria-label="Fermer">×</button>
+<h2>Sur ton téléphone</h2><p class="lead">Une notification quand une lettre arrive, quand une dédicace se pose sur la platine, quand un film rejoint votre liste, et 15 minutes avant une séance.</p>
+<div class="st"><b>1</b><div><p>Sur cet appareil, tu es :</p><div class="seg2"><button data-w="lina">Lina · Paris</button><button data-w="evan">Evan · Tokyo</button></div></div></div>
+<div class="st"><b>2</b><div><p>Installe l’app gratuite <b>ntfy</b> sur ton téléphone (pas de compte à créer).</p><div class="stores"><a class="b" href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a><a class="b" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a></div></div></div>
+<div class="st"><b>3</b><div><p>Dans l’app, touche <b>+</b> et abonne-toi à ce nom, exactement :</p><div class="code"><code id="njTopic"></code><button class="b" id="njCopy">Copier</button></div></div></div>
+<div class="st"><b>4</b><div><p>Envoie-toi un essai :</p><button class="b red" id="njTest">Recevoir une notification test</button><div class="msg" id="njMsg" role="status"></div></div></div>
+<label class="tg"><input type="checkbox" id="njOn"> Prévenir l’autre quand j’envoie quelque chose</label>
+<p class="fine">Le texte des lettres n’est jamais mis dans la notification : elle dit seulement qu’une lettre est arrivée. Les notifications passent par ntfy.sh, un service gratuit.</p>
+<details><summary>Code du couple (le même pour vous deux)</summary><input id="njBase" maxlength="40" autocomplete="off" spellcheck="false"><button class="b" id="njBaseOk">Enregistrer</button></details></div>`
+document.body.appendChild(np)
+const q = s => np.querySelector(s)
+function refreshNP() {
+  np.querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === who())))
+  q('#njTopic').textContent = topicOf(who()); q('#njOn').checked = notifOn(); q('#njBase').value = ntfyBase()
+  bell.classList.toggle('off', !notifOn())
+  np.querySelectorAll('.st').forEach((e, i) => e.style.transitionDelay = (np.classList.contains('on') ? .15 + i * .08 : 0) + 's')
+}
+function openNP() { np.classList.add('on'); refreshNP(); setTimeout(() => q('.x').focus(), 300) }
+let whoChanged = false
+function closeNP() { np.classList.remove('on'); refreshNP(); bell.focus(); if (whoChanged) setTimeout(() => location.reload(), 350) }
+bell.addEventListener('click', openNP)
+q('.x').addEventListener('click', closeNP); np.addEventListener('click', e => { if (e.target === np) closeNP() })
+addEventListener('keydown', e => { if (e.key === 'Escape' && np.classList.contains('on')) closeNP() })
+np.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { if (b.dataset.w !== who()) whoChanged = true; setWho(b.dataset.w); refreshNP(); window.dispatchEvent(new CustomEvent('nj-who')) }))
+q('#njCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(topicOf(who())); q('#njCopy').textContent = 'Copié ✓' } catch (e) { const r = document.createRange(); r.selectNodeContents(q('#njTopic')); getSelection().removeAllRanges(); getSelection().addRange(r) } setTimeout(() => q('#njCopy').textContent = 'Copier', 1800) })
+q('#njTest').addEventListener('click', async () => {
+  q('#njMsg').textContent = 'Envoi…'; q('#njMsg').style.color = '#6b6585'
+  const was = notifOn(); if (!was) setNotifOn(true)
+  const ok = await notify({ to: who(), title: 'Ça marche ✨', message: 'Bonjour ' + NAME[who()] + ' ! C’est ici que tu recevras les lettres, les dédicaces et les séances.', tags: ['sparkles'] })
+  if (!was) setNotifOn(false)
+  q('#njMsg').style.color = ok ? '#1f8a4c' : '#c22d3a'; q('#njMsg').textContent = ok ? 'Envoyée : regarde ton téléphone.' : 'L’envoi a échoué. Ce navigateur bloque peut-être ntfy.sh.'
+  bell.classList.remove('ring'); void bell.offsetWidth; bell.classList.add('ring')
+})
+q('#njOn').addEventListener('change', e => { setNotifOn(e.target.checked); refreshNP() })
+q('#njBaseOk').addEventListener('click', () => { const v = q('#njBase').value.trim().replace(/[^\w-]/g, ''); if (v.length >= 8) setNtfyBase(v); refreshNP() })
+refreshNP()
+window.njRing = () => { bell.classList.remove('ring'); void bell.offsetWidth; bell.classList.add('ring') }
