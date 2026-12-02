@@ -2,7 +2,7 @@
 import { PALETTES, grain, fitText, wrap, hash } from './lib.js'
 
 const FONTS = {
-  unb: { n: 'Affiche', f: "800 $px Unbounded", up: true },
+  unb: { n: 'Affiche', f: "800 $px Zodiak", up: true },
   serif: { n: 'Élégant', f: "italic 400 $px 'Instrument Serif'" },
   hand: { n: 'Écrit main', f: "400 $px 'Reenie Beanie'", k: 1.5 },
   pixel: { n: 'Pixel', f: "700 $px 'Pixelify Sans'", up: true },
@@ -50,7 +50,7 @@ export function drawCover(g, w, D) {
   const y0 = D.pos === 'haut' ? w * .08 + fs * .85 : D.pos === 'centre' ? w * .5 - (L.length - 1) * lh / 2 + fs * .3 : w * .8 - (L.length - 1) * lh
   g.textAlign = D.pos === 'centre' ? 'center' : 'left'; const tx = D.pos === 'centre' ? w / 2 : w * .08
   L.forEach((l, i) => g.fillText(l, tx, y0 + i * lh))
-  g.font = `600 ${30 * s}px 'Familjen Grotesk'`; g.fillText((D.artist || '').toUpperCase(), tx, D.pos === 'haut' ? y0 + (L.length - 1) * lh + 52 * s : D.pos === 'centre' ? y0 + (L.length - 1) * lh + 58 * s : w * .91)
+  g.font = `600 ${30 * s}px 'Switzer'`; g.fillText((D.artist || '').toUpperCase(), tx, D.pos === 'haut' ? y0 + (L.length - 1) * lh + 52 * s : D.pos === 'centre' ? y0 + (L.length - 1) * lh + 58 * s : w * .91)
   g.textAlign = 'left'
   // autocollant
   if (D.stk && D.stk !== 'none') {
@@ -70,7 +70,7 @@ export function defaultDesign(title = '', artist = '') {
 const CSS = `
 .stu{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(23,19,43,.5);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .35s}
 .stu.on{opacity:1;pointer-events:auto}
-.stu .box{display:grid;grid-template-columns:minmax(300px,520px) minmax(300px,400px);gap:30px;align-items:center;max-width:96vw;max-height:94vh;padding:26px;background:#fff8f0;color:#17132b;border:2px solid #17132b;border-radius:30px;box-shadow:0 10px 0 #ff3b2f;transform:translateY(40px) scale(.92) rotate(-2deg);transition:transform .7s cubic-bezier(.2,.9,.2,1.2);font:400 14px/1.4 'Familjen Grotesk',sans-serif}
+.stu .box{display:grid;grid-template-columns:minmax(300px,520px) minmax(300px,400px);gap:30px;align-items:center;max-width:96vw;max-height:94vh;padding:26px;background:#fff8f0;color:#17132b;border:2px solid #17132b;border-radius:30px;box-shadow:0 10px 0 #ff3b2f;transform:translateY(40px) scale(.92) rotate(-2deg);transition:transform .7s cubic-bezier(.2,.9,.2,1.2);font:400 14px/1.4 'Switzer',sans-serif}
 .stu.on .box{transform:none}
 .stu .pv{perspective:1200px}
 .stu .card{position:relative;width:100%;aspect-ratio:1;border-radius:6px;transform-style:preserve-3d;transition:transform .25s ease-out;box-shadow:0 30px 50px -20px rgba(23,19,43,.6)}
@@ -78,13 +78,13 @@ const CSS = `
 .stu .card .sheen{position:absolute;inset:0;border-radius:6px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.35) 50%,rgba(255,255,255,0) 65%);background-size:250% 100%;mix-blend-mode:soft-light}
 .stu .card.pop{animation:stpop .45s cubic-bezier(.2,.9,.2,1.4)}
 @keyframes stpop{0%{transform:scale(.95) rotateY(-8deg)}100%{transform:none}}
-.stu .hint{margin-top:12px;text-align:center;font:400 24px/1 'Reenie Beanie',cursive;color:#ff3b2f}
+.stu .hint{margin-top:12px;text-align:center;font:italic 400 16px/1 'Zodiak',serif;color:#ff3b2f}
 .stu .ctl{max-height:84vh;overflow:auto;padding-right:6px}
-.stu h2{margin:0 0 14px;font:800 24px/1 'Unbounded',sans-serif;letter-spacing:-.03em}
+.stu h2{margin:0 0 14px;font:800 24px/1 'Zodiak',serif;letter-spacing:-.03em}
 .stu .g{margin-bottom:14px}
-.stu .g>span{display:block;font:500 10px 'Unbounded',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7b6b86;margin-bottom:6px}
+.stu .g>span{display:block;font:500 10px 'Zodiak',serif;letter-spacing:.12em;text-transform:uppercase;color:#7b6b86;margin-bottom:6px}
 .stu .ch{display:flex;flex-wrap:wrap;gap:6px}
-.stu .ch button{border:2px solid #17132b;border-radius:12px;background:#fff8f0;color:#17132b;padding:6px 10px;font:500 13px 'Familjen Grotesk';transition:transform .15s}
+.stu .ch button{border:2px solid #17132b;border-radius:12px;background:#fff8f0;color:#17132b;padding:6px 10px;font:500 13px 'Switzer';transition:transform .15s}
 .stu .ch button:hover{transform:translateY(-2px)}
 .stu .ch button[aria-pressed=true]{background:#17132b;color:#fff8f0;box-shadow:0 3px 0 #ff3b2f}
 .stu .ch.em button{font-size:20px;padding:3px 8px}
@@ -94,9 +94,9 @@ const CSS = `
 .stu .cols label{display:flex;align-items:center;gap:4px}
 .stu input[type=color]{width:30px;height:30px;border:2px solid #17132b;border-radius:8px;padding:0;background:none}
 .stu input[type=range]{width:100%;accent-color:#ff3b2f}
-.stu input[type=text]{width:100%;border:2px solid #17132b;border-radius:12px;padding:8px 10px;font:500 14px 'Familjen Grotesk'}
+.stu input[type=text]{width:100%;border:2px solid #17132b;border-radius:12px;padding:8px 10px;font:500 14px 'Switzer'}
 .stu .bt{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
-.stu .b{border:2px solid #17132b;border-radius:14px;background:#fff8f0;color:#17132b;padding:10px 16px;font:500 14px 'Familjen Grotesk';box-shadow:0 3px 0 #17132b}
+.stu .b{border:2px solid #17132b;border-radius:14px;background:#fff8f0;color:#17132b;padding:10px 16px;font:500 14px 'Switzer';box-shadow:0 3px 0 #17132b}
 .stu .b.red{background:#ff3b2f;color:#fff8f0}
 .stu .b.on{background:#17132b;color:#fff8f0}
 @media (max-width:860px){.stu .box{grid-template-columns:1fr;overflow:auto}.stu .pv{max-width:380px;margin:auto;width:100%}}`

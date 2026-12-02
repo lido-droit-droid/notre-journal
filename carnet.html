@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notre carnet — Paris ⇄ Tokyo</title>
+<link href="https://api.fontshare.com/v2/css?f[]=zodiak@1&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+/* VOICE: complice, intime, un carnet qu'on remplit à deux
+   IDEA: un magazine-carnet en quatre chapitres, chaque rubrique est un petit objet qu'on manipule
+   COLOUR and TYPE: papier crème, encre, rouge courrier, bleu nuit ; Zodiak (titres, italique) + Switzer */
+:root{--paper:#f4ede3;--paper2:#e9dfd0;--ink:#1b1714;--red:#c63d2f;--blue:#1f2d63;--mute:#7a7066}
+html,body{height:auto;overflow:auto;overflow-x:hidden;background:var(--paper);color:var(--ink)}
+body{font:16px/1.55 'Switzer',sans-serif}
+.top{background:linear-gradient(var(--paper) 60%,rgba(244,237,227,0))}
+.hero{min-height:92vh;padding:150px 6vw 6vw;display:grid;grid-template-columns:1.3fr 1fr;gap:5vw;align-items:end}
+.hero h1{font:400 clamp(70px,12vw,210px)/.85 'Zodiak',serif;letter-spacing:-.04em;margin:0}
+.hero h1 em{color:var(--red)}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.06em}
+.hero h1 .w>span{display:inline-block}
+.hero p{font-size:clamp(17px,1.5vw,21px);max-width:440px;margin:0 0 20px}
+.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 26px;font-size:14px}
+.toc a{color:inherit;text-decoration:none;display:flex;gap:10px;padding:6px 0;border-bottom:1px solid rgba(27,23,20,.15);transition:padding .3s,color .3s}
+.toc a:hover{padding-left:8px;color:var(--red)}
+.toc a b{font:italic 400 14px 'Zodiak';color:var(--red);min-width:22px}
+.chap{padding:10vw 6vw 3vw;display:flex;align-items:baseline;gap:3vw;border-top:1px solid rgba(27,23,20,.2)}
+.chap b{font:italic 400 clamp(20px,2vw,28px) 'Zodiak';color:var(--red)}
+.chap h2{margin:0;font:400 clamp(54px,8vw,130px)/.9 'Zodiak';letter-spacing:-.04em}
+.rub{padding:5vw 6vw;display:grid;grid-template-columns:minmax(240px,.8fr) 2fr;gap:5vw;border-top:1px solid rgba(27,23,20,.12)}
+.rub .hd{position:sticky;top:100px;align-self:start}
+.rub .n{font:400 clamp(60px,7vw,110px)/.8 'Zodiak';color:transparent;-webkit-text-stroke:1px var(--ink);opacity:.5}
+.rub h3{font:italic 400 clamp(34px,3.6vw,56px)/.95 'Zodiak';letter-spacing:-.03em;margin:14px 0 12px}
+.rub .hd p{color:var(--mute);max-width:340px;margin:0}
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1)}
+.rv.in{opacity:1;transform:none}
+.card{background:#fbf7f0;border-radius:22px;padding:26px;box-shadow:0 1px 0 rgba(27,23,20,.06),0 24px 50px -30px rgba(27,23,20,.35)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.k{font:500 11px 'Switzer';letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.b{border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:11px 20px;font:500 14px 'Switzer';cursor:pointer;transition:background .25s,color .25s,transform .25s}
+.b:hover{background:var(--ink);color:var(--paper)}
+.b.red{background:var(--red);border-color:var(--red);color:#fff8f0}.b.red:hover{background:var(--ink);border-color:var(--ink)}
+.b:disabled{opacity:.35;cursor:default;background:transparent;color:var(--ink)}
+.b.sm{padding:7px 14px;font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{border:1.5px solid rgba(27,23,20,.25);background:transparent;border-radius:999px;padding:7px 13px;font:500 13px 'Switzer';cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+input.t,textarea.t,select.t{width:100%;border:0;border-bottom:1.5px solid rgba(27,23,20,.3);background:transparent;padding:10px 2px;font:400 18px 'Switzer';color:var(--ink);outline:none;border-radius:0}
+textarea.t{font:italic 400 22px/1.4 'Zodiak';resize:vertical;min-height:110px}
+input.t:focus,textarea.t:focus{border-color:var(--red)}
+.empty{font:italic 400 20px 'Zodiak';color:var(--mute)}
+.gap{height:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.media-note{font-size:13px;color:var(--mute)}
+/* 01 capsule */
+.caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.cap{position:relative;aspect-ratio:3/4;border-radius:18px;background:linear-gradient(160deg,#2b2440,#1f2d63);color:#f4ede3;padding:18px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;cursor:pointer;border:0;text-align:left;font:inherit}
+.cap::before{content:'';position:absolute;inset:-40% -40% auto auto;width:180px;height:180px;border-radius:50%;background:radial-gradient(#c63d2f88,transparent 70%)}
+.cap .lk{font-size:34px}.cap b{font:italic 400 22px/1.05 'Zodiak'}.cap small{font-size:12px;opacity:.75}
+.cap .cd{font:400 26px 'Zodiak';font-variant-numeric:tabular-nums}
+.cap.mine{background:linear-gradient(160deg,#efe4d3,#e2d2bb);color:var(--ink)}
+.cap.open{background:#fff8ef;color:var(--ink)}
+.reader{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(27,23,20,.55);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .4s}
+.reader.on{opacity:1;pointer-events:auto}
+.reader .pg{width:min(620px,92vw);max-height:84vh;overflow:auto;background:#fbf7f0;border-radius:6px;padding:46px 44px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);font:italic 400 24px/1.5 'Zodiak';white-space:pre-wrap;transform-origin:top center}
+.reader .pg .k{font-style:normal;display:block;margin-bottom:18px}
+.reader .x{position:absolute;right:26px;top:26px;background:#fbf7f0}
+/* 02 bocal */
+.jarwrap{display:grid;grid-template-columns:260px 1fr;gap:30px;align-items:center}
+.jar{position:relative;width:240px;height:300px;cursor:pointer}
+.jar .glass{position:absolute;inset:40px 10px 0;border-radius:40px 40px 50px 50px;background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.1) 30%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.4));border:2px solid rgba(27,23,20,.25);overflow:hidden;backdrop-filter:none}
+.jar .lid{position:absolute;left:34px;right:34px;top:14px;height:34px;border-radius:10px;background:repeating-linear-gradient(90deg,#c63d2f 0 8px,#a8301f 8px 10px);box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.jar .p{position:absolute;width:38px;height:22px;border-radius:3px;box-shadow:0 2px 3px rgba(0,0,0,.15)}
+.slip{position:fixed;z-index:61;left:50%;top:50%;width:min(420px,86vw);background:#fffaf0;padding:30px 32px;border-radius:4px;font:italic 400 26px/1.4 'Zodiak';box-shadow:0 30px 60px -20px rgba(0,0,0,.5);transform:translate(-50%,-50%);display:none}
+.slip.on{display:block}.slip .k{font-style:normal;display:block;margin-bottom:12px}
+/* 03 ciel */
+.moon{display:flex;gap:20px;align-items:center}
+.moon canvas{width:96px;height:96px}
+.skies{display:grid;gap:18px}
+.skyday{display:grid;grid-template-columns:110px 1fr 1fr;gap:14px;align-items:stretch}
+.skyday .d{font:italic 400 22px/1.1 'Zodiak'}
+.skyday .d small{display:block;font:500 11px 'Switzer';letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+.sky{aspect-ratio:4/3;border-radius:14px;background:var(--paper2) center/cover;position:relative;overflow:hidden}
+.sky span{position:absolute;left:10px;bottom:8px;font:500 11px 'Switzer';letter-spacing:.1em;text-transform:uppercase;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.sky.none{display:grid;place-items:center;color:var(--mute);font:italic 400 16px 'Zodiak'}
+/* 04 carte */
+#map{height:440px;border-radius:18px;overflow:hidden;z-index:1}
+.leaflet-container{font-family:'Switzer',sans-serif;background:#e9dfd0}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--red);border:3px solid #fff8f0;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.pin.done{background:var(--blue)}
+.places{display:grid;gap:8px;margin-top:16px}
+.place{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(27,23,20,.12)}
+.place b{font:italic 400 20px 'Zodiak'}.place small{color:var(--mute);display:block}
+.sugg{display:grid;gap:4px;margin-top:6px}.sugg button{text-align:left;border:0;background:#fff;border-radius:10px;padding:8px 12px;font:14px 'Switzer';cursor:pointer}.sugg button:hover{background:var(--paper2)}
+/* 05 avion */
+.planes{display:grid;gap:12px;margin-top:20px}
+.plane{display:flex;gap:16px;align-items:flex-start;padding:16px 18px;background:#fff;border-radius:14px}
+.plane svg{flex:none;width:44px}
+.plane b{font:italic 400 20px/1.3 'Zodiak';display:block}
+.flyer{position:fixed;z-index:70;left:0;top:0;width:90px;pointer-events:none}
+/* 06 cassette */
+.cassettes{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;margin-top:22px}
+.cass{width:100%;max-width:340px}
+.cass .reel{transform-box:fill-box;transform-origin:center}
+.cass.spin .reel{animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}
+.rec{display:inline-flex;align-items:center;gap:8px}.rec i{width:10px;height:10px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+/* 07 polaroid */
+.pols{display:flex;gap:28px;flex-wrap:wrap;margin-top:24px}
+.pol{width:230px;background:#fff;padding:12px 12px 46px;box-shadow:0 20px 40px -20px rgba(0,0,0,.45);position:relative;cursor:grab;touch-action:none;user-select:none}
+.pol .ph{aspect-ratio:1;background:#2a2a2a center/cover;transition:filter .2s}
+.pol figcaption{position:absolute;left:14px;right:14px;bottom:12px;font:italic 400 18px 'Zodiak';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pol .hint{position:absolute;left:0;right:0;top:44%;text-align:center;font:500 11px 'Switzer';letter-spacing:.12em;text-transform:uppercase;color:#555;pointer-events:none}
+/* 08 timbres */
+.album{background:#2b2733;border-radius:18px;padding:26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px}
+.slot{aspect-ratio:3/4;border:1.5px dashed rgba(255,255,255,.2);border-radius:4px;position:relative}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));cursor:pointer;transition:transform .3s}
+.slot img:hover{transform:scale(1.08) rotate(-3deg)}
+.slot .pm{position:absolute;right:-14px;top:-12px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(40,30,80,.55);display:grid;place-items:center;text-align:center;font:600 8px/1.1 'Switzer';color:rgba(40,30,80,.75);transform:rotate(-16deg);pointer-events:none;letter-spacing:.05em}
+.albumtop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.albumtop b{font:400 46px 'Zodiak'}
+/* 09 question */
+.q{font:italic 400 clamp(28px,3vw,44px)/1.15 'Zodiak';margin:6px 0 22px;letter-spacing:-.02em}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.an{background:#fff;border-radius:16px;padding:18px;min-height:120px;position:relative;overflow:hidden}
+.an p{margin:8px 0 0;font:italic 400 20px/1.4 'Zodiak'}
+.an.hidden p{filter:blur(7px);user-select:none}
+.an .lock{position:absolute;inset:0;display:grid;place-items:center;font:500 13px 'Switzer';color:var(--mute);background:rgba(255,255,255,.4)}
+.past{margin-top:22px;display:grid;gap:10px}
+.past details{background:#fff;border-radius:12px;padding:12px 16px}.past summary{cursor:pointer;font:italic 400 18px 'Zodiak'}
+/* 10 exquis */
+.strips{display:grid;gap:4px;margin:14px 0}
+.strip{height:16px;border-radius:2px;background:repeating-linear-gradient(90deg,#e4d8c6 0 14px,#ddcfba 14px 16px);transform-origin:top}
+.last{background:#fff;border-radius:8px;padding:18px 20px;font:italic 400 24px/1.4 'Zodiak'}
+.story{font:italic 400 24px/1.55 'Zodiak';display:grid;gap:4px}
+.story span{display:block;transform-origin:top}
+.story small{font:500 10px 'Switzer';letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-style:normal}
+/* 11 calendrier */
+.big{font:400 clamp(70px,9vw,140px)/.85 'Zodiak';letter-spacing:-.04em}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:18px;max-width:620px}
+.day{aspect-ratio:1;border-radius:10px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:7px;font:500 12px 'Switzer';border:0;text-align:left;cursor:default;position:relative;perspective:400px}
+.day.gift{background:var(--red);color:#fff8f0;cursor:pointer}
+.day.gift.lockd{background:#d9b7ae;color:#fff;cursor:not-allowed}
+.day.opened{background:var(--blue);color:#fff8f0;cursor:pointer}
+.day.today{outline:2px solid var(--ink)}
+.day.past{opacity:.4}
+.day.ret{background:var(--ink);color:#fff8f0}
+.day i{font-style:normal;font-size:18px;align-self:flex-end}
+.monthlbl{grid-column:1/-1;font:italic 400 22px 'Zodiak';margin-top:10px}
+/* 12 pense */
+.heartbox{display:flex;gap:40px;align-items:center;flex-wrap:wrap}
+.heart{width:200px;height:200px;border:0;background:none;cursor:pointer;position:relative;padding:0}
+.heart svg{width:100%;height:100%;filter:drop-shadow(0 20px 30px rgba(198,61,47,.35));transition:transform .2s}
+.heart:active svg{transform:scale(.92)}
+.spark{position:fixed;z-index:80;pointer-events:none;font-size:22px}
+/* 14 météo */
+.moods{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mood{background:#fff;border-radius:18px;padding:22px;text-align:center}
+.mood .ic{font-size:76px;line-height:1;display:inline-block}
+.mood b{display:block;font:italic 400 24px 'Zodiak';margin-top:8px}
+.mood small{color:var(--mute)}
+.mpick{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.mpick button{font-size:30px;width:58px;height:58px;border-radius:50%;border:1.5px solid rgba(27,23,20,.2);background:#fff;cursor:pointer;transition:transform .2s}
+.mpick button[aria-pressed=true]{border-color:var(--red);transform:scale(1.12)}
+.hist{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:22px}
+/* 15 sons */
+.sounds{display:grid;gap:14px;margin-top:20px}
+.snd{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;background:#fff;border-radius:14px;padding:12px 16px}
+.snd button.pl{width:52px;height:52px;border-radius:50%;border:0;background:var(--ink);color:var(--paper);font-size:18px;cursor:pointer}
+.snd canvas{width:100%;height:48px}
+.snd b{font:italic 400 18px 'Zodiak'}
+.foot{padding:8vw 6vw;color:var(--mute);font-size:13px}
+@media (max-width:860px){.hero,.rub{grid-template-columns:1fr}.rub .hd{position:static}.jarwrap,.grid2,.ans,.moods{grid-template-columns:1fr}.skyday{grid-template-columns:1fr 1fr}.skyday .d{grid-column:1/-1}.pill{display:none!important}}
+</style>
+</head>
+<body data-page="carnet">
+<header class="top">
+  <a class="brand" href="index.html">Notre <i>journal</i></a>
+  <nav class="pill glass" aria-label="Pages"><a href="journal.html">journal</a><a href="carnet.html" aria-current="page">carnet</a><a href="musique.html">musique</a><a href="films.html">films</a></nav>
+  <div class="right"><div class="clk"><b id="cP">--:--</b>Paris</div><div class="clk"><b id="cT">--:--</b>Tokyo</div></div>
+</header>
+
+<section class="hero">
+  <h1 id="heroT"><span class="w"><span>Notre</span></span><br><span class="w"><span><em>carnet</em></span></span></h1>
+  <div>
+    <p>Tout ce qui ne tient pas dans une lettre : les mots glissés dans un bocal, le ciel de chaque côté, les questions du soir et les jours qui restent avant de se retrouver.</p>
+    <nav class="toc" aria-label="Rubriques" id="toc"></nav>
+  </div>
+</section>
+
+<div class="chap"><b>I</b><h2>Garder</h2></div>
+<section class="rub" id="capsule"><div class="hd rv"><div class="n">01</div><h3>Capsule temporelle</h3><p>Une lettre scellée pour plus tard : à une date, ou pour un moment précis de sa vie là-bas.</p></div>
+  <div class="rv"><div class="card"><div class="k">Sceller une capsule pour <span class="toName"></span></div>
+    <textarea class="t" id="capText" maxlength="3000" placeholder="Quand tu liras ça…"></textarea><div class="gap"></div>
+    <div class="seg" id="capKind"></div><div class="gap"></div>
+    <div id="capDateW"><input class="t" type="date" id="capDate"></div><div class="gap"></div>
+    <button class="b red" id="capGo">Sceller la capsule</button></div>
+    <div class="gap"></div><div class="caps" id="caps"></div></div></section>
+
+<section class="rub" id="bocal"><div class="hd rv"><div class="n">02</div><h3>Bocal à mots doux</h3><p>Glisse d’avance des petits mots dans son bocal. Quand il en a besoin, il le secoue et un papier tombe.</p></div>
+  <div class="rv"><div class="card jarwrap"><div><div class="jar" id="jar" role="button" tabindex="0" aria-label="Secouer le bocal"><div class="lid"></div><div class="glass" id="jarIn"></div></div><div class="gap"></div><button class="b red" id="jarShake">Secouer mon bocal</button></div>
+    <div><div class="k" id="jarCount"></div><div class="gap"></div><div class="k">Un mot pour le bocal de <span class="toName"></span></div><input class="t" id="jarText" maxlength="160" placeholder="tu ris comme personne"><div class="gap"></div><button class="b" id="jarAdd">Plier et glisser</button></div></div></div></section>
+
+<section class="rub" id="ciel"><div class="hd rv"><div class="n">03</div><h3>Le même ciel</h3><p>Une photo du ciel par jour, de chaque côté. Et la lune, qui est la même pour vous deux.</p></div>
+  <div class="rv"><div class="card"><div class="moon"><canvas id="moonC" width="192" height="192"></canvas><div><div class="k">Ce soir</div><div style="font:italic 400 30px 'Zodiak'" id="moonN"></div><div class="media-note" id="moonP"></div></div></div><div class="gap"></div>
+    <label class="b red" style="display:inline-block">Ajouter le ciel d’aujourd’hui<input type="file" accept="image/*" id="skyFile" hidden></label></div>
+    <div class="gap"></div><div class="skies" id="skies"></div></div></section>
+
+<section class="rub" id="retour"><div class="hd rv"><div class="n">04</div><h3>Quand tu reviens</h3><p>Les endroits où vous emmener l’un l’autre : ses adresses à Tokyo, les tiennes à Paris.</p></div>
+  <div class="rv"><div class="card"><div class="row" style="justify-content:space-between"><div class="seg" id="mapCity"></div><span class="media-note">Carte © OpenStreetMap, CARTO</span></div><div class="gap"></div>
+    <div id="map"></div><div class="gap"></div>
+    <input class="t" id="plQ" placeholder="Chercher un lieu : un café, un parc, une rue…" autocomplete="off"><div class="sugg" id="plS"></div>
+    <div class="places" id="places"></div></div></div></section>
+
+<div class="chap"><b>II</b><h2>Écrire</h2></div>
+<section class="rub" id="avion"><div class="hd rv"><div class="n">05</div><h3>Avion en papier</h3><p>Pour les petites choses qui ne peuvent pas attendre 8 heures : il traverse la planète en quelques secondes.</p></div>
+  <div class="rv"><div class="card"><input class="t" id="plText" maxlength="160" placeholder="je viens de voir un chat qui te ressemble"><div class="gap"></div><button class="b red" id="plGo">Plier et lancer</button></div>
+    <div class="planes" id="planes"></div></div></section>
+
+<section class="rub" id="cassette"><div class="hd rv"><div class="n">06</div><h3>Lettre cassette</h3><p>Ta voix sur une bande, jusqu’à 90 secondes. Il la rembobine autant qu’il veut.</p></div>
+  <div class="rv"><div class="card"><input class="t" id="caLabel" maxlength="40" placeholder="Nom de la cassette : face A, un dimanche"><div class="gap"></div>
+    <div class="row"><button class="b red" id="caRec">● Enregistrer</button><span class="rec" id="caRecI" hidden><i></i><span id="caT">0:00</span></span><span class="media-note" id="caMsg"></span></div></div>
+    <div class="cassettes" id="cassettes"></div></div></section>
+
+<section class="rub" id="polaroid"><div class="hd rv"><div class="n">07</div><h3>Polaroid à développer</h3><p>La photo arrive voilée. Il faut la secouer, à la souris ou au doigt, pour qu’elle apparaisse.</p></div>
+  <div class="rv"><div class="card"><input class="t" id="poCap" maxlength="40" placeholder="Légende au feutre"><div class="gap"></div><label class="b red" style="display:inline-block">Choisir la photo et l’envoyer<input type="file" accept="image/*" id="poFile" hidden></label></div>
+    <div class="pols" id="pols"></div></div></section>
+
+<section class="rub" id="timbres"><div class="hd rv"><div class="n">08</div><h3>Album de timbres</h3><p>Chaque lettre reçue colle son timbre ici, avec le tampon de la poste.</p></div>
+  <div class="rv"><div class="albumtop"><span class="k">Timbres reçus</span><b id="stN">0</b></div><div class="album" id="album"></div></div></section>
+
+<div class="chap"><b>III</b><h2>À deux</h2></div>
+<section class="rub" id="question"><div class="hd rv"><div class="n">09</div><h3>Question du soir</h3><p>Une question par jour. Ta réponse reste cachée tant que l’autre n’a pas répondu aussi.</p></div>
+  <div class="rv"><div class="card"><div class="k" id="qDay"></div><div class="q" id="qText"></div>
+    <div id="qMine"><textarea class="t" id="qAns" maxlength="600" placeholder="Ta réponse…"></textarea><div class="gap"></div><button class="b red" id="qGo">Répondre</button></div>
+    <div class="ans" id="qAnsBox"></div></div><div class="past" id="qPast"></div></div></section>
+
+<section class="rub" id="exquis"><div class="hd rv"><div class="n">10</div><h3>Cadavre exquis</h3><p>Une histoire à quatre mains. Chacun ajoute une phrase en ne voyant que la dernière. On déplie à la fin.</p></div>
+  <div class="rv"><div class="card" id="exBox"></div></div></section>
+
+<section class="rub" id="calendrier"><div class="hd rv"><div class="n">11</div><h3>Calendrier du retour</h3><p>Une case par jour jusqu’à vos retrouvailles. Chacun cache des surprises dans les cases de l’autre.</p></div>
+  <div class="rv"><div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="k">Encore</div><div class="big" id="calJ">—</div></div><div><div class="k">Jour des retrouvailles</div><input class="t" type="date" id="calRet" style="width:200px"></div></div>
+    <div class="gap"></div><div class="seg" id="calMode"></div><div class="cal" id="cal"></div></div></div></section>
+
+<div class="chap"><b>IV</b><h2>Rituels</h2></div>
+<section class="rub" id="pense"><div class="hd rv"><div class="n">12</div><h3>Je pense à toi</h3><p>Un appui, un battement de cœur sur son téléphone. Rien d’autre à dire.</p></div>
+  <div class="rv"><div class="card heartbox"><button class="heart" id="heart" aria-label="Envoyer je pense à toi"><svg viewBox="0 0 100 92"><path d="M50 88 C20 66 2 50 2 28 C2 13 14 2 28 2 C38 2 46 8 50 16 C54 8 62 2 72 2 C86 2 98 13 98 28 C98 50 80 66 50 88Z" fill="#c63d2f"/><path d="M24 14 C16 16 11 22 11 30" fill="none" stroke="#fff8f0" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg></button>
+    <div><div class="k">Aujourd’hui</div><div style="font:italic 400 30px/1.2 'Zodiak'" id="pnOther"></div><div class="media-note" id="pnMine"></div></div></div></div></section>
+
+<section class="rub" id="bonnenuit"><div class="hd rv"><div class="n">13</div><h3>Bonne nuit à son heure</h3><p>Un mot qui arrive pile quand l’autre se couche, dans son fuseau horaire.</p></div>
+  <div class="rv"><div class="card"><div class="grid2"><div><div class="k">Je me couche vers</div><input class="t" type="time" id="bnMe" value="23:30"></div><div><div class="k" id="bnOtherK"></div><div style="font:italic 400 28px 'Zodiak'" id="bnOther"></div></div></div><div class="gap"></div>
+    <textarea class="t" id="bnText" maxlength="300" placeholder="Dors bien, je pense à…"></textarea><div class="gap"></div><button class="b red" id="bnGo">Programmer la bonne nuit</button><span class="media-note" id="bnMsg" style="margin-left:12px"></span>
+    <div class="gap"></div><div id="bnList"></div></div></div></section>
+
+<section class="rub" id="meteo"><div class="hd rv"><div class="n">14</div><h3>Météo du cœur</h3><p>Ton humeur du jour en petite météo. Elle s’affiche aussi au-dessus de ta ville, sur la planète.</p></div>
+  <div class="rv"><div class="moods" id="moods"></div><div class="gap"></div><div class="card"><div class="k">Mon ciel intérieur aujourd’hui</div><div class="mpick" id="mpick"></div><input class="t" id="mWord" maxlength="40" placeholder="un mot pour le dire"><div class="gap"></div><button class="b red" id="mGo">Afficher ma météo</button></div></div></section>
+
+<section class="rub" id="sons"><div class="hd rv"><div class="n">15</div><h3>Paysage sonore</h3><p>Dix secondes du son autour de toi : le métro, la pluie sur la fenêtre, un passage piéton à Shibuya.</p></div>
+  <div class="rv"><div class="card"><input class="t" id="snLabel" maxlength="50" placeholder="Où es-tu ? (ex. quai de la ligne 2, 8 h)"><div class="gap"></div><div class="row"><button class="b red" id="snRec">● Enregistrer 10 secondes</button><span class="rec" id="snRecI" hidden><i></i><span id="snT">10</span></span><span class="media-note" id="snMsg"></span></div></div>
+    <div class="sounds" id="sounds"></div></div></section>
+
+<div class="foot">Notre carnet · Paris ⇄ Tokyo</div>
+<div class="reader" id="reader"><button class="b x" id="rdX">Fermer</button><div class="pg" id="rdPg"></div></div>
+<div class="slip" id="slip"></div>
+<div class="toast glass" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="carnet.js"></script>
+<script type="module" src="fx.js"></script>
+</body>
+</html>

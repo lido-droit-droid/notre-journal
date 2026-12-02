@@ -10,13 +10,13 @@ css.textContent = `
 .nj-cursor.big{width:54px;height:54px;margin:-27px 0 0 -27px}
 .nj-dot{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ff3b2f}
 .nj-tools{position:fixed;right:28px;top:86px;z-index:30;display:flex;gap:10px;align-items:center}
-.nj-sound{position:relative;height:36px;padding:0 14px 0 10px;border-radius:18px;border:2px solid #17132b;background:#fff8f0;color:#17132b;font:500 11px 'Unbounded',sans-serif;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 #ff3b2f}
+.nj-sound{position:relative;height:36px;padding:0 14px 0 10px;border-radius:18px;border:2px solid #17132b;background:#fff8f0;color:#17132b;font:500 11px 'Zodiak',serif;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 #ff3b2f}
 .nj-sound i{display:flex;gap:2px;align-items:flex-end;height:14px}
 .nj-sound i b{width:3px;background:#ff3b2f;border-radius:2px;height:4px;transition:height .2s}
 .nj-sound.on i b{animation:njeq .9s ease-in-out infinite}
 .nj-sound.on i b:nth-child(2){animation-delay:.2s}.nj-sound.on i b:nth-child(3){animation-delay:.4s}
 @keyframes njeq{50%{height:14px}}
-.nj-here{position:fixed;left:50%;top:84px;transform:translate(-50%,-140px);z-index:30;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:20px;background:#fff8f0;color:#17132b;border:2px solid #17132b;box-shadow:0 4px 0 #ff3b2f;font:500 13px 'Familjen Grotesk',sans-serif;transition:transform .6s cubic-bezier(.2,.9,.2,1.2)}
+.nj-here{position:fixed;left:50%;top:84px;transform:translate(-50%,-140px);z-index:30;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:20px;background:#fff8f0;color:#17132b;border:2px solid #17132b;box-shadow:0 4px 0 #ff3b2f;font:500 13px 'Switzer',sans-serif;transition:transform .6s cubic-bezier(.2,.9,.2,1.2)}
 .nj-here.on{transform:translate(-50%,0)}
 .nj-here i{width:10px;height:10px;border-radius:50%;background:#30d67a;box-shadow:0 0 0 0 rgba(48,214,122,.6);animation:njping 1.6s infinite}
 @keyframes njping{70%{box-shadow:0 0 0 10px rgba(48,214,122,0)}100%{box-shadow:0 0 0 0 rgba(48,214,122,0)}}
@@ -29,16 +29,16 @@ body:has(.panel.on) .nj-tools,body:has(.wl.on) .nj-tools{opacity:0;pointer-event
 @keyframes njring{15%{transform:rotate(18deg)}30%{transform:rotate(-16deg)}45%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
 .nj-np{position:fixed;inset:0;z-index:60;background:rgba(23,19,43,.45);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
 .nj-np.on{opacity:1;pointer-events:auto}
-.nj-np .sh{position:absolute;right:24px;top:24px;bottom:24px;width:min(430px,calc(100vw - 48px));overflow:auto;background:#fff8f0;color:#17132b;border:2px solid #17132b;border-radius:28px;box-shadow:0 8px 0 #ff3b2f;padding:26px 26px 22px;transform:translateX(110%) rotate(4deg);transition:transform .7s cubic-bezier(.2,.9,.2,1.15);font:400 15px/1.45 'Familjen Grotesk',sans-serif}
+.nj-np .sh{position:absolute;right:24px;top:24px;bottom:24px;width:min(430px,calc(100vw - 48px));overflow:auto;background:#fff8f0;color:#17132b;border:2px solid #17132b;border-radius:28px;box-shadow:0 8px 0 #ff3b2f;padding:26px 26px 22px;transform:translateX(110%) rotate(4deg);transition:transform .7s cubic-bezier(.2,.9,.2,1.15);font:400 15px/1.45 'Switzer',sans-serif}
 .nj-np.on .sh{transform:none}
-.nj-np h2{margin:0 0 4px;font:800 24px/1 'Unbounded',sans-serif;letter-spacing:-.03em}
+.nj-np h2{margin:0 0 4px;font:800 24px/1 'Zodiak',serif;letter-spacing:-.03em}
 .nj-np .lead{margin:0 0 18px;color:#6b6585}
 .nj-np .st{display:flex;gap:12px;margin:0 0 16px;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
 .nj-np.on .st{opacity:1;transform:none}
-.nj-np .st>b{flex:none;width:30px;height:30px;border-radius:50%;background:#ff3b2f;color:#fff8f0;display:grid;place-items:center;font:800 13px 'Unbounded',sans-serif}
+.nj-np .st>b{flex:none;width:30px;height:30px;border-radius:50%;background:#ff3b2f;color:#fff8f0;display:grid;place-items:center;font:800 13px 'Zodiak',serif}
 .nj-np .st p{margin:0 0 8px}
 .nj-np .seg2{display:flex;gap:8px}
-.nj-np .seg2 button,.nj-np .b{border:2px solid #17132b;border-radius:14px;background:#fff8f0;color:#17132b;padding:9px 14px;font:500 13px 'Familjen Grotesk',sans-serif;box-shadow:0 3px 0 #17132b}
+.nj-np .seg2 button,.nj-np .b{border:2px solid #17132b;border-radius:14px;background:#fff8f0;color:#17132b;padding:9px 14px;font:500 13px 'Switzer',sans-serif;box-shadow:0 3px 0 #17132b}
 .nj-np .seg2 button[aria-pressed=true]{background:#17132b;color:#fff8f0;box-shadow:0 3px 0 #ff3b2f}
 .nj-np .b.red{background:#ff3b2f;color:#fff8f0}
 .nj-np .code{display:flex;align-items:center;gap:8px;margin:6px 0 8px}

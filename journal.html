@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notre journal</title>
+<link href="https://api.fontshare.com/v2/css?f[]=zodiak@1&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@1&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Familjen+Grotesk:wght@400;500;600&family=Reenie+Beanie&family=Gochi+Hand&family=Permanent+Marker&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&family=Reenie+Beanie&family=Gochi+Hand&family=Permanent+Marker&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
 <style>
 /* VOICE: intime, précieux, cinématographique
    IDEA: un vrai carnet posé sur un bureau, filmé en 3D ; la lettre traverse le globe en 8 heures
@@ -15,7 +17,7 @@
    LAYOUT: plein écran, interface en verre très discrète en haut et en bas */
 :root{--ink:#17132b;--mute:#6f6a62;--red:#ff3b2f;--blue:#1f2d63;--cream:#efe9df}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#eadcff;color:var(--ink);font:15px/1.5 'Familjen Grotesk',system-ui,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:#eadcff;color:var(--ink);font:15px/1.5 'Switzer',system-ui,sans-serif}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px}
@@ -25,10 +27,10 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' wid
 .vig{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(120% 90% at 50% 45%,transparent 60%,rgba(120,90,200,.22) 100%)}
 .glass{background:rgba(255,255,255,.55);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 30px -12px rgba(0,0,0,.25)}
 .top{transition:opacity .5s;position:fixed;left:0;right:0;top:0;height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:20}
-.brand{font:800 22px/1 'Unbounded',sans-serif}
+.brand{font:800 22px/1 'Zodiak',serif}
 .brand i{color:var(--red);font-style:normal;font-weight:300}
 .pill{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:10px;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0}
-.pill a{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:22px;border:2px solid #17132b;background:#fff8f0;color:#17132b;font:500 12px 'Unbounded',sans-serif;text-transform:uppercase;letter-spacing:.02em;text-decoration:none;box-shadow:0 4px 0 #17132b;transition:transform .15s,box-shadow .15s}
+.pill a{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:22px;border:2px solid #17132b;background:#fff8f0;color:#17132b;font:500 12px 'Zodiak',serif;text-transform:uppercase;letter-spacing:.02em;text-decoration:none;box-shadow:0 4px 0 #17132b;transition:transform .15s,box-shadow .15s}
 .pill a:hover{transform:translateY(2px);box-shadow:0 2px 0 #17132b}
 .pill a[aria-current=page]{background:#ff3b2f;color:#fff8f0}
 
@@ -36,14 +38,14 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' wid
 .pill a[aria-current=page]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .right{display:flex;align-items:center;gap:22px}
 .clk{text-align:right;font-size:11px;color:var(--mute);line-height:1.15}
-.clk b{display:block;font:800 20px/1 'Unbounded',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.clk b{display:block;font:800 20px/1 'Zodiak',serif;color:var(--ink);font-variant-numeric:tabular-nums}
 .mbtn{position:relative;width:46px;height:46px;border-radius:23px;display:grid;place-items:center;border:0}
 .mbtn .bd{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:600;display:none;place-items:center;padding:0 5px}
 .mbtn .bd.on{display:grid}
 .dock{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 22px;border-radius:32px;transition:opacity .5s,transform .5s}
 .dock.hide{opacity:0;transform:translate(-50%,20px);pointer-events:none}
 .dock .hint{font-size:13px;color:var(--mute);white-space:nowrap}
-.btn{white-space:nowrap;min-height:46px;padding:0 22px;border-radius:23px;border:2px solid #17132b;box-shadow:0 4px 0 #17132b;font-family:'Unbounded',sans-serif!important;font-size:12px!important;text-transform:uppercase;letter-spacing:.02em;background:var(--ink);color:#fff;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:8px;transition:transform .2s,opacity .3s,background .3s}
+.btn{white-space:nowrap;min-height:46px;padding:0 22px;border-radius:23px;border:2px solid #17132b;box-shadow:0 4px 0 #17132b;font-family:'Zodiak',serif!important;font-size:12px!important;text-transform:uppercase;letter-spacing:.02em;background:var(--ink);color:#fff;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:8px;transition:transform .2s,opacity .3s,background .3s}
 .btn:hover{transform:translateY(-1px)}
 .btn.red{background:var(--red)}
 .btn.ghost{background:#fff8f0;color:var(--ink)}
@@ -52,15 +54,15 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' wid
 .hud{position:fixed;left:0;right:0;top:96px;text-align:center;z-index:15;pointer-events:none;opacity:0;transition:opacity .6s}
 .hud.on{opacity:1}
 .hud .lab{font-size:13px;color:var(--mute)}
-.hud .chrono{font:800 clamp(64px,9vw,136px)/1 'Unbounded',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-4px}
+.hud .chrono{font:800 clamp(64px,9vw,136px)/1 'Zodiak',serif;font-variant-numeric:tabular-nums;letter-spacing:-4px}
 .hud .msg{font:400 28px/1.2 'Gochi Hand',cursive;color:var(--blue);margin-top:6px;min-height:34px}
-.tag{position:fixed;z-index:14;transform:translate(-50%,-140%);font:400 22px/1 'Unbounded',sans-serif;pointer-events:none;opacity:0;transition:opacity .5s;white-space:nowrap}
-.tag small{display:block;font:500 11px 'Familjen Grotesk',sans-serif;color:var(--mute);text-align:center;margin-top:3px}
+.tag{position:fixed;z-index:14;transform:translate(-50%,-140%);font:400 22px/1 'Zodiak',serif;pointer-events:none;opacity:0;transition:opacity .5s;white-space:nowrap}
+.tag small{display:block;font:500 11px 'Switzer',sans-serif;color:var(--mute);text-align:center;margin-top:3px}
 .fade{position:fixed;inset:0;z-index:30;background:var(--cream);opacity:0;pointer-events:none;transition:opacity .55s}
 .fade.on{opacity:1}
 .panel{position:fixed;right:24px;top:92px;bottom:24px;width:min(400px,92vw);z-index:25;border-radius:26px;padding:26px;transform:translateX(120%);transition:transform .6s cubic-bezier(.2,.8,.2,1);overflow:auto}
 .panel.on{transform:none}
-.panel h2{margin:0;letter-spacing:-.03em;font:800 30px/1 'Unbounded',sans-serif}
+.panel h2{margin:0;letter-spacing:-.03em;font:800 30px/1 'Zodiak',serif}
 .panel p.s{color:var(--mute);margin:8px 0 18px}
 .lt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:rgba(255,255,255,.7);border-radius:16px;padding:12px;margin-bottom:10px}
 .lt .e{width:46px;height:30px;flex:none;border-radius:3px;background:#ece0c7;position:relative;box-shadow:0 2px 4px rgba(0,0,0,.15)}
@@ -81,7 +83,7 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' wid
 .loader{position:fixed;inset:0;z-index:60;background:#eadcff;display:grid;place-items:center;transition:opacity 1s}
 .loader.out{opacity:0;pointer-events:none}
 .loader div{text-align:center}
-.loader b{display:block;letter-spacing:-.04em;font:800 56px/1 'Unbounded',sans-serif}
+.loader b{display:block;letter-spacing:-.04em;font:800 56px/1 'Zodiak',serif}
 .loader b i{color:var(--red);font-style:normal;font-weight:300}
 .loader span{font-size:13px;color:var(--mute)}
 .loader .bar{width:160px;height:2px;background:rgba(0,0,0,.1);margin:18px auto 0;overflow:hidden}
@@ -96,7 +98,7 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' wid
 .vsep{width:1px;height:26px;background:rgba(0,0,0,.12)}
 .pop{position:fixed;bottom:100px;left:50%;transform:translate(-50%,12px);z-index:21;border-radius:24px;padding:18px 20px 16px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
 .pop.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.pop h3{margin:0 0 12px;font:400 24px/1 'Unbounded',sans-serif}
+.pop h3{margin:0 0 12px;font:400 24px/1 'Zodiak',serif}
 .opts{display:flex;gap:12px}
 .opt{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;color:var(--mute);width:78px}
 .opt .v{width:70px;height:70px;border-radius:18px;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.12);outline:2px solid transparent;outline-offset:3px;transition:outline-color .2s,transform .2s;overflow:hidden}
@@ -128,14 +130,14 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' wid
 .env2d .seal i{border-radius:50%}
 .env2d.open .seal i:first-child{transform:translate(-70px,60px) rotate(-40deg);opacity:0}
 .env2d.open .seal i:last-child{transform:translate(70px,70px) rotate(35deg);opacity:0}
-.env2d .hint2{position:absolute;left:0;right:0;top:calc(100% + 18px);text-align:center;font:400 34px/1 'Reenie Beanie',cursive;color:#fff8f0;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.env2d .hint2{position:absolute;left:0;right:0;top:calc(100% + 18px);text-align:center;font:italic 400 22px/1 'Zodiak',serif;color:#fff8f0;text-shadow:0 2px 10px rgba(0,0,0,.4)}
 .env2d.open .hint2{opacity:0}
 .env2d .stampimg2{position:absolute;right:5%;top:7%;width:12%;z-index:5;transform:rotate(6deg)}
 .reader .letter{display:none}
 .reader .letter.on{display:block}
 .objfly{position:absolute;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
 .wx{position:fixed;inset:0;pointer-events:none;z-index:4}
-.intro3d{position:fixed;right:28px;bottom:100px;z-index:31;font:400 30px/1 'Reenie Beanie',cursive;color:#fff8f0;opacity:0;transition:opacity .4s}
+.intro3d{position:fixed;right:28px;bottom:100px;z-index:31;font:italic 400 20px/1 'Zodiak',serif;color:#fff8f0;opacity:0;transition:opacity .4s}
 .intro3d.on{opacity:.9}
 @media (prefers-reduced-motion:reduce){.grain{animation:none}}
 </style>
@@ -147,7 +149,7 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' wid
 <header class="top">
   <a class="brand" href="index.html" style="text-decoration:none;color:inherit">Notre <i>journal</i></a>
   <nav class="pill glass" aria-label="Pages">
-    <a href="journal.html" aria-current="page">journal</a>
+    <a href="journal.html" aria-current="page">journal</a><a href="carnet.html">carnet</a>
     <a href="musique.html">musique</a>
     <a href="films.html">films</a>
   </nav>
@@ -240,7 +242,7 @@ const OBJS = [{ k: 'sakura', n: 'Pétales de sakura' }, { k: 'metro', n: 'Ticket
 function drawObj(g, k, x, y, s = 1, rot = 0) {
   g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowBlur = 10; g.shadowOffsetY = 4
   if (k === 'sakura') { for (const [dx, dy, r] of [[0, 0, 0], [46, 18, 1.2], [-30, 34, 2.4], [20, 56, .6]]) { g.save(); g.translate(dx, dy); g.rotate(r); g.fillStyle = '#ffc2d4'; g.beginPath(); g.moveTo(0, -18); g.bezierCurveTo(16, -18, 20, 8, 0, 20); g.bezierCurveTo(-20, 8, -16, -18, 0, -18); g.fill(); g.fillStyle = '#ff9fbc'; g.beginPath(); g.moveTo(0, -18); g.lineTo(-4, -10); g.lineTo(4, -10); g.fill(); g.restore() } }
-  else if (k === 'metro') { g.fillStyle = '#eadfb8'; g.fillRect(-70, -34, 140, 68); g.shadowColor = 'transparent'; g.fillStyle = '#7a6a3a'; g.fillRect(-70, 14, 140, 8); g.font = '800 14px Unbounded'; g.fillText('TICKET', -60, -10); g.font = '500 12px "Familjen Grotesk"'; g.fillText('Paris · 1 voyage', -60, 6) }
+  else if (k === 'metro') { g.fillStyle = '#eadfb8'; g.fillRect(-70, -34, 140, 68); g.shadowColor = 'transparent'; g.fillStyle = '#7a6a3a'; g.fillRect(-70, 14, 140, 8); g.font = '800 14px Zodiak'; g.fillText('TICKET', -60, -10); g.font = '500 12px "Switzer"'; g.fillText('Paris · 1 voyage', -60, 6) }
   else if (k === 'ginkgo') { g.fillStyle = '#f2c230'; g.beginPath(); g.moveTo(0, 30); g.bezierCurveTo(-60, -10, -40, -50, 0, -44); g.bezierCurveTo(40, -50, 60, -10, 0, 30); g.fill(); g.shadowColor = 'transparent'; g.strokeStyle = '#c99a14'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 30); g.lineTo(0, 64); g.stroke(); g.strokeStyle = 'rgba(160,110,10,.35)'; g.lineWidth = 1.2; for (let a = -1; a <= 1; a += .25) { g.beginPath(); g.moveTo(0, 28); g.lineTo(Math.sin(a) * 44, -40 + Math.abs(a) * 10); g.stroke() } }
   else if (k === 'fleur') { g.strokeStyle = '#7c8f5a'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 60); g.quadraticCurveTo(-8, 10, 6, -30); g.stroke(); g.shadowColor = 'transparent'; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; g.fillStyle = i % 2 ? '#c792d6' : '#b07cc4'; g.beginPath(); g.ellipse(6 + Math.cos(a) * 11, -32 + Math.sin(a) * 11, 9, 5, a, 0, 7); g.fill() } g.fillStyle = '#f2c230'; g.beginPath(); g.arc(6, -32, 5, 0, 7); g.fill() }
   else { g.fillStyle = '#ff3b2f'; g.beginPath(); g.moveTo(0, 26); g.bezierCurveTo(-44, -4, -24, -36, 0, -14); g.bezierCurveTo(24, -36, 44, -4, 0, 26); g.fill() }
@@ -273,7 +275,7 @@ function drawStampOn(g, w, h, kind) {
   g.globalCompositeOperation = 'source-over'
   const X = 22, Y = 22, W = w - 44, Hh = h - 44
   g.save(); g.beginPath(); g.rect(X, Y, W, Hh); g.clip()
-  const lab = (t, col, y = Y + Hh - 22) => { g.fillStyle = col; g.font = '600 22px "Familjen Grotesk"'; g.textAlign = 'left'; g.fillText(t, X + 14, y); g.textAlign = 'right'; g.font = '40px Unbounded'; g.fillText('8 h', X + W - 12, y + 4); g.textAlign = 'left' }
+  const lab = (t, col, y = Y + Hh - 22) => { g.fillStyle = col; g.font = '600 22px "Switzer"'; g.textAlign = 'left'; g.fillText(t, X + 14, y); g.textAlign = 'right'; g.font = '40px Zodiak'; g.fillText('8 h', X + W - 12, y + 4); g.textAlign = 'left' }
   if (kind === 'fuji') {
     let gr = g.createLinearGradient(0, Y, 0, Y + Hh); gr.addColorStop(0, '#f6d7c3'); gr.addColorStop(.6, '#f3b8a2'); gr.addColorStop(1, '#e9e2d2'); g.fillStyle = gr; g.fillRect(X, Y, W, Hh)
     g.fillStyle = '#d63a2b'; g.beginPath(); g.arc(X + W * .66, Y + 78, 34, 0, 7); g.fill()
@@ -297,7 +299,7 @@ function drawStampOn(g, w, h, kind) {
     lab('AMOUR', '#fffdf8')
   } else {
     const gr = g.createLinearGradient(X, Y, X + W, Y + Hh); gr.addColorStop(0, '#ffd2dc'); gr.addColorStop(1, '#ef8aa6'); g.fillStyle = gr; g.fillRect(X, Y, W, Hh)
-    g.fillStyle = '#7a1230'; g.textAlign = 'center'; g.font = '600 30px "Familjen Grotesk"'; g.fillText('PAR', X + W / 2, Y + 96); g.fillText('AVION', X + W / 2, Y + 134); g.font = '800 56px Unbounded'; g.fillText('8 h', X + W / 2, Y + 210); g.textAlign = 'left'
+    g.fillStyle = '#7a1230'; g.textAlign = 'center'; g.font = '600 30px "Switzer"'; g.fillText('PAR', X + W / 2, Y + 96); g.fillText('AVION', X + W / 2, Y + 134); g.font = '800 56px Zodiak'; g.fillText('8 h', X + W / 2, Y + 210); g.textAlign = 'left'
   }
   g.restore()
 }
@@ -489,18 +491,18 @@ function wxLoop() {
 function drawLeft() {
   const { g } = leftTex.userData; basePaper(g, false); const now = Date.now(), mc = myCity(), oc = otherCity()
   g.fillStyle = INK; g.font = '76px \"Gochi Hand\"'; g.fillText(dayLong(tzOf(mc)), 90, 190)
-  g.fillStyle = '#6f6a62'; g.font = '500 26px "Familjen Grotesk"'; g.fillText(`${mc}, ${hm(tzOf(mc))}${WX[mc] ? ' · ' + wxWord(WX[mc].code) + ' ' + WX[mc].t + '°' : ''}  ·  ${oc}, ${hm(tzOf(oc))}${WX[oc] ? ' · ' + wxWord(WX[oc].code) + ' ' + WX[oc].t + '°' : ''}`, 92, 240)
-  g.fillStyle = '#1c1c1e'; g.font = '800 44px Unbounded'; g.fillText('Courrier en route', 90, 360)
+  g.fillStyle = '#6f6a62'; g.font = '500 26px "Switzer"'; g.fillText(`${mc}, ${hm(tzOf(mc))}${WX[mc] ? ' · ' + wxWord(WX[mc].code) + ' ' + WX[mc].t + '°' : ''}  ·  ${oc}, ${hm(tzOf(oc))}${WX[oc] ? ' · ' + wxWord(WX[oc].code) + ' ' + WX[oc].t + '°' : ''}`, 92, 240)
+  g.fillStyle = '#1c1c1e'; g.font = '800 44px Zodiak'; g.fillText('Courrier en route', 90, 360)
   const tr = letters.filter(l => l.arriveAt > now).sort((a, b) => a.arriveAt - b.arriveAt); let y = 420
   if (!tr.length) { g.fillStyle = '#8a8378'; g.font = '44px \"Gochi Hand\"'; g.fillText('Aucune lettre en route pour l’instant.', 92, y + 10); y += 70 }
   tr.slice(0, 4).forEach(l => {
     g.strokeStyle = 'rgba(0,0,0,.12)'; g.setLineDash([6, 8]); g.beginPath(); g.moveTo(90, y - 34); g.lineTo(TW - 90, y - 34); g.stroke(); g.setLineDash([])
     g.fillStyle = '#ece0c7'; g.fillRect(92, y - 14, 70, 46); g.fillStyle = RED; g.beginPath(); g.arc(162, y + 32, 10, 0, 7); g.fill()
-    g.fillStyle = '#1c1c1e'; g.font = '600 26px "Familjen Grotesk"'; g.fillText(l.from === me ? 'Ta lettre vers ' + l.toCity : 'Une lettre arrive de ' + l.fromCity, 190, y + 4)
+    g.fillStyle = '#1c1c1e'; g.font = '600 26px "Switzer"'; g.fillText(l.from === me ? 'Ta lettre vers ' + l.toCity : 'Une lettre arrive de ' + l.fromCity, 190, y + 4)
     const p = Math.min(1, (now - l.sentAt) / H8); g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(190, y + 20, 400, 5); g.fillStyle = INK; g.fillRect(190, y + 20, 400 * p, 5)
-    g.font = '800 44px Unbounded'; g.textAlign = 'right'; g.fillText(fmt(l.arriveAt - now), TW - 90, y + 26); g.textAlign = 'left'; y += 110
+    g.font = '800 44px Zodiak'; g.textAlign = 'right'; g.fillText(fmt(l.arriveAt - now), TW - 90, y + 26); g.textAlign = 'left'; y += 110
   })
-  y += 40; g.fillStyle = '#1c1c1e'; g.font = '800 44px Unbounded'; g.fillText('Lettres reçues', 90, y); y += 60
+  y += 40; g.fillStyle = '#1c1c1e'; g.font = '800 44px Zodiak'; g.fillText('Lettres reçues', 90, y); y += 60
   const rec = letters.filter(l => l.from !== me && l.arriveAt <= now).sort((a, b) => b.arriveAt - a.arriveAt)
   if (!rec.length) { g.fillStyle = '#8a8378'; g.font = '44px \"Gochi Hand\"'; g.fillText('La première mettra 8 heures.', 92, y + 10) }
   rec.slice(0, 3).forEach(l => { g.fillStyle = INK; g.font = '46px \"Gochi Hand\"'; g.fillText('de ' + nameOf(l.from) + ' — ' + dayShort(tzOf(mc), new Date(l.arriveAt)) + (l.opened ? '' : '  · nouvelle'), 92, y + 10); y += 64 })
@@ -567,7 +569,7 @@ const sealDisk = new THREE.Mesh(new THREE.CylinderGeometry(.085, .09, .022, 64),
 const heart = new THREE.Shape(); heart.moveTo(0, -.03); heart.bezierCurveTo(-.05, .0, -.03, .04, 0, .02); heart.bezierCurveTo(.03, .04, .05, 0, 0, -.03)
 const heartM = new THREE.Mesh(new THREE.ExtrudeGeometry(heart, { depth: .006, bevelEnabled: true, bevelThickness: .002, bevelSize: .002, bevelSegments: 3 }), new THREE.MeshPhysicalMaterial({ color: '#8a1a13', roughness: .35, clearcoat: 1 })); heartM.position.z = .011; seal.add(heartM)
 seal.scale.setScalar(0.001)
-const stampTex = canvasTex(256, 300, (g, w, h) => { return; g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-out'; for (let x = 0; x <= w; x += 22) for (const y of [0, h]) { g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill() } for (let y = 0; y <= h; y += 22) for (const x of [0, w]) { g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill() } g.globalCompositeOperation = 'source-over'; const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#ffd2dc'); gr.addColorStop(1, '#ef8aa6'); g.fillStyle = gr; g.fillRect(20, 20, w - 40, h - 40); g.fillStyle = '#7a1230'; g.font = '600 30px "Familjen Grotesk"'; g.textAlign = 'center'; g.fillText('PAR', w / 2, 120); g.fillText('AVION', w / 2, 158); g.font = '800 56px Unbounded'; g.fillText('8 h', w / 2, 230) })
+const stampTex = canvasTex(256, 300, (g, w, h) => { return; g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-out'; for (let x = 0; x <= w; x += 22) for (const y of [0, h]) { g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill() } for (let y = 0; y <= h; y += 22) for (const x of [0, w]) { g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill() } g.globalCompositeOperation = 'source-over'; const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#ffd2dc'); gr.addColorStop(1, '#ef8aa6'); g.fillStyle = gr; g.fillRect(20, 20, w - 40, h - 40); g.fillStyle = '#7a1230'; g.font = '600 30px "Switzer"'; g.textAlign = 'center'; g.fillText('PAR', w / 2, 120); g.fillText('AVION', w / 2, 158); g.font = '800 56px Zodiak'; g.fillText('8 h', w / 2, 230) })
 const stamp = new THREE.Mesh(new THREE.PlaneGeometry(.15, .175), new THREE.MeshStandardMaterial({ map: stampTex, transparent: true, roughness: .8 })); stamp.position.set(EW / 2 - .13, EH / 2 - .14, .025); stamp.rotation.z = .06; env.add(stamp)
 const addrTex = canvasTex(1024, 200, () => { })
 const addr = new THREE.Mesh(new THREE.PlaneGeometry(.62, .12), new THREE.MeshBasicMaterial({ map: addrTex, transparent: true })); addr.position.set(-EW / 2 + .36, -EH / 2 + .1, .023); env.add(addr)
@@ -886,7 +888,7 @@ function frame() {
 /* ---------------- boot ---------------- */
 async function boot() {
   lbar(.15); clocks()
-  try { await Promise.race([Promise.all(['56px \"Gochi Hand\"', '46px "Permanent Marker"', '40px "Nothing You Could Do"', '800 44px Unbounded', '500 26px "Familjen Grotesk"', '600 26px "Familjen Grotesk"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
+  try { await Promise.race([Promise.all(['56px \"Gochi Hand\"', '46px "Permanent Marker"', '40px "Nothing You Could Do"', '800 44px Zodiak', '500 26px "Switzer"', '600 26px "Switzer"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
   lbar(.45); drawRight(); drawLeft(); applyEnvStyle(ST); swatches(); syncPhotoBtns(); stampTex.userData.g && stampTex.needsUpdate
   // redraw stamp with fonts
   await buildGlobe(); lbar(.8)

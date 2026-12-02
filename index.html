@@ -4,47 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PARIS ⇄ TOKYO — notre planète</title>
+<link href="https://api.fontshare.com/v2/css?f[]=zodiak@1&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@1&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Familjen+Grotesk:wght@400;500;600&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&family=Reenie+Beanie&display=swap" rel="stylesheet">
 <style>
 /* VOICE: vertigineux, tendre, cinématographique
    IDEA: la vraie Terre, éclairée par le vrai soleil de maintenant ; on plonge dedans jusqu'à Paris ou Tokyo
    PICTURE: globe photoréaliste (jour, nuit, nuages, océans brillants, atmosphère), lune, étoiles, arc du courrier
-   COLOUR and TYPE: noir spatial, bleu atmosphère, rouge courrier, papier ; Unbounded, Familjen Grotesk, Reenie Beanie
+   COLOUR and TYPE: noir spatial, bleu atmosphère, rouge courrier, papier ; Zodiak, Switzer, Reenie Beanie
    LAYOUT: planète plein écran, mot-titre en haut à gauche, boutons-jouets en haut à droite, annotations manuscrites */
 :root{--ink:#17132b;--red:#ff3b2f;--paper:#fff8f0}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#02030a;color:var(--paper);font:16px/1.45 'Familjen Grotesk',system-ui,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:#02030a;color:var(--paper);font:16px/1.45 'Switzer',system-ui,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .word{position:fixed;left:36px;top:30px;z-index:10;pointer-events:none;transition:opacity .6s}
-.word h1{margin:0;font:800 clamp(40px,5.4vw,88px)/.86 'Unbounded',sans-serif;letter-spacing:-.04em;text-transform:uppercase}
+.word h1{margin:0;font:800 clamp(40px,5.4vw,88px)/.86 'Zodiak',serif;letter-spacing:-.04em;text-transform:uppercase}
 .word h1 span{display:block}
 .word h1 .swap{color:var(--red);font-weight:300;font-size:.5em;letter-spacing:0;margin:.18em 0 .1em}
 .word p{margin:14px 0 0;max-width:340px;font-size:15px;color:#bcb6d6}
 .nav{position:fixed;right:30px;top:30px;z-index:12;display:flex;gap:10px}
-.chip{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:24px;background:var(--paper);color:var(--ink);font:500 13px 'Unbounded',sans-serif;text-transform:uppercase;letter-spacing:.02em;text-decoration:none;box-shadow:0 5px 0 var(--red);transition:transform .15s,box-shadow .15s}
+.chip{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:24px;background:var(--paper);color:var(--ink);font:500 13px 'Zodiak',serif;text-transform:uppercase;letter-spacing:.02em;text-decoration:none;box-shadow:0 5px 0 var(--red);transition:transform .15s,box-shadow .15s}
 .chip:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--red)}
 .chip .d{width:10px;height:10px;border-radius:50%;background:var(--red)}
 .clocks{position:fixed;left:36px;bottom:30px;z-index:12;display:flex;gap:12px}
 .tick{background:var(--paper);color:var(--ink);border-radius:16px;padding:8px 14px;box-shadow:0 5px 0 var(--red);min-width:128px}
-.tick b{display:block;font:800 26px/1 'Unbounded',sans-serif;font-variant-numeric:tabular-nums}
+.tick b{display:block;font:800 26px/1 'Zodiak',serif;font-variant-numeric:tabular-nums}
 .tick span{font-size:12px;text-transform:uppercase;letter-spacing:.08em}
 .tick i{font-style:normal;font-size:12px;color:#6b6585}
-.hint{position:fixed;right:30px;bottom:34px;z-index:12;font:400 30px/1 'Reenie Beanie',cursive;color:var(--paper);opacity:.85;transition:opacity .5s}
-.note{position:fixed;z-index:11;font:400 40px/.9 'Reenie Beanie',cursive;color:var(--paper);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .5s;transform:translate(-50%,-100%);text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.hint{position:fixed;right:30px;bottom:34px;z-index:12;font:italic 400 20px/1 'Zodiak',serif;color:var(--paper);opacity:.85;transition:opacity .5s}
+.note{position:fixed;z-index:11;font:italic 400 26px/.9 'Zodiak',serif;color:var(--paper);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .5s;transform:translate(-50%,-100%);text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.7)}
 .note.on{opacity:1;pointer-events:auto}
-.note small{display:inline-block;margin-top:6px;font:500 11px 'Unbounded',sans-serif;color:var(--ink);background:var(--paper);border-radius:10px;padding:4px 9px;text-transform:uppercase;letter-spacing:.06em;text-shadow:none;box-shadow:0 3px 0 var(--red)}
-.alt{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:12;font:500 12px 'Unbounded',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#d8d3ee;opacity:0;transition:opacity .4s;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.note small{display:inline-block;margin-top:6px;font:500 11px 'Zodiak',serif;color:var(--ink);background:var(--paper);border-radius:10px;padding:4px 9px;text-transform:uppercase;letter-spacing:.06em;text-shadow:none;box-shadow:0 3px 0 var(--red)}
+.alt{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:12;font:500 12px 'Zodiak',serif;letter-spacing:.08em;text-transform:uppercase;color:#d8d3ee;opacity:0;transition:opacity .4s;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 .alt.on{opacity:1}
 .alt b{color:var(--paper);font-weight:800;font-size:24px;letter-spacing:0;margin:0 8px;font-variant-numeric:tabular-nums}
 .veil{position:fixed;inset:0;z-index:40;background:var(--paper);opacity:0;pointer-events:none;transition:opacity .6s}
 .veil.on{opacity:1}
 .intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#02030a;transition:opacity 1.4s}
 .intro.out{opacity:0;pointer-events:none}
-.intro b{font:800 56px/1 'Unbounded',sans-serif;letter-spacing:-.04em}
+.intro b{font:800 56px/1 'Zodiak',serif;letter-spacing:-.04em}
 .intro b i{font-style:normal;color:var(--red);font-weight:300}
 .intro span{display:block;text-align:center;margin-top:12px;font-size:13px;color:#8d87a8}
 </style>
@@ -57,6 +59,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 </header>
 <nav class="nav" aria-label="Lieux">
   <a class="chip" href="journal.html" data-go="journal"><span class="d"></span>Journal</a>
+  <a class="chip" href="carnet.html">Carnet</a>
   <a class="chip" href="musique.html" data-go="musique">Musique</a>
   <a class="chip" href="films.html" data-go="films">Films</a>
 </nav>
@@ -219,6 +222,18 @@ function frame() {
 requestAnimationFrame(frame)
 setTimeout(() => $('#intro').classList.add('out'), 300)
 { const end = cam.position.clone(); cam.position.multiplyScalar(2.4); G.to(cam.position, { x: end.x, y: end.y, z: end.z, duration: 3.4, ease: 'expo.out' }) }
+</script>
+<script type="module">
+import { watch, store } from './lib.js'
+const IC = { soleil: '☀️', eclaircie: '🌤️', nuage: '☁️', pluie: '🌧️', orage: '⛈️', arcenciel: '🌈', neige: '❄️', nuit: '🌙' }
+const day = tz => new Date().toLocaleString('sv-SE', { timeZone: tz }).slice(0, 10)
+store.ready.then(() => watch('moods', list => {
+  for (const [w, id, tz] of [['lina', 'n-journal', 'Europe/Paris'], ['evan', 'n-musique', 'Asia/Tokyo']]) {
+    const m = list.filter(x => x.by === w && x.day === day(tz)).sort((a, b) => a.at - b.at).pop(), n = document.getElementById(id); if (!n) continue
+    let s = n.querySelector('.mood'); if (!s) { s = document.createElement('span'); s.className = 'mood'; s.style.cssText = 'display:block;font-size:28px;line-height:1;margin-bottom:4px'; n.prepend(s) }
+    s.textContent = m ? IC[m.mood] || '' : ''; s.title = m && m.word ? m.word : ''
+  }
+}))
 </script>
 <script type="module" src="fx.js"></script>
 </body>
