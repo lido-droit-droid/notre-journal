@@ -3,179 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Notre journal</title>
+<title>PARIS ⇄ TOKYO — notre monde</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Nothing+You+Could+Do&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Familjen+Grotesk:wght@400;500;600&family=Reenie+Beanie&display=swap" rel="stylesheet">
 <style>
-/* VOICE: intime, précieux, cinématographique
-   IDEA: un vrai carnet posé sur un bureau, filmé en 3D ; la lettre traverse le globe en 8 heures
-   PICTURE: scène WebGL : carnet en cuir, pages lignées, stylo, enveloppe cachetée, globe en points
-   COLOUR and TYPE: bureau gris chaud, papier ivoire, cuir vert profond, encre bleue, cachet rouge ; Instrument Serif, Inter Tight, Caveat
-   LAYOUT: plein écran, interface en verre très discrète en haut et en bas */
-:root{--ink:#1c1c1e;--mute:#6f6a62;--red:#d63a2b;--blue:#1f2d63;--cream:#efe9df}
+/* VOICE: joueur, tendre, spectaculaire
+   IDEA: votre relation est un petit monde en 3D : deux îles flottantes, Paris et Tokyo, reliées par le courrier
+   PICTURE: îles en pâte brillante type jouet, ciel pastel, nuages, tour Eiffel, mont Fuji, boîte aux lettres rouge, enveloppe en vol
+   COLOUR and TYPE: lavande, pêche, rose sakura, rouge courrier, bleu nuit ; Unbounded, Familjen Grotesk, Reenie Beanie
+   LAYOUT: monde plein écran, mot-titre géant, annotations manuscrites rouges qui pointent les lieux */
+:root{--ink:#17132b;--red:#ff3b2f;--lav:#c9b8ff;--peach:#ffd6c2;--paper:#fff8f0}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#d9d1c4;color:var(--ink);font:15px/1.5 'Inter Tight',system-ui,sans-serif}
-canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#e9dcff;color:var(--ink);font:16px/1.45 'Familjen Grotesk',system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:2px solid var(--red);outline-offset:3px}
-.grain{position:fixed;inset:-50%;pointer-events:none;opacity:.06;z-index:3;animation:gr 1s steps(4) infinite;
-background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
-@keyframes gr{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
-.vig{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(40,30,20,.35) 100%)}
-.glass{background:rgba(255,255,255,.55);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 30px -12px rgba(0,0,0,.25)}
-.top{position:fixed;left:0;right:0;top:0;height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:20}
-.brand{font:400 27px/1 'Instrument Serif',serif}
-.brand i{color:var(--red)}
-.pill{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:2px;border-radius:24px;padding:4px}
-.pill a{display:inline-flex;align-items:center;text-decoration:none;min-height:38px;padding:0 18px;border-radius:19px;color:var(--mute);font-size:14px}
-.pill a[aria-current=page]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.right{display:flex;align-items:center;gap:22px}
-.clk{text-align:right;font-size:11px;color:var(--mute);line-height:1.15}
-.clk b{display:block;font:400 22px/1 'Instrument Serif',serif;color:var(--ink);font-variant-numeric:tabular-nums}
-.mbtn{position:relative;width:46px;height:46px;border-radius:23px;display:grid;place-items:center;border:0}
-.mbtn .bd{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:600;display:none;place-items:center;padding:0 5px}
-.mbtn .bd.on{display:grid}
-.dock{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 22px;border-radius:32px;transition:opacity .5s,transform .5s}
-.dock.hide{opacity:0;transform:translate(-50%,20px);pointer-events:none}
-.dock .hint{font-size:13px;color:var(--mute);white-space:nowrap}
-.btn{white-space:nowrap;min-height:46px;padding:0 22px;border-radius:23px;border:0;background:var(--ink);color:#fff;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:8px;transition:transform .2s,opacity .3s,background .3s}
-.btn:hover{transform:translateY(-1px)}
-.btn.red{background:var(--red)}
-.btn.ghost{background:rgba(255,255,255,.8);color:var(--ink);border:1px solid rgba(0,0,0,.1)}
-.btn:disabled{opacity:.4;cursor:default;transform:none}
-#ink{position:fixed;left:-9999px;top:0;width:10px;height:10px;opacity:0}
-.hud{position:fixed;left:0;right:0;top:96px;text-align:center;z-index:15;pointer-events:none;opacity:0;transition:opacity .6s}
-.hud.on{opacity:1}
-.hud .lab{font-size:13px;color:var(--mute)}
-.hud .chrono{font:400 clamp(72px,10vw,150px)/1 'Instrument Serif',serif;font-variant-numeric:tabular-nums;letter-spacing:-2px}
-.hud .msg{font:400 28px/1.2 'Caveat',cursive;color:var(--blue);margin-top:6px;min-height:34px}
-.tag{position:fixed;z-index:14;transform:translate(-50%,-140%);font:400 22px/1 'Instrument Serif',serif;pointer-events:none;opacity:0;transition:opacity .5s;white-space:nowrap}
-.tag small{display:block;font:500 11px 'Inter Tight',sans-serif;color:var(--mute);text-align:center;margin-top:3px}
-.fade{position:fixed;inset:0;z-index:30;background:var(--cream);opacity:0;pointer-events:none;transition:opacity .55s}
-.fade.on{opacity:1}
-.panel{position:fixed;right:24px;top:92px;bottom:24px;width:min(400px,92vw);z-index:25;border-radius:26px;padding:26px;transform:translateX(120%);transition:transform .6s cubic-bezier(.2,.8,.2,1);overflow:auto}
-.panel.on{transform:none}
-.panel h2{margin:0;font:400 40px/1 'Instrument Serif',serif}
-.panel p.s{color:var(--mute);margin:8px 0 18px}
-.lt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:rgba(255,255,255,.7);border-radius:16px;padding:12px;margin-bottom:10px}
-.lt .e{width:46px;height:30px;flex:none;border-radius:3px;background:#ece0c7;position:relative;box-shadow:0 2px 4px rgba(0,0,0,.15)}
-.lt .e::before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,50% 58%,100% 0);background:#e0d2b4}
-.lt .e::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--red)}
-.lt b{display:block;font-weight:600;font-size:14px}
-.lt span{font-size:12px;color:var(--mute)}
-.lt .n{margin-left:auto;font-size:11px;background:var(--red);color:#fff;border-radius:9px;padding:2px 8px}
-.reader{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(28,28,30,.35);backdrop-filter:blur(6px)}
-.reader.on{display:grid}
-.letter{width:min(620px,90vw);max-height:84vh;overflow:auto;background:#fbf8f1;padding:46px 50px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);
- background-image:repeating-linear-gradient(transparent 0 33px,#c9d3e6 33px 34px);background-position:0 92px;transform-origin:50% 0}
-.letter .meta{font-size:12px;color:var(--mute);margin-bottom:14px}
-.letter .body{font:400 27px/34px 'Caveat',cursive;color:var(--blue);white-space:pre-wrap}
-.letter .from{text-align:right;font:400 27px/34px 'Caveat',cursive;color:var(--blue);margin-top:10px}
-.toast{position:fixed;left:50%;top:92px;transform:translate(-50%,-140px);z-index:50;padding:12px 20px;border-radius:22px;font-size:14px;transition:transform .5s}
-.toast.on{transform:translate(-50%,0)}
-.loader{position:fixed;inset:0;z-index:60;background:var(--cream);display:grid;place-items:center;transition:opacity 1s}
-.loader.out{opacity:0;pointer-events:none}
-.loader div{text-align:center}
-.loader b{display:block;font:400 64px/1 'Instrument Serif',serif}
-.loader b i{color:var(--red)}
-.loader span{font-size:13px;color:var(--mute)}
-.loader .bar{width:160px;height:2px;background:rgba(0,0,0,.1);margin:18px auto 0;overflow:hidden}
-.loader .bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .4s}
-.note{position:fixed;left:28px;bottom:30px;z-index:20;font-size:12px;color:var(--mute);max-width:260px}
-.tools{display:flex;gap:6px;align-items:center}
-.tb{height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.75);display:inline-flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}
-.tb:hover{background:#fff}
-.tb .sw{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
-.tb.x{padding:0;width:40px;justify-content:center;display:none}
-.tb.x.on{display:inline-flex}
-.vsep{width:1px;height:26px;background:rgba(0,0,0,.12)}
-.pop{position:fixed;bottom:100px;left:50%;transform:translate(-50%,12px);z-index:21;border-radius:24px;padding:18px 20px 16px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
-.pop.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.pop h3{margin:0 0 12px;font:400 24px/1 'Instrument Serif',serif}
-.opts{display:flex;gap:12px}
-.opt{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;color:var(--mute);width:78px}
-.opt .v{width:70px;height:70px;border-radius:18px;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.12);outline:2px solid transparent;outline-offset:3px;transition:outline-color .2s,transform .2s;overflow:hidden}
-.opt:hover .v{transform:translateY(-2px)}
-.opt[aria-pressed=true] .v{outline-color:var(--ink)}
-.opt[aria-pressed=true]{color:var(--ink);font-weight:500}
-.opt .dot{width:46px;height:46px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),inset 0 -6px 12px rgba(0,0,0,.12)}
-.opt img{width:44px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
-.letter{position:relative}
-.letter .stampimg{position:absolute;right:34px;top:30px;width:58px;transform:rotate(5deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
-.lphotos{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 18px}
-.lphotos figure{margin:0;background:#fff;padding:10px 10px 30px;box-shadow:0 8px 20px -8px rgba(0,0,0,.35);width:46%}
-.lphotos figure:nth-child(odd){transform:rotate(-2deg)}.lphotos figure:nth-child(even){transform:rotate(2.5deg)}
-.lphotos img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
-@media (prefers-reduced-motion:reduce){.grain{animation:none}}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.word{position:fixed;left:36px;top:30px;z-index:10;pointer-events:none}
+.word h1{margin:0;font:800 clamp(40px,5.6vw,92px)/.86 'Unbounded',sans-serif;letter-spacing:-.04em;text-transform:uppercase}
+.word h1 span{display:block}
+.word h1 .swap{color:var(--red);font-weight:300;font-size:.62em;letter-spacing:0;margin:.12em 0 .06em}
+.word p{margin:14px 0 0;max-width:330px;font-size:15px;color:#4a4361}
+.nav{position:fixed;right:30px;top:30px;z-index:12;display:flex;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:24px;border:2px solid var(--ink);background:var(--paper);font:500 13px 'Unbounded',sans-serif;text-transform:uppercase;letter-spacing:.02em;text-decoration:none;box-shadow:0 5px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.chip:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--ink)}
+.chip:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
+.chip .d{width:10px;height:10px;border-radius:50%;background:var(--red)}
+.clocks{position:fixed;left:36px;bottom:30px;z-index:12;display:flex;gap:12px}
+.tick{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:8px 14px;box-shadow:0 5px 0 var(--ink)}
+.tick b{display:block;font:800 26px/1 'Unbounded',sans-serif;font-variant-numeric:tabular-nums}
+.tick span{font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.hint{position:fixed;right:30px;bottom:34px;z-index:12;font:400 30px/1 'Reenie Beanie',cursive;color:var(--red)}
+.note{position:fixed;z-index:11;pointer-events:none;font:400 38px/.9 'Reenie Beanie',cursive;color:var(--red);white-space:nowrap;opacity:0;transition:opacity .6s}
+.note.on{opacity:1}
+.note svg{position:absolute;overflow:visible}
+.note path{fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:round}
+.note small{display:block;font:500 11px 'Unbounded',sans-serif;color:var(--ink);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.veil{position:fixed;inset:0;z-index:40;background:var(--paper);opacity:0;pointer-events:none;transition:opacity .5s}
+.veil.on{opacity:1}
+.intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#e9dcff;transition:opacity 1.1s}
+.intro.out{opacity:0;pointer-events:none}
+.intro b{font:800 64px/1 'Unbounded',sans-serif;letter-spacing:-.04em}
+.intro b i{font-style:normal;color:var(--red);font-weight:300}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
-<div class="vig"></div><div class="grain"></div>
-
-<header class="top">
-  <div class="brand">Notre <i>journal</i></div>
-  <nav class="pill glass" aria-label="Pages">
-    <a href="index.html" aria-current="page">journal</a>
-    <a href="musique.html">musique</a>
-    <a href="films.html">films</a>
-  </nav>
-  <div class="right">
-    <div class="clk"><b id="cP">--:--</b>Paris</div>
-    <div class="clk"><b id="cT">--:--</b>Tokyo</div>
-    <button class="mbtn glass" id="mbtn" aria-label="Boîte aux lettres">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1c1c1e" stroke-width="1.8" aria-hidden="true"><path d="M3 10a5 5 0 0 1 10 0v9H3z"/><path d="M8 5h8a5 5 0 0 1 5 5v9h-8"/><path d="M17 9V3h3v2h-3"/></svg>
-      <span class="bd" id="bd">0</span>
-    </button>
-  </div>
+<header class="word">
+  <h1><span>Paris</span><span class="swap">⇄ 9 712 km ⇄</span><span>Tokyo</span></h1>
+  <p>Notre petit monde : des lettres qui mettent 8 heures, nos sons, nos films.</p>
 </header>
-
-<div class="dock glass" id="dock">
-  <div class="tools">
-    <button class="tb" data-pop="tool"><span class="sw" id="sw-tool"></span><span id="lb-tool">Stylo plume</span></button>
-    <button class="tb" data-pop="ink"><span class="sw" id="sw-ink"></span>Encre</button>
-    <button class="tb" data-pop="paper"><span class="sw" id="sw-paper"></span>Papier</button>
-    <button class="tb" id="addPhoto">+ Photo</button>
-    <button class="tb x" id="clrPhoto" aria-label="Retirer les photos">×</button>
-  </div>
-  <span class="vsep"></span>
-  <span class="hint" id="hint">Clique sur la page de droite et écris</span>
-  <button class="btn red" id="tear" disabled>Arracher la page</button>
-</div>
-<div class="dock glass hide" id="dock2">
-  <div class="tools">
-    <button class="tb" data-pop="env"><span class="sw" id="sw-env"></span>Enveloppe</button>
-    <button class="tb" data-pop="wax"><span class="sw" id="sw-wax"></span>Cire</button>
-    <button class="tb" data-pop="stamp"><span class="sw" id="sw-stamp" style="border-radius:3px"></span>Timbre</button>
-  </div>
-  <span class="vsep"></span>
-  <button class="btn ghost" id="undo">Reprendre</button>
-  <button class="btn red" id="send">Envoyer</button>
-</div>
-<div class="dock glass hide" id="dock3">
-  <span class="hint" id="d3h">Trajet Paris → Tokyo</span>
-  <button class="btn ghost" id="back">Retour au carnet</button>
-</div>
-<label class="vh" for="ink" style="position:fixed;left:-9999px">Ta lettre</label>
-<textarea id="ink" maxlength="1400" autocomplete="off" spellcheck="false"></textarea>
-
-<div class="pop glass" id="pop" role="dialog" aria-label="Choix"><h3 id="popT"></h3><div class="opts" id="popO"></div></div>
-<input type="file" id="file" accept="image/*" multiple hidden>
-<div class="hud" id="hud" aria-live="polite"><div class="lab" id="hlab">Le trajet, en accéléré</div><div class="chrono" id="chrono">00:00:00</div><div class="msg" id="hmsg"></div></div>
-<div class="tag" id="tagA">Paris<small>départ</small></div>
-<div class="tag" id="tagB">Tokyo<small>arrivée</small></div>
-<div class="fade" id="fade"></div>
-
-<aside class="panel glass" id="panel" aria-label="Boîte aux lettres">
-  <h2>Boîte aux lettres</h2>
-  <p class="s" id="psub"></p>
-  <div id="plist"></div>
-  <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn ghost" id="pclose">Fermer</button><button class="btn ghost" id="pdemo">Voir une arrivée</button></div>
-</aside>
-<div class="reader" id="reader"><article class="letter"><img class="stampimg" id="lstamp" alt=""><div class="meta" id="lmeta"></div><div class="lphotos" id="lphotos"></div><div class="body" id="lbody"></div><div class="from" id="lfrom"></div><div style="margin-top:24px"><button class="btn ghost" id="lclose">Refermer</button></div></article></div>
-<div class="toast glass" id="toast"></div>
-<div class="loader" id="loader"><div><b>Notre <i>journal</i></b><span>Paris ⇄ Tokyo · 8 heures de décalage</span><div class="bar"><i id="lbar"></i></div></div></div>
+<nav class="nav" aria-label="Lieux">
+  <a class="chip" href="journal.html" data-go="journal"><span class="d"></span>Journal</a>
+  <a class="chip" href="musique.html" data-go="musique">Musique</a>
+  <a class="chip" href="films.html" data-go="films">Films</a>
+</nav>
+<div class="clocks"><div class="tick"><b id="cP">--:--</b><span>Paris</span></div><div class="tick"><b id="cT">--:--</b><span>Tokyo</span></div></div>
+<div class="hint">fais tourner le monde ↻</div>
+<div class="note" id="n-journal">écrire une lettre<small>le journal</small></div>
+<div class="note" id="n-musique">nos sons<small>la platine</small></div>
+<div class="note" id="n-films">nos films<small>le cinéma</small></div>
+<div class="note" id="n-post">8 heures de vol…<small>le courrier</small></div>
+<div class="veil" id="veil"></div>
+<div class="intro" id="intro"><b>Paris <i>⇄</i> Tokyo</b></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -183,593 +74,186 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' wid
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
-import { BokehPass } from 'three/addons/postprocessing/BokehPass.js'
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+const $ = s => document.querySelector(s), G = window.gsap; G.ticker.lagSmoothing(0)
 
-const $ = s => document.querySelector(s)
-const G = window.gsap
-G.ticker.lagSmoothing(0)
-const H8 = 8 * 3600 * 1000
-const PAPER = '#fbf8f1', INK = '#1f2d63', RED = '#d63a2b'
-const pad = n => String(n).padStart(2, '0')
-const fmt = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60) }
-const hm = (tz, d = new Date()) => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(d)
-const dayLong = (tz, d = new Date()) => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: tz }).format(d)
-const dayShort = (tz, d) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: tz }).format(d)
-function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 3200) }
-const lbar = v => { $('#lbar').style.width = (v * 100) + '%' }
-
-/* ---------------- stationery choices ---------------- */
-const OPT = {
-  tool: { title: 'Outil d’écriture', items: [{ k: 'plume', n: 'Stylo plume' }, { k: 'crayon', n: 'Crayon' }, { k: 'feutre', n: 'Feutre' }] },
-  ink: { title: 'Encre', items: [{ k: '#1f2d63', n: 'Bleu nuit' }, { k: '#1c1c1e', n: 'Noir' }, { k: '#6b3f22', n: 'Sépia' }, { k: '#7d1d2c', n: 'Bordeaux' }, { k: '#24503c', n: 'Vert' }] },
-  paper: { title: 'Papier', items: [{ k: '#fbf8f1', n: 'Ivoire' }, { k: '#ffffff', n: 'Blanc' }, { k: '#f7e3df', n: 'Rose' }, { k: '#e4ebf5', n: 'Ciel' }, { k: '#dcc6a3', n: 'Kraft' }] },
-  env: { title: 'Enveloppe', items: [{ k: '#ece0c7', n: 'Crème' }, { k: '#c7a57b', n: 'Kraft' }, { k: '#eac3c1', n: 'Rose' }, { k: '#2b3658', n: 'Nuit' }, { k: '#bcc6b0', n: 'Sauge' }] },
-  wax: { title: 'Cachet de cire', items: [{ k: '#8f1a12', n: 'Rouge' }, { k: '#55101d', n: 'Bordeaux' }, { k: '#b38b3f', n: 'Or' }, { k: '#1f4a35', n: 'Vert' }, { k: '#1f2f6b', n: 'Bleu' }] },
-  stamp: { title: 'Timbre', items: [{ k: 'avion', n: 'Par avion' }, { k: 'fuji', n: 'Mont Fuji' }, { k: 'eiffel', n: 'Paris' }, { k: 'sakura', n: 'Sakura' }, { k: 'coeur', n: 'Amour' }] }
-}
-const ST = { tool: 'plume', ink: '#1f2d63', paper: '#fbf8f1', env: '#ece0c7', wax: '#8f1a12', stamp: 'avion' }
-try { const sv = JSON.parse(localStorage.getItem('nj-style') || '{}'); for (const k in ST) if (sv[k] && OPT[k].items.some(i => i.k === sv[k])) ST[k] = sv[k] } catch (e) { }
-const TOOLF = { plume: { f: 'Caveat', w: 400, s: 54, a: 1 }, crayon: { f: '"Nothing You Could Do"', w: 400, s: 42, a: .92 }, feutre: { f: 'Caveat', w: 600, s: 57, a: 1 } }
-const fontOf = (st, scale = 1) => { const t = TOOLF[st.tool] || TOOLF.plume; return `${t.w} ${Math.round(t.s * scale)}px ${t.f}` }
-const isDark = hex => { const c = parseInt(hex.slice(1), 16); return ((c >> 16 & 255) * .3 + (c >> 8 & 255) * .59 + (c & 255) * .11) < 110 }
-
-/* stamps: original drawings */
-function drawStampOn(g, w, h, kind) {
-  g.clearRect(0, 0, w, h); g.fillStyle = '#fffdf8'; g.fillRect(0, 0, w, h)
-  g.globalCompositeOperation = 'destination-out'
-  for (let x = 0; x <= w; x += 22) for (const y of [0, h]) { g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill() }
-  for (let y = 0; y <= h; y += 22) for (const x of [0, w]) { g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill() }
-  g.globalCompositeOperation = 'source-over'
-  const X = 22, Y = 22, W = w - 44, Hh = h - 44
-  g.save(); g.beginPath(); g.rect(X, Y, W, Hh); g.clip()
-  const lab = (t, col, y = Y + Hh - 22) => { g.fillStyle = col; g.font = '600 22px "Inter Tight"'; g.textAlign = 'left'; g.fillText(t, X + 14, y); g.textAlign = 'right'; g.font = '40px "Instrument Serif"'; g.fillText('8 h', X + W - 12, y + 4); g.textAlign = 'left' }
-  if (kind === 'fuji') {
-    let gr = g.createLinearGradient(0, Y, 0, Y + Hh); gr.addColorStop(0, '#f6d7c3'); gr.addColorStop(.6, '#f3b8a2'); gr.addColorStop(1, '#e9e2d2'); g.fillStyle = gr; g.fillRect(X, Y, W, Hh)
-    g.fillStyle = '#d63a2b'; g.beginPath(); g.arc(X + W * .66, Y + 78, 34, 0, 7); g.fill()
-    g.fillStyle = '#26305a'; g.beginPath(); g.moveTo(X - 10, Y + Hh - 52); g.lineTo(X + W * .44, Y + 92); g.lineTo(X + W * .56, Y + 92); g.lineTo(X + W + 10, Y + Hh - 52); g.fill()
-    g.fillStyle = '#fffdf8'; g.beginPath(); g.moveTo(X + W * .44, Y + 92); g.lineTo(X + W * .56, Y + 92); g.lineTo(X + W * .66, Y + 138); g.lineTo(X + W * .58, Y + 126); g.lineTo(X + W * .5, Y + 142); g.lineTo(X + W * .42, Y + 124); g.lineTo(X + W * .34, Y + 138); g.fill()
-    g.fillStyle = '#e9e2d2'; g.fillRect(X, Y + Hh - 52, W, 52); lab('JAPON', '#26305a')
-  } else if (kind === 'eiffel') {
-    g.fillStyle = '#f2ead9'; g.fillRect(X, Y, W, Hh); g.fillStyle = '#d63a2b'; g.globalAlpha = .12; g.beginPath(); g.arc(X + W / 2, Y + 100, 70, 0, 7); g.fill(); g.globalAlpha = 1
-    g.strokeStyle = '#1c1c1e'; g.lineWidth = 4; const cx = X + W / 2, top = Y + 26, bot = Y + Hh - 58
-    g.beginPath(); g.moveTo(cx, top); g.quadraticCurveTo(cx - 8, bot - 70, cx - 62, bot); g.moveTo(cx, top); g.quadraticCurveTo(cx + 8, bot - 70, cx + 62, bot); g.stroke()
-    g.lineWidth = 3; for (const [t, hw] of [[.42, 14], [.66, 26], [.86, 44]]) { const y = top + (bot - top) * t; g.beginPath(); g.moveTo(cx - hw, y); g.lineTo(cx + hw, y); g.stroke() }
-    g.beginPath(); g.arc(cx, bot, 26, Math.PI, 0); g.stroke(); lab('PARIS', '#1c1c1e')
-  } else if (kind === 'sakura') {
-    g.fillStyle = '#f9dbe1'; g.fillRect(X, Y, W, Hh)
-    const fl = (x, y, r, c) => { g.fillStyle = c; for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5 - Math.PI / 2; g.beginPath(); g.ellipse(x + Math.cos(a) * r * .6, y + Math.sin(a) * r * .6, r * .55, r * .4, a, 0, 7); g.fill() } g.fillStyle = '#d63a6b'; g.beginPath(); g.arc(x, y, r * .18, 0, 7); g.fill() }
-    g.strokeStyle = '#6b3f2a'; g.lineWidth = 5; g.beginPath(); g.moveTo(X, Y + 60); g.quadraticCurveTo(X + W * .5, Y + 80, X + W, Y + 170); g.stroke()
-    fl(X + 60, Y + 74, 40, '#fff'); fl(X + 140, Y + 112, 32, '#fdeef1'); fl(X + 170, Y + 190, 44, '#fff'); fl(X + 56, Y + 168, 26, '#fdeef1'); lab('SAKURA', '#a3264f')
-  } else if (kind === 'coeur') {
-    g.fillStyle = '#d63a2b'; g.fillRect(X, Y, W, Hh)
-    g.fillStyle = '#fffdf8'; const cx = X + W / 2, cy = Y + 96; g.beginPath(); g.moveTo(cx, cy + 62); g.bezierCurveTo(cx - 92, cy, cx - 44, cy - 62, cx, cy - 22); g.bezierCurveTo(cx + 44, cy - 62, cx + 92, cy, cx, cy + 62); g.fill()
-    lab('AMOUR', '#fffdf8')
-  } else {
-    const gr = g.createLinearGradient(X, Y, X + W, Y + Hh); gr.addColorStop(0, '#ffd2dc'); gr.addColorStop(1, '#ef8aa6'); g.fillStyle = gr; g.fillRect(X, Y, W, Hh)
-    g.fillStyle = '#7a1230'; g.textAlign = 'center'; g.font = '600 30px "Inter Tight"'; g.fillText('PAR', X + W / 2, Y + 96); g.fillText('AVION', X + W / 2, Y + 134); g.font = '64px "Instrument Serif"'; g.fillText('8 h', X + W / 2, Y + 210); g.textAlign = 'left'
-  }
-  g.restore()
-}
-const stampURL = {}
-function stampPreview(kind) { if (!stampURL[kind]) { const c = document.createElement('canvas'); c.width = 256; c.height = 300; drawStampOn(c.getContext('2d'), 256, 300, kind); stampURL[kind] = c.toDataURL() } return stampURL[kind] }
-
-/* ---------------- shared data (db or local) ---------------- */
-let me = 'moi', iAmOwner = true, db = null, userNS = null, assets = null, letters = [], names = {}
-const LKEY = 'notre-journal-3d'
-function localLoad() { try { return JSON.parse(localStorage.getItem(LKEY)) || [] } catch (e) { return [] } }
-function localSave(a) { try { localStorage.setItem(LKEY, JSON.stringify(a)) } catch (e) { } }
-async function connect() {
-  if (window.claude && window.claude.use) {
-    try { userNS = await window.claude.use('user') } catch (e) { }
-    try { db = await window.claude.use('db') } catch (e) { }
-    try { assets = await window.claude.use('assets') } catch (e) { }
-  }
-  if (userNS) { try { me = (await userNS.id()) || 'moi' } catch (e) { } try { iAmOwner = (await userNS.isOwner()) ?? true } catch (e) { } }
-  if (db) {
-    db.collection('letters').onSnapshot(s => { letters = s.docs.map(d => ({ id: d.id, ...d.data() })); resolveNames(); onLetters() }, () => { })
-  } else { letters = localLoad(); onLetters() }
-}
-async function resolveNames() { if (!userNS || !userNS.profiles) return; try { const ids = [...new Set(letters.map(l => l.from).concat([me]))]; const ps = await userNS.profiles(ids); for (const id in ps) { const n = (ps[id] && ps[id].name || '').split(' ')[0]; if (n) names[id] = n } } catch (e) { } }
-const nameOf = id => names[id] || (id === me ? 'moi' : 'toi')
-const myCity = () => iAmOwner ? 'Paris' : 'Tokyo', otherCity = () => iAmOwner ? 'Tokyo' : 'Paris'
-const tzOf = c => c === 'Paris' ? 'Europe/Paris' : 'Asia/Tokyo'
-async function addLetter(L) {
-  if (db) { const r = db.collection('letters').doc(); await r.set(L); return }
-  const a = localLoad(); a.push({ id: Math.random().toString(36).slice(2), ...L }); localSave(a); letters = a; onLetters()
-}
-async function markOpened(l) { if (!l.id || l.demo) return; if (db) { try { await db.collection('letters').doc(l.id).update({ opened: true }) } catch (e) { } } else { const a = localLoad(); const x = a.find(y => y.id === l.id); if (x) { x.opened = true; localSave(a); letters = a; onLetters() } } }
-
-/* ---------------- renderer & scenes ---------------- */
-const canvas = $('#gl')
-const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
-R.setPixelRatio(Math.min(devicePixelRatio || 1, 2))
-R.outputColorSpace = THREE.SRGBColorSpace
-R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05
+const R = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true })
+R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .95
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap
-const pmrem = new THREE.PMREMGenerator(R)
-const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+const S = new THREE.Scene(); S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture
+S.fog = new THREE.Fog('#f3d9e6', 16, 34)
+const cam = new THREE.PerspectiveCamera(32, 1, .1, 120)
 
-const desk = new THREE.Scene(); desk.background = new THREE.Color('#d9d1c4'); desk.environment = envTex
-desk.fog = new THREE.Fog('#d9d1c4', 6, 14)
-const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 50)
-const CAM0 = new THREE.Vector3(0.28, 2.3, 2.5), LOOK0 = new THREE.Vector3(0.02, 0.02, 0.1)
-cam.position.copy(CAM0); cam.lookAt(LOOK0)
+/* sky */
+S.add(new THREE.Mesh(new THREE.SphereGeometry(60, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: 'varying vec3 p;void main(){float h=p.y;vec3 top=vec3(.70,.64,1.);vec3 mid=vec3(1.,.82,.80);vec3 low=vec3(1.,.93,.86);vec3 c=h>0.?mix(mid,top,smoothstep(0.,.55,h)):mix(mid,low,smoothstep(0.,-.4,h));gl_FragColor=vec4(c,1.);}' })))
 
-function canvasTex(w, h, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); t.userData = { c, g }; return t }
-function noiseFill(g, w, h, base, amt, n) { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { const v = Math.random(); g.fillStyle = v < .5 ? `rgba(0,0,0,${Math.random() * amt})` : `rgba(255,255,255,${Math.random() * amt})`; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2) } }
+/* light */
+S.add(new THREE.HemisphereLight('#fff4f0', '#b7a6e6', .9))
+const sun = new THREE.DirectionalLight('#fff0dc', 2.6); sun.position.set(-6, 12, 7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 6; sun.shadow.blurSamples = 16; sun.shadow.bias = -.0005; Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, far: 40 }); S.add(sun)
+const rim = new THREE.DirectionalLight('#c8b6ff', 1.1); rim.position.set(6, 4, -8); S.add(rim)
 
-/* lights */
-desk.add(new THREE.HemisphereLight('#fff6ea', '#8a7f72', 0.55))
-const key = new THREE.DirectionalLight('#ffe9cf', 2.4); key.position.set(-2.6, 5.2, 2.4); key.castShadow = true
-key.shadow.mapSize.set(2048, 2048); key.shadow.camera.left = -3; key.shadow.camera.right = 3; key.shadow.camera.top = 3; key.shadow.camera.bottom = -3; key.shadow.radius = 7; key.shadow.blurSamples = 16; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02
-desk.add(key)
-const fill = new THREE.DirectionalLight('#dfe6ff', 0.35); fill.position.set(3, 2, -2); desk.add(fill)
+const clay = (c, o = {}) => new THREE.MeshPhysicalMaterial({ color: c, roughness: .38, clearcoat: .55, clearcoatRoughness: .25, sheen: .15, sheenColor: new THREE.Color('#ffffff'), ...o })
+const mesh = (g, m, p = [0, 0, 0], parent) => { const x = new THREE.Mesh(g, m); x.position.set(...p); x.castShadow = x.receiveShadow = true; if (parent) parent.add(x); return x }
+const lathe = (pts, seg = 64) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg)
 
-/* desk surface: felt */
-const feltTex = canvasTex(1024, 1024, (g, w, h) => { noiseFill(g, w, h, '#cfc6b7', .06, 90000); g.globalAlpha = .05; for (let i = 0; i < 2600; i++) { g.strokeStyle = Math.random() < .5 ? '#fff' : '#000'; g.beginPath(); const x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); g.lineTo(x + (Math.random() - .5) * 18, y + (Math.random() - .5) * 18); g.stroke() } })
-feltTex.wrapS = feltTex.wrapT = THREE.RepeatWrapping; feltTex.repeat.set(5, 5)
-const deskMesh = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: feltTex, roughness: .96, metalness: 0, envMapIntensity: .4 }))
-deskMesh.rotation.x = -Math.PI / 2; deskMesh.receiveShadow = true; desk.add(deskMesh)
+const world = new THREE.Group(); S.add(world)
 
-/* ---------------- the notebook ---------------- */
-const PW = 1, PH = 1.4, BASE = 0.1
-const leatherTex = canvasTex(512, 512, (g, w, h) => { noiseFill(g, w, h, '#2b3a31', .12, 60000) })
-const leatherBump = canvasTex(512, 512, (g, w, h) => { noiseFill(g, w, h, '#808080', .35, 120000) }, false)
-const leather = new THREE.MeshStandardMaterial({ map: leatherTex, bumpMap: leatherBump, bumpScale: 0.6, roughness: .62, metalness: 0, envMapIntensity: .6 })
-const book = new THREE.Group(); desk.add(book); book.rotation.y = 0.06
-for (const s of [-1, 1]) {
-  const c = new THREE.Mesh(new RoundedBoxGeometry(PW + .07, .035, PH + .08, 4, .012), leather)
-  c.position.set(s * (PW / 2 + .02), .018, 0); c.rotation.z = s * -0.025; c.castShadow = c.receiveShadow = true; book.add(c)
-  const edgeTex = canvasTex(64, 512, (g, w, h) => { g.fillStyle = '#efe7d6'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(0,0,0,${.05 + Math.random() * .08})`; g.fillRect(0, y, w, 1) } })
-  const blockMat = new THREE.MeshStandardMaterial({ color: '#f1e9d8', roughness: .9 })
-  const block = new THREE.Mesh(new THREE.BoxGeometry(PW - .01, .055, PH - .02), [blockMat, blockMat, blockMat, blockMat, blockMat, blockMat])
-  block.position.set(s * (PW / 2 + .005), .06, 0); block.castShadow = block.receiveShadow = true; book.add(block)
-}
-const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(.035, .5), new THREE.MeshStandardMaterial({ color: '#8f1f1a', roughness: .5, side: THREE.DoubleSide }))
-ribbon.rotation.x = -Math.PI / 2; ribbon.position.set(.02, .002, .92); ribbon.rotation.z = .12; ribbon.castShadow = true; book.add(ribbon)
-
-/* page geometry: lies on top of the block, curved up from the spine */
-function pageGeo(side, segX = 48, segY = 2) {
-  const g = new THREE.PlaneGeometry(PW, PH, segX, segY); const p = g.attributes.position
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i) + PW / 2; const yv = p.getY(i); const u = x / PW; const lift = .045 * (1 - Math.exp(-u * 7)) - .012 * u; p.setXYZ(i, side * x, BASE + lift, -yv) }
-  if (side < 0) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); g.index.array.reverse() }
-  g.computeVertexNormals(); return g
-}
-const TW = 1024, TH = 1434
-const leftTex = canvasTex(TW, TH, () => { }), rightTex = canvasTex(TW, TH, () => { })
-const paperNoise = document.createElement('canvas'); paperNoise.width = TW; paperNoise.height = TH
-{ const g = paperNoise.getContext('2d'); for (let i = 0; i < 200000; i++) { g.fillStyle = Math.random() < .5 ? `rgba(0,0,0,${Math.random() * .035})` : `rgba(255,255,255,${Math.random() * .05})`; g.fillRect(Math.random() * TW, Math.random() * TH, 1 + Math.random() * 2, 1 + Math.random() * 2) } }
-const pageMat = t => new THREE.MeshStandardMaterial({ map: t, roughness: .88, metalness: 0, envMapIntensity: .35 })
-const leftPage = new THREE.Mesh(pageGeo(-1), pageMat(leftTex)); leftPage.receiveShadow = true; leftPage.castShadow = true; book.add(leftPage)
-const rightPage = new THREE.Mesh(pageGeo(1), pageMat(rightTex)); rightPage.receiveShadow = true; rightPage.castShadow = true; book.add(rightPage)
-const spineShade = new THREE.Mesh(new THREE.PlaneGeometry(.06, PH), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .12, depthWrite: false })); spineShade.rotation.x = -Math.PI / 2; spineShade.position.y = BASE + .003; book.add(spineShade)
-
-/* pen */
-const pen = new THREE.Group(); desk.add(pen)
-const lacquer = new THREE.MeshPhysicalMaterial({ color: '#111216', roughness: .18, clearcoat: 1, clearcoatRoughness: .08, metalness: .1 })
-const gold = new THREE.MeshStandardMaterial({ color: '#c9a35b', roughness: .25, metalness: 1 })
-const body = new THREE.Mesh(new THREE.CylinderGeometry(.028, .026, .9, 48), lacquer); body.rotation.z = Math.PI / 2; body.castShadow = true; pen.add(body)
-const cap = new THREE.Mesh(new THREE.CylinderGeometry(.031, .031, .32, 48), lacquer); cap.rotation.z = Math.PI / 2; cap.position.x = -.3; cap.castShadow = true; pen.add(cap)
-const band = new THREE.Mesh(new THREE.CylinderGeometry(.032, .032, .025, 48), gold); band.rotation.z = Math.PI / 2; band.position.x = -.14; pen.add(band)
-const nib = new THREE.Mesh(new THREE.ConeGeometry(.026, .12, 48), gold); nib.rotation.z = -Math.PI / 2; nib.position.x = .51; pen.add(nib)
-const clip = new THREE.Mesh(new THREE.BoxGeometry(.24, .008, .012), gold); clip.position.set(-.33, .032, 0); pen.add(clip)
-pen.position.set(1.12, .03, .62); pen.rotation.y = 1.05
-const pencil = new THREE.Group(); desk.add(pencil)
-{ const paint = new THREE.MeshPhysicalMaterial({ color: '#1f2b4a', roughness: .35, clearcoat: .7 }), wood = new THREE.MeshStandardMaterial({ color: '#e2c08d', roughness: .8 }), lead = new THREE.MeshStandardMaterial({ color: '#2a2a2e', roughness: .4, metalness: .3 }), ferr = new THREE.MeshStandardMaterial({ color: '#c9b27a', roughness: .3, metalness: 1 }), rub = new THREE.MeshStandardMaterial({ color: '#e59aa0', roughness: .9 })
-  const b = new THREE.Mesh(new THREE.CylinderGeometry(.024, .024, .86, 6), paint); b.rotation.z = Math.PI / 2; b.castShadow = true; pencil.add(b)
-  const c = new THREE.Mesh(new THREE.ConeGeometry(.024, .11, 6), wood); c.rotation.z = -Math.PI / 2; c.position.x = .485; c.castShadow = true; pencil.add(c)
-  const t = new THREE.Mesh(new THREE.ConeGeometry(.008, .03, 16), lead); t.rotation.z = -Math.PI / 2; t.position.x = .525; pencil.add(t)
-  const f = new THREE.Mesh(new THREE.CylinderGeometry(.026, .026, .07, 32), ferr); f.rotation.z = Math.PI / 2; f.position.x = -.465; pencil.add(f)
-  const r = new THREE.Mesh(new THREE.CylinderGeometry(.024, .024, .05, 32), rub); r.rotation.z = Math.PI / 2; r.position.x = -.525; r.castShadow = true; pencil.add(r) }
-pencil.position.set(1.12, .025, .62); pencil.rotation.y = 1.05
-const marker = new THREE.Group(); desk.add(marker); const markerCap = new THREE.MeshPhysicalMaterial({ color: '#1f2d63', roughness: .3, clearcoat: .8 })
-{ const bodyM = new THREE.MeshPhysicalMaterial({ color: '#f4f1ea', roughness: .45, clearcoat: .4 })
-  const b = new THREE.Mesh(new RoundedBoxGeometry(.78, .056, .056, 6, .026), bodyM); b.castShadow = true; marker.add(b)
-  const cp = new THREE.Mesh(new RoundedBoxGeometry(.26, .062, .062, 6, .029), markerCap); cp.position.x = .44; cp.castShadow = true; marker.add(cp)
-  const end = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .03, 32), markerCap); end.rotation.z = Math.PI / 2; end.position.x = -.4; marker.add(end) }
-marker.position.set(1.12, .033, .62); marker.rotation.y = 1.05
-const toolProps = { plume: pen, crayon: pencil, feutre: marker }
-function updateToolProp(anim) { markerCap.color.set(ST.ink); for (const k in toolProps) { const o = toolProps[k], on = k === ST.tool; o.visible = on; if (on && anim) G.fromTo(o.position, { z: 1.5, x: 1.5 }, { z: .62, x: 1.12, duration: .9, ease: 'expo.out' }) } }
-updateToolProp(false)
-
-/* ---------------- page drawing ---------------- */
-let typed = '', caretOn = true, focused = false, photos = [], curPhotos = []
-const LINE0 = 250, LH = 66
-function wrapLines(g, text, maxW) { const out = []; for (const para of text.split('\n')) { let line = ''; for (const w of para.split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { out.push(line); line = w } else line = t } out.push(line) } return out }
-function basePaper(g, spineLeft) {
-  g.fillStyle = ST.paper; g.fillRect(0, 0, TW, TH); g.drawImage(paperNoise, 0, 0)
-  const gr = spineLeft ? g.createLinearGradient(0, 0, 220, 0) : g.createLinearGradient(TW, 0, TW - 220, 0)
-  gr.addColorStop(0, 'rgba(90,70,40,.22)'); gr.addColorStop(1, 'rgba(90,70,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, TW, TH)
-}
-function drawPolaroid(g, p, x, y) {
-  const W = 330, Hh = 372, pad = 18
-  g.save(); g.translate(x + W / 2, y + Hh / 2); g.rotate(p.rot)
-  g.shadowColor = 'rgba(0,0,0,.28)'; g.shadowBlur = 22; g.shadowOffsetY = 8; g.fillStyle = '#fff'; g.fillRect(-W / 2, -Hh / 2, W, Hh); g.shadowColor = 'transparent'
-  const iw = W - pad * 2, ih = iw, im = p.img, r = Math.max(iw / im.width, ih / im.height), sw = iw / r, sh = ih / r
-  g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, -W / 2 + pad, -Hh / 2 + pad, iw, ih)
-  g.fillStyle = 'rgba(235,225,200,.75)'; g.save(); g.translate(0, -Hh / 2); g.rotate(-.04); g.fillRect(-60, -16, 120, 34); g.restore()
-  g.restore()
-}
-function drawRight(blank = false) {
-  const { g } = rightTex.userData; basePaper(g, true)
-  const ink = ST.ink, tf = TOOLF[ST.tool]
-  g.strokeStyle = 'rgba(120,150,200,.45)'; g.lineWidth = 2
-  for (let y = LINE0; y < TH - 120; y += LH) { g.beginPath(); g.moveTo(90, y); g.lineTo(TW - 70, y); g.stroke() }
-  g.globalAlpha = tf.a; g.fillStyle = ink; g.font = fontOf(ST, 1.18); g.fillText('Mon cœur,', 96, LINE0 - 10)
-  const maxL = photos.length ? 9 : 15
-  if (!blank) {
-    g.font = fontOf(ST); const lines = wrapLines(g, typed, TW - 200)
-    if (!typed) { g.globalAlpha = .3; g.fillText('Écris ici… la page partira dans une enveloppe.', 96, LINE0 + LH - 14); g.globalAlpha = tf.a }
-    lines.slice(0, maxL).forEach((l, i) => { g.fillText(l, 96, LINE0 + LH * (i + 1) - 14) })
-    if (focused && caretOn) { const li = Math.min(lines.length, maxL) - 1, last = lines[li] || ''; const x = 96 + g.measureText(last).width + 4; g.fillRect(x, LINE0 + LH * (li + 1) - 58, 3, 50) }
-  }
-  g.font = fontOf(ST, 1.06); g.textAlign = 'right'; g.fillText('— ' + nameOf(me), TW - 90, TH - 70); g.textAlign = 'left'; g.globalAlpha = 1
-  if (photos.length === 1) drawPolaroid(g, photos[0], 560, 878)
-  else if (photos.length === 2) { drawPolaroid(g, photos[0], 120, 884); drawPolaroid(g, photos[1], 540, 900) }
-  rightTex.needsUpdate = true
-}
-function drawLeft() {
-  const { g } = leftTex.userData; basePaper(g, false); const now = Date.now(), mc = myCity(), oc = otherCity()
-  g.fillStyle = INK; g.font = '76px Caveat'; g.fillText(dayLong(tzOf(mc)), 90, 190)
-  g.fillStyle = '#6f6a62'; g.font = '500 26px "Inter Tight"'; g.fillText(`${mc}, ${hm(tzOf(mc))}  ·  chez toi à ${oc}, ${hm(tzOf(oc))}`, 92, 240)
-  g.fillStyle = '#1c1c1e'; g.font = '48px "Instrument Serif"'; g.fillText('Courrier en route', 90, 360)
-  const tr = letters.filter(l => l.arriveAt > now).sort((a, b) => a.arriveAt - b.arriveAt); let y = 420
-  if (!tr.length) { g.fillStyle = '#8a8378'; g.font = '44px Caveat'; g.fillText('Aucune lettre en route pour l’instant.', 92, y + 10); y += 70 }
-  tr.slice(0, 4).forEach(l => {
-    g.strokeStyle = 'rgba(0,0,0,.12)'; g.setLineDash([6, 8]); g.beginPath(); g.moveTo(90, y - 34); g.lineTo(TW - 90, y - 34); g.stroke(); g.setLineDash([])
-    g.fillStyle = '#ece0c7'; g.fillRect(92, y - 14, 70, 46); g.fillStyle = RED; g.beginPath(); g.arc(162, y + 32, 10, 0, 7); g.fill()
-    g.fillStyle = '#1c1c1e'; g.font = '600 26px "Inter Tight"'; g.fillText(l.from === me ? 'Ta lettre vers ' + l.toCity : 'Une lettre arrive de ' + l.fromCity, 190, y + 4)
-    const p = Math.min(1, (now - l.sentAt) / H8); g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(190, y + 20, 400, 5); g.fillStyle = INK; g.fillRect(190, y + 20, 400 * p, 5)
-    g.font = '48px "Instrument Serif"'; g.textAlign = 'right'; g.fillText(fmt(l.arriveAt - now), TW - 90, y + 26); g.textAlign = 'left'; y += 110
-  })
-  y += 40; g.fillStyle = '#1c1c1e'; g.font = '48px "Instrument Serif"'; g.fillText('Lettres reçues', 90, y); y += 60
-  const rec = letters.filter(l => l.from !== me && l.arriveAt <= now).sort((a, b) => b.arriveAt - a.arriveAt)
-  if (!rec.length) { g.fillStyle = '#8a8378'; g.font = '44px Caveat'; g.fillText('La première mettra 8 heures.', 92, y + 10) }
-  rec.slice(0, 3).forEach(l => { g.fillStyle = INK; g.font = '46px Caveat'; g.fillText('de ' + nameOf(l.from) + ' — ' + dayShort(tzOf(mc), new Date(l.arriveAt)) + (l.opened ? '' : '  · nouvelle'), 92, y + 10); y += 64 })
-  g.fillStyle = RED; g.font = '30px Caveat'; g.save(); g.translate(TW - 330, TH - 90); g.rotate(-.05); g.fillText('ouvre la boîte aux lettres ↗', 0, 0); g.restore()
-  leftTex.needsUpdate = true
+function island(color, rockColor, r) {
+  const g = new THREE.Group()
+  const top = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI / 2; top.push([r - .25 + Math.sin(a) * .25, .3 - .25 + Math.cos(a) * .25]) }
+  top.unshift([0, .3]); top.push([r, -.05], [0, -.05])
+  mesh(lathe(top.map(([x, y]) => [x, y]).reverse()), clay(color), [0, 0, 0], g)
+  const rock = [[0, -1.9], [r * .25, -1.75], [r * .55, -1.2], [r * .85, -.55], [r * .98, -.12], [r * .98, 0]]
+  mesh(lathe(rock, 9), clay(rockColor, { flatShading: true, roughness: .6, clearcoat: .2 }), [0, 0, 0], g)
+  return g
 }
 
-/* ---------------- typing ---------------- */
-const ta = $('#ink'), ray = new THREE.Raycaster(), mouse = new THREE.Vector2()
-let state = 'desk'
-canvas.addEventListener('pointerdown', e => {
-  if (state !== 'desk') return
-  mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, cam)
-  if (ray.intersectObject(rightPage).length) { ta.focus({ preventScroll: true }); e.preventDefault() }
-  else if (ray.intersectObject(leftPage).length) openPanel()
+/* PARIS island */
+const paris = island('#a6e3a1', '#b9a0ff', 3.1); paris.position.set(-3.6, 0, .2); world.add(paris)
+const room = new THREE.Group(); room.position.set(.3, .3, -.4); room.rotation.y = .45; paris.add(room)
+mesh(new RoundedBoxGeometry(3, .14, 2.4, 3, .05), clay('#ffe0cf'), [0, .07, 0], room)
+mesh(new RoundedBoxGeometry(3, 2, .14, 3, .05), clay('#ff9fb2'), [0, 1.07, -1.13], room)
+const winFrame = mesh(new RoundedBoxGeometry(1.1, .9, .06, 3, .03), clay('#fff8f0'), [.55, 1.25, -1.03], room)
+mesh(new THREE.PlaneGeometry(.92, .72), new THREE.MeshBasicMaterial({ color: '#9fd4ff' }), [.55, 1.25, -.995], room)
+mesh(new RoundedBoxGeometry(.14, 2, 2.4, 3, .05), clay('#ffb7c5'), [-1.43, 1.07, 0], room)
+// desk + notebook + lamp
+const desk = new THREE.Group(); desk.position.set(.1, .14, -.35); room.add(desk)
+mesh(new RoundedBoxGeometry(1.7, .1, .8, 3, .04), clay('#ffd08a'), [0, .78, 0], desk)
+for (const [x, z] of [[-.75, -.32], [.75, -.32], [-.75, .32], [.75, .32]]) mesh(new THREE.CylinderGeometry(.04, .04, .74, 16), clay('#ffd08a'), [x, .39, z], desk)
+const book = new THREE.Group(); book.position.set(-.15, .85, .05); book.rotation.y = -.15; desk.add(book)
+mesh(new RoundedBoxGeometry(.66, .03, .46, 2, .01), clay('#1f5c4a'), [0, 0, 0], book)
+for (const s of [-1, 1]) { const p = mesh(new RoundedBoxGeometry(.31, .02, .42, 2, .008), clay('#fff8f0', { sheen: 0 }), [s * .16, .025, 0], book); p.rotation.z = -s * .06 }
+const pen = mesh(new THREE.CylinderGeometry(.012, .012, .34, 12), clay('#17132b'), [.3, .03, .12], book); pen.rotation.z = Math.PI / 2; pen.rotation.y = .5
+const lamp = new THREE.Group(); lamp.position.set(.62, .83, -.18); desk.add(lamp)
+mesh(new THREE.CylinderGeometry(.1, .12, .04, 32), clay('#ff3b2f'), [0, 0, 0], lamp)
+const la = mesh(new THREE.CylinderGeometry(.018, .018, .55, 12), clay('#ff3b2f'), [0, .27, 0], lamp)
+const shade = mesh(new THREE.ConeGeometry(.14, .18, 32, 1, true), clay('#ff3b2f', { side: THREE.DoubleSide }), [-.12, .55, 0], lamp); shade.rotation.z = .9
+const bulb = new THREE.PointLight('#ffcf8a', 2.2, 2.5); bulb.position.set(-.2, .45, 0); lamp.add(bulb)
+mesh(new THREE.SphereGeometry(.045, 16, 16), new THREE.MeshBasicMaterial({ color: '#fff2c4' }), [-.16, .5, 0], lamp)
+// chair
+const chair = new THREE.Group(); chair.position.set(-.05, .14, .45); room.add(chair)
+mesh(new RoundedBoxGeometry(.55, .1, .5, 3, .05), clay('#8a7dff'), [0, .5, 0], chair)
+mesh(new RoundedBoxGeometry(.55, .6, .1, 3, .05), clay('#8a7dff'), [0, .85, .22], chair)
+for (const [x, z] of [[-.22, -.2], [.22, -.2], [-.22, .2], [.22, .2]]) mesh(new THREE.CylinderGeometry(.03, .03, .5, 12), clay('#17132b'), [x, .25, z], chair)
+// Eiffel tower (curved square lathe)
+const eiffel = mesh(lathe([[.0, 3.2], [.05, 3.1], [.09, 2.4], [.16, 1.7], [.28, 1.05], [.5, .45], [.75, 0], [.6, 0], [.42, .32], [.0, .32]], 4), clay('#c98a5a', { flatShading: true }), [-1.8, .3, 1.15], paris)
+eiffel.rotation.y = Math.PI / 4
+mesh(new THREE.TorusGeometry(.33, .05, 8, 4), clay('#c98a5a'), [-1.8, 1.1, 1.15], paris).rotation.set(Math.PI / 2, 0, Math.PI / 4)
+mesh(new THREE.TorusGeometry(.2, .04, 8, 4), clay('#c98a5a'), [-1.8, 1.85, 1.15], paris).rotation.set(Math.PI / 2, 0, Math.PI / 4)
+// trees
+function tree(parent, p, col, s = 1) { const t = new THREE.Group(); t.position.set(...p); t.scale.setScalar(s); parent.add(t); mesh(new THREE.CylinderGeometry(.06, .09, .6, 12), clay('#8a5a3c'), [0, .3, 0], t); for (const [x, y, z, r] of [[0, .8, 0, .36], [.22, .7, .1, .26], [-.2, .72, -.08, .27], [.05, .98, -.05, .25]]) mesh(new THREE.SphereGeometry(r, 32, 24), clay(col), [x, y, z], t); return t }
+tree(paris, [1.9, .3, 1.2], '#7ccf8c', .9); tree(paris, [-2.2, .3, -.9], '#7ccf8c', .8)
+
+/* TOKYO island */
+const tokyo = island('#ffc4d8', '#9db8ff', 3.2); tokyo.position.set(4, -.4, -1.4); world.add(tokyo)
+const fuji = mesh(lathe([[0, 2.6], [.2, 2.55], [.35, 2.45], [.55, 2.15], [.8, 1.75], [1.2, 1.1], [1.6, .55], [2.1, 0], [0, 0]], 96), clay('#8fa8ff'), [-.6, .3, -1.6], tokyo)
+{ const fg = fuji.geometry, pa = fg.attributes.position, cols = new Float32Array(pa.count * 3), base = new THREE.Color('#7f98ff'), snow = new THREE.Color('#ffffff'); for (let i = 0; i < pa.count; i++) { const y = pa.getY(i), a = Math.atan2(pa.getZ(i), pa.getX(i)), lim = 1.86 + Math.sin(a * 7) * .1; const c = y > lim ? snow : base; cols.set([c.r, c.g, c.b], i * 3) } fg.setAttribute('color', new THREE.BufferAttribute(cols, 3)); fuji.material = clay('#ffffff', { vertexColors: true }) }
+const torii = new THREE.Group(); torii.position.set(1.5, .3, -.6); torii.rotation.y = -.5; tokyo.add(torii)
+for (const x of [-.45, .45]) mesh(new THREE.CylinderGeometry(.06, .07, 1.3, 16), clay('#ff3b2f'), [x, .65, 0], torii)
+mesh(new RoundedBoxGeometry(1.4, .12, .16, 3, .04), clay('#17132b'), [0, 1.36, 0], torii)
+mesh(new RoundedBoxGeometry(1.15, .08, .12, 3, .03), clay('#ff3b2f'), [0, 1.12, 0], torii)
+function sakura(p, s) { const t = new THREE.Group(); t.position.set(...p); t.scale.setScalar(s); tokyo.add(t); mesh(new THREE.CylinderGeometry(.06, .1, .7, 12), clay('#6b4636'), [0, .35, 0], t); for (const [x, y, z, r] of [[0, .9, 0, .4], [.3, .8, .1, .3], [-.28, .82, -.1, .3], [.08, 1.12, 0, .28], [-.1, .7, .28, .24]]) mesh(new THREE.SphereGeometry(r, 32, 24), clay('#ff9ec4'), [x, y, z], t) }
+sakura([-2.1, .3, .7], 1); sakura([2.2, .3, 1.1], .8)
+// turntable station (Musique)
+const tt = new THREE.Group(); tt.position.set(.4, .3, 1.2); tt.rotation.y = -.3; tokyo.add(tt)
+mesh(new RoundedBoxGeometry(1.1, .16, .8, 3, .05), clay('#ffd08a'), [0, .08, 0], tt)
+mesh(new THREE.CylinderGeometry(.33, .33, .03, 48), clay('#e8ecf2', { metalness: .6, roughness: .25 }), [-.12, .18, 0], tt)
+const rec = mesh(new THREE.CylinderGeometry(.31, .31, .012, 48), clay('#17132b', { roughness: .2, clearcoat: 1 }), [-.12, .2, 0], tt)
+const lab = mesh(new THREE.CylinderGeometry(.1, .1, .014, 32), clay('#ff3b2f'), [-.12, .2, 0], tt)
+const tarm = mesh(new THREE.CylinderGeometry(.012, .012, .45, 12), clay('#e8ecf2', { metalness: .6 }), [.3, .24, .02], tt); tarm.rotation.set(Math.PI / 2, 0, .35)
+// post box placeholder (replaced by real model)
+const postSlot = new THREE.Group(); postSlot.position.set(-1.6, .3, 1.7); tokyo.add(postSlot)
+const fallbackBox = mesh(new THREE.CylinderGeometry(.28, .28, 1.1, 32), clay('#ff3b2f'), [0, .55, 0], postSlot)
+new GLTFLoader().load('postbox.glb', g => { g.scene.traverse(o => { if (o.isMesh) { o.material = clay('#ff3b2f', { vertexColors: true, color: '#ffffff' }); o.castShadow = true } }); g.scene.scale.setScalar(1.25); postSlot.remove(fallbackBox); postSlot.add(g.scene) }, undefined, () => { })
+
+/* FILMS: floating cinema screen */
+const cine = new THREE.Group(); cine.position.set(.3, 2.2, -5.2); world.add(cine)
+mesh(new RoundedBoxGeometry(4.2, 2.5, .25, 4, .1), clay('#17132b'), [0, 0, 0], cine)
+const screenTex = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 576; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 1024, 576); gr.addColorStop(0, '#ff9ec4'); gr.addColorStop(1, '#8a7dff'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 576); g.fillStyle = '#fff8f0'; g.font = "800 120px Unbounded"; g.textAlign = 'center'; g.fillText('NOS FILMS', 512, 330); g.font = "400 70px 'Reenie Beanie'"; g.fillText('séance pour deux', 512, 430); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { t, c, g } })()
+const scr = mesh(new THREE.PlaneGeometry(3.9, 2.2), new THREE.MeshBasicMaterial({ map: screenTex.t, toneMapped: false }), [0, 0, .13], cine)
+for (const x of [-1.5, 1.5]) mesh(new THREE.CylinderGeometry(.05, .05, 2.2, 12), clay('#17132b'), [x, -2.2, -.05], cine)
+const bulbs = []; for (let i = 0; i < 22; i++) { const a = i / 22, x = -2.1 + a * 4.2; const b = mesh(new THREE.SphereGeometry(.06, 12, 12), new THREE.MeshBasicMaterial({ color: '#ffe7a0' }), [x, 1.4, .15], cine); bulbs.push(b) }
+
+/* clouds */
+const clouds = new THREE.Group(); S.add(clouds)
+for (let i = 0; i < 9; i++) { const c = new THREE.Group(); const n = 4 + (i % 3); for (let k = 0; k < n; k++) mesh(new THREE.SphereGeometry(.5 + Math.random() * .45, 24, 16), clay('#ffffff', { roughness: .6, clearcoat: .1 }), [k * .55 - n * .27, Math.random() * .25, Math.random() * .3], c); c.position.set(-14 + Math.random() * 28, 3 + Math.random() * 4, -9 - Math.random() * 6); c.scale.setScalar(.7 + Math.random() * .7); c.userData.v = .15 + Math.random() * .25; clouds.add(c) }
+
+/* mail flight */
+const pA = new THREE.Vector3(-3.3, 1.6, .3), pB = new THREE.Vector3(2.4, .8, .3)
+const curve = new THREE.CatmullRomCurve3([pA, new THREE.Vector3(-1.2, 4.2, 1.6), new THREE.Vector3(1.4, 3.8, 1.2), pB])
+const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(.035, 8, 8), new THREE.MeshBasicMaterial({ color: '#ff3b2f' }), 60); const o3 = new THREE.Object3D()
+for (let i = 0; i < 60; i++) { o3.position.copy(curve.getPoint(i / 59)); o3.updateMatrix(); dots.setMatrixAt(i, o3.matrix) } world.add(dots)
+const env = new THREE.Group(); world.add(env)
+mesh(new RoundedBoxGeometry(.5, .32, .03, 2, .01), clay('#fff8f0'), [0, 0, 0], env)
+const flapG = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.25, .16, .017), new THREE.Vector3(.25, .16, .017), new THREE.Vector3(0, -.03, .017)]); flapG.computeVertexNormals()
+mesh(flapG, clay('#ffe0cf', { side: THREE.DoubleSide }), [0, 0, 0], env)
+mesh(new THREE.CylinderGeometry(.05, .05, .02, 24), clay('#ff3b2f'), [0, -.02, .03], env).rotation.x = Math.PI / 2
+
+/* stations */
+const stations = {
+  journal: { obj: book, cam: new THREE.Vector3(-1.4, 2.4, 3.2), look: new THREE.Vector3(-3.5, 1.1, -.4), note: '#n-journal', href: 'journal.html' },
+  musique: { obj: tt, cam: new THREE.Vector3(5.6, 1.6, 3.6), look: new THREE.Vector3(4.3, .2, -.2), note: '#n-musique', href: 'musique.html' },
+  films: { obj: scr, cam: new THREE.Vector3(.3, 2.3, 1.2), look: new THREE.Vector3(.3, 2.2, -5.2), note: '#n-films', href: 'films.html' }
+}
+const pickables = []; for (const k in stations) { stations[k].obj.traverse(o => { if (o.isMesh) { o.userData.station = k; pickables.push(o) } }) }
+
+/* camera orbit */
+let yaw = 0, pitch = .2, tYaw = 0, tPitch = .24, dist = 18.5, tDist = 18.5, flying = false
+const TARGET = new THREE.Vector3(.6, 1.3, -.6)
+let drag = null
+addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; drag = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch, moved: 0 } })
+addEventListener('pointermove', e => {
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy)); tYaw = drag.yaw - dx * .005; tPitch = THREE.MathUtils.clamp(drag.pitch + dy * .003, .05, .7) }
+  hover(e)
 })
-ta.addEventListener('focus', () => { focused = true; drawRight(); $('#hint').textContent = 'Écris… puis arrache la page' })
-ta.addEventListener('blur', () => { focused = false; drawRight() })
-const canTear = () => !!(typed.trim() || photos.length)
-ta.addEventListener('input', () => { typed = ta.value; $('#tear').disabled = !canTear(); drawRight() })
-setInterval(() => { if (focused) { caretOn = !caretOn; drawRight() } }, 530)
-canvas.addEventListener('pointermove', e => { if (state !== 'desk') return; mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, cam); canvas.style.cursor = ray.intersectObjects([rightPage, leftPage]).length ? (ray.intersectObject(rightPage).length ? 'text' : 'pointer') : 'default' })
-
-/* ---------------- torn sheet ---------------- */
-const SX = 30, SY = 42
-const sheetGeo = new THREE.PlaneGeometry(PW, PH, SX, SY); sheetGeo.translate(PW / 2, 0, 0)
-const sheetBase = sheetGeo.attributes.position.array.slice()
-const sheetTex = canvasTex(TW, TH, () => { })
-const tornAlpha = canvasTex(256, 512, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(w, 0); let y = 0; g.lineTo(6, 0); while (y < h) { y += 4 + Math.random() * 7; g.lineTo(3 + Math.random() * 10, y) } g.lineTo(w, h); g.closePath(); g.fill() }, false)
-const sheetMat = new THREE.MeshStandardMaterial({ map: sheetTex, alphaMap: tornAlpha, transparent: true, alphaTest: .5, roughness: .88, side: THREE.DoubleSide, envMapIntensity: .35 })
-const sheet = new THREE.Mesh(sheetGeo, sheetMat); sheet.castShadow = true
-const sheetPivot = new THREE.Group(); sheetPivot.add(sheet); sheetPivot.visible = false; desk.add(sheetPivot)
-const SP = { peel: 0, fold: 0 }
-function updateSheet() {
-  const p = sheetGeo.attributes.position, b = sheetBase
-  for (let i = 0; i < p.count; i++) {
-    let x = b[i * 3], y = b[i * 3 + 1], z = 0
-    // trifold (in the sheet plane)
-    const y1 = -PH / 6, y2 = PH / 6, a = SP.fold * Math.PI * .985
-    if (y > y2) { const d = y - y2; y = y2 + d * Math.cos(a); z = -d * Math.sin(a) - .004 * SP.fold }
-    else if (y < y1) { const d = y1 - y; y = y1 - d * Math.cos(a); z = -d * Math.sin(a) - .008 * SP.fold }
-    // peel: lift from the spine edge with a curl
-    const ang = SP.peel * (0.35 + 0.9 * Math.pow(x / PW, 1.4)) * 1.1
-    const nx = x * Math.cos(ang) - 0 * Math.sin(ang), nz = z + x * Math.sin(ang) * .55
-    p.setXYZ(i, nx, y, nz)
-  }
-  p.needsUpdate = true; sheetGeo.computeVertexNormals()
+addEventListener('pointerup', e => { const d = drag; drag = null; if (d && d.moved < 6) click(e) })
+addEventListener('wheel', e => { tDist = THREE.MathUtils.clamp(tDist + e.deltaY * .01, 12, 24) }, { passive: true })
+const ray = new THREE.Raycaster(), mp = new THREE.Vector2(); let hovered = null
+function pick(e) { mp.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mp, cam); const h = ray.intersectObjects(pickables, false)[0]; return h ? h.object.userData.station : null }
+function hover(e) { if (flying) return; const k = pick(e); if (k === hovered) return; hovered = k; document.body.style.cursor = k ? 'pointer' : 'grab'; for (const s in stations) G.to(stations[s].obj.scale, { x: s === k ? 1.12 : 1, y: s === k ? 1.12 : 1, z: s === k ? 1.12 : 1, duration: .5, ease: 'back.out(3)' }) }
+function click(e) { const k = pick(e); if (k) go(k) }
+function go(k) {
+  if (flying) return; flying = true; const st = stations[k]
+  const look = TARGET.clone()
+  G.timeline({ onComplete: () => { $('#veil').classList.add('on'); setTimeout(() => { location.href = st.href }, 520) } })
+    .to(cam.position, { x: st.cam.x, y: st.cam.y, z: st.cam.z, duration: 1.6, ease: 'power3.inOut', onUpdate: () => cam.lookAt(look) })
+    .to(look, { x: st.look.x, y: st.look.y, z: st.look.z, duration: 1.6, ease: 'power3.inOut' }, 0)
 }
+document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.go) }))
 
-/* ---------------- envelope ---------------- */
-const EW = 1.12, EH = .64
-const envPaper = canvasTex(512, 512, (g, w, h) => noiseFill(g, w, h, '#f6f6f6', .05, 30000))
-const envMat = c => new THREE.MeshStandardMaterial({ color: c, map: envPaper, roughness: .9, side: THREE.DoubleSide, envMapIntensity: .4 })
-const env = new THREE.Group(); env.visible = false; desk.add(env)
-const eBack = new THREE.Mesh(new THREE.PlaneGeometry(EW, EH), envMat('#e3d5b8')); env.add(eBack)
-const pocketShape = new THREE.Shape(); pocketShape.moveTo(-EW / 2, -EH / 2); pocketShape.lineTo(EW / 2, -EH / 2); pocketShape.lineTo(EW / 2, EH / 2); pocketShape.lineTo(0, -EH * .04); pocketShape.lineTo(-EW / 2, EH / 2); pocketShape.closePath()
-const pocket = new THREE.Mesh(new THREE.ShapeGeometry(pocketShape), envMat('#f3e9d4')); pocket.position.z = .02; env.add(pocket)
-const flapShape = new THREE.Shape(); flapShape.moveTo(-EW / 2, 0); flapShape.lineTo(EW / 2, 0); flapShape.lineTo(0, -EH * .6); flapShape.closePath()
-const flapHinge = new THREE.Group(); flapHinge.position.set(0, EH / 2, -.002); env.add(flapHinge)
-const flap = new THREE.Mesh(new THREE.ShapeGeometry(flapShape), envMat('#eadcbf')); flapHinge.add(flap)
-const sealMat = new THREE.MeshPhysicalMaterial({ color: '#8f1a12', roughness: .3, clearcoat: .6, clearcoatRoughness: .3, envMapIntensity: .35 })
-const seal = new THREE.Group(); seal.position.set(0, -EH * .06, .035); env.add(seal)
-const sealDisk = new THREE.Mesh(new THREE.CylinderGeometry(.085, .09, .022, 64), sealMat); sealDisk.rotation.x = Math.PI / 2; seal.add(sealDisk)
-const heart = new THREE.Shape(); heart.moveTo(0, -.03); heart.bezierCurveTo(-.05, .0, -.03, .04, 0, .02); heart.bezierCurveTo(.03, .04, .05, 0, 0, -.03)
-const heartM = new THREE.Mesh(new THREE.ExtrudeGeometry(heart, { depth: .006, bevelEnabled: true, bevelThickness: .002, bevelSize: .002, bevelSegments: 3 }), new THREE.MeshPhysicalMaterial({ color: '#8a1a13', roughness: .35, clearcoat: 1 })); heartM.position.z = .011; seal.add(heartM)
-seal.scale.setScalar(0.001)
-const stampTex = canvasTex(256, 300, (g, w, h) => { return; g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-out'; for (let x = 0; x <= w; x += 22) for (const y of [0, h]) { g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill() } for (let y = 0; y <= h; y += 22) for (const x of [0, w]) { g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill() } g.globalCompositeOperation = 'source-over'; const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#ffd2dc'); gr.addColorStop(1, '#ef8aa6'); g.fillStyle = gr; g.fillRect(20, 20, w - 40, h - 40); g.fillStyle = '#7a1230'; g.font = '600 30px "Inter Tight"'; g.textAlign = 'center'; g.fillText('PAR', w / 2, 120); g.fillText('AVION', w / 2, 158); g.font = '64px "Instrument Serif"'; g.fillText('8 h', w / 2, 230) })
-const stamp = new THREE.Mesh(new THREE.PlaneGeometry(.15, .175), new THREE.MeshStandardMaterial({ map: stampTex, transparent: true, roughness: .8 })); stamp.position.set(EW / 2 - .13, EH / 2 - .14, .025); stamp.rotation.z = .06; env.add(stamp)
-const addrTex = canvasTex(1024, 200, () => { })
-const addr = new THREE.Mesh(new THREE.PlaneGeometry(.62, .12), new THREE.MeshBasicMaterial({ map: addrTex, transparent: true })); addr.position.set(-EW / 2 + .36, -EH / 2 + .1, .023); env.add(addr)
-function drawAddr() { const { g } = addrTex.userData; g.clearRect(0, 0, 1024, 200); g.fillStyle = isDark(ST.env) ? '#f3ead8' : INK; g.font = '96px Caveat'; g.fillText('Pour toi · ' + otherCity(), 10, 130); addrTex.needsUpdate = true }
-function applyEnvStyle(st) {
-  eBack.material.color.set(st.env).multiplyScalar(.9); pocket.material.color.set(st.env); flap.material.color.set(st.env).multiplyScalar(.96)
-  const gold = st.wax === '#b38b3f'; sealMat.color.set(st.wax); sealMat.metalness = gold ? .75 : 0; sealMat.roughness = gold ? .25 : .3
-  heartM.material.color.set(st.wax).multiplyScalar(.72); heartM.material.metalness = gold ? .75 : 0
-  drawStampOn(stampTex.userData.g, 256, 300, st.stamp); stampTex.needsUpdate = true
-  const { g } = addrTex.userData; g.clearRect(0, 0, 1024, 200); g.fillStyle = isDark(st.env) ? '#f3ead8' : (st.ink || INK); g.font = '96px Caveat'; g.fillText('Pour toi · ' + (st.to || otherCity()), 10, 130); addrTex.needsUpdate = true
-}
-const parts = [stamp, addr]; parts.forEach(m => { m.material.opacity = 0 })
+/* labels */
+const tmp = new THREE.Vector3()
+function place(sel, obj, dx, dy) { obj.getWorldPosition(tmp); tmp.project(cam); const el = $(sel); const x = (tmp.x + 1) / 2 * innerWidth, y = (1 - tmp.y) / 2 * innerHeight; el.style.left = (x + dx) + 'px'; el.style.top = (y + dy) + 'px'; el.classList.toggle('on', !flying && tmp.z < 1) }
 
-/* ---------------- globe scene ---------------- */
-const globeScene = new THREE.Scene(); globeScene.background = new THREE.Color('#efe9df'); globeScene.environment = envTex
-const gcam = new THREE.PerspectiveCamera(30, 1, .05, 50)
-globeScene.add(new THREE.HemisphereLight('#ffffff', '#cbbfae', 1.1))
-const gl = new THREE.DirectionalLight('#fff1dd', 1.4); gl.position.set(-3, 2, 4); globeScene.add(gl)
-const globe = new THREE.Group(); globeScene.add(globe)
-globe.add(new THREE.Mesh(new THREE.SphereGeometry(.995, 96, 96), new THREE.MeshStandardMaterial({ color: '#f7f2ea', roughness: 1 })))
-const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.07, 64, 64), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, uniforms: { c: { value: new THREE.Color('#e6a88f') } },
-  vertexShader: 'varying vec3 n;varying vec3 v;void main(){n=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);v=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
-  fragmentShader: 'uniform vec3 c;varying vec3 n;varying vec3 v;void main(){float f=pow(1.-abs(dot(n,v)),3.);gl_FragColor=vec4(c,f*.32);}' })); globeScene.add(atmo)
-function ll(lat, lon, r = 1) { const p = (90 - lat) * Math.PI / 180, t = (lon + 180) * Math.PI / 180; return new THREE.Vector3(-r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t)) }
-async function buildGlobe() {
-  let pts = []; try { pts = await (await fetch('land.json')).json() } catch (e) { }
-  const n = pts.length / 2, dot = new THREE.CircleGeometry(.0055, 6), m = new THREE.MeshBasicMaterial({ color: '#2a2b33' })
-  const im = new THREE.InstancedMesh(dot, m, n), o = new THREE.Object3D()
-  for (let i = 0; i < n; i++) { const v = ll(pts[i * 2], pts[i * 2 + 1], 1.001); o.position.copy(v); o.lookAt(v.clone().multiplyScalar(2)); o.updateMatrix(); im.setMatrixAt(i, o.matrix) }
-  globe.add(im)
-}
-const PARIS = ll(48.85, 2.35), TOKYO = ll(35.68, 139.69)
-function arcPoint(t, a, b) { const q = new THREE.Vector3().copy(a).normalize(), r = new THREE.Vector3().copy(b).normalize(); const om = Math.acos(THREE.MathUtils.clamp(q.dot(r), -1, 1)); const s = Math.sin(om); const v = q.multiplyScalar(Math.sin((1 - t) * om) / s).add(r.multiplyScalar(Math.sin(t * om) / s)); return v.multiplyScalar(1 + .32 * Math.sin(Math.PI * t)) }
-let arcFrom = PARIS, arcTo = TOKYO, tube = null
-function buildArc(a, b) { if (tube) globe.remove(tube); const pts = []; for (let i = 0; i <= 160; i++) pts.push(arcPoint(i / 160, a, b)); tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 320, .0045, 8, false), new THREE.MeshBasicMaterial({ color: RED })); globe.add(tube); arcFrom = a; arcTo = b }
-const pins = [PARIS, TOKYO].map((v, i) => { const g = new THREE.Group(); const s = new THREE.Mesh(new THREE.SphereGeometry(.016, 24, 24), new THREE.MeshStandardMaterial({ color: i ? RED : '#1f2d63' })); g.add(s); const ring = new THREE.Mesh(new THREE.RingGeometry(.03, .036, 48), new THREE.MeshBasicMaterial({ color: i ? RED : '#1f2d63', transparent: true, side: THREE.DoubleSide })); g.add(ring); g.position.copy(v.clone().multiplyScalar(1.002)); g.lookAt(v.clone().multiplyScalar(2)); g.userData.ring = ring; globe.add(g); return g })
-let mini = null
-function rebuildMini() { if (mini) globe.remove(mini); const wasV = env.visible; env.visible = true; mini = env.clone(true); env.visible = wasV; mini.scale.setScalar(.11); mini.traverse(o => { if (o === sheetPivot || o.parent === sheetPivot) return; if (o.material) { o.material = o.material.clone(); if ('opacity' in o.material) o.material.opacity = 1 } }); mini.children.filter(c => c.type === 'Group' && c.children[0] === sheet).forEach(c => mini.remove(c)); mini.visible = true; globe.add(mini) }
-let gp = 0
+/* clocks */
+const hm = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
+const clk = () => { $('#cP').textContent = hm('Europe/Paris'); $('#cT').textContent = hm('Asia/Tokyo') }; clk(); setInterval(clk, 10000)
 
-/* ---------------- arrival scene: the post box ---------------- */
-const arrScene = new THREE.Scene(); arrScene.background = new THREE.Color('#efe9df'); arrScene.environment = envTex; arrScene.fog = new THREE.Fog('#efe9df', 5, 11)
-const acam = new THREE.PerspectiveCamera(28, 1, .05, 50)
-arrScene.add(new THREE.HemisphereLight('#fff8ee', '#b9ad9c', .7))
-const asun = new THREE.DirectionalLight('#ffe7c9', 2.6); asun.position.set(-2.5, 4.5, 3); asun.castShadow = true; asun.shadow.mapSize.set(2048, 2048); asun.shadow.radius = 8; asun.shadow.blurSamples = 16; asun.shadow.camera.left = asun.shadow.camera.bottom = -2; asun.shadow.camera.right = asun.shadow.camera.top = 2; arrScene.add(asun)
-const aground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .22 })); aground.rotation.x = -Math.PI / 2; aground.receiveShadow = true; arrScene.add(aground)
-const box = new THREE.Group(); arrScene.add(box); let boxReady = false
-new GLTFLoader().load(/claudeusercontent\.com$/.test(location.hostname) ? '/_blob/55cef1a862c03d54ffe1bf109276642b' : 'postbox.glb', g => { g.scene.traverse(o => { if (o.isMesh) { o.material = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .3, clearcoat: .9, clearcoatRoughness: .12 }); o.castShadow = true; o.receiveShadow = true } }); g.scene.scale.setScalar(1.25); box.add(g.scene); boxReady = true }, undefined, () => { })
-let arrEnv = null
-const ACAM = new THREE.Vector3(2.9, 1.15, 4.6)
-function playArrival(l, done) {
-  if (!boxReady) return done()
-  state = 'arrival'; if (arrEnv) arrScene.remove(arrEnv); arrEnv = env.clone(true); arrEnv.visible = true; arrEnv.traverse(o => { if (o.material) { o.material = o.material.clone(); if ('opacity' in o.material) o.material.opacity = 1 } }); arrScene.add(arrEnv)
-  const slot = new THREE.Vector3(.12, 1.0, .33)
-  arrEnv.scale.setScalar(.32); arrEnv.position.set(-1.6, 2.2, .9); arrEnv.rotation.set(-.3, .9, .5)
-  acam.position.set(3.6, 2.1, 5.6); acam.lookAt(0, 1.05, 0)
-  const look = { y: 1.05 }
-  $('#tagA').style.opacity = 0; $('#tagB').style.opacity = 0; $('#hlab').textContent = 'Arrivée à ' + l.toCity
-  G.timeline({ onComplete: () => { state = 'globe'; $('#tagA').style.opacity = 1; $('#tagB').style.opacity = 1; done() } })
-    .to(acam.position, { x: ACAM.x, y: ACAM.y, z: ACAM.z, duration: 3.4, ease: 'power2.out', onUpdate: () => acam.lookAt(0, look.y, 0) }, 0)
-    .to(arrEnv.position, { x: slot.x + .05, y: slot.y + .05, z: slot.z + .35, duration: 1.7, ease: 'power2.inOut' }, 0)
-    .to(arrEnv.rotation, { x: 0, y: .55, z: 0, duration: 1.7, ease: 'power2.inOut' }, 0)
-    .to(arrEnv.position, { x: slot.x, y: slot.y, z: slot.z, duration: .45, ease: 'power3.in' })
-    .to(arrEnv.scale, { x: .32, y: .02, z: .32, duration: .45, ease: 'power3.in' }, '<')
-    .add(() => { arrEnv.visible = false; sfx.seal(); G.fromTo(box.scale, { x: 1, y: 1, z: 1 }, { x: 1.02, y: .985, z: 1.02, duration: .12, yoyo: true, repeat: 1 }) })
-    .to({}, { duration: 1.2 })
-}
-
-/* ---------------- post-processing ---------------- */
-const composer = new EffectComposer(R)
-composer.addPass(new RenderPass(desk, cam))
-const bokeh = new BokehPass(desk, cam, { focus: 3.1, aperture: .0009, maxblur: .006 }); composer.addPass(bokeh)
-composer.addPass(new OutputPass())
-
-function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); composer.setSize(w, h); cam.aspect = gcam.aspect = acam.aspect = w / h; acam.updateProjectionMatrix(); cam.updateProjectionMatrix(); gcam.updateProjectionMatrix() }
+/* loop */
+function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
 addEventListener('resize', size); size()
-
-/* ---------------- flows ---------------- */
-let curText = ''
-const camLook = LOOK0.clone(), camTarget = { x: CAM0.x, y: CAM0.y, z: CAM0.z, lx: LOOK0.x, ly: LOOK0.y, lz: LOOK0.z }
-let par = { x: 0, y: 0 }
-addEventListener('pointermove', e => { par.x = e.clientX / innerWidth - .5; par.y = e.clientY / innerHeight - .5 })
-function show(id, on) { $(id).classList.toggle('hide', !on) }
-
-const HOLD = new THREE.Vector3(0.05, .62, .62)
-function faceQuat() { const m = new THREE.Matrix4().lookAt(CAM0.clone().sub(HOLD), new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 1, 0)); return new THREE.Quaternion().setFromRotationMatrix(m) }
-
-$('#tear').addEventListener('click', () => {
-  if (state !== 'desk' || !canTear()) return
-  closePop(); state = 'tear'; curText = typed.trim(); curPhotos = photos; ta.blur(); show('#dock', false)
-  // snapshot the page into the sheet texture, then clear the bound page
-  focused = false; drawRight(); sheetTex.userData.g.drawImage(rightTex.userData.c, 0, 0); sheetTex.needsUpdate = true
-  typed = ''; ta.value = ''; photos = []; syncPhotoBtns(); $('#tear').disabled = true; drawRight()
-  sheetPivot.visible = true; sheetPivot.position.set(.004, BASE + .049, 0); sheetPivot.quaternion.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)); SP.peel = 0; SP.fold = 0; updateSheet()
-  const target = faceQuat(), from = sheetPivot.quaternion.clone(), q = { t: 0 }
-  sfx.tear()
-  const tl = G.timeline({ onComplete: () => { state = 'sealed'; show('#dock2', true) } })
-  tl.to(sheetPivot.position, { x: .012, duration: .05, repeat: 5, yoyo: true })
-    .to(SP, { peel: 1, duration: .9, ease: 'power2.inOut', onUpdate: updateSheet })
-    .to(sheetPivot.position, { x: HOLD.x - PW * .42, y: HOLD.y, z: HOLD.z, duration: 1.1, ease: 'power3.inOut' }, '-=.2')
-    .to(q, { t: 1, duration: 1.1, ease: 'power3.inOut', onUpdate: () => sheetPivot.quaternion.slerpQuaternions(from, target, q.t) }, '<')
-    .to(SP, { peel: 0, duration: 1.0, ease: 'power2.out', onUpdate: updateSheet }, '<')
-    
-    .add(() => { applyEnvStyle(ST); env.visible = true; env.position.set(HOLD.x, HOLD.y - .75, HOLD.z - .25); env.quaternion.copy(target); env.scale.setScalar(.82); flapHinge.rotation.x = Math.PI; flapHinge.position.z = -.002; seal.scale.setScalar(.001); parts.forEach(m => m.material.opacity = 0) })
-    .to(env.position, { y: HOLD.y - .06, z: HOLD.z - .25, duration: .9, ease: 'expo.out' })
-    .add(() => sfx.fold())
-    .to(SP, { fold: 1, duration: .9, ease: 'power2.inOut', onUpdate: updateSheet }, '-=.4')
-        .add(() => { // move sheet to sit just above the envelope pocket, in envelope space
-      env.attach(sheetPivot); sheetPivot.position.set(-PW / 2, EH * .55, .012); sheetPivot.quaternion.identity()
-    })
-    .to(sheetPivot.position, { y: -EH * .02, duration: .8, ease: 'power2.in' })
-    .add(() => { flapHinge.position.z = .03 })
-    .to(flapHinge.rotation, { x: 0, duration: .7, ease: 'power2.inOut' })
-    .add(() => sfx.seal())
-    .to(seal.scale, { x: 1, y: 1, z: 1, duration: .45, ease: 'back.out(3)' })
-    .to(parts.map(m => m.material), { opacity: 1, duration: .5, stagger: .1 })
-})
-
-$('#undo').addEventListener('click', () => {
-  show('#dock2', false); env.visible = false; env.attach && desk.attach(sheetPivot); sheetPivot.visible = false
-  closePop(); typed = curText; ta.value = typed; photos = curPhotos; syncPhotoBtns(); $('#tear').disabled = false; drawRight(); camTarget.y = CAM0.y; camTarget.z = CAM0.z; state = 'desk'; show('#dock', true)
-})
-
-$('#send').addEventListener('click', async () => {
-  if (state !== 'sealed') return; state = 'sending'; show('#dock2', false); closePop()
-  const ids = []
-  try {
-    if (curPhotos.length) toast('Envoi des photos…')
-    for (const p of curPhotos) {
-      if (assets) { const r = await assets.upload(p.blob); ids.push(r.id) }
-      else if (!db) ids.push(p.data)
-    }
-  } catch (e) { toast('Les photos n’ont pas pu partir. Réessaie.'); state = 'sealed'; show('#dock2', true); return }
-  const sentAt = Date.now(), L = { from: me, fromCity: myCity(), toCity: otherCity(), text: curText.slice(0, 6000), sentAt, arriveAt: sentAt + H8, opened: false, style: { tool: ST.tool, ink: ST.ink, paper: ST.paper, env: ST.env, wax: ST.wax, stamp: ST.stamp }, photos: ids }
-  try { await addLetter(L) } catch (e) { toast(e && e.code === 'invalid_argument' ? 'Lecture seule : demande à être invité·e comme éditeur.' : 'L’envoi a échoué, réessaie.'); state = 'sealed'; show('#dock2', true); return }
-  sfx.whoosh()
-  G.timeline()
-    .to(env.rotation, { z: -.25, duration: .5, ease: 'power2.in' })
-    .to(env.position, { y: 2.6, z: -.6, duration: 1.1, ease: 'power3.in' }, '<')
-    .add(() => $('#fade').classList.add('on'), '-=.4')
-    .add(() => { env.visible = false; desk.attach(sheetPivot); sheetPivot.visible = false; rebuildMini(); startGlobe(L, true) }, '+=.6')
-})
-
-function startGlobe(l, lapse) {
-  state = 'globe'; const rev = l.fromCity === 'Tokyo'; buildArc(rev ? TOKYO : PARIS, rev ? PARIS : TOKYO)
-  $('#tagA').firstChild.textContent = 'Paris'; $('#tagB').firstChild.textContent = 'Tokyo'
-  gp = lapse ? 0 : Math.min(1, (Date.now() - l.sentAt) / H8); routeL = l; lapsing = lapse
-  setTimeout(() => $('#fade').classList.remove('on'), 80)
-  $('#hud').classList.add('on'); show('#dock3', true); $('#tagA').style.opacity = 1; $('#tagB').style.opacity = 1
-  $('#hlab').textContent = lapse ? 'Le trajet, en accéléré' : 'Arrive dans'; $('#hmsg').textContent = ''
-  const lp = { v: 0 }; if (lapse) G.to(lp, { v: 1, duration: 6.5, ease: 'power1.inOut', onUpdate: () => { gp = lp.v; $('#chrono').textContent = fmt(gp * H8) }, onComplete: () => playArrival(l, () => { sfx.ding(); $('#hlab').textContent = 'Le trajet, en accéléré'; $('#hmsg').textContent = `Dans la vraie vie, elle mettra 8 heures. Arrivée à ${hm(tzOf(l.toCity), new Date(l.arriveAt))}, heure de ${l.toCity}.`; setTimeout(() => { lapsing = false; $('#hlab').textContent = 'Arrive dans' }, 3500) }) })
-}
-let routeL = null, lapsing = false
-$('#back').addEventListener('click', () => { $('#fade').classList.add('on'); setTimeout(() => { state = 'desk'; applyEnvStyle(ST); $('#hud').classList.remove('on'); show('#dock3', false); show('#dock', true); $('#tagA').style.opacity = 0; $('#tagB').style.opacity = 0; camTarget.y = CAM0.y; camTarget.z = CAM0.z; drawLeft(); $('#fade').classList.remove('on') }, 600) })
-
-/* stationery popover */
-const pop = $('#pop'); let popK = null
-function swatches() {
-  for (const k of ['ink', 'paper', 'env', 'wax']) $('#sw-' + k).style.background = ST[k]
-  $('#sw-tool').style.background = ST.ink; $('#lb-tool').textContent = OPT.tool.items.find(i => i.k === ST.tool).n
-  $('#sw-stamp').style.background = 'center/cover url(' + stampPreview(ST.stamp) + ')'
-}
-function visual(k, it) {
-  if (k === 'tool') { const c = document.createElement('canvas'); c.width = 140; c.height = 140; c.style.width = '70px'; const g = c.getContext('2d'); const tf = TOOLF[it.k]; g.fillStyle = ST.ink; g.globalAlpha = tf.a; g.font = `${tf.w} ${Math.round(tf.s * .72)}px ${tf.f}`; g.textAlign = 'center'; g.fillText('je t’aime', 70, 82); return c }
-  if (k === 'stamp') { const im = document.createElement('img'); im.src = stampPreview(it.k); im.alt = ''; return im }
-  const d = document.createElement('span'); d.className = 'dot'; d.style.background = it.k; if (k === 'wax') d.style.boxShadow = 'inset 0 -8px 14px rgba(0,0,0,.35),inset 0 6px 10px rgba(255,255,255,.25)'; return d
-}
-function closePop() { pop.classList.remove('on'); popK = null }
-function openPop(k) {
-  if (popK === k) return closePop(); popK = k; $('#popT').textContent = OPT[k].title; const O = $('#popO'); O.textContent = ''
-  OPT[k].items.forEach(it => { const b = document.createElement('button'); b.className = 'opt'; b.setAttribute('aria-pressed', String(ST[k] === it.k)); const v = document.createElement('span'); v.className = 'v'; v.appendChild(visual(k, it)); const t = document.createElement('span'); t.textContent = it.n; b.append(v, t); b.addEventListener('click', () => { setStyle(k, it.k); [...O.children].forEach(c => c.setAttribute('aria-pressed', String(c === b))) }); O.appendChild(b) })
-  pop.classList.add('on')
-}
-function setStyle(k, v) {
-  ST[k] = v; try { localStorage.setItem('nj-style', JSON.stringify(ST)) } catch (e) { }
-  if (k === 'tool') { updateToolProp(true); drawRight() }
-  else if (k === 'ink') { updateToolProp(false); drawRight() }
-  else if (k === 'paper') { drawRight(); drawLeft() }
-  else { applyEnvStyle(ST); if (k === 'wax') G.fromTo(seal.scale, { x: .6, y: .6, z: .6 }, { x: 1, y: 1, z: 1, duration: .5, ease: 'back.out(3)' }) }
-  swatches(); sfx.fold()
-}
-document.querySelectorAll('[data-pop]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openPop(b.dataset.pop) }))
-addEventListener('pointerdown', e => { if (popK && !e.target.closest('.pop') && !e.target.closest('[data-pop]')) closePop() })
-addEventListener('keydown', e => { if (e.key === 'Escape') closePop() })
-
-/* photos */
-function syncPhotoBtns() { $('#addPhoto').textContent = photos.length ? `+ Photo (${photos.length}/2)` : '+ Photo'; $('#clrPhoto').classList.toggle('on', photos.length > 0) }
-$('#addPhoto').addEventListener('click', () => { if (photos.length >= 2) return toast('Deux photos maximum par lettre.'); $('#file').click() })
-$('#clrPhoto').addEventListener('click', () => { photos = []; syncPhotoBtns(); $('#tear').disabled = !canTear(); drawRight() })
-async function prepPhoto(file) {
-  const url = URL.createObjectURL(file); const img = new Image(); img.src = url; await img.decode()
-  const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url)
-  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .86)); const small = document.createElement('canvas'), k2 = Math.min(1, 520 / Math.max(c.width, c.height)); small.width = Math.round(c.width * k2); small.height = Math.round(c.height * k2); small.getContext('2d').drawImage(c, 0, 0, small.width, small.height)
-  return { img: c, blob, data: small.toDataURL('image/jpeg', .8), rot: (Math.random() - .5) * .14 }
-}
-$('#file').addEventListener('change', async e => {
-  const fs = [...e.target.files].filter(f => f.type.startsWith('image/')).slice(0, 2 - photos.length); e.target.value = ''
-  for (const f of fs) { try { photos.push(await prepPhoto(f)) } catch (err) { toast('Cette image n’a pas pu être lue.') } }
-  syncPhotoBtns(); $('#tear').disabled = !canTear(); drawRight(); if (photos.length) $('#hint').textContent = 'Photo collée. Écris, puis arrache la page'
-})
-
-/* mailbox panel & reader */
-function openPanel() { renderPanel(); $('#panel').classList.add('on') }
-$('#mbtn').addEventListener('click', () => $('#panel').classList.contains('on') ? $('#panel').classList.remove('on') : openPanel())
-$('#pclose').addEventListener('click', () => $('#panel').classList.remove('on'))
-function renderPanel() {
-  const now = Date.now(), rec = letters.filter(l => l.from !== me && l.arriveAt <= now).sort((a, b) => b.arriveAt - a.arriveAt), tr = letters.filter(l => l.arriveAt > now).sort((a, b) => a.arriveAt - b.arriveAt)
-  $('#psub').textContent = (rec.length ? rec.length + ' lettre(s) reçue(s).' : 'Rien pour l’instant.') + (tr[0] ? ' Prochaine arrivée dans ' + fmt(tr[0].arriveAt - now) + '.' : '')
-  const L = $('#plist'); L.textContent = ''
-  tr.forEach(l => { const b = document.createElement('button'); b.className = 'lt'; b.innerHTML = '<span class="e"></span><span><b></b><span></span></span>'; b.querySelector('b').textContent = l.from === me ? 'Ta lettre vers ' + l.toCity : 'En route depuis ' + l.fromCity; b.querySelector('span span').textContent = 'arrive dans ' + fmt(l.arriveAt - now) + ' · suivre'; b.addEventListener('click', () => { $('#panel').classList.remove('on'); $('#fade').classList.add('on'); show('#dock', false); closePop(); setTimeout(() => { applyEnvStyle({ ...ST, ...(l.style || {}), to: l.toCity }); rebuildMini(); startGlobe(l, false) }, 550) }); L.appendChild(b) })
-  rec.forEach(l => { const b = document.createElement('button'); b.className = 'lt'; b.innerHTML = '<span class="e"></span><span><b></b><span></span></span>'; b.querySelector('b').textContent = 'De ' + nameOf(l.from); b.querySelector('span span').textContent = 'arrivée le ' + dayShort(tzOf(myCity()), new Date(l.arriveAt)); if (!l.opened) { const n = document.createElement('span'); n.className = 'n'; n.textContent = 'nouvelle'; b.appendChild(n) } b.addEventListener('click', () => readLetter(l)); L.appendChild(b) })
-  $('#pdemo').style.display = rec.length ? 'none' : 'inline-flex'
-}
-function readLetter(l) {
-  $('#lmeta').textContent = `Envoyée de ${l.fromCity} le ${dayShort(tzOf(l.fromCity), new Date(l.sentAt))} · arrivée le ${dayShort(tzOf(l.toCity), new Date(l.arriveAt))}`
-  const st = { ...ST, ...(l.style || {}) }, tf = TOOLF[st.tool] || TOOLF.plume, art = $('.letter')
-  art.style.backgroundColor = st.paper; for (const id of ['#lbody', '#lfrom']) { const e = $(id); e.style.fontFamily = tf.f.replace(/"/g, "'") + ',cursive'; e.style.fontWeight = tf.w; e.style.color = st.ink; e.style.opacity = tf.a; e.style.fontSize = (tf.s / 2) + 'px' }
-  $('#lstamp').src = stampPreview(OPT.stamp.items.some(i => i.k === st.stamp) ? st.stamp : 'avion')
-  const ph = $('#lphotos'); ph.textContent = ''
-  for (const id of (l.photos || []).slice(0, 2)) { let src = ''; if (typeof id === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(id)) src = id; else if (typeof id === 'string' && /^[\w-]+$/.test(id)) src = '/_blob/' + id; if (!src) continue; const f = document.createElement('figure'), im = document.createElement('img'); im.src = src; im.alt = 'Photo jointe'; f.appendChild(im); ph.appendChild(f) }
-  $('#lbody').textContent = l.text || ''; $('#lfrom').textContent = '— ' + nameOf(l.from); $('#reader').classList.add('on')
-  G.fromTo('.letter', { scaleY: .05, y: 120, opacity: 0 }, { scaleY: 1, y: 0, opacity: 1, duration: .9, ease: 'expo.out' }); markOpened(l)
-}
-$('#lclose').addEventListener('click', () => { $('#reader').classList.remove('on'); renderPanel() })
-$('#pdemo').addEventListener('click', () => { const n = Date.now(); readLetter({ demo: true, from: 'demo', fromCity: otherCity(), toCity: myCity(), sentAt: n - H8, arriveAt: n, text: 'Voilà comment s’ouvrira une vraie lettre quand elle arrivera, 8 heures après son envoi.' }) })
-document.querySelectorAll('[data-soon]').forEach(b => b.addEventListener('click', () => toast('Musique et Films arrivent juste après ta validation du carnet.')))
-
-function onLetters() {
-  drawLeft(); const now = Date.now(); const unread = letters.filter(l => l.from !== me && l.arriveAt <= now && !l.opened).length
-  $('#bd').textContent = unread; $('#bd').classList.toggle('on', unread > 0); if ($('#panel').classList.contains('on')) renderPanel()
-}
-function clocks() { $('#cP').textContent = hm('Europe/Paris'); $('#cT').textContent = hm('Asia/Tokyo') }
-setInterval(() => { clocks(); if (state === 'desk') drawLeft(); if (state === 'globe' && routeL && !lapsing) { const now = Date.now(); gp = Math.min(1, (now - routeL.sentAt) / H8); $('#chrono').textContent = fmt(routeL.arriveAt - now); $('#hmsg').textContent = gp >= 1 ? 'Arrivée à ' + routeL.toCity + '.' : `En vol, à ${Math.round(gp * 9700)} km de ${routeL.fromCity}.` } }, 1000)
-
-/* sounds */
-let AC = null; const ac = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); return AC } catch (e) { return null } }
-function noise(d, f0, f1, v) { const a = ac(); if (!a) return; const n = a.sampleRate * d, b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (Math.random() < .3 ? 1 : .4); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(f0, a.currentTime); f.frequency.exponentialRampToValueAtTime(f1, a.currentTime + d); g.gain.setValueAtTime(v, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + d); s.connect(f); f.connect(g); g.connect(a.destination); s.start() }
-const sfx = { tear: () => noise(.7, 900, 4200, .35), fold: () => noise(.2, 600, 300, .2), seal: () => { const a = ac(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(140, a.currentTime); o.frequency.exponentialRampToValueAtTime(50, a.currentTime + .18); g.gain.setValueAtTime(.5, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .3) }, whoosh: () => noise(1.1, 300, 2400, .18), ding: () => { const a = ac(); if (!a) return;[880, 1320].forEach((fr, i) => { const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i * .12; o.frequency.value = fr; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + .9); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 1) }) } }
-
-/* ---------------- loop ---------------- */
-const clock = new THREE.Clock(), tmpV = new THREE.Vector3()
-function project(v, el) { tmpV.copy(v).applyMatrix4(globe.matrixWorld).project(gcam); el.style.left = ((tmpV.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - tmpV.y) / 2 * innerHeight) + 'px' }
+const clock = new THREE.Clock()
 function frame() {
-  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime
-  if (state === 'arrival') { R.render(arrScene, acam) }
-  else if (state !== 'globe') {
-    const k = 1 - Math.pow(.001, dt)
-    cam.position.x += (camTarget.x + par.x * .18 - cam.position.x) * k; cam.position.y += (camTarget.y - par.y * .08 - cam.position.y) * k; cam.position.z += (camTarget.z - cam.position.z) * k
-    camLook.set(camTarget.lx, camTarget.ly, camTarget.lz); cam.lookAt(camLook)
-    bokeh.uniforms.focus.value = cam.position.distanceTo(state === 'desk' ? LOOK0 : new THREE.Vector3(0, .9, .55))
-    composer.render(dt)
-  } else {
-    if (!mini) rebuildMini()
-    const p = arcPoint(Math.min(1, gp), arcFrom, arcTo), p2 = arcPoint(Math.min(1, gp + .01), arcFrom, arcTo)
-    mini.position.copy(p); mini.lookAt(p.clone().multiplyScalar(2)); mini.rotateZ(Math.atan2(p2.y - p.y, p2.x - p.x) * .2)
-    if (tube) { const segs = tube.geometry.parameters.tubularSegments, rad = tube.geometry.parameters.radialSegments; tube.geometry.setDrawRange(0, Math.floor(segs * Math.min(1, gp)) * rad * 6) }
-    const look = arcPoint(.5 + (Math.min(1, gp) - .5) * .45, arcFrom, arcTo).normalize()
-    const cp = look.clone().multiplyScalar(5.3).add(new THREE.Vector3(0, .6, 0)); gcam.position.lerp(cp, 1 - Math.pow(.02, dt)); gcam.lookAt(0, .62, 0)
-    pins.forEach((g, i) => { const s = 1 + ((t * .8 + i * .5) % 1) * 1.8; g.userData.ring.scale.setScalar(s); g.userData.ring.material.opacity = 1 - ((t * .8 + i * .5) % 1) })
-    globe.updateMatrixWorld(); project(PARIS, $('#tagA')); project(TOKYO, $('#tagB'))
-    R.render(globeScene, gcam)
-  }
-  requestAnimationFrame(frame)
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime, k = 1 - Math.pow(.003, dt)
+  if (!flying) { if (!drag) tYaw += dt * .025; yaw += (tYaw - yaw) * k; pitch += (tPitch - pitch) * k; dist += (tDist - dist) * k
+    cam.position.set(TARGET.x + Math.sin(yaw) * Math.cos(pitch) * dist, TARGET.y + Math.sin(pitch) * dist, TARGET.z + Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(TARGET) }
+  paris.position.y = Math.sin(t * .8) * .12; tokyo.position.y = -.4 + Math.sin(t * .7 + 1.5) * .14; cine.position.y = 2.2 + Math.sin(t * .6 + .7) * .1
+  clouds.children.forEach(c => { c.position.x += c.userData.v * dt; if (c.position.x > 16) c.position.x = -16 })
+  const u = (t * .09) % 1, p = curve.getPoint(u), p2 = curve.getPoint(Math.min(1, u + .01)); env.position.copy(p); env.lookAt(p2); env.rotateY(Math.PI / 2); env.rotation.z += Math.sin(t * 3) * .08
+  rec.rotation.y += dt * 2; lab.rotation.y += dt * 2
+  bulbs.forEach((b, i) => b.material.color.set(((i + Math.floor(t * 6)) % 3) ? '#ffe7a0' : '#ffffff'))
+  bulb.intensity = 2 + Math.sin(t * 2) * .2
+  place('#n-journal', book, -40, -110); place('#n-musique', tt, 10, -120); place('#n-films', cine, 140, -150); place('#n-post', env, 30, -60)
+  R.render(S, cam); requestAnimationFrame(frame)
 }
-
-/* ---------------- boot ---------------- */
 async function boot() {
-  lbar(.15); clocks()
-  try { await Promise.race([Promise.all(['56px Caveat', '600 56px Caveat', '40px "Nothing You Could Do"', '48px "Instrument Serif"', '500 26px "Inter Tight"', '600 26px "Inter Tight"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
-  lbar(.45); drawRight(); drawLeft(); applyEnvStyle(ST); swatches(); syncPhotoBtns(); stampTex.userData.g && stampTex.needsUpdate
-  // redraw stamp with fonts
-  await buildGlobe(); lbar(.8)
-  connect().then(() => { drawRight(); drawLeft(); applyEnvStyle(ST) })
-  gcam.position.copy(PARIS.clone().normalize().multiplyScalar(5.3)); gcam.lookAt(0, 0, 0)
-  requestAnimationFrame(frame); lbar(1)
-  setTimeout(() => { $('#loader').classList.add('out'); G.from(book.position, { y: -.4, duration: 1.6, ease: 'expo.out' }); G.from(book.rotation, { y: -.25, duration: 1.8, ease: 'expo.out' }); G.fromTo(camTarget, { y: 3.6, z: 2.9 }, { y: CAM0.y, z: CAM0.z, duration: 2.2, ease: 'expo.out' }) }, 350)
+  try { await Promise.race([Promise.all(['800 120px Unbounded', "70px 'Reenie Beanie'"].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
+  // redraw screen with loaded fonts
+  { const { g } = screenTex; const gr = g.createLinearGradient(0, 0, 1024, 576); gr.addColorStop(0, '#ff9ec4'); gr.addColorStop(1, '#8a7dff'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 576); g.fillStyle = '#fff8f0'; g.font = '800 120px Unbounded'; g.textAlign = 'center'; g.fillText('NOS FILMS', 512, 330); g.font = "70px 'Reenie Beanie'"; g.fillText('séance pour deux', 512, 430); screenTex.t.needsUpdate = true }
+  tDist = 18.5; dist = 32; pitch = .55; tYaw = -.25; yaw = -1.2
+  requestAnimationFrame(frame); setTimeout(() => $('#intro').classList.add('out'), 400)
 }
 boot()
 </script>

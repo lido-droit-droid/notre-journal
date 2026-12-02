@@ -6,7 +6,7 @@
 <title>Notre journal — Films</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Familjen+Grotesk:wght@400;500;600&family=Reenie+Beanie&family=Caveat:wght@400;600&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css">
 <style>
 /* VOICE: cinéphile, complice, éditorial
@@ -14,12 +14,12 @@
    PICTURE: anneau de boîtiers brillants, jaquettes graphiques, titre géant entouré au feutre rouge, étoiles des deux côtés
    COLOUR and TYPE: blanc cassé éditorial, noir, rouge ; Instrument Serif capitales, Inter Tight, Caveat
    LAYOUT: titre géant centré en haut, anneau 3D au centre, notes de Paris et de Tokyo de part et d'autre */
-html,body{background:#f4f1ec}
+html,body{background:#efe6ff}
 .head{position:fixed;left:0;right:0;top:92px;text-align:center;z-index:15;pointer-events:none}
 .head .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .tw{position:relative;display:inline-block;margin-top:6px}
-.head h1{margin:0;font:400 clamp(54px,7.4vw,120px)/.9 'Instrument Serif',serif;text-transform:uppercase;letter-spacing:-1px;padding:0 10px}
-.head .y{font:400 24px 'Instrument Serif',serif;color:var(--mute);margin-top:4px}
+.head h1{margin:0;font:800 clamp(44px,6vw,98px)/.9 'Unbounded',sans-serif;text-transform:uppercase;letter-spacing:-.04em;padding:0 10px}
+.head .y{font:400 24px 'Unbounded',sans-serif;color:var(--mute);margin-top:4px}
 .scribble{position:absolute;left:-30px;top:-18px;width:calc(100% + 60px);height:calc(100% + 36px);pointer-events:none;overflow:visible}
 .scribble path{fill:none;stroke:var(--red);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1500;stroke-dashoffset:1500}
 .scribble.draw path{animation:dr 1.1s cubic-bezier(.6,.1,.2,1) forwards}
@@ -29,7 +29,7 @@ html,body{background:#f4f1ec}
 .side .who{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .side .st{font-size:26px;letter-spacing:3px;color:var(--red);margin:6px 0}
 .side .st .off{color:#d8d0c4}
-.side .q{font:400 28px/1.1 'Caveat',cursive;color:var(--blue)}
+.side .q{font:400 36px/1 'Reenie Beanie',cursive;color:var(--red)}
 .side .rate{display:inline-flex;gap:2px;margin-top:8px}
 .side .rate button{border:0;background:none;font-size:22px;color:#d8d0c4;padding:2px}
 .side .rate button.on{color:var(--red)}
@@ -40,7 +40,7 @@ html,body{background:#f4f1ec}
 <canvas id="gl"></canvas><div class="grain"></div>
 <header class="top">
   <a class="brand" href="index.html">Notre <i>journal</i></a>
-  <nav class="pill glass" aria-label="Pages"><a href="index.html">journal</a><a href="musique.html">musique</a><a href="films.html" aria-current="page">films</a></nav>
+  <nav class="pill glass" aria-label="Pages"><a href="journal.html">journal</a><a href="musique.html">musique</a><a href="films.html" aria-current="page">films</a></nav>
   <div class="right"><div class="clk"><b id="cP">--:--</b>Paris</div><div class="clk"><b id="cT">--:--</b>Tokyo</div></div>
 </header>
 
@@ -72,7 +72,7 @@ html,body{background:#f4f1ec}
   </form>
 </aside>
 <div class="toast glass" id="toast"></div>
-<div class="loader" id="loader" style="background:#f4f1ec"><div><b>Nos <i>films</i></b><span>Paris ⇄ Tokyo</span></div></div>
+<div class="loader" id="loader" style="background:#efe6ff"><div><b>Nos <i>films</i></b><span>Paris ⇄ Tokyo</span></div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -86,7 +86,7 @@ const G = window.gsap; G.ticker.lagSmoothing(0)
 const canvas = $('#gl'), R = new THREE.WebGLRenderer({ canvas, antialias: true })
 R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap
-const S = new THREE.Scene(); S.background = new THREE.Color('#f4f1ec'); S.fog = new THREE.Fog('#f4f1ec', 6, 13)
+const S = new THREE.Scene(); S.background = new THREE.Color('#efe6ff'); S.fog = new THREE.Fog('#efe6ff', 6, 13)
 S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture
 const cam = new THREE.PerspectiveCamera(28, 1, .05, 50), CAM = new THREE.Vector3(0, 1.15, 6.4), LOOK = new THREE.Vector3(0, .62, 0)
 S.add(new THREE.HemisphereLight('#ffffff', '#cfc6b8', .6))
@@ -106,19 +106,19 @@ function front(it) {
     else if (st === 1) { g.beginPath(); g.ellipse(w * .5, h * .4, w * .36, h * .26, -.3, 0, 7); g.fill() }
     else { for (let i = 0; i < 9; i++) { g.fillRect(w * .08 + i * w * .1, h * .12, w * .045, h * .52) } }
     grain(g, w, h, .1)
-    g.fillStyle = P[2]; const t = it.title.toUpperCase(); const fs = fitText(g, t, w * .84, 120, "$px 'Instrument Serif'"); const lines = wrap(g, t, w * .84).slice(0, 3)
+    g.fillStyle = P[2]; const t = it.title.toUpperCase(); const fs = fitText(g, t, w * .84, 120, "$px Unbounded"); const lines = wrap(g, t, w * .84).slice(0, 3)
     lines.forEach((l, i) => g.fillText(l, w * .08, h * .84 - (lines.length - 1 - i) * fs * .9))
-    g.font = "600 24px 'Inter Tight'"; g.fillText((it.year || '').toString(), w * .08, h * .93)
-    g.textAlign = 'right'; g.font = "600 22px 'Inter Tight'"; g.fillText(it.status === 'avoir' ? 'À VOIR' : 'VU ENSEMBLE', w * .92, h * .93); g.textAlign = 'left'
+    g.font = "600 24px 'Familjen Grotesk'"; g.fillText((it.year || '').toString(), w * .08, h * .93)
+    g.textAlign = 'right'; g.font = "600 22px 'Familjen Grotesk'"; g.fillText(it.status === 'avoir' ? 'À VOIR' : 'VU ENSEMBLE', w * .92, h * .93); g.textAlign = 'left'
   })
 }
 function back(it) {
   return ctex(740, 1040, (g, w, h) => {
     g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, w, h); grain(g, w, h, .05)
-    g.fillStyle = '#1c1c1e'; g.font = "40px 'Instrument Serif'"; g.fillText((it.title || '').toUpperCase().slice(0, 28), 50, 100)
+    g.fillStyle = '#1c1c1e'; g.font = "40px Unbounded"; g.fillText((it.title || '').toUpperCase().slice(0, 28), 50, 100)
     g.strokeStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.moveTo(50, 130); g.lineTo(w - 50, 130); g.stroke()
     g.fillStyle = '#1f2d63'; g.font = '50px Caveat'; wrap(g, it.note || '…', w - 100).slice(0, 8).forEach((l, i) => g.fillText(l, 50, 220 + i * 62))
-    let y = h - 260; for (const id in (it.ratings || {})) { g.fillStyle = '#6f6a62'; g.font = "600 22px 'Inter Tight'"; g.fillText(nameOf(id).toUpperCase(), 50, y); g.fillStyle = '#d63a2b'; g.font = '40px serif'; g.fillText('★'.repeat(it.ratings[id] || 0), 50, y + 48); y += 110 }
+    let y = h - 260; for (const id in (it.ratings || {})) { g.fillStyle = '#6f6a62'; g.font = "600 22px 'Familjen Grotesk'"; g.fillText(nameOf(id).toUpperCase(), 50, y); g.fillStyle = '#d63a2b'; g.font = '40px serif'; g.fillText('★'.repeat(it.ratings[id] || 0), 50, y + 48); y += 110 }
   })
 }
 const plastic = new THREE.MeshPhysicalMaterial({ color: '#141416', roughness: .25, clearcoat: 1, clearcoatRoughness: .1 })
@@ -138,7 +138,7 @@ function build() {
   ring.userData.n = n
 }
 const ring = new THREE.Group(); S.add(ring)
-const stand = new THREE.Mesh(new THREE.CylinderGeometry(RADIUS + .5, RADIUS + .55, .02, 128), new THREE.MeshPhysicalMaterial({ color: '#ece6dc', roughness: .6, clearcoat: .3 })); stand.position.y = .01; stand.receiveShadow = true; S.add(stand)
+const stand = new THREE.Mesh(new THREE.CylinderGeometry(RADIUS + .5, RADIUS + .55, .02, 128), new THREE.MeshPhysicalMaterial({ color: '#ffd1e3', roughness: .4, clearcoat: .6 })); stand.position.y = .01; stand.receiveShadow = true; S.add(stand)
 
 /* UI */
 const stars = n => { const s = document.createElement('span'); for (let i = 1; i <= 5; i++) { const e = document.createElement('span'); e.textContent = '★'; if (i > n) e.className = 'off'; s.appendChild(e) } return s }
@@ -208,7 +208,7 @@ function frame() {
 }
 async function boot() {
   clocks()
-  try { await Promise.race([Promise.all(['120px "Instrument Serif"', '600 24px "Inter Tight"', '50px Caveat'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
+  try { await Promise.race([Promise.all(['120px Unbounded', '600 24px "Familjen Grotesk"', '50px Caveat'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
   await store.ready; watch('films', onFilms); requestAnimationFrame(frame)
   setTimeout(() => { $('#loader').classList.add('out'); G.from(ring.rotation, { y: -2.5, duration: 2.2, ease: 'expo.out' }); G.from(ring.position, { y: -1.2, duration: 1.8, ease: 'expo.out' }) }, 300)
 }
