@@ -23,6 +23,8 @@ html,body{background:#2b1530;color:#fff8f0}
 .info h1{margin:8px 0 4px;font:800 clamp(30px,3.6vw,56px)/.92 'Zodiak',serif;letter-spacing:-.04em;text-transform:uppercase}
 .info .y{font:300 16px 'Zodiak',serif;color:#d9c6e6}
 .info .q{font:italic 400 22px/1 'Zodiak',serif;color:#ff8a7a;margin:12px 0 4px;min-height:30px}
+.info .ov{font:400 14px/1.5 'Switzer',sans-serif;color:#d9c6e6;max-height:4.5em;overflow:hidden;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.tmdbc{position:fixed;left:36px;bottom:6px;z-index:15;font:400 10px 'Switzer',sans-serif;color:#a48fae;letter-spacing:.04em}
 .rates{display:flex;gap:22px;margin:12px 0}
 .rates>div{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#d9c6e6}
 .rates .st{font-size:20px;letter-spacing:2px;color:#ff3b2f}
@@ -117,6 +119,7 @@ html,body{background:#2b1530;color:#fff8f0}
   <h1 id="ft">—</h1>
   <div class="y" id="fy"></div>
   <div class="q" id="fq"></div>
+  <p class="ov" id="fo"></p>
   <div class="rates" id="rates"></div>
   <div class="acts">
     <button class="btn red" id="bTrailer">Bande-annonce</button>
@@ -161,6 +164,7 @@ html,body{background:#2b1530;color:#fff8f0}
   <div class="det" id="wlDet" aria-live="polite"><h3 id="wlTitle"></h3><p id="wlMeta"></p><div class="wants" id="wlWants"></div></div>
   <div class="bar" id="wlBar"><button class="btn" id="wlDice" type="button">🎲 Tirer au sort</button><button class="btn red" id="wlGo" type="button">🎟 On le regarde : réserver</button><button class="btn ghost" id="wlSeen" type="button">✓ On l’a vu</button></div>
 </section>
+<div class="tmdbc">Fiches et affiches : The Movie Database (TMDB). Ce site utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.</div>
 <div class="toast glass" id="toast" style="color:#17132b"></div>
 <div class="loader" id="loader" style="background:#2b1530;color:#fff8f0"><div><b>Nos <i>films</i></b><span style="color:#d9c6e6">la salle s’allume…</span></div></div>
 
@@ -171,6 +175,11 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { $, toast, clocks, store, watch, add, update, errMsg, sfx, nameOf, resolveNames, hash, PALETTES, grain, fitText, wrap, safeLink, notify, NAME, who, otherWho } from './lib.js'
+import { attach as tmdbAttach, IMG, runtimeLabel } from './tmdb.js'
+const posterImgs = {}
+let repaintT = 0
+function posterImg(path) { if (!path) return null; let im = posterImgs[path]; if (!im) { im = posterImgs[path] = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { clearTimeout(repaintT); repaintT = setTimeout(() => { buildStrip(); drawScreen(); if (wlOpen) wlBuild() }, 120) }; im.src = IMG(path, 'w780') } return im.complete && im.naturalWidth ? im : null }
+const metaOf = it => [it.year, runtimeLabel(it.runtime), it.director].filter(Boolean).join(' · ')
 const G = window.gsap; G.ticker.lagSmoothing(0)
 const fmt = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), p = n => String(n).padStart(2, '0'); return (d ? d + ' j ' : '') + p(Math.floor(s / 3600) % 24) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60) }
 const at = (ms, tz, o) => new Intl.DateTimeFormat('fr-FR', { timeZone: tz, ...o }).format(new Date(ms))
@@ -230,6 +239,7 @@ for (const s of [seatP, seatT]) { const l = new THREE.PointLight('#ff8a7a', 1.2,
 /* posters */
 function poster(g, w, h, it) {
   if (it.placeholder) { g.fillStyle = '#3a1c3d'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff8f0'; g.textAlign = 'center'; g.font = `800 ${w * .06}px Zodiak`; g.fillText('VOTRE PREMIER FILM', w / 2, h * .48); g.font = `italic ${w * .05 * .7}px Zodiak`; g.fillStyle = '#ff8a7a'; g.fillText('ajoutez-le en bas, avec le +', w / 2, h * .6); g.textAlign = 'left'; return }
+  const pim = posterImg(it.poster); if (pim) { const r = Math.max(w / pim.naturalWidth, h / pim.naturalHeight); g.drawImage(pim, (w - pim.naturalWidth * r) / 2, (h - pim.naturalHeight * r) / 2, pim.naturalWidth * r, pim.naturalHeight * r); return }
   const hh = hash(it.title + it.year), P = PALETTES[hh % PALETTES.length], st = (hh >> 3) % 3
   g.fillStyle = P[1]; g.fillRect(0, 0, w, h); g.fillStyle = P[0]
   if (st === 0) { g.fillRect(0, h * .55, w, h * .45); g.fillStyle = P[1]; g.beginPath(); g.arc(w * .68, h * .55, Math.min(w, h) * .22, Math.PI, 0); g.fill() }
@@ -265,9 +275,9 @@ const starSpan = n => { const s = document.createElement('span'); s.className = 
 function show() {
   const it = items[sel]; if (!it) return
   $('#ft').textContent = it.placeholder ? 'La salle est prête' : it.title
-  $('#fy').textContent = it.placeholder ? 'Ajoutez votre premier film avec le +' : [it.year, it.status === 'avoir' ? 'à voir ensemble' : 'vu ensemble'].filter(Boolean).join(' · ')
+  $('#fy').textContent = it.placeholder ? 'Ajoutez votre premier film avec le +' : [metaOf(it), it.status === 'avoir' ? 'à voir ensemble' : 'vu ensemble'].filter(Boolean).join(' · ')
   $('#fk').textContent = it.placeholder ? 'Séance pour deux' : 'Film ' + (sel + 1) + ' / ' + items.length
-  $('#fq').textContent = it.note || ''
+  $('#fq').textContent = it.note || ''; $('#fo').textContent = it.overview || ''
   const r = $('#rates'); r.textContent = ''
   if (!it.placeholder) {
     const ids = Object.keys(it.ratings || {}), other = ids.find(x => x !== store.me)
@@ -321,7 +331,8 @@ let goLast = false
 $('#form').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, title = f.title.value.trim(); if (!title) return
   const tr = f.trailer.value.trim(); if (tr && !ytId(tr)) return toast('Colle un lien YouTube pour la bande-annonce.')
-  try { await add('films', { title: title.slice(0, 80), year: (f.year.value.match(/\d{4}/) || [''])[0], status, note: f.note.value.trim().slice(0, 160), trailer: tr ? safeLink(tr) : '', session: 0, ratings: myStars ? { [store.me]: myStars } : {}, wants: status === 'avoir' ? { [who()]: true } : {}, by: store.me, byWho: who(), at: Date.now() }); f.reset(); myStars = 0; [...sb.children].forEach(c => c.classList.remove('on')); $('#panel').classList.remove('on'); toast('Film ajouté à l’affiche.'); goLast = true; notify({ title: (status === 'avoir' ? '🍿 ' : '🎬 ') + NAME[who()] + ' a ajouté un film', message: '« ' + title.slice(0, 80) + ' » ' + (status === 'avoir' ? 'rejoint votre liste à voir ensemble.' : 'est à l’affiche de votre salle.'), tags: ['movie_camera'], page: 'films.html' }) } catch (err) { toast(errMsg(err)) }
+  const P = formPick && formPick.title === title ? formPick : {}; formPick = null
+  try { await add('films', { ...tmdbFields(P), title: title.slice(0, 80), year: (f.year.value.match(/\d{4}/) || [''])[0], status, note: f.note.value.trim().slice(0, 160), trailer: tr ? safeLink(tr) : '', session: 0, ratings: myStars ? { [store.me]: myStars } : {}, wants: status === 'avoir' ? { [who()]: true } : {}, by: store.me, byWho: who(), at: Date.now() }); f.reset(); myStars = 0; [...sb.children].forEach(c => c.classList.remove('on')); $('#panel').classList.remove('on'); toast('Film ajouté à l’affiche.'); goLast = true; notify({ title: (status === 'avoir' ? '🍿 ' : '🎬 ') + NAME[who()] + ' a ajouté un film', message: '« ' + title.slice(0, 80) + ' » ' + (status === 'avoir' ? 'rejoint votre liste à voir ensemble.' : 'est à l’affiche de votre salle.'), tags: ['movie_camera'], page: 'films.html' }) } catch (err) { toast(errMsg(err)) }
 })
 function onFilms(list) {
   const real = list.filter(x => x && x.title).sort((a, b) => (a.at || 0) - (b.at || 0)), prevId = items[sel] && items[sel].id
@@ -329,6 +340,12 @@ function onFilms(list) {
   if (goLast) { sel = real.length - 1; goLast = false } else { const k = items.findIndex(x => x.id === prevId); sel = k >= 0 ? k : Math.min(sel, items.length - 1) }
   buildStrip(); drawScreen(); show(); wlData(real); resolveNames(real.flatMap(x => [x.by, ...Object.keys(x.ratings || {})])).then(show)
 }
+
+/* ---------- TMDB ---------- */
+const tmdbFields = P => P && P.tmdbId ? { tmdbId: P.tmdbId, poster: P.poster || '', backdrop: P.backdrop || '', runtime: P.runtime || 0, director: (P.director || '').slice(0, 80), overview: (P.overview || '').slice(0, 600), genres: P.genres || [] } : {}
+let wlPick = null, formPick = null
+tmdbAttach($('#wlT'), d => { wlPick = d; $('#wlY').value = d.year || ''; toast('« ' + d.title + ' » · ' + [d.year, runtimeLabel(d.runtime), d.director].filter(Boolean).join(' · ')) })
+tmdbAttach($('#form').title, d => { formPick = d; const f = $('#form'); f.year.value = d.year || ''; if (d.trailer && !f.trailer.value) f.trailer.value = d.trailer; toast('Fiche trouvée : ' + [d.year, runtimeLabel(d.runtime), d.director].filter(Boolean).join(' · ')) })
 
 /* ---------- watchlist : à voir ensemble ---------- */
 let wl = [], wlState = { pos: 0 }, wlCards = [], wlOpen = false, wlLast = -1, wlFocusId = null, wlArrive = null
@@ -371,7 +388,7 @@ function wlRender() {
 function wlDetail(it) {
   const h = $('#wlTitle'); h.textContent = ''; for (const ch of it.title) { const sp = document.createElement('span'); sp.className = 'ch'; sp.textContent = ch === ' ' ? ' ' : ch; h.appendChild(sp) }
   G.fromTo(h.children, { y: 26, opacity: 0, rotate: 8 }, { y: 0, opacity: 1, rotate: 0, duration: .5, stagger: .018, ease: 'back.out(2)' })
-  $('#wlMeta').textContent = [it.year, it.byWho ? 'ajouté par ' + NAME[it.byWho] : it.by ? 'ajouté par ' + nameOf(it.by) : '', it.note].filter(Boolean).join(' · ')
+  $('#wlMeta').textContent = [metaOf(it), it.byWho ? 'ajouté par ' + NAME[it.byWho] : it.by ? 'ajouté par ' + nameOf(it.by) : '', it.note].filter(Boolean).join(' · ')
   const wb = $('#wlWants'); wb.textContent = ''; const w = wants(it)
   for (const p of ['lina', 'evan']) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(!!w[p])); b.textContent = (w[p] ? '♥ ' : '♡ ') + NAME[p] + (w[p] ? ' veut le voir' : (p === who() ? ' : moi aussi ?' : ' n’a pas encore dit')); if (p !== who()) b.disabled = true; else b.onclick = () => wlWant(it); wb.appendChild(b) }
 }
@@ -409,7 +426,7 @@ $('#wlGo').onclick = () => { const it = wl[Math.round(wlState.pos)]; if (!it) re
 $('#wlSeen').onclick = async () => { const k = Math.round(wlState.pos), it = wl[k]; if (!it) return; const c = wlCards[k] && wlCards[k].querySelector('.pp'); if (c) await new Promise(r => G.to(c, { y: innerHeight, rotate: 30, opacity: 0, duration: .7, ease: 'power2.in', onComplete: r })); try { await update('films', it.id, { status: 'vu' }); toast('« ' + it.title + ' » rejoint vos films vus ensemble.'); sfx.thump() } catch (e) { toast(errMsg(e)) } }
 $('#wlForm').addEventListener('submit', async e => {
   e.preventDefault(); const t = $('#wlT').value.trim(); if (!t) return
-  try { wlArrive = t.slice(0, 80); const y = ($('#wlY').value.match(/\d{4}/) || [''])[0]; await add('films', { title: t.slice(0, 80), year: y, status: 'avoir', note: '', trailer: '', session: 0, ratings: {}, wants: { [who()]: true }, by: store.me, byWho: who(), at: Date.now() })
+  try { wlArrive = t.slice(0, 80); const y = ($('#wlY').value.match(/\d{4}/) || [''])[0], P = wlPick && wlPick.title === t ? wlPick : {}; wlPick = null; await add('films', { ...tmdbFields(P), title: t.slice(0, 80), year: P.year || y, status: 'avoir', note: '', trailer: P.trailer ? safeLink(P.trailer) : '', session: 0, ratings: {}, wants: { [who()]: true }, by: store.me, byWho: who(), at: Date.now() })
     $('#wlT').value = ''; $('#wlY').value = ''; sfx.thump(); burst(innerWidth - 200, 80, 40)
     notify({ title: '🍿 ' + NAME[who()] + ' veut voir un film avec toi', message: '« ' + t.slice(0, 80) + ' » rejoint votre liste à voir ensemble.', tags: ['popcorn'], page: 'films.html' })
   } catch (err) { toast(errMsg(err)) }

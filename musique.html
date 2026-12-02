@@ -46,6 +46,7 @@ html,body{background:#ffe3d6}
 .check input{width:20px;height:20px;margin-top:2px;accent-color:#ff3b2f}
 .count{position:fixed;right:44px;bottom:126px;z-index:15;font:300 18px 'Zodiak',serif;color:var(--mute)}
 .covpick{display:flex;gap:14px;align-items:center}.covpick canvas{width:80px;height:80px;border-radius:6px;background:repeating-linear-gradient(45deg,#f3e7d3 0 8px,#fff8f0 8px 16px);border:2px dashed #17132b;transition:transform .5s cubic-bezier(.2,.9,.2,1.4)}.covpick canvas.done{border-style:solid;transform:rotate(-4deg)}.covpick small{display:block;margin-top:6px;color:#6b6585;font-size:12px}
+body.grabbing,body.grabbing canvas{cursor:grabbing!important}
 .count b{font-weight:800;color:var(--ink);font-size:40px}
 </style>
 </head>
@@ -72,7 +73,8 @@ html,body{background:#ffe3d6}
 <div class="dock glass">
   <button class="iconbtn" id="prev" aria-label="Son précédent">‹</button>
   <button class="iconbtn" id="next" aria-label="Son suivant">›</button>
-  <span class="hint">Fais défiler les pochettes</span>
+  <span class="hint">Attrape une pochette : pose-la sur la table, ouvre-la d’un clic, lance-la sur la platine</span>
+  <button class="btn ghost" id="tidy">Tout ranger</button>
   <button class="btn" id="addBtn">+ Ajouter un son</button>
 </div>
 
@@ -213,9 +215,10 @@ const backTex = ctex(512, 512, (g, w, h) => { g.fillStyle = '#efe6d5'; g.fillRec
 const edgeMat = new THREE.MeshStandardMaterial({ color: '#e7dcc8', roughness: .85 }), backMat = new THREE.MeshStandardMaterial({ map: backTex, roughness: .85 })
 const sleeveGeo = new THREE.BoxGeometry(1, 1, .022); sleeveGeo.translate(0, .5, 0)
 let items = [], sleeves = [], sel = 0, cur = 0, spinId = null
+function restoreTable() { const T = tableLoad(); sleeves.forEach(m => { const it = items[m.userData.i], t = it && it.id && T[it.id]; if (t) { toTable(m, t.x, t.z, t.rz); m.position.copy(m.userData.tp); m.rotation.copy(m.userData.tr) } }) }
 function buildSleeves() {
-  sleeves.forEach(s => { crate.remove(s); s.material[4].map.dispose() }); sleeves = []
-  items.forEach((it, i) => { const m = new THREE.Mesh(sleeveGeo, [edgeMat, edgeMat, edgeMat, edgeMat, (() => { const t = coverArt(it); photoCover(t, it); return new THREE.MeshPhysicalMaterial({ map: t, roughness: .55, clearcoat: .25, clearcoatRoughness: .5 }) })(), backMat]); m.castShadow = true; m.userData.i = i; m.userData.spin = 0; if (it.id && it.id === spinId) { spinId = null; G.fromTo(m.userData, { spin: Math.PI * 2 }, { spin: 0, duration: 1.6, ease: 'power3.out', delay: .2 }) } m.scale.setScalar(1.12); m.position.set(0, .06, .5 - i * .06); crate.add(m); sleeves.push(m) })
+  sleeves.forEach(s => { s.parent && s.parent.remove(s); s.material[4].map.dispose() }); sleeves = []
+  items.forEach((it, i) => { const m = new THREE.Mesh(sleeveGeo, [edgeMat, edgeMat, edgeMat, edgeMat, (() => { const t = coverArt(it); photoCover(t, it); return new THREE.MeshPhysicalMaterial({ map: t, roughness: .55, clearcoat: .25, clearcoatRoughness: .5 }) })(), backMat]); m.castShadow = true; m.userData.i = i; m.userData.spin = 0; m.userData.mode = 'crate'; { const v = new THREE.Group(); v.position.set(0, .5, 0); v.visible = false; const d = new THREE.Mesh(new THREE.CylinderGeometry(.44, .44, .006, 96), new THREE.MeshStandardMaterial({ color: "#0d0d0f", roughness: .32, metalness: .2 })); d.rotation.x = Math.PI / 2; d.castShadow = true; const lb = new THREE.Mesh(new THREE.CircleGeometry(.15, 48), new THREE.MeshStandardMaterial({ color: PALETTES[hash((it.title || '') + '|' + (it.artist || '')) % PALETTES.length][0], roughness: .7 })); lb.position.z = .004; v.add(d, lb); m.add(v); m.userData.vinyl = v } if (it.id && it.id === spinId) { spinId = null; G.fromTo(m.userData, { spin: Math.PI * 2 }, { spin: 0, duration: 1.6, ease: 'power3.out', delay: .2 }) } m.scale.setScalar(1.12); m.position.set(0, .06, .5 - i * .06); crate.add(m); sleeves.push(m) })
 }
 function slot(i, d) {
   const n = Math.max(items.length, 1), sp = Math.min(.08, 1.25 / n), z = .58 - i * sp, cl = x => Math.max(0, Math.min(1, x))
@@ -241,7 +244,37 @@ $('#prev').onclick = () => select(sel - 1); $('#next').onclick = () => select(se
 addEventListener('keydown', e => { if (e.target.closest('input,textarea')) return; if (e.key === 'ArrowLeft') select(sel - 1); if (e.key === 'ArrowRight') select(sel + 1) })
 let wheelT = 0; addEventListener('wheel', e => { if (e.target.closest('.panel')) return; const n = performance.now(); if (n - wheelT < 180) return; wheelT = n; select(sel + (e.deltaY + e.deltaX > 0 ? 1 : -1)) }, { passive: true })
 const ray = new THREE.Raycaster(), mp = new THREE.Vector2()
-canvas.addEventListener('pointerdown', e => { mp.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mp, cam); const h = ray.intersectObjects(sleeves)[0]; if (h) { const i = h.object.userData.i; if (i === sel) $('#play').click(); else select(i) } })
+/* grab, throw, open and put away the sleeves */
+const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.55), hit = new THREE.Vector3()
+let grab = null
+const tableKey = 'nj-table', tableLoad = () => { try { return JSON.parse(localStorage.getItem(tableKey)) || {} } catch (e) { return {} } }, tableSave = () => { const o = {}; sleeves.forEach(m => { const it = items[m.userData.i]; if (m.userData.mode === 'table' && it && it.id) o[it.id] = { x: +m.userData.tp.x.toFixed(3), z: +m.userData.tp.z.toFixed(3), rz: +m.userData.rz.toFixed(3) } }); try { localStorage.setItem(tableKey, JSON.stringify(o)) } catch (e) { } }
+function pointerRay(e) { mp.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mp, cam) }
+function toTable(m, x, z, rz) { if (m.parent !== S) S.attach(m); const n = sleeves.filter(o => o !== m && o.userData.mode === 'table').length; m.userData.mode = 'table'; m.userData.tp = new THREE.Vector3(x, .014 + n * .026, z); m.userData.rz = rz; m.userData.tr = new THREE.Euler(-Math.PI / 2, 0, rz, 'YXZ') }
+function toCrate(m) { if (m.userData.open) openSleeve(m, false); if (m.parent !== crate) crate.attach(m); m.userData.mode = 'crate'; m.rotation.order = 'XYZ' }
+function openSleeve(m, on = !m.userData.open) {
+  m.userData.open = on; const v = m.userData.vinyl
+  if (on) { m.userData.tp.y = .32; m.userData.tr = new THREE.Euler(-.55, 0, 0, 'YXZ'); v.visible = true; G.to(v.position, { x: .66, duration: 1.1, delay: .35, ease: 'power3.out' }); G.to(v.rotation, { z: -Math.PI * 1.5, duration: 1.4, delay: .35, ease: 'power3.out' }); sfx.tick() }
+  else { G.to(v.position, { x: 0, duration: .6, ease: 'power2.in', onComplete: () => { v.visible = false } }); G.to(v.rotation, { z: 0, duration: .6 }); m.userData.tr = new THREE.Euler(-Math.PI / 2, 0, m.userData.rz || 0, 'YXZ'); const n = sleeves.filter(o => o !== m && o.userData.mode === 'table').length; m.userData.tp.y = .014 + n * .026 }
+}
+canvas.addEventListener('pointerdown', e => { pointerRay(e); const h = ray.intersectObjects(sleeves)[0]; if (!h) return; grab = { m: h.object, x: e.clientX, y: e.clientY, moved: false, vx: 0, vz: 0, last: null }; canvas.setPointerCapture(e.pointerId) })
+canvas.addEventListener('pointermove', e => {
+  if (!grab) return; const m = grab.m
+  if (!grab.moved) { if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 7) return; grab.moved = true; if (m.userData.open) openSleeve(m, false); S.attach(m); m.rotation.order = 'YXZ'; m.userData.mode = 'drag'; select(m.userData.i); sfx.tick(); document.body.classList.add('grabbing') }
+  pointerRay(e); if (!ray.ray.intersectPlane(dragPlane, hit)) return
+  const p = hit.clone().add(new THREE.Vector3(0, 0, .56)); if (grab.last) { grab.vx = grab.vx * .6 + (p.x - grab.last.x) * .4; grab.vz = grab.vz * .6 + (p.z - grab.last.z) * .4 } grab.last = p
+  m.userData.tp = p; m.userData.tr = new THREE.Euler(-Math.PI / 2 + Math.max(-.5, Math.min(.5, grab.vz * 6)), 0, Math.max(-.6, Math.min(.6, -grab.vx * 8)), 'YXZ')
+})
+canvas.addEventListener('pointerup', () => {
+  if (!grab) return; const { m, moved } = grab, i = m.userData.i; document.body.classList.remove('grabbing')
+  if (!moved) { grab = null; if (m.userData.mode === 'table') return openSleeve(m); if (i === sel) $('#play').click(); else select(i); return }
+  const p = m.userData.tp.clone(), gvx = grab.vx, fx = p.x + grab.vx * 6, fz = p.z + grab.vz * 6; grab = null
+  const c = new THREE.Vector3(fx, 0, fz - .56), dTT = Math.hypot(c.x - tt.position.x, c.z - tt.position.z), dCr = Math.hypot(c.x - crate.position.x, c.z - crate.position.z)
+  if (dTT < .85) { toCrate(m); sfx.thump(); setTimeout(() => { if (playing === i) return; select(i); if (!busy) stop(() => play(i)) }, 350) }
+  else if (dCr < .75) { toCrate(m); sfx.tick() }
+  else { toTable(m, Math.max(-2.4, Math.min(3, fx)), Math.max(-.6, Math.min(1.35, fz)), (Math.random() - .5) * .5 + Math.max(-.4, Math.min(.4, -gvx * 8))); setTimeout(() => sfx.thump(), 250) }
+  tableSave()
+})
+$('#tidy').onclick = () => { sleeves.filter(m => m.userData.mode === 'table').forEach((m, k) => setTimeout(() => { toCrate(m); sfx.tick() }, k * 140)); setTimeout(tableSave, 100) }
 canvas.addEventListener('pointermove', e => { mp.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mp, cam); canvas.style.cursor = ray.intersectObjects(sleeves).length ? 'pointer' : 'default'; par.x = e.clientX / innerWidth - .5; par.y = e.clientY / innerHeight - .5 })
 const par = { x: 0, y: 0 }
 
@@ -344,11 +377,11 @@ setInterval(() => { if (watch._local && watch._local.songs) watch._local.songs.c
 function onSongs(list) {
   const now = Date.now(), real = list.filter(s => s && s.title && !(s.dedicate && s.arriveAt > now && s.by !== store.me)).sort((a, b) => (a.at || 0) - (b.at || 0))
   checkDedication(real)
-  resolveNames(real.map(s => s.by)).then(() => { buildSleeves(); show() })
+  resolveNames(real.map(s => s.by)).then(() => { buildSleeves(); restoreTable(); show() })
   items = real.length ? real : Array.from({ length: 5 }, (_, i) => ({ placeholder: true, first: i === 0 }))
   if (pendingSel === 'last') { sel = real.length - 1; pendingSel = null } else sel = Math.min(sel, items.length - 1)
   if (playing >= items.length) playing = -1
-  buildSleeves(); show()
+  buildSleeves(); restoreTable(); show()
 }
 
 /* loop */
@@ -358,7 +391,7 @@ const clock = new THREE.Clock()
 function frame() {
   const dt = Math.min(clock.getDelta(), .05), k = 1 - Math.pow(.0008, dt)
   cur += (sel - cur) * k
-  sleeves.forEach((m, i) => { const d = i - cur, p = slot(i, d); m.position.x += (0 - m.position.x) * k; m.position.y += (p.y - m.position.y) * k; m.position.z += (p.z - m.position.z) * k; m.rotation.x += (p.rx - m.rotation.x) * k; m.rotation.y = m.userData.spin || 0 })
+  sleeves.forEach((m, i) => { const md = m.userData.mode; if (md === 'drag' || md === 'table') { const kk = md === 'drag' ? 1 - Math.pow(.00002, dt) : 1 - Math.pow(.002, dt); m.position.lerp(m.userData.tp, kk); const q = new THREE.Quaternion().setFromEuler(m.userData.tr); m.quaternion.slerp(q, kk); return } const d = i - cur, p = slot(i, d); m.position.x += (0 - m.position.x) * k; m.position.y += (p.y - m.position.y) * k; m.position.z += (p.z - m.position.z) * k; m.rotation.x += (p.rx - m.rotation.x) * k; m.rotation.z += (0 - m.rotation.z) * k; m.rotation.y = m.userData.spin || 0 })
   if (playing >= 0 && !busy) disc.rotation.y -= dt * 3.49
   cam.position.x += (CAM.x + par.x * .35 - cam.position.x) * k * .5; cam.position.y += (CAM.y - par.y * .15 - cam.position.y) * k * .5; cam.position.z = CAM.z; cam.lookAt(LOOK)
   R.render(S, cam); requestAnimationFrame(frame)
