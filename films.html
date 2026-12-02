@@ -12,7 +12,7 @@
 /* VOICE: complice, cinéma de quartier, deux places réservées
    IDEA: une vraie petite salle : rideau de velours, écran qui s'allume, deux fauteuils rouges marqués Paris et Tokyo
    PICTURE: salle prune et rose, faisceau du projecteur, appliques dorées, affiches générées, tickets à déchirer
-   COLOUR and TYPE: prune, velours rouge, papier, rouge courrier ; Zodiak, Switzer, Reenie Beanie
+   COLOUR and TYPE: velours bordeaux, or Art déco, papier ; Zen Old Mincho, Zen Kaku Gothic New
    LAYOUT: salle plein écran, fiche du film à gauche, bande d'affiches en bas, actions en boutons-jouets */
 html,body{background:#2b1530;color:#fff8f0}
 .top .brand,.clk b{color:#fff8f0}
@@ -21,7 +21,7 @@ html,body{background:#2b1530;color:#fff8f0}
 .info .k{font:500 11px 'Zen Old Mincho',serif;letter-spacing:.1em;text-transform:uppercase;color:#d9c6e6}
 .info h1{margin:8px 0 4px;font:800 clamp(30px,3.6vw,56px)/.92 'Zen Old Mincho',serif;letter-spacing:-.04em;text-transform:uppercase}
 .info .y{font:300 16px 'Zen Old Mincho',serif;color:#d9c6e6}
-.info .q{font:400 23px/1 'Yomogi',cursive;color:#ff8a7a;margin:12px 0 4px;min-height:30px}
+.info .q{font:400 19px/1.35 'Zen Old Mincho',serif;color:#e0b878;margin:12px 0 4px;min-height:30px}
 .info .ov{font:400 14px/1.5 'Zen Kaku Gothic New',sans-serif;color:#d9c6e6;max-height:4.5em;overflow:hidden;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .tmdbc{position:fixed;left:36px;bottom:6px;z-index:15;font:400 10px 'Zen Kaku Gothic New',sans-serif;color:#a48fae;letter-spacing:.04em}
 .rates{display:flex;gap:22px;margin:12px 0}
@@ -58,13 +58,13 @@ html,body{background:#2b1530;color:#fff8f0}
 .ticket .row b{display:block;font:800 22px 'Zen Old Mincho',serif}
 .ticket .row span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#7b6b86}
 .ticket .stub b{display:block;font:800 34px/1 'Zen Old Mincho',serif;margin:10px 0}
-.ticket .stub span{font:400 18px/1 'Yomogi',cursive}
+.ticket .stub span{font:500 13px/1.3 'Zen Kaku Gothic New',sans-serif;letter-spacing:.06em}
 .modal .close{position:absolute;right:30px;top:30px}
 .sess{background:#fff8f0;color:#17132b;border-radius:24px;padding:26px;width:min(420px,92vw);box-shadow:0 8px 0 #ff3b2f}
 .sess h2{margin:0 0 6px;font:800 26px 'Zen Old Mincho',serif;letter-spacing:-.03em}
 .sess p{margin:0 0 14px;color:#6b6585}
 .sess input{width:100%;border:2px solid #17132b;border-radius:14px;padding:12px;font:500 16px 'Zen Kaku Gothic New'}
-.sess .both{margin:12px 0 16px;font:400 21px 'Yomogi',cursive;color:#ff3b2f;min-height:30px}
+.sess .both{margin:12px 0 16px;font:400 18px 'Zen Old Mincho',serif;color:#c8202d;min-height:30px}
 .panel{color:#17132b}
 .wlBtn{position:fixed;right:36px;bottom:170px;z-index:16;display:flex;align-items:center;gap:10px;padding:12px 18px 12px 14px;border:2px solid #17132b;border-radius:20px;background:#ffd9a0;color:#17132b;font:800 13px 'Zen Old Mincho',serif;text-transform:uppercase;letter-spacing:.02em;box-shadow:0 5px 0 #ff3b2f;transition:transform .3s cubic-bezier(.2,.9,.2,1.4)}
 .wlBtn:hover{transform:translateY(-3px) rotate(-2deg)}
@@ -77,7 +77,7 @@ html,body{background:#2b1530;color:#fff8f0}
 .wl .hd{position:absolute;left:40px;right:40px;top:28px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;z-index:3}
 .wl h2{margin:0;font:800 clamp(34px,4.6vw,74px)/.9 'Zen Old Mincho',serif;letter-spacing:-.05em;text-transform:uppercase}
 .wl h2 span{display:inline-block}
-.wl .sub{font:400 21px/1 'Yomogi',cursive;color:#ff8a7a;margin-top:6px}
+.wl .sub{font:400 17px/1.3 'Zen Old Mincho',serif;color:#e0b878;margin-top:6px}
 .wl form{display:flex;gap:8px;align-items:center;background:#fff8f0;border:2px solid #17132b;border-radius:20px;padding:6px;box-shadow:0 5px 0 #ff3b2f}
 .wl form input{border:0;background:none;font:500 15px 'Zen Kaku Gothic New';color:#17132b;padding:8px 10px;outline:none}
 .wl form input[name=t]{width:220px}.wl form input[name=y]{width:62px;border-left:2px dashed #d9c6e6}
@@ -98,7 +98,7 @@ html,body{background:#2b1530;color:#fff8f0}
 .wl .wants button[aria-pressed=true]{background:#ff3b2f;border-color:#ff3b2f}
 .wl .wants button[disabled]{opacity:.75;cursor:default}
 .wl .bar{position:absolute;left:0;right:0;bottom:3.5vh;display:flex;justify-content:center;gap:12px;z-index:3;flex-wrap:wrap}
-.wl .empty{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);text-align:center;font:400 27px/1.1 'Yomogi',cursive;color:#ff8a7a;z-index:3}
+.wl .empty{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);text-align:center;font:400 24px/1.25 'Zen Old Mincho',serif;color:#e0b878;z-index:3}
 .wl .nav{position:absolute;top:44%;z-index:4;width:52px;height:52px;border-radius:26px;border:2px solid #fff8f0;background:rgba(23,19,43,.4);color:#fff8f0;font-size:24px}
 .wl .nav.l{left:30px}.wl .nav.r{right:30px}
 .wl .x{position:absolute;right:40px;top:110px;z-index:4}
@@ -184,7 +184,7 @@ import { $, toast, clocks, store, watch, add, update, errMsg, sfx, nameOf, resol
 import { attach as tmdbAttach, IMG, runtimeLabel } from './tmdb.js'
 const posterImgs = {}
 let repaintT = 0
-function posterImg(path) { if (!path) return null; let im = posterImgs[path]; if (!im) { im = posterImgs[path] = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { clearTimeout(repaintT); repaintT = setTimeout(() => { buildStrip(); drawScreen(); if (wlOpen) wlBuild() }, 120) }; im.src = IMG(path, 'w780') } return im.complete && im.naturalWidth ? im : null }
+function posterImg(path) { if (!path) return null; let im = posterImgs[path]; if (!im) { im = posterImgs[path] = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { clearTimeout(repaintT); repaintT = setTimeout(() => { buildStrip(); drawScreen(); wallPosters(); if (wlOpen) wlBuild() }, 120) }; im.src = IMG(path, 'w780') } return im.complete && im.naturalWidth ? im : null }
 const metaOf = it => [it.year, runtimeLabel(it.runtime), it.director].filter(Boolean).join(' · ')
 const G = window.gsap; G.ticker.lagSmoothing(0)
 const fmt = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), p = n => String(n).padStart(2, '0'); return (d ? d + ' j ' : '') + p(Math.floor(s / 3600) % 24) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60) }
@@ -203,9 +203,9 @@ const mesh = (g, m, p, parent = S) => { const x = new THREE.Mesh(g, m); x.positi
 
 /* hall */
 mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: '#3a1c3d', roughness: .95 }), [0, 0, 0]).rotation.x = -Math.PI / 2
-const wallM = new THREE.MeshStandardMaterial({ color: '#5a2b57', roughness: .9 })
+const wallM = new THREE.MeshStandardMaterial({ color: '#3d1019', roughness: .9 })
 mesh(new THREE.PlaneGeometry(30, 12), wallM, [0, 6, -7.5]); for (const s of [-1, 1]) { const w = mesh(new THREE.PlaneGeometry(26, 12), wallM, [s * 7.5, 6, 3]); w.rotation.y = -s * Math.PI / 2 }
-for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const z = -5 + i * 2.6; mesh(new RoundedBoxGeometry(.1, 2.6, 1.6, 3, .04), velvet('#6d3468'), [s * 7.42, 2.6, z]); const sc = mesh(new THREE.SphereGeometry(.13, 20, 16), new THREE.MeshBasicMaterial({ color: '#ffd9a0' }), [s * 7.2, 4.4, z]); const l = new THREE.PointLight('#ffb870', 3, 5, 1.6); l.position.copy(sc.position); S.add(l) }
+for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const z = -5 + i * 2.6; mesh(new RoundedBoxGeometry(.1, 2.6, 1.6, 3, .04), velvet('#5e1522'), [s * 7.42, 2.6, z]); const sc = mesh(new THREE.SphereGeometry(.13, 20, 16), new THREE.MeshBasicMaterial({ color: '#ffd9a0' }), [s * 7.2, 4.4, z]); const l = new THREE.PointLight('#ffb870', 3, 5, 1.6); l.position.copy(sc.position); S.add(l) }
 const SW = 6.6, SH = 3.7, screenC = document.createElement('canvas'); screenC.width = 1600; screenC.height = 900
 const screenT = new THREE.CanvasTexture(screenC); screenT.colorSpace = THREE.SRGBColorSpace
 mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ map: screenT, toneMapped: false, fog: false }), [0, 3, -7.35])
@@ -237,14 +237,14 @@ function seat(x, z, col, label) {
   if (label) { const c = document.createElement('canvas'); c.width = 256; c.height = 64; g.userData.plate = c; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; g.userData.plateT = t; g.userData.label = label; const pl = mesh(new THREE.PlaneGeometry(.36, .09), new THREE.MeshStandardMaterial({ map: t, metalness: .6, roughness: .3 }), [0, 1.36, .47], g); pl.rotation.set(-.12, Math.PI, 0) }
   return g
 }
-for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) { if (r === 0 && (i === 4 || i === 5)) continue; seat((i - 4) * .92, 1.2 - r * 1.6, r === 0 ? '#7b3a74' : '#6a3264') }
-const seatP = seat(0, 1.2, '#ff3b2f', 'PARIS'), seatT = seat(.92, 1.2, '#ff3b2f', 'TOKYO')
+for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) { if (r === 0 && (i === 4 || i === 5)) continue; seat((i - 4) * .92, 1.2 - r * 1.6, r === 0 ? '#7a1e2c' : '#6a1826') }
+const seatP = seat(0, 1.2, '#b3121f', 'PARIS'), seatT = seat(.92, 1.2, '#b3121f', 'TOKYO')
 function drawPlates() { for (const s of [seatP, seatT]) { const x = s.userData.plate.getContext('2d'); x.fillStyle = '#c9a35b'; x.fillRect(0, 0, 256, 64); x.fillStyle = '#2a1424'; x.font = '800 34px "Zen Old Mincho"'; x.textAlign = 'center'; x.fillText(s.userData.label, 128, 46); s.userData.plateT.needsUpdate = true } }
 for (const s of [seatP, seatT]) { const l = new THREE.PointLight('#ff8a7a', 1.2, 2.2); l.position.set(s.position.x, 1.8, s.position.z + .6); S.add(l) }
 
 /* posters */
 function poster(g, w, h, it) {
-  if (it.placeholder) { g.fillStyle = '#3a1c3d'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff8f0'; g.textAlign = 'center'; g.font = `800 ${w * .06}px 'Zen Old Mincho'`; g.fillText('VOTRE PREMIER FILM', w / 2, h * .48); g.font = `400 ${w * .05 * .7}px Yomogi`; g.fillStyle = '#ff8a7a'; g.fillText('ajoutez-le en bas, avec le +', w / 2, h * .6); g.textAlign = 'left'; return }
+  if (it.placeholder) { g.fillStyle = '#2a0b12'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff8f0'; g.textAlign = 'center'; g.font = `800 ${w * .06}px 'Zen Old Mincho'`; g.fillText('VOTRE PREMIER FILM', w / 2, h * .48); g.font = `400 ${w * .03}px 'Zen Old Mincho'`; g.fillStyle = '#e0b878'; g.fillText('ajoutez-le en bas, avec le +', w / 2, h * .6); g.textAlign = 'left'; return }
   const pim = posterImg(it.poster); if (pim) { const r = Math.max(w / pim.naturalWidth, h / pim.naturalHeight); g.drawImage(pim, (w - pim.naturalWidth * r) / 2, (h - pim.naturalHeight * r) / 2, pim.naturalWidth * r, pim.naturalHeight * r); return }
   const hh = hash(it.title + it.year), P = PALETTES[hh % PALETTES.length], st = (hh >> 3) % 3
   g.fillStyle = P[1]; g.fillRect(0, 0, w, h); g.fillStyle = P[0]
@@ -263,10 +263,75 @@ function drawScreen() {
     g.fillStyle = '#17132b'; g.fillRect(0, 0, w, h); const pc = document.createElement('canvas'); pc.width = 600; pc.height = 840; poster(pc.getContext('2d'), 600, 840, it); g.drawImage(pc, w / 2 - 300, 30, 600, 840)
     g.fillStyle = 'rgba(255,248,240,.85)'; g.font = '500 26px "Zen Old Mincho"'; g.fillText('SÉANCE POUR DEUX', 60, 80); g.textAlign = 'right'; g.fillText('PARIS ⇄ TOKYO', w - 60, 80); g.textAlign = 'left'
     const ses = it.session || 0, now = Date.now()
-    if (ses > now) { g.fillStyle = 'rgba(23,19,43,.8)'; g.fillRect(0, h - 210, w, 210); g.fillStyle = '#fff8f0'; g.textAlign = 'center'; g.font = '800 96px "Zen Old Mincho"'; g.fillText(fmt(ses - now), w / 2, h - 90); g.font = "400 28px Yomogi"; g.fillStyle = '#ff8a7a'; g.fillText(`séance à ${at(ses, 'Europe/Paris', { hour: '2-digit', minute: '2-digit' })} à Paris · ${at(ses, 'Asia/Tokyo', { hour: '2-digit', minute: '2-digit' })} à Tokyo`, w / 2, h - 40); g.textAlign = 'left' }
+    if (ses > now) { g.fillStyle = 'rgba(23,19,43,.8)'; g.fillRect(0, h - 210, w, 210); g.fillStyle = '#fff8f0'; g.textAlign = 'center'; g.font = '800 96px "Zen Old Mincho"'; g.fillText(fmt(ses - now), w / 2, h - 90); g.font = "400 28px 'Zen Old Mincho'"; g.fillStyle = '#e0b878'; g.fillText(`séance à ${at(ses, 'Europe/Paris', { hour: '2-digit', minute: '2-digit' })} à Paris · ${at(ses, 'Asia/Tokyo', { hour: '2-digit', minute: '2-digit' })} à Tokyo`, w / 2, h - 40); g.textAlign = 'left' }
     else if (ses && now - ses < 3 * 3600e3) { g.fillStyle = 'rgba(255,59,47,.9)'; g.fillRect(0, h - 170, w, 170); g.fillStyle = '#fff8f0'; g.textAlign = 'center'; g.font = '800 80px "Zen Old Mincho"'; g.fillText('C’EST L’HEURE !', w / 2, h - 75); g.textAlign = 'left' }
   }
   screenT.needsUpdate = true
+}
+
+/* salle Art déco : velours bordeaux, pilastres dorés en éventail, plafond étoilé, scène et rampe, affiches encadrées, sortie lumineuse, machine à pop-corn */
+const ctx2 = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t }
+const gold = new THREE.MeshStandardMaterial({ color: '#c9a35b', metalness: 1, roughness: .32 })
+{ // moquette à motifs
+  const cp = ctx2(512, 512, (g, w) => { g.fillStyle = '#4a0f1b'; g.fillRect(0, 0, w, w); g.strokeStyle = '#b8893f'; g.globalAlpha = .45; g.lineWidth = 3; for (let i = -1; i < 5; i++) for (let j = -1; j < 5; j++) { const x = i * 128 + (j % 2) * 64, y = j * 128; g.beginPath(); g.moveTo(x, y - 40); g.lineTo(x + 40, y); g.lineTo(x, y + 40); g.lineTo(x - 40, y); g.closePath(); g.stroke() } g.globalAlpha = 1 })
+  cp.wrapS = cp.wrapT = THREE.RepeatWrapping; cp.repeat.set(8, 8)
+  const fl = mesh(new THREE.PlaneGeometry(15, 15), new THREE.MeshStandardMaterial({ map: cp, roughness: .95 }), [0, .004, -.5]); fl.rotation.x = -Math.PI / 2
+}
+for (const s of [-1, 1]) for (const z of [-6.3, -3.7, -1.1, 1.5, 4.1]) { // pilastres et éventails dorés
+  mesh(new THREE.BoxGeometry(.05, 4.3, .12), gold, [s * 7.44, 2.15, z])
+  for (let k = 0; k < 7; k++) { const r = mesh(new THREE.BoxGeometry(.03, .55, .025), gold, [s * 7.43, 4.55, z]); r.rotation.order = 'YXZ'; r.rotation.y = s * Math.PI / 2; r.rotation.z = (k - 3) * .24; r.geometry.translate(0, .27, 0) }
+}
+mesh(new THREE.BoxGeometry(14.9, .08, .1), gold, [0, 5.4, -7.38]) // frise dorée au-dessus de l'écran
+{ // plafond étoilé
+  mesh(new THREE.PlaneGeometry(15, 15), new THREE.MeshStandardMaterial({ color: '#160610', roughness: 1 }), [0, 6.6, -.5]).rotation.x = Math.PI / 2
+  const n = 500, pp = new Float32Array(n * 3); for (let i = 0; i < n; i++) { pp[i * 3] = (Math.random() - .5) * 14.6; pp[i * 3 + 1] = 6.58; pp[i * 3 + 2] = -7.4 + Math.random() * 14 }
+  const st = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pp, 3)), new THREE.PointsMaterial({ color: '#ffe2b0', size: .045, transparent: true, opacity: .9 })); S.add(st)
+}
+{ // scène en bois et rampe lumineuse
+  const st = mesh(new RoundedBoxGeometry(9.4, .55, 1.3, 3, .04), new THREE.MeshStandardMaterial({ color: '#2a120c', roughness: .55 }), [0, .275, -6.75])
+  mesh(new THREE.BoxGeometry(9.4, .05, .05), gold, [0, .53, -6.1])
+  for (let i = 0; i < 14; i++) { const b = mesh(new THREE.SphereGeometry(.035, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffd9a0', toneMapped: false }), [-4.3 + i * .66, .5, -6.08]); b.castShadow = false }
+}
+{ // sortie lumineuse
+  const ex = ctx2(512, 200, (g, w, h) => { g.fillStyle = '#0f6b3a'; g.fillRect(0, 0, w, h); g.fillStyle = '#eafff2'; g.font = "700 84px 'Zen Old Mincho', serif"; g.fillText('非常口', 30, 120); g.font = "600 44px 'Zen Kaku Gothic New', sans-serif"; g.fillText('SORTIE', 300, 112); g.font = "500 30px 'Zen Kaku Gothic New'"; g.fillText('→', 440, 170) })
+  mesh(new THREE.BoxGeometry(.9, .36, .1), new THREE.MeshStandardMaterial({ color: '#0b2416' }), [-6.1, 4.55, -7.4])
+  mesh(new THREE.PlaneGeometry(.86, .33), new THREE.MeshBasicMaterial({ map: ex, toneMapped: false }), [-6.1, 4.55, -7.34])
+  const gl = new THREE.PointLight('#3dff9a', .8, 2.5); gl.position.set(-6.1, 4.4, -7); S.add(gl)
+}
+{ // machine à pop-corn
+  const g = new THREE.Group(); g.position.set(4.55, 0, -3.6); g.rotation.y = -.5; S.add(g)
+  mesh(new RoundedBoxGeometry(.9, .8, .65, 3, .04), new THREE.MeshStandardMaterial({ color: '#b3121f', roughness: .35, metalness: .2 }), [0, .55, 0], g)
+  for (const [x, z] of [[-.38, -.26], [.38, -.26], [-.38, .26], [.38, .26]]) mesh(new THREE.CylinderGeometry(.04, .04, .15, 12), gold, [x, .08, z], g)
+  mesh(new THREE.BoxGeometry(.92, .9, .67), new THREE.MeshPhysicalMaterial({ color: '#fff', transmission: .9, roughness: .05, transparent: true, opacity: .25, depthWrite: false }), [0, 1.4, 0], g)
+  for (const y of [.96, 1.86]) mesh(new THREE.BoxGeometry(.95, .05, .7), gold, [0, y, 0], g)
+  const pc = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.035, 1), new THREE.MeshStandardMaterial({ color: '#fff0c8', emissive: '#ffcf6a', emissiveIntensity: .35, roughness: .8 }), 260), o = new THREE.Object3D()
+  for (let i = 0; i < 260; i++) { const a = Math.random() * 6.28, r = Math.random() * .36; o.position.set(Math.cos(a) * r, 1.0 + Math.random() * (.32 - r * .5), Math.sin(a) * r * .7); o.rotation.set(Math.random() * 3, Math.random() * 3, 0); o.updateMatrix(); pc.setMatrixAt(i, o.matrix) } g.add(pc)
+  const sg = ctx2(512, 128, (c, w, h) => { c.fillStyle = '#b3121f'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffe9b0'; c.textAlign = 'center'; c.font = "700 62px 'Zen Old Mincho', serif"; c.fillText('ポップコーン', w / 2, 86) })
+  mesh(new THREE.BoxGeometry(.95, .24, .05), [gold, gold, gold, gold, new THREE.MeshBasicMaterial({ map: sg, toneMapped: false }), gold], [0, 2.02, .32], g)
+  const l = new THREE.PointLight('#ffcf6a', 1.6, 2.2); l.position.set(0, 1.6, 0); g.add(l)
+}
+/* affiches encadrées aux murs : vos films (cliquer en choisit un), sinon des cadres à remplir */
+const wallSlots = []
+for (const x of [-6.45, -5.1, 5.1, 6.45]) {
+  const g = new THREE.Group(); g.position.set(x, 2.45, -7.34); S.add(g)
+  for (const [w, h, x, y] of [[1.14, .07, 0, .77], [1.14, .07, 0, -.77], [.07, 1.6, -.535, 0], [.07, 1.6, .535, 0]]) mesh(new THREE.BoxGeometry(w, h, .06), gold, [x, y, 0], g)
+  const c = document.createElement('canvas'); c.width = 400; c.height = 560; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
+  const pm = mesh(new THREE.PlaneGeometry(1.0, 1.44), new THREE.MeshStandardMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .32, roughness: .6 }), [0, 0, .01], g)
+  mesh(new THREE.BoxGeometry(.5, .04, .08), gold, [0, .86, .1], g)
+  pm.userData = { c, t, i: -1 }; wallSlots.push(pm)
+}
+function wallPosters() {
+  const real = items.filter(x => !x.placeholder)
+  wallSlots.forEach((pm, k) => { const it = real[k], g = pm.userData.c.getContext('2d'); pm.userData.i = it ? items.indexOf(it) : -1
+    if (it) poster(g, 400, 560, it)
+    else { g.fillStyle = '#2a0b12'; g.fillRect(0, 0, 400, 560); g.strokeStyle = 'rgba(201,163,91,.6)'; g.lineWidth = 2; g.strokeRect(26, 26, 348, 508); g.fillStyle = '#c9a35b'; g.textAlign = 'center'; g.font = "400 30px 'Zen Old Mincho'"; g.fillText('Prochainement', 200, 270); g.font = "500 15px 'Zen Kaku Gothic New'"; g.fillText('AJOUTEZ UN FILM', 200, 310) }
+    pm.userData.t.needsUpdate = true })
+}
+{ const ray = new THREE.Raycaster(), v = new THREE.Vector2()
+  const hitWall = e => { const r = canvas.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v, cam); const h = ray.intersectObjects(wallSlots, false)[0]; return h && h.object.userData.i >= 0 ? h.object : null }
+  let hov = null
+  canvas.addEventListener('pointermove', e => { const m = hitWall(e); if (m !== hov) { if (hov) G.to(hov.material, { emissiveIntensity: .32, duration: .3 }); hov = m; if (m) G.to(m.material, { emissiveIntensity: .7, duration: .3 }); canvas.style.cursor = m ? 'pointer' : '' } })
+  canvas.addEventListener('click', e => { const m = hitWall(e); if (m) { select(m.userData.i); sfx.tick() } })
 }
 
 /* data + UI */
@@ -344,7 +409,7 @@ function onFilms(list) {
   const real = list.filter(x => x && x.title).sort((a, b) => (a.at || 0) - (b.at || 0)), prevId = items[sel] && items[sel].id
   items = real.length ? real : [{ placeholder: true }]
   if (goLast) { sel = real.length - 1; goLast = false } else { const k = items.findIndex(x => x.id === prevId); sel = k >= 0 ? k : Math.min(sel, items.length - 1) }
-  buildStrip(); drawScreen(); show(); wlData(real); resolveNames(real.flatMap(x => [x.by, ...Object.keys(x.ratings || {})])).then(show)
+  buildStrip(); drawScreen(); wallPosters(); show(); wlData(real); resolveNames(real.flatMap(x => [x.by, ...Object.keys(x.ratings || {})])).then(show)
 }
 
 /* ---------- TMDB ---------- */
@@ -452,7 +517,7 @@ function frame() {
 }
 async function boot() {
   clocks()
-  try { await Promise.race([Promise.all(['800 120px "Zen Old Mincho"', '500 26px "Zen Old Mincho"', "400 28px Yomogi", "500 24px 'Zen Kaku Gothic New'"].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
+  try { await Promise.race([Promise.all(['800 120px "Zen Old Mincho"', '500 26px "Zen Old Mincho"', "400 28px 'Zen Old Mincho'", "500 24px 'Zen Kaku Gothic New'"].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
   drawPlates(); await store.ready; watch('films', onFilms); beam.material.uniforms.k.value = .25
   cam.position.set(CAM.x, 3.4, 9); requestAnimationFrame(frame)
   setTimeout(() => { $('#loader').classList.add('out'); setCurtain(true, 2.4) }, 400)
