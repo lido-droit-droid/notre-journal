@@ -426,6 +426,6 @@ async function boot() {
 }
 boot()
 </script>
-<script type="module" src="fx.js"></script>
+<script type="module">if (!/[?&]nofx/.test(location.search)) import('./fx.js')</script>
 </body>
 </html>

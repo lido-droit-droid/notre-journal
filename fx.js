@@ -1,5 +1,5 @@
 // Notre journal — shared finishing touches: custom cursor, ambient sound, presence of the other
-import './motion.js'
+if (!/[?&]nomg/.test(location.search)) import('./motion.js')
 import { store, resolveNames, nameOf, NAME, who, setWho, topicOf, ntfyBase, setNtfyBase, notifOn, setNotifOn, notify } from './lib.js'
 
 const page = document.body.dataset.page || 'monde'
@@ -194,4 +194,4 @@ if (matchMedia('(pointer:fine)').matches) addEventListener('pointermove', e => {
 }, { passive: true })
 
 /* identité animée en 3D (générique, transitions, avions qui passent, titres) */
-import('./motion3d.js').catch(() => { })
+if (!/[?&]nom3d/.test(location.search)) import('./motion3d.js').catch(() => { })

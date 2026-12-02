@@ -247,7 +247,7 @@ function frame() {
   const ma = t * .04 + 2.1; moon.position.set(Math.cos(ma) * 3.2, .85 + Math.sin(ma * .7) * .3, Math.sin(ma) * 3.2); moon.rotation.y = -ma
   moonLight.position.copy(moon.position).add(sunDir().multiplyScalar(10))
   place('#n-journal', pinP, .03); place('#n-musique', pinT, .03); place('#n-films', moon, .3)
-  R.render(S, cam); requestAnimationFrame(frame)
+  if (!/[?&]norender/.test(location.search)) R.render(S, cam); requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
 setTimeout(() => { $('#intro').classList.add('out'); const o = { f: 0 }; G.to(o, { f: 1, duration: 3.2, delay: .9, ease: 'power2.inOut', onUpdate: () => fil.draw(o.f) }) }, 300)
@@ -265,6 +265,6 @@ store.ready.then(() => watch('moods', list => {
   }
 }))
 </script>
-<script type="module" src="fx.js"></script>
+<script type="module">if (!/[?&]nofx/.test(location.search)) import('./fx.js')</script>
 </body>
 </html>
