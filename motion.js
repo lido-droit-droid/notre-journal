@@ -26,7 +26,7 @@ document.head.appendChild(css)
 
 /* ---------- 1. titres cinétiques : lettre par lettre ---------- */
 function split(el) {
-  if (!el || el.dataset.mgSplit === el.textContent) return []
+  if (!el || el.dataset.mgSplit === el.textContent || el.closest('.mg-c,.mg-w')) return []
   const txt = el.textContent; el.dataset.mgSplit = txt
   const keep = el.children.length ? null : txt
   if (!keep) { // keep inner markup (spans, em): split text nodes only
@@ -40,10 +40,10 @@ function kinetic(el, delay = 0) {
   if (reduce || !G()) return; const ch = split(el); if (!ch.length) return
   G().fromTo(ch, { yPercent: 110, rotate: 8, opacity: 0, filter: 'blur(6px)' }, { yPercent: 0, rotate: 0, opacity: 1, filter: 'blur(0px)', duration: 1.1, stagger: { each: .028, from: 'start' }, ease: 'expo.out', delay, clearProps: 'filter' })
 }
-const TITLES = '.word h1, .now h1, .info h1, .wl h2, .tpage .hd h3, .tcover i, .panel h2, .loader b, #roomTitle span, .chap h2, .hero h1'
+const TITLES = '.word h1, .now h1, .info h1, .wl h2, .tpage .hd h3, .tcover i, .panel h2, .loader b, #roomTitle > span:not(.mg-w):not(.mg-c), .chap h2, .hero h1'
 const seen = new WeakSet()
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !seen.has(e.target)) { seen.add(e.target); kinetic(e.target, .1) } }), { threshold: .2 })
-function scan() { document.querySelectorAll(TITLES).forEach(el => { if (!seen.has(el)) io.observe(el) }) }
+function scan() { document.querySelectorAll(TITLES).forEach(el => { if (!seen.has(el) && !el.closest('.mg-c,.mg-w')) io.observe(el) }) }
 // titles whose text changes (selected record, film…): animate again on every change
 const live = new MutationObserver(ms => { for (const m of ms) { const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; const h = t && t.closest && t.closest('#nt,#ft,#wlTitle'); if (h && h.dataset.mgSplit !== h.textContent && !h.querySelector('.mg-c')) { kinetic(h) } } })
 setTimeout(() => { scan(); document.querySelectorAll('#nt,#ft').forEach(h => live.observe(h, { childList: true, characterData: true, subtree: true })) }, 300)
