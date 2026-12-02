@@ -16,7 +16,7 @@ const S = new THREE.Scene(); S.background = new THREE.Color('#0d0a10')
 S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .015
 const cam = new THREE.PerspectiveCamera(42, 1, .02, 40)
 const composer = new EffectComposer(R); composer.addPass(new RenderPass(S, cam))
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .55, .5, .82); composer.addPass(bloom); composer.addPass(new OutputPass())
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .6, .45, .9); composer.addPass(bloom); composer.addPass(new OutputPass())
 
 /* procedural textures */
 function tex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.userData.redraw = () => { const g = c.getContext('2d'); g.clearRect(0, 0, w, h); draw(g, w, h); t.needsUpdate = true }; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep) } return t }
@@ -59,8 +59,8 @@ const sheerT = tex(256, 512, (g, w, h) => { g.fillStyle = 'rgba(245,238,226,.9)'
 const curtains = []; for (const s of [-1, 1]) { const geo = new THREE.PlaneGeometry(.55, 2.3, 40, 1), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 40) * .025); geo.computeVertexNormals(); const c = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: sheerT, transparent: true, opacity: .55, side: THREE.DoubleSide, roughness: 1 })); c.position.set(WX + s * (WW / 2 + .2), 1.55, -2.38); S.add(c); curtains.push(c) }
 box(WW + 1.1, .025, .025, mat({ color: '#2a211c', metalness: .6, roughness: .4 }), [WX, 2.72, -2.38], S, .01)
 // moonlight through the window
-const moon = new THREE.DirectionalLight('#8fa6ff', .55); moon.position.set(WX + .6, 3.2, -4.5); moon.target.position.set(WX, 0, 0); moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024); Object.assign(moon.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); S.add(moon, moon.target)
-S.add(new THREE.HemisphereLight('#4b4370', '#1b120c', .22))
+const moon = new THREE.DirectionalLight('#8fa6ff', .22); moon.position.set(WX + .6, 3.2, -4.5); moon.target.position.set(WX, 0, 0); moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024); Object.assign(moon.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); S.add(moon, moon.target)
+S.add(new THREE.HemisphereLight('#4b4370', '#1b120c', .12))
 
 /* desk under the window */
 const DESK = { x: -.55, z: -2.05, y: .76, w: 1.5, d: .72 }
@@ -87,7 +87,7 @@ const glowL = new THREE.PointLight('#ffb56b', 1.2, 3, 1.8); glowL.position.copy(
   for (let i = 0; i < 3; i++) { const env = box(.22, .004, .12, mat({ color: ['#efe3cc', '#f6efe2', '#e8d9bd'][i], roughness: .9 }), [DESK.x + .3, DESK.y + .002 + i * .004, DESK.z + .18], S, 0); env.rotation.y = (i - 1) * .15 }
 }
 // chair
-{ const cm = mat({ color: '#3a2a20', roughness: .5 }); box(.44, .04, .42, cm, [DESK.x, .46, DESK.z + .62], S, .015); box(.44, .5, .03, cm, [DESK.x, .73, DESK.z + .84], S, .015); for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(.03, .46, .03, cm, [DESK.x + dx * .19, .23, DESK.z + .62 + dz * .18], S, .005) }
+{ const cm = mat({ color: '#3a2a20', roughness: .5 }), chair = new THREE.Group(); chair.position.set(DESK.x - .75, 0, DESK.z + .75); chair.rotation.y = .7; S.add(chair); box(.44, .04, .42, cm, [0, .46, 0], chair, .015); box(.44, .5, .03, cm, [0, .73, .22], chair, .015); for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(.03, .46, .03, cm, [dx * .19, .23, dz * .18], chair, .005) }
 
 /* bed on the right */
 { const bx = 1.55, bz = -1.2, frameM2 = mat({ color: '#4a3527', roughness: .55 })
@@ -132,14 +132,14 @@ const door = new THREE.Group(); door.position.set(-.45, 0, 2.5); S.add(door)
 const leaf = new THREE.Group(); leaf.position.set(-.86, 0, 2.5); S.add(leaf); box(.82, 2.05, .04, mat({ color: '#e4dccf', roughness: .6 }), [.41, 1.03, 0], leaf, .01); { const k = new THREE.Mesh(new THREE.SphereGeometry(.03, 16, 12), brass); k.position.set(.74, 1.02, .05); leaf.add(k) }
 
 /* camera path, interactions */
-const views = { out: { p: new THREE.Vector3(-.45, 1.6, 4.6), t: new THREE.Vector3(-.45, 1.3, 0) }, room: { p: new THREE.Vector3(.35, 1.62, 1.35), t: new THREE.Vector3(-.4, .82, -1.9) }, book: { p: new THREE.Vector3(-.5, 1.28, -1.35), t: new THREE.Vector3(-.53, .76, -1.95) } }
+const views = { out: { p: new THREE.Vector3(-.45, 1.6, 4.6), t: new THREE.Vector3(-.45, 1.3, 0) }, room: { p: new THREE.Vector3(.25, 1.55, .35), t: new THREE.Vector3(-.5, .8, -1.95) }, book: { p: new THREE.Vector3(-.5, 1.28, -1.35), t: new THREE.Vector3(-.53, .76, -1.95) } }
 const camP = views.out.p.clone(), camT = views.out.t.clone(), look = camT.clone()
 cam.position.copy(camP)
 let state = 'out', opened = false
 const par = { x: 0, y: 0 }
 addEventListener('pointermove', e => { par.x = e.clientX / innerWidth - .5; par.y = e.clientY / innerHeight - .5 }, { passive: true })
 const setView = (v, d = 2.4, ease = 'power3.inOut') => { G.to(camP, { x: views[v].p.x, y: views[v].p.y, z: views[v].p.z, duration: d, ease }); G.to(camT, { x: views[v].t.x, y: views[v].t.y, z: views[v].t.z, duration: d, ease }) }
-function enter() { if (state !== 'out') return; state = 'entering'; G.to(leaf.rotation, { y: 1.9, duration: 1.6, ease: 'power2.inOut' }); G.to(S, { environmentIntensity: .14, duration: 3 }); G.to(R, { toneMappingExposure: .95, duration: 2.6 }); setTimeout(() => setView('room', 3.2), 500); setTimeout(() => { state = 'room'; say('Touche le carnet pour l’ouvrir · fais-le glisser pour le déplacer') }, 3600) }
+function enter() { if (state !== 'out') return; state = 'entering'; G.to(leaf.rotation, { y: 1.9, duration: 1.6, ease: 'power2.inOut' }); G.to(S, { environmentIntensity: .05, duration: 3 }); G.to(R, { toneMappingExposure: .85, duration: 2.6 }); setTimeout(() => setView('room', 3.2), 500); setTimeout(() => { state = 'room'; say('Touche le carnet pour l’ouvrir · fais-le glisser pour le déplacer') }, 3600) }
 function say(t) { hint.textContent = t; G.fromTo(hint, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .8 }) }
 function openBook() {
   if (opened) return; opened = true; state = 'book'; say('')
