@@ -166,7 +166,7 @@ const tarm = mesh(new THREE.CylinderGeometry(.012, .012, .45, 12), clay('#e8ecf2
 // post box placeholder (replaced by real model)
 const postSlot = new THREE.Group(); postSlot.position.set(-1.6, .3, 1.7); tokyo.add(postSlot)
 const fallbackBox = mesh(new THREE.CylinderGeometry(.28, .28, 1.1, 32), clay('#ff3b2f'), [0, .55, 0], postSlot)
-new GLTFLoader().load('postbox.glb', g => { g.scene.traverse(o => { if (o.isMesh) { o.material = clay('#ff3b2f', { vertexColors: true, color: '#ffffff' }); o.castShadow = true } }); g.scene.scale.setScalar(1.25); postSlot.remove(fallbackBox); postSlot.add(g.scene) }, undefined, () => { })
+new GLTFLoader().load(/claudeusercontent\.com$/.test(location.hostname) ? '/_blob/55cef1a862c03d54ffe1bf109276642b' : 'postbox.glb', g => { g.scene.traverse(o => { if (o.isMesh) { o.material = clay('#ff3b2f', { vertexColors: true, color: '#ffffff' }); o.castShadow = true } }); g.scene.scale.setScalar(1.25); postSlot.remove(fallbackBox); postSlot.add(g.scene) }, undefined, () => { })
 
 /* FILMS: floating cinema screen */
 const cine = new THREE.Group(); cine.position.set(.3, 2.2, -5.2); world.add(cine)
