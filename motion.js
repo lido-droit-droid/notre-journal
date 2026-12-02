@@ -89,7 +89,7 @@ if (matchMedia('(pointer:fine)').matches && !reduce) {
 }
 
 /* ---------- 6. badge circulaire qui tourne ---------- */
-const BADGE = { monde: ['fais tourner la Terre · 地球 · Paris ⇄ Tokyo · ', '↻', 'right:34px;bottom:26px'], musique: ['on écoute ensemble · 音楽 · face A · face B · ', '♪', 'right:34px;top:150px'], films: ['séance pour deux · 映画 · rang A · ', '✦', 'right:34px;top:150px'], journal: ['par avion · 手紙 · 8 heures de voyage · ', '✈', 'right:34px;top:150px'] }
+const BADGE = { monde: ['fais tourner la Terre · 地球 · Paris ⇄ Tokyo · ', '↻', 'right:34px;bottom:26px'], musique: ['jazz kissa · 音楽 · face A · face B · ', '♪', 'right:34px;top:150px'], films: ['séance pour deux · 映画 · rang A · ', '✦', 'right:34px;top:150px'], journal: ['par avion · 手紙 · 8 heures de voyage · ', '✈', 'right:34px;top:150px'] }
 if (BADGE[page]) {
   const [txt, mid, pos] = BADGE[page], b = document.createElement('div'); b.className = 'mg-badge'; b.style.cssText = pos; b.setAttribute('aria-hidden', 'true')
   b.innerHTML = `<svg viewBox="0 0 120 120"><defs><path id="mgc" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0"/></defs><text font-family="Zen Kaku Gothic New, sans-serif" font-size="9.6" letter-spacing="2.4" fill="currentColor"><textPath href="#mgc">${(txt + txt).toUpperCase().slice(0, 62)}</textPath></text></svg><b>${mid}</b>`

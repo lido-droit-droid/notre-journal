@@ -27,13 +27,13 @@ body[data-page=musique] .btn::after{background:#f3e9dc}
 body[data-page=musique] .btn:hover{color:#17132b!important}
 .now{position:fixed;left:40px;bottom:112px;z-index:15;max-width:min(420px,30vw);pointer-events:none}
 .now .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.now h1{margin:6px 0 4px;font:800 clamp(30px,3.4vw,58px)/.92 'Zen Old Mincho',serif;letter-spacing:-.04em;text-transform:uppercase}
+.now h1{margin:8px 0 6px;font:400 clamp(34px,3.8vw,64px)/1 'Zen Old Mincho',serif;letter-spacing:-.01em}
 .now .a{font:500 17px 'Zen Kaku Gothic New';color:var(--ink)}
-.now .n{font:400 26px/1 'Yomogi',cursive;color:var(--red);margin-top:12px;min-height:33px}
+.now .n{font:400 18px/1.4 'Zen Old Mincho',serif;color:#e0b878;margin-top:12px;min-height:25px}
 .now .by{font-size:12px;color:var(--mute);margin-top:8px}
 .now .acts{display:flex;gap:10px;margin-top:16px;pointer-events:auto}
 .tw{position:relative;display:inline-block}
-.scribble{position:absolute;left:-26px;top:-14px;width:calc(100% + 52px);height:calc(100% + 30px);pointer-events:none;overflow:visible}
+.scribble{display:none;position:absolute;left:-26px;top:-14px;width:calc(100% + 52px);height:calc(100% + 30px);pointer-events:none;overflow:visible}
 .scribble path{fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:1400;stroke-dashoffset:1400}
 .scribble.draw path{animation:dr 1.1s cubic-bezier(.6,.1,.2,1) forwards}
 @keyframes dr{to{stroke-dashoffset:0}}
@@ -50,7 +50,7 @@ body[data-page=musique] .btn:hover{color:#17132b!important}
 .ded{position:fixed;left:50%;top:92px;transform:translate(-50%,-160px);z-index:30;display:flex;align-items:center;gap:14px;background:#fff8f0;border:2px solid #17132b;border-radius:22px;box-shadow:0 5px 0 #ff3b2f;padding:10px 10px 10px 20px;transition:transform .7s cubic-bezier(.2,.9,.2,1.2)}
 .ded.on{transform:translate(-50%,0)}
 .ded b{font:800 14px 'Zen Old Mincho',serif}
-.ded span{font:400 18px/1 'Yomogi',cursive;color:#ff3b2f}
+.ded span{font:500 14px/1.3 'Zen Kaku Gothic New',sans-serif;color:#a3201a}
 .check{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;font-size:14px}
 .check input{width:20px;height:20px;margin-top:2px;accent-color:#ff3b2f}
 .count{position:fixed;right:44px;bottom:126px;z-index:15;font:300 18px 'Zen Old Mincho',serif;color:var(--mute)}
@@ -159,8 +159,15 @@ const crate = new THREE.Group(); crate.position.set(-.25, 0, .35); crate.rotatio
   const lm = new THREE.Mesh(new THREE.PlaneGeometry(.7, .17), new THREE.MeshStandardMaterial({ map: lab, roughness: .8 })); lm.position.set(0, .2, .754); crate.add(lm) }
 /* neon on the back wall */
 const neonTex = ctex(1024, 256, () => { })
-function drawNeon(col) { const c = neonTex.image, g = c.getContext('2d'); g.clearRect(0, 0, 1024, 256); g.font = "400 104px Yomogi"; g.textAlign = 'center'; for (const [b, a] of [[40, .6], [18, .9], [0, 1]]) { g.shadowColor = col; g.shadowBlur = b; g.fillStyle = b ? col : '#fff'; g.globalAlpha = a; g.fillText('on écoute ensemble ♪', 512, 170) } g.globalAlpha = 1; neonTex.needsUpdate = true }
-const neon = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.05), new THREE.MeshBasicMaterial({ map: neonTex, transparent: true, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending })); neon.position.set(1.3, .95, -2.92); neon.scale.setScalar(.62); S.add(neon)
+function drawNeon(col) { const c = neonTex.image, g = c.getContext('2d'), w = 1024, h = 256; g.clearRect(0, 0, w, h)
+  // caisson lumineux de kissa : papier crème éclairé par derrière, lettres à l'encre
+  const gr = g.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * .6); gr.addColorStop(0, '#fff3dc'); gr.addColorStop(1, '#e9c993'); g.fillStyle = gr; g.fillRect(0, 0, w, h)
+  g.fillStyle = '#1c120b'; g.textBaseline = 'middle'; g.font = "700 132px 'Zen Old Mincho', serif"; g.textAlign = 'left'; g.fillText('ジャズ喫茶', 64, h / 2 + 6)
+  g.fillStyle = col; g.fillRect(720, 70, 2, h - 140)
+  g.fillStyle = '#1c120b'; g.font = "700 96px 'Zen Old Mincho', serif"; g.fillText('夜', 770, h / 2 - 10)
+  g.font = "500 22px 'Zen Kaku Gothic New', sans-serif"; g.fillText('PARIS ⇄ TOKYO', 770, h / 2 + 70)
+  neonTex.needsUpdate = true }
+const neon = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.05), new THREE.MeshBasicMaterial({ map: neonTex, toneMapped: false })); neon.position.set(1.3, 1.0, -2.92); neon.scale.setScalar(.62); S.add(neon)
 const neonBoard = new THREE.Mesh(new RoundedBoxGeometry(4.6, 1.3, .08, 4, .05), new THREE.MeshStandardMaterial({ color: '#160c08', roughness: .5 })); neonBoard.position.set(1.3, .95, -3); neonBoard.scale.setScalar(.62); neonBoard.castShadow = true; S.add(neonBoard)
 for (const x of [-1.4, 2.6]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, 1.4, 6), new THREE.MeshBasicMaterial({ color: '#17132b' })); w.position.set(1.3 + (x - .6) * .62, 2.05, -3); S.add(w) }
 const mood = new THREE.PointLight('#ff9ec4', 0, 7, 1.4); mood.position.set(.3, 1.6, 1.2); S.add(mood)
@@ -169,7 +176,7 @@ function setMood(it, playingNow) {
   const P = it && !it.placeholder ? PALETTES[hash((it.title || '') + '|' + (it.artist || '')) % PALETTES.length] : ['#ff9ec4']
   const c = new THREE.Color(P[0]), bg = BG0.clone().lerp(c, playingNow ? .09 : .04)
   G.to(S.background, { r: bg.r, g: bg.g, b: bg.b, duration: 1.2 }); G.to(S.fog.color, { r: bg.r, g: bg.g, b: bg.b, duration: 1.2 })
-  mood.color.set(P[0]); G.to(mood, { intensity: playingNow ? 7 : 2.5, duration: 1.2 }); drawNeon('#' + c.clone().lerp(new THREE.Color('#ff3b8a'), .4).getHexString())
+  mood.color.set(P[0]); G.to(mood, { intensity: playingNow ? 7 : 2.5, duration: 1.2 }); drawNeon('#' + c.clone().lerp(new THREE.Color('#a3201a'), .5).getHexString())
 }
 const ARM_REST = 0, ARM_PLAY = -.5
 const PLATTER = new THREE.Vector3(-.2, .232, 0)
@@ -186,7 +193,7 @@ const label = new THREE.Mesh(new THREE.CylinderGeometry(.155, .155, .0095, 96), 
 function coverArt(it, w = 1024) {
   return ctex(w, w, (g) => {
     const key = (it.title || '') + '|' + (it.artist || ''), h = hash(key), P = PALETTES[h % PALETTES.length], s = w / 1024
-    if (it.placeholder) { g.fillStyle = '#efe3cb'; g.fillRect(0, 0, w, w); grain(g, w, w, .08); g.strokeStyle = 'rgba(255,59,47,.5)'; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, w / 2, w * .3, 0, 7); g.stroke(); g.fillStyle = '#ff3b2f'; g.font = `400 ${56 * s}px Yomogi`; g.textAlign = 'center'; g.fillText(it.first ? '+ ajoute votre premier son' : 'à remplir', w / 2, w / 2 + 20 * s); g.textAlign = 'left'; return }
+    if (it.placeholder) { g.fillStyle = '#efe3cb'; g.fillRect(0, 0, w, w); grain(g, w, w, .08); g.strokeStyle = 'rgba(107,58,30,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(w / 2, w / 2, w * .3, 0, 7); g.stroke(); g.fillStyle = '#6b3a1e'; g.font = `500 ${44 * s}px 'Zen Old Mincho'`; g.textAlign = 'center'; g.fillText(it.first ? 'Ajoutez votre premier son' : 'À remplir', w / 2, w / 2 + 16 * s); g.textAlign = 'left'; return }
     g.fillStyle = P[1]; g.fillRect(0, 0, w, w)
     const style = (h >> 4) % 4
     g.fillStyle = P[0]
@@ -198,14 +205,14 @@ function coverArt(it, w = 1024) {
     g.fillStyle = P[2]; const t = (it.title || '').toUpperCase(); const fs = fitText(g, t, w * .84, 150 * s, "800 $px 'Zen Old Mincho'")
     const lines = wrap(g, t, w * .84).slice(0, 3); lines.forEach((l, i) => g.fillText(l, w * .08, w * .78 - (lines.length - 1 - i) * fs * .92))
     g.font = `600 ${30 * s}px 'Zen Kaku Gothic New'`; g.fillText((it.artist || '').toUpperCase(), w * .08, w * .9)
-    g.font = `${44 * s}px 'Gochi Hand'`; g.textAlign = 'right'; g.fillText('de ' + nameOf(it.by), w * .93, w * .1); g.textAlign = 'left'
+    g.font = `500 ${26 * s}px 'Zen Kaku Gothic New'`; g.textAlign = 'right'; g.fillText(('de ' + nameOf(it.by)).toUpperCase(), w * .93, w * .1); g.textAlign = 'left'
     sticker(g, w, it)
   })
 }
 function sticker(g, w, it) {
   if (!it.dedicate) return; const s = w / 1024, now = Date.now(), transit = it.arriveAt > now
   g.save(); g.translate(w * .8, w * .24); g.rotate(.2); g.fillStyle = '#ff3b2f'; g.beginPath(); g.arc(0, 0, 120 * s, 0, 7); g.fill(); g.fillStyle = '#fff8f0'; g.textAlign = 'center'; g.font = `800 ${30 * s}px 'Zen Old Mincho'`; g.fillText('DÉDICACE', 0, -6 * s)
-  g.font = `400 ${27 * s}px Yomogi`; g.fillText(transit ? 'en route · ' + new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(new Date(it.arriveAt)) : 'pour toi', 0, 38 * s); g.restore()
+  g.font = `500 ${24 * s}px 'Zen Kaku Gothic New'`; g.fillText(transit ? 'en route · ' + new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(new Date(it.arriveAt)) : 'pour toi', 0, 38 * s); g.restore()
 }
 function coverSrc(it) { if (it.cover && /^[\w-]+$/.test(it.cover)) return '/_blob/' + it.cover; if (it.coverData && /^data:image\/(jpeg|png|webp);base64,/.test(it.coverData)) return it.coverData; return '' }
 function photoCover(tex, it) {
@@ -218,7 +225,7 @@ function drawLabel(it) {
   const c = labelTex.image, g = c.getContext('2d'), w = c.width, P = PALETTES[hash((it.title || '') + '|' + (it.artist || '')) % PALETTES.length]
   g.fillStyle = P[0]; g.beginPath(); g.arc(w / 2, w / 2, w / 2, 0, 7); g.fill(); g.fillStyle = P[1]; g.beginPath(); g.arc(w / 2, w / 2, w * .44, 0, 7); g.fill()
   g.fillStyle = P[0]; g.textAlign = 'center'; fitText(g, it.title || '', w * .6, 60, "800 $px 'Zen Old Mincho'"); g.fillText(it.title || '', w / 2, w * .34)
-  g.font = "600 22px 'Zen Kaku Gothic New'"; g.fillText((it.artist || '').toUpperCase(), w / 2, w * .72); g.font = '30px \"Gochi Hand\"'; g.fillText('33 ⅓', w / 2, w * .82)
+  g.font = "600 22px 'Zen Kaku Gothic New'"; g.fillText((it.artist || '').toUpperCase(), w / 2, w * .72); g.font = "400 28px 'Zen Old Mincho'"; g.fillText('33 ⅓', w / 2, w * .82)
   g.fillStyle = '#111'; g.beginPath(); g.arc(w / 2, w / 2, 12, 0, 7); g.fill(); g.textAlign = 'left'; labelTex.needsUpdate = true
 }
 const backTex = ctex(512, 512, (g, w, h) => { g.fillStyle = '#efe6d5'; g.fillRect(0, 0, w, h); grain(g, w, h, .1) })
@@ -411,10 +418,10 @@ let KS = null
 let assets = null
 async function boot() {
   clocks()
-  try { await Promise.race([Promise.all(['150px "Zen Old Mincho"', '600 30px "Zen Kaku Gothic New"', '44px \"Gochi Hand\"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
-  try { KS = buildKissa(S) } catch (e) { console.warn('kissa', e) }
+  try { await Promise.race([Promise.all(['150px "Zen Old Mincho"', '600 30px "Zen Kaku Gothic New"', '700 132px "Zen Old Mincho"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
+  try { KS = window.njKissa = buildKissa(S, { cam, canvas, onSound: k => sfx[k] && sfx[k](), onAdd: async a => { try { await add('songs', { title: a.title.slice(0, 80), artist: a.artist.slice(0, 80), link: safeLink(a.link), note: '', by: store.me, byWho: who(), at: Date.now() }); pendingSel = 'last'; toast('« ' + a.title + ' » rejoint vos sons.'); sfx.thump() } catch (err) { toast(errMsg(err)) } } }) } catch (e) { console.warn('kissa', e) }
   await store.ready; watch('songs', onSongs); if (window.claude && window.claude.use) { try { assets = await window.claude.use('assets') } catch (e) { } } if (!assets) $('#ownWrap').hidden = true
-  drawNeon('#ff4f9a'); setMood(items[sel], false); cam.position.copy(CAM).add(new THREE.Vector3(0, 1.2, 2)); cam.lookAt(LOOK); requestAnimationFrame(frame)
+  drawNeon('#a3201a'); setMood(items[sel], false); cam.position.copy(CAM).add(new THREE.Vector3(0, 1.2, 2)); cam.lookAt(LOOK); requestAnimationFrame(frame)
   setTimeout(() => { $('#loader').classList.add('out'); G.from(tt.position, { y: -.5, duration: 1.6, ease: 'expo.out' }); G.from(tt.rotation, { y: -.8, duration: 1.8, ease: 'expo.out' }) }, 300)
 }
 boot()
