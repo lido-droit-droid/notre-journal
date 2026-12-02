@@ -57,15 +57,13 @@ document.head.appendChild(css)
 if (matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
   document.documentElement.classList.add('nj-cur')
   const cur = document.createElement('div'); cur.className = 'nj-cursor'; cur.setAttribute('aria-hidden', 'true')
-  cur.innerHTML = page === 'journal'
-    ? '<svg viewBox="0 0 40 40"><path d="M6 34 L14 18 L26 6 L34 14 L22 26 Z" fill="#17132b"/><path d="M6 34 L14 18 L22 26 Z" fill="#c9a35b"/><circle cx="12.5" cy="27.5" r="1.6" fill="#17132b"/></svg>'
-    : '<svg viewBox="0 0 40 40"><rect x="5" y="10" width="30" height="20" rx="2.5" fill="#fff8f0" stroke="#17132b" stroke-width="2"/><path d="M6 11 L20 22 L34 11" fill="none" stroke="#17132b" stroke-width="2"/><circle cx="20" cy="22" r="3.4" fill="#ff3b2f"/></svg>'
+  cur.innerHTML = '<svg viewBox="0 0 48 48"><path d="M4 24 L44 8 L30 42 L23 29 Z" fill="#fbf7ee" stroke="#17132b" stroke-width="1.6" stroke-linejoin="round"/><path d="M44 8 L23 29 L21 38 Z" fill="#e4dccb" stroke="#17132b" stroke-width="1.6" stroke-linejoin="round"/><path d="M23 29 L44 8" stroke="#c63d2f" stroke-width="1.2"/></svg>'
   const dot = document.createElement('div'); dot.className = 'nj-dot'; dot.setAttribute('aria-hidden', 'true')
   document.body.append(cur, dot)
-  let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, vx = 0
+  let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, vx = 0, heading = 0
   addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; const t = e.target; const hot = t.closest && (t.closest('a,button,label,select,[role=button],.poster') || (t.tagName === 'CANVAS' && /pointer|text/.test(t.style.cursor))); cur.classList.toggle('big', !!hot) }, { passive: true })
   addEventListener('pointerleave', () => { cur.style.opacity = 0 }); addEventListener('pointerenter', () => { cur.style.opacity = 1 })
-  ;(function loop() { const nx = cx + (x - cx) * .22; vx = nx - cx; cx = nx; cy += (y - cy) * .22; cur.style.transform = `translate(${cx}px,${cy}px) rotate(${Math.max(-25, Math.min(25, vx * 2))}deg)`; dot.style.transform = `translate(${x}px,${y}px)`; requestAnimationFrame(loop) })()
+  ;(function loop() { const nx = cx + (x - cx) * .22; vx = nx - cx; cx = nx; cy += (y - cy) * .22; const vy = y - cy; if (Math.hypot(vx, vy) > .6) heading += (((Math.atan2(vy, vx) * 180 / Math.PI + 22) - heading + 540) % 360 - 180) * .12; cur.style.transform = `translate(${cx}px,${cy}px) rotate(${heading}deg)`; dot.style.transform = `translate(${x}px,${y}px)`; requestAnimationFrame(loop) })()
 }
 
 /* ---------- ambient sound ---------- */
@@ -172,7 +170,7 @@ window.njRing = () => { bell.classList.remove('ring'); void bell.offsetWidth; be
 /* ---------- signature verticale, transitions entre pages, boutons aimantés ---------- */
 const sig = document.createElement('div'); sig.className = 'nj-sig'; sig.setAttribute('aria-hidden', 'true'); sig.innerHTML = '<b>パリと東京</b><span>Paris ⇄ Tokyo · ' + ({ monde: '地球', journal: '手紙', carnet: '手帳', musique: '音楽', films: '映画' }[page] || '') + '</span>'
 const sigCss = document.createElement('style'); sigCss.textContent = `
-.nj-sig{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:19;writing-mode:vertical-rl;display:flex;gap:10px;align-items:center;pointer-events:none;mix-blend-mode:difference;color:#fff}
+.nj-sig{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:19;writing-mode:vertical-rl;display:flex;gap:10px;align-items:center;pointer-events:none;mix-blend-mode:difference;color:#fff}
 .nj-sig b{font:400 15px 'Zen Old Mincho',serif;letter-spacing:.5em}
 .nj-sig span{font:500 8.5px 'Zen Kaku Gothic New',sans-serif;letter-spacing:.32em;text-transform:uppercase;opacity:.7}
 .nj-veil{position:fixed;inset:0;z-index:2147483640;pointer-events:none;display:grid;place-items:center;background:#17132b;color:#f4ede3;clip-path:inset(0 0 0 0);transition:clip-path .9s cubic-bezier(.76,0,.24,1)}

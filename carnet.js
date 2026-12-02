@@ -41,6 +41,8 @@ const micErr = e => e && e.message === 'nomic' ? 'Ce navigateur ne peut pas enre
 /* reveal on scroll */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .15 })
 document.querySelectorAll('.rv').forEach(e => io.observe(e))
+const SEALS = { capsule: '時', bocal: '瓶', ciel: '空', retour: '帰', avion: '飛', cassette: '声', polaroid: '写', timbres: '切', question: '問', exquis: '話', calendrier: '暦', pense: '想', bonnenuit: '夜', meteo: '天', sons: '音' }
+document.querySelectorAll('.rub').forEach(r => { const s = el('span', 'seal', SEALS[r.id] || '・'); s.setAttribute('aria-hidden', 'true'); r.querySelector('.hd').prepend(s) })
 const toc = $('#toc'); document.querySelectorAll('.rub').forEach(r => { const a = el('a'); a.href = '#' + r.id; a.append(el('b', '', r.querySelector('.n').textContent), document.createTextNode(r.querySelector('h3').textContent)); toc.appendChild(a) })
 G.from('#heroT .w>span', { yPercent: 110, duration: 1.4, stagger: .12, ease: 'expo.out', delay: .2 })
 G.from('#toc a', { opacity: 0, x: -20, stagger: .03, duration: .6, delay: .6 })

@@ -174,6 +174,51 @@ input.t:focus,textarea.t:focus{border-color:var(--red)}
 .snd b{font:400 19px 'Yomogi',cursive}
 .foot{padding:8vw 6vw;color:var(--mute);font-size:13px}
 @media (max-width:860px){.hero,.rub{grid-template-columns:1fr}.rub .hd{position:static}.jarwrap,.grid2,.ans,.moods{grid-template-columns:1fr}.skyday{grid-template-columns:1fr 1fr}.skyday .d{grid-column:1/-1}.pill{display:none!important}}
+
+/* ===== intérieur du carnet : pages de papier posées sur le bureau, la nuit ===== */
+:root{--paper:#f5efe3;--paper2:#ebe2d2;--ink:#1d1915;--red:#b8352a;--mute:#7d7266;--desk:#16110d}
+html,body{background:var(--desk)!important}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 55% at 18% 0%,rgba(255,196,120,.22),transparent 60%),radial-gradient(ellipse 60% 50% at 90% 100%,rgba(90,110,180,.12),transparent 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 9px),linear-gradient(#1b1410,#120d0a)}
+.top{background:linear-gradient(rgba(18,13,10,.9),rgba(18,13,10,0))!important;color:#f5efe3}
+.top .clk,.top .clk b,.brand{color:#f5efe3!important}
+.hero{color:#f5efe3;min-height:86vh}
+.hero h1{font:400 clamp(90px,14vw,230px)/.9 'Zen Old Mincho',serif!important;letter-spacing:.04em!important}
+.hero h1 em{font:400 .32em 'Yomogi',cursive!important;color:#e9b98a!important;letter-spacing:0;display:inline-block;transform:rotate(-4deg) translateY(-.2em)}
+.hero p{color:rgba(245,239,227,.8)}
+.toc a{border-color:rgba(245,239,227,.14)!important;color:#f5efe3}
+.toc a b{color:#e9b98a!important;font:400 13px 'Zen Old Mincho',serif!important}
+.chap{border:0!important;color:#f5efe3;padding-top:12vw!important;align-items:center!important}
+.chap h2{font:400 clamp(60px,9vw,150px)/.9 'Zen Old Mincho',serif!important;letter-spacing:.02em!important}
+.chap b{font:400 13px 'Zen Kaku Gothic New',sans-serif!important;letter-spacing:.3em;color:#e9b98a!important;border:1px solid rgba(233,185,138,.5);border-radius:999px;padding:8px 12px}
+.rub{position:relative;border:0!important;margin:4vw auto;max-width:1240px;padding:5vw 5vw 5vw 6vw!important;background:var(--paper);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 40px 80px -30px rgba(0,0,0,.75),0 4px 10px rgba(0,0,0,.25);background-image:radial-gradient(rgba(29,25,21,.08) 1px,transparent 1.2px),linear-gradient(90deg,rgba(0,0,0,.06),transparent 6%);background-size:22px 22px,100% 100%}
+.rub:nth-of-type(odd){transform:rotate(-.35deg)}.rub:nth-of-type(even){transform:rotate(.3deg)}
+.rub::before,.rub::after{content:'';position:absolute;width:130px;height:30px;background:rgba(214,170,120,.55);mix-blend-mode:multiply;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.rub::before{left:-26px;top:22px;transform:rotate(-38deg)}
+.rub::after{right:-24px;bottom:26px;transform:rotate(-38deg);background:rgba(184,53,42,.35)}
+.rub:nth-of-type(3n)::before{background:rgba(120,150,200,.45)}
+.rub .n{color:var(--ink)!important;-webkit-text-stroke:0!important;opacity:1!important;font:400 15px 'Zen Kaku Gothic New',sans-serif!important;letter-spacing:.3em}
+.rub h3{font:400 clamp(36px,3.8vw,58px)/1.05 'Zen Old Mincho',serif!important;letter-spacing:.01em!important;margin:16px 0 14px!important}
+.rub .hd p{font:400 22px/1.35 'Yomogi',cursive!important;color:#3d3a66!important}
+.seal{display:inline-grid;place-items:center;width:64px;height:64px;border:2.5px solid var(--red);color:var(--red);font:400 38px/1 'Zen Old Mincho',serif;border-radius:6px;transform:rotate(-6deg);opacity:.88;margin-bottom:6px;box-shadow:inset 0 0 0 3px rgba(184,53,42,.12)}
+.card{background:#fffdf8!important;border-radius:2px!important;box-shadow:0 18px 30px -22px rgba(0,0,0,.6),0 0 0 1px rgba(29,25,21,.06)!important;position:relative}
+.card::before{content:'';position:absolute;left:50%;top:-12px;width:90px;height:24px;margin-left:-45px;background:rgba(240,215,160,.7);transform:rotate(-2deg);mix-blend-mode:multiply}
+.b{border-radius:999px;border-width:1px!important;font:500 10.5px 'Zen Kaku Gothic New',sans-serif!important;letter-spacing:.2em;text-transform:uppercase;padding:12px 20px}
+.b.red{background:var(--red)!important;border-color:var(--red)!important}
+.k{font:500 10px 'Zen Kaku Gothic New',sans-serif!important;letter-spacing:.24em!important}
+input.t,textarea.t{border-bottom:1px dashed rgba(29,25,21,.35)!important}
+textarea.t{font:400 24px/1.45 'Yomogi',cursive!important;color:#2b2f63}
+.empty{font:400 22px 'Yomogi',cursive!important;color:var(--mute)}
+.q,.last,.story,.reader .pg,.slip{font-family:'Yomogi',cursive!important;font-style:normal!important}
+.album{background:#2a2420!important;border-radius:2px!important;box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+.foot{color:rgba(245,239,227,.5)!important;text-align:center}
+.cap{background:#d8c09a!important;color:#2a1f17!important;border-radius:3px!important;background-image:linear-gradient(135deg,transparent 49.6%,rgba(0,0,0,.12) 50%,transparent 50.4%),linear-gradient(45deg,transparent 49.6%,rgba(0,0,0,.12) 50%,transparent 50.4%)!important;background-size:100% 46%!important;background-repeat:no-repeat!important;box-shadow:0 18px 28px -18px rgba(0,0,0,.55)}
+.cap::before{inset:auto!important;left:50%!important;top:46%!important;width:54px!important;height:54px!important;margin:-27px 0 0 -27px;border-radius:50%!important;background:radial-gradient(circle at 35% 35%,#d4574a,#8f1a12)!important;box-shadow:0 3px 6px rgba(0,0,0,.35)}
+.cap.mine{background-color:#efe4d1!important}.cap.open{background-color:#fffaf1!important}.cap.open::before{opacity:.35}
+.cap .lk{font-size:20px!important;opacity:.7}.cap b{font:400 22px 'Yomogi',cursive!important}.cap .cd{font:400 24px 'Zen Old Mincho',serif!important}
+.seg button{border-radius:2px!important;border:1px dashed rgba(29,25,21,.35)!important;font:500 12px 'Zen Kaku Gothic New',sans-serif!important;background:transparent!important}
+.seg button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)!important;border-style:solid!important}
+@media (max-width:860px){.rub{margin:6vw 3vw;transform:none!important}}
+
 #room{position:fixed;inset:0;z-index:40;background:#0d0a10;transition:opacity 1.4s cubic-bezier(.16,1,.3,1)}
 #room:not(.on){opacity:0;pointer-events:none}
 #roomGl{position:absolute;inset:0;width:100%;height:100%;display:block}
