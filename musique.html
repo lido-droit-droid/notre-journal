@@ -27,6 +27,16 @@ html,body{background:#ffe3d6}
 .scribble path{fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:1400;stroke-dashoffset:1400}
 .scribble.draw path{animation:dr 1.1s cubic-bezier(.6,.1,.2,1) forwards}
 @keyframes dr{to{stroke-dashoffset:0}}
+.player{position:fixed;right:30px;bottom:110px;z-index:16;width:min(400px,34vw);background:#fff8f0;border:2px solid #17132b;border-radius:22px;box-shadow:0 6px 0 #ff3b2f;padding:12px;transform:translateY(30px) scale(.96);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,.9,.2,1.2),opacity .4s}
+.player.on{transform:none;opacity:1;pointer-events:auto}
+.player .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 4px 10px;font:500 11px 'Unbounded',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.player .ph span{display:inline-flex;align-items:center;gap:8px}
+.player .ph i{width:8px;height:8px;border-radius:50%;background:#ff3b2f;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.player .frame{border-radius:14px;overflow:hidden;background:#17132b}
+.player iframe{display:block;width:100%;border:0}
+.player audio{width:100%;display:block}
+.player .x{border:0;background:none;font-size:18px;line-height:1;padding:4px 6px}
 .count{position:fixed;right:44px;bottom:126px;z-index:15;font:300 18px 'Unbounded',sans-serif;color:var(--mute)}
 .count b{font-weight:800;color:var(--ink);font-size:40px}
 </style>
@@ -48,6 +58,7 @@ html,body{background:#ffe3d6}
   <div class="acts"><button class="btn red" id="play">Poser le disque</button><a class="btn ghost" id="listen" target="_blank" rel="noopener" hidden>Écouter</a></div>
 </section>
 <div class="count" id="count"></div>
+<aside class="player" id="player" aria-label="Lecteur"><div class="ph"><span><i></i><b id="plabel">En lecture</b></span><button class="x" id="pclose" aria-label="Arrêter">×</button></div><div class="frame" id="pframe"></div></aside>
 
 <div class="dock glass">
   <button class="iconbtn" id="prev" aria-label="Son précédent">‹</button>
@@ -62,7 +73,8 @@ html,body{background:#ffe3d6}
   <form id="form">
     <label class="field"><span>Titre</span><input name="title" required maxlength="80" autocomplete="off"></label>
     <label class="field"><span>Artiste</span><input name="artist" maxlength="80" autocomplete="off"></label>
-    <label class="field"><span>Lien (Spotify, YouTube, Apple Music…)</span><input name="link" type="url" maxlength="400" placeholder="https://" autocomplete="off"></label>
+    <label class="field"><span>Lien Spotify, YouTube, Deezer, SoundCloud ou Apple Music (il jouera sur la platine)</span><input name="link" type="url" maxlength="400" placeholder="https://" autocomplete="off"></label>
+    <label class="field" id="ownWrap"><span>Ou un son à vous (vocal, mp3, m4a)</span><input name="own" type="file" accept="audio/*"></label>
     <label class="field"><span>Un mot</span><textarea name="note" maxlength="200" placeholder="ça me fait penser à toi…"></textarea></label>
     <div style="display:flex;gap:10px"><button class="btn ghost" type="button" id="cancel">Annuler</button><button class="btn red" type="submit">Ajouter la pochette</button></div>
   </form>
@@ -187,11 +199,38 @@ canvas.addEventListener('pointerdown', e => { mp.set(e.clientX / innerWidth * 2 
 canvas.addEventListener('pointermove', e => { mp.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mp, cam); canvas.style.cursor = ray.intersectObjects(sleeves).length ? 'pointer' : 'default'; par.x = e.clientX / innerWidth - .5; par.y = e.clientY / innerHeight - .5 })
 const par = { x: 0, y: 0 }
 
+/* real playback: official embeds or your own audio */
+function embedOf(link) {
+  let u; try { u = new URL(link) } catch (e) { return null }
+  const h = u.hostname.replace(/^www\.|^m\./, '')
+  if (h === 'youtu.be') return { kind: 'YouTube', src: 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(u.pathname.slice(1)) + '?autoplay=1&rel=0', h: 225 }
+  if (h === 'youtube.com' || h === 'music.youtube.com') { const id = u.searchParams.get('v') || (u.pathname.match(/\/(shorts|embed)\/([\w-]{6,})/) || [])[2]; if (id) return { kind: 'YouTube', src: 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0', h: 225 } }
+  if (h === 'open.spotify.com') { const m = u.pathname.match(/(track|album|playlist|episode)\/([A-Za-z0-9]+)/); if (m) return { kind: 'Spotify', src: 'https://open.spotify.com/embed/' + m[1] + '/' + m[2] + '?utm_source=generator&theme=0', h: m[1] === 'track' ? 152 : 352 } }
+  if (h === 'deezer.com' || h === 'link.deezer.com') { const m = u.pathname.match(/(track|album|playlist)\/(\d+)/); if (m) return { kind: 'Deezer', src: 'https://widget.deezer.com/widget/auto/' + m[1] + '/' + m[2] + '?autoplay=true', h: 152 } }
+  if (h === 'soundcloud.com') return { kind: 'SoundCloud', src: 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(u.href) + '&auto_play=true&visual=false&color=%23ff3b2f', h: 166 }
+  if (h === 'music.apple.com') return { kind: 'Apple Music', src: 'https://embed.music.apple.com' + u.pathname + u.search, h: 175 }
+  return null
+}
+let audioEl = null
+function openPlayer(it) {
+  const box = $('#pframe'); box.textContent = ''; audioEl = null
+  if (it.audio && /^[\w-]+$/.test(it.audio)) {
+    audioEl = document.createElement('audio'); audioEl.controls = true; audioEl.autoplay = true; audioEl.src = '/_blob/' + it.audio; box.appendChild(audioEl); $('#plabel').textContent = 'Votre son'
+  } else {
+    const e = embedOf(it.link || ''); if (!e) return false
+    const f = document.createElement('iframe'); f.src = e.src; f.height = e.h; f.allow = 'autoplay; encrypted-media; clipboard-write; picture-in-picture'; f.loading = 'eager'; f.title = 'Lecteur ' + e.kind; box.appendChild(f)
+    $('#plabel').textContent = 'En lecture · ' + e.kind
+  }
+  $('#player').classList.add('on'); sfx.crackle(false); return true
+}
+function closePlayer() { $('#player').classList.remove('on'); setTimeout(() => { if (!$('#player').classList.contains('on')) $('#pframe').textContent = '' }, 500); audioEl = null }
+$('#pclose').onclick = () => stop()
+
 /* play / stop */
 let playing = -1, busy = false
 function stop(cb) {
   if (playing < 0) return cb && cb()
-  busy = true; sfx.crackle(false); tt.userData.led.material.color.set('#ff5a3c')
+  busy = true; sfx.crackle(false); closePlayer(); tt.userData.led.material.color.set('#ff5a3c')
   G.timeline({ onComplete: () => { disc.visible = false; playing = -1; busy = false; show(); cb && cb() } })
     .to(arm.rotation, { y: ARM_REST, duration: .7, ease: 'power2.inOut' })
     .to(disc.position, { y: '+=.5', duration: .5, ease: 'power2.in' })
@@ -204,7 +243,7 @@ function play(i) {
   disc.visible = true; disc.scale.set(1, 1, 1); disc.position.copy(sl.position); disc.quaternion.copy(sl.quaternion); disc.rotateX(Math.PI / 2); disc.translateY(-.02)
   const out = disc.position.clone().add(new THREE.Vector3(.5, .05, 0).applyQuaternion(sl.quaternion))
   const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0)), q0 = disc.quaternion.clone(), qq = { t: 0 }
-  G.timeline({ onComplete: () => { busy = false; sfx.crackle(true); tt.userData.led.material.color.set('#7dff9a'); show() } })
+  G.timeline({ onComplete: () => { busy = false; if (!openPlayer(it)) sfx.crackle(true); tt.userData.led.material.color.set('#7dff9a'); show() } })
     .to(disc.position, { x: out.x, y: out.y, z: out.z, duration: .7, ease: 'power2.out' })
     .to(disc.position, { x: wp.x, z: wp.z, duration: 1.1, ease: 'power2.inOut' })
     .to(disc.position, { y: wp.y + .55, duration: .55, ease: 'power2.out' }, '<')
@@ -221,7 +260,10 @@ $('#addBtn').onclick = openPanel; $('#cancel').onclick = () => $('#panel').class
 $('#form').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, title = f.title.value.trim(); if (!title) return
   const link = f.link.value.trim(); if (link && !safeLink(link)) return toast('Le lien doit commencer par https://')
-  try { await add('songs', { title: title.slice(0, 80), artist: f.artist.value.trim().slice(0, 80), link: safeLink(link), note: f.note.value.trim().slice(0, 200), by: store.me, at: Date.now() }); f.reset(); $('#panel').classList.remove('on'); toast('Pochette ajoutée.'); pendingSel = 'last' } catch (err) { toast(errMsg(err)) }
+  let audio = ''
+  const file = f.own.files[0]
+  if (file) { if (!assets) return toast('Les sons à vous marchent sur la version partagée du site.'); if (file.size > 19e6) return toast('Fichier trop lourd (20 Mo maximum).'); try { toast('Envoi du son…'); audio = (await assets.upload(file)).id } catch (err) { return toast('Le son n’a pas pu être envoyé.') } }
+  try { await add('songs', { audio, title: title.slice(0, 80), artist: f.artist.value.trim().slice(0, 80), link: safeLink(link), note: f.note.value.trim().slice(0, 200), by: store.me, at: Date.now() }); f.reset(); $('#panel').classList.remove('on'); toast('Pochette ajoutée.'); pendingSel = 'last' } catch (err) { toast(errMsg(err)) }
 })
 let pendingSel = null
 
@@ -248,10 +290,11 @@ function frame() {
   R.render(S, cam); requestAnimationFrame(frame)
 }
 
+let assets = null
 async function boot() {
   clocks()
   try { await Promise.race([Promise.all(['150px Unbounded', '600 30px "Familjen Grotesk"', '44px Caveat'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
-  await store.ready; watch('songs', onSongs)
+  await store.ready; watch('songs', onSongs); if (window.claude && window.claude.use) { try { assets = await window.claude.use('assets') } catch (e) { } } if (!assets) $('#ownWrap').hidden = true
   cam.position.copy(CAM).add(new THREE.Vector3(0, 1.2, 2)); cam.lookAt(LOOK); requestAnimationFrame(frame)
   setTimeout(() => { $('#loader').classList.add('out'); G.from(tt.position, { y: -.5, duration: 1.6, ease: 'expo.out' }); G.from(tt.rotation, { y: -.8, duration: 1.8, ease: 'expo.out' }) }, 300)
 }
