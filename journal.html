@@ -334,7 +334,7 @@ async function markOpened(l) { if (!l.id || l.demo) return; if (db) { try { awai
 /* ---------------- renderer & scenes ---------------- */
 const canvas = $('#gl')
 const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
-R.setPixelRatio(Math.min(devicePixelRatio || 1, 2))
+R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25))
 R.outputColorSpace = THREE.SRGBColorSpace
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap
@@ -353,7 +353,7 @@ function noiseFill(g, w, h, base, amt, n) { g.fillStyle = base; g.fillRect(0, 0,
 /* lights */
 desk.add(new THREE.HemisphereLight('#fff6ea', '#8a7f72', 0.55))
 const key = new THREE.DirectionalLight('#ffe9cf', 2.4); key.position.set(-2.6, 5.2, 2.4); key.castShadow = true
-key.shadow.mapSize.set(2048, 2048); key.shadow.camera.left = -3; key.shadow.camera.right = 3; key.shadow.camera.top = 3; key.shadow.camera.bottom = -3; key.shadow.radius = 7; key.shadow.blurSamples = 16; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02
+key.shadow.mapSize.set(1024, 1024); key.shadow.camera.left = -3; key.shadow.camera.right = 3; key.shadow.camera.top = 3; key.shadow.camera.bottom = -3; key.shadow.radius = 7; key.shadow.blurSamples = 16; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02
 desk.add(key)
 const fill = new THREE.DirectionalLight('#dfe6ff', 0.35); fill.position.set(3, 2, -2); desk.add(fill)
 
@@ -612,7 +612,7 @@ let gp = 0
 const arrScene = new THREE.Scene(); arrScene.background = new THREE.Color('#efe3ff'); arrScene.environment = envTex; arrScene.fog = new THREE.Fog('#efe3ff', 5, 11)
 const acam = new THREE.PerspectiveCamera(28, 1, .05, 50)
 arrScene.add(new THREE.HemisphereLight('#fff8ee', '#b9ad9c', .7))
-const asun = new THREE.DirectionalLight('#ffe7c9', 2.6); asun.position.set(-2.5, 4.5, 3); asun.castShadow = true; asun.shadow.mapSize.set(2048, 2048); asun.shadow.radius = 8; asun.shadow.blurSamples = 16; asun.shadow.camera.left = asun.shadow.camera.bottom = -2; asun.shadow.camera.right = asun.shadow.camera.top = 2; arrScene.add(asun)
+const asun = new THREE.DirectionalLight('#ffe7c9', 2.6); asun.position.set(-2.5, 4.5, 3); asun.castShadow = true; asun.shadow.mapSize.set(1024, 1024); asun.shadow.radius = 8; asun.shadow.blurSamples = 16; asun.shadow.camera.left = asun.shadow.camera.bottom = -2; asun.shadow.camera.right = asun.shadow.camera.top = 2; arrScene.add(asun)
 const aground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .22 })); aground.rotation.x = -Math.PI / 2; aground.receiveShadow = true; arrScene.add(aground)
 const box = new THREE.Group(); arrScene.add(box); let boxReady = false
 new GLTFLoader().load(/claudeusercontent\.com$/.test(location.hostname) ? '/_blob/55cef1a862c03d54ffe1bf109276642b' : 'postbox.glb', g => { g.scene.traverse(o => { if (o.isMesh) { o.material = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .3, clearcoat: .9, clearcoatRoughness: .12 }); o.castShadow = true; o.receiveShadow = true } }); g.scene.scale.setScalar(1.25); box.add(g.scene); boxReady = true }, undefined, () => { })

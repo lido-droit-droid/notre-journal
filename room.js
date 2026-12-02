@@ -10,7 +10,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 const G = window.gsap
 const wrap = document.getElementById('room'), canvas = document.getElementById('roomGl'), hint = document.getElementById('roomHint')
 const R = new THREE.WebGLRenderer({ canvas, antialias: true })
-R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .55
+R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .55
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap
 const S = new THREE.Scene(); S.background = new THREE.Color('#0d0a10')
 S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .015
@@ -75,7 +75,7 @@ const brass = new THREE.MeshStandardMaterial({ color: '#b8873b', metalness: 1, r
   const arm = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .42, 12), brass); arm.position.set(.03, .22, 0); arm.rotation.z = -.15; lamp.add(arm)
   const shade = new THREE.Mesh(new THREE.ConeGeometry(.12, .14, 32, 1, true), new THREE.MeshStandardMaterial({ color: '#1f4a3a', metalness: .4, roughness: .4, side: THREE.DoubleSide })); shade.position.set(.08, .45, 0); shade.rotation.z = .5; shade.castShadow = true; lamp.add(shade)
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(.035, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffd9a0' })); bulb.position.set(.1, .41, 0); lamp.add(bulb) }
-const lampL = new THREE.SpotLight('#ffc98a', 9, 4, .95, .55, 1.6); lampL.position.set(DESK.x - .45, DESK.y + .41, DESK.z - .12); lampL.target.position.set(DESK.x + .05, DESK.y, DESK.z + .1); lampL.castShadow = true; lampL.shadow.mapSize.set(2048, 2048); lampL.shadow.bias = -.0004; lampL.shadow.radius = 6; S.add(lampL, lampL.target)
+const lampL = new THREE.SpotLight('#ffc98a', 9, 4, .95, .55, 1.6); lampL.position.set(DESK.x - .45, DESK.y + .41, DESK.z - .12); lampL.target.position.set(DESK.x + .05, DESK.y, DESK.z + .1); lampL.castShadow = true; lampL.shadow.mapSize.set(1024, 1024); lampL.shadow.bias = -.0004; lampL.shadow.radius = 6; S.add(lampL, lampL.target)
 const glowL = new THREE.PointLight('#ffb56b', 1.2, 3, 1.8); glowL.position.copy(lampL.position).add(new THREE.Vector3(0, .1, .2)); S.add(glowL)
 // mug, plant, books, letters
 { const mug = new THREE.Mesh(new THREE.CylinderGeometry(.04, .036, .09, 28), mat({ color: '#e9e2d6', roughness: .35 })); mug.position.set(DESK.x + .5, DESK.y + .045, DESK.z + .12); mug.castShadow = true; S.add(mug)

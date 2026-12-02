@@ -89,14 +89,14 @@ body.grabbing,body.grabbing canvas{cursor:grabbing!important}
 
 <aside class="panel glass" id="panel" aria-label="Ajouter un son">
   <h2>Un son pour toi</h2>
-  <p class="s">Il apparaîtra dans vos pochettes, des deux côtés.</p>
+  <p class="s">Il apparaîtra dans nos pochettes, des deux côtés.</p>
   <form id="form">
     <label class="field"><span>Titre</span><input name="title" required maxlength="80" autocomplete="off"></label>
     <label class="field"><span>Artiste</span><input name="artist" maxlength="80" autocomplete="off"></label>
     <label class="field"><span>Lien Spotify, YouTube, Deezer, SoundCloud ou Apple Music (il jouera sur la platine)</span><input name="link" type="url" maxlength="400" placeholder="https://" autocomplete="off"></label>
     <div class="field"><span>Pochette</span><div class="covpick"><canvas id="cpv" width="160" height="160" aria-hidden="true"></canvas><div><button type="button" class="btn ghost" id="cpBtn">🎨 Créer la pochette</button><small>couleurs, photo, autocollants, dessin…</small></div></div></div>
     <label class="check"><input type="checkbox" name="ded"><span><b>Dédicace</b> : la chanson voyage 8 heures avant d’arriver sur la platine de l’autre.</span></label>
-    <label class="field" id="ownWrap"><span>Ou un son à vous (vocal, mp3, m4a)</span><input name="own" type="file" accept="audio/*"></label>
+    <label class="field" id="ownWrap"><span>Ou un son à nous (vocal, mp3, m4a)</span><input name="own" type="file" accept="audio/*"></label>
     <label class="field"><span>Un mot</span><textarea name="note" maxlength="200" placeholder="ça me fait penser à toi…"></textarea></label>
     <div style="display:flex;gap:10px"><button class="btn ghost" type="button" id="cancel">Annuler</button><button class="btn red" type="submit">Ajouter la pochette</button></div>
   </form>
@@ -117,13 +117,13 @@ const G = window.gsap; G.ticker.lagSmoothing(0)
 
 /* renderer */
 const canvas = $('#gl'), R = new THREE.WebGLRenderer({ canvas, antialias: true })
-R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05
+R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap
 const S = new THREE.Scene(); S.background = new THREE.Color('#120a07'); S.fog = new THREE.Fog('#120a07', 9, 20)
 S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture
 const cam = new THREE.PerspectiveCamera(30, 1, .05, 50), CAM = new THREE.Vector3(.35, 2.35, 5.6), LOOK = new THREE.Vector3(.35, .45, 0)
 S.add(new THREE.HemisphereLight('#ffdcb0', '#1a0e08', .16))
-const sun = new THREE.DirectionalLight('#ffb877', .85); sun.position.set(-3, 5.5, 3.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 9; sun.shadow.blurSamples = 16; sun.shadow.bias = -.0004; Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); S.add(sun)
+const sun = new THREE.DirectionalLight('#ffb877', .85); sun.position.set(-3, 5.5, 3.5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 9; sun.shadow.blurSamples = 16; sun.shadow.bias = -.0004; Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); S.add(sun)
 const fill = new THREE.DirectionalLight('#9fb4ff', .12); fill.position.set(4, 2, -2); S.add(fill)
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: .2 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true
 
@@ -193,7 +193,7 @@ const label = new THREE.Mesh(new THREE.CylinderGeometry(.155, .155, .0095, 96), 
 function coverArt(it, w = 1024) {
   return ctex(w, w, (g) => {
     const key = (it.title || '') + '|' + (it.artist || ''), h = hash(key), P = PALETTES[h % PALETTES.length], s = w / 1024
-    if (it.placeholder) { g.fillStyle = '#efe3cb'; g.fillRect(0, 0, w, w); grain(g, w, w, .08); g.strokeStyle = 'rgba(107,58,30,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(w / 2, w / 2, w * .3, 0, 7); g.stroke(); g.fillStyle = '#6b3a1e'; g.font = `500 ${44 * s}px 'Zen Old Mincho'`; g.textAlign = 'center'; g.fillText(it.first ? 'Ajoutez votre premier son' : 'À remplir', w / 2, w / 2 + 16 * s); g.textAlign = 'left'; return }
+    if (it.placeholder) { g.fillStyle = '#efe3cb'; g.fillRect(0, 0, w, w); grain(g, w, w, .08); g.strokeStyle = 'rgba(107,58,30,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(w / 2, w / 2, w * .3, 0, 7); g.stroke(); g.fillStyle = '#6b3a1e'; g.font = `500 ${44 * s}px 'Zen Old Mincho'`; g.textAlign = 'center'; g.fillText(it.first ? 'Notre premier son' : 'À remplir', w / 2, w / 2 + 16 * s); g.textAlign = 'left'; return }
     g.fillStyle = P[1]; g.fillRect(0, 0, w, w)
     const style = (h >> 4) % 4
     g.fillStyle = P[0]
@@ -247,8 +247,8 @@ function slot(i, d) {
 function show() {
   const it = items[sel]; if (!it) return
   $('#nk').textContent = it.placeholder ? 'Nos sons' : (it.dedicate ? (it.by === store.me ? (it.arriveAt > Date.now() ? 'Ta dédicace · en route' : 'Ta dédicace · arrivée') : 'Dédicace de ' + nameOf(it.by)) : 'Pochette ' + (sel + 1) + ' / ' + items.length)
-  $('#nt').textContent = it.placeholder ? (it.first ? 'Votre première chanson' : 'À remplir') : it.title
-  $('#na').textContent = it.placeholder ? 'Ajoutez les sons qui vous font penser l’un à l’autre.' : (it.artist || '')
+  $('#nt').textContent = it.placeholder ? (it.first ? 'Notre première chanson' : 'À remplir') : it.title
+  $('#na').textContent = it.placeholder ? 'Les sons qui nous font penser l’un à l’autre.' : (it.artist || '')
   $('#nn').textContent = it.note || ''
   $('#nb').textContent = it.placeholder ? '' : 'ajoutée par ' + nameOf(it.by) + (it.at ? ' · ' + dayShort(new Date(it.at)) : '')
   const l = safeLink(it.link || ''); const a = $('#listen'); a.hidden = !l; if (l) a.href = l
@@ -311,7 +311,7 @@ let audioEl = null
 function openPlayer(it) {
   const box = $('#pframe'); box.textContent = ''; audioEl = null
   if (it.audio && /^[\w-]+$/.test(it.audio)) {
-    audioEl = document.createElement('audio'); audioEl.controls = true; audioEl.autoplay = true; audioEl.src = '/_blob/' + it.audio; box.appendChild(audioEl); $('#plabel').textContent = 'Votre son'
+    audioEl = document.createElement('audio'); audioEl.controls = true; audioEl.autoplay = true; audioEl.src = '/_blob/' + it.audio; box.appendChild(audioEl); $('#plabel').textContent = 'Notre son'
   } else {
     const e = embedOf(it.link || ''); if (!e) return false
     const f = document.createElement('iframe'); f.src = e.src; f.height = e.h; f.allow = 'autoplay; encrypted-media; clipboard-write; picture-in-picture'; f.loading = 'eager'; f.title = 'Lecteur ' + e.kind; box.appendChild(f)
@@ -369,13 +369,13 @@ $('#form').addEventListener('submit', async e => {
   const link = f.link.value.trim(); if (link && !safeLink(link)) return toast('Le lien doit commencer par https://')
   let audio = ''
   const file = f.own.files[0]
-  if (file) { if (!assets) return toast('Les sons à vous marchent sur la version partagée du site.'); if (file.size > 19e6) return toast('Fichier trop lourd (20 Mo maximum).'); try { toast('Envoi du son…'); audio = (await assets.upload(file)).id } catch (err) { return toast('Le son n’a pas pu être envoyé.') } }
+  if (file) { if (!assets) return toast('Nos propres sons marchent sur la version partagée du site.'); if (file.size > 19e6) return toast('Fichier trop lourd (20 Mo maximum).'); try { toast('Envoi du son…'); audio = (await assets.upload(file)).id } catch (err) { return toast('Le son n’a pas pu être envoyé.') } }
   let cf = { cover: '', coverData: '' }
   if (pendingCover) { try { cf = await coverFields(pendingCover) } catch (err) { return toast('La pochette n’a pas pu être enregistrée.') } }
   const dedicate = !!f.ded.checked, now0 = Date.now()
   try { await add('songs', { ...cf, dedicate, arriveAt: dedicate ? now0 + 8 * 3600e3 : 0, audio, title: title.slice(0, 80), artist: f.artist.value.trim().slice(0, 80), link: safeLink(link), note: f.note.value.trim().slice(0, 200), by: store.me, at: Date.now() }); const nm = NAME[who()], tt = title.slice(0, 80)
     if (dedicate) { notify({ title: '🎶 ' + nm + ' t’envoie une chanson', message: 'Une dédicace voyage vers ta platine. Elle arrive dans 8 heures.', tags: ['notes'], page: 'musique.html' }); notify({ title: '💿 Ta dédicace est arrivée', message: nm + ' t’a dédicacé « ' + tt + ' ». Elle est sur ta platine.', tags: ['cd'], at: now0 + 8 * 3600e3, page: 'musique.html' }) }
-    else notify({ title: '🎧 Nouveau son de ' + nm, message: '« ' + tt + ' » vient d’arriver dans votre bac à vinyles.', tags: ['headphones'], page: 'musique.html' })
+    else notify({ title: '🎧 Nouveau son de ' + nm, message: '« ' + tt + ' » vient d’arriver dans notre bac à vinyles.', tags: ['headphones'], page: 'musique.html' })
     pendingCover = null; $('#cpv').getContext('2d').clearRect(0, 0, 160, 160); $('#cpv').classList.remove('done'); $('#cpBtn').textContent = '🎨 Créer la pochette'
     f.reset(); $('#panel').classList.remove('on'); toast(dedicate ? 'Dédicace envoyée : elle arrive dans 8 heures sur sa platine.' : 'Pochette ajoutée.'); pendingSel = 'last' } catch (err) { toast(errMsg(err)) }
 })
@@ -419,7 +419,7 @@ let assets = null
 async function boot() {
   clocks()
   try { await Promise.race([Promise.all(['150px "Zen Old Mincho"', '600 30px "Zen Kaku Gothic New"', '700 132px "Zen Old Mincho"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
-  try { KS = window.njKissa = buildKissa(S, { cam, canvas, onSound: k => sfx[k] && sfx[k](), onAdd: async a => { try { await add('songs', { title: a.title.slice(0, 80), artist: a.artist.slice(0, 80), link: safeLink(a.link), note: '', by: store.me, byWho: who(), at: Date.now() }); pendingSel = 'last'; toast('« ' + a.title + ' » rejoint vos sons.'); sfx.thump() } catch (err) { toast(errMsg(err)) } } }) } catch (e) { console.warn('kissa', e) }
+  try { KS = window.njKissa = buildKissa(S, { cam, canvas, onSound: k => sfx[k] && sfx[k](), onAdd: async a => { try { await add('songs', { title: a.title.slice(0, 80), artist: a.artist.slice(0, 80), link: safeLink(a.link), note: '', by: store.me, byWho: who(), at: Date.now() }); pendingSel = 'last'; toast('« ' + a.title + ' » rejoint nos sons.'); sfx.thump() } catch (err) { toast(errMsg(err)) } } }) } catch (e) { console.warn('kissa', e) }
   await store.ready; watch('songs', onSongs); if (window.claude && window.claude.use) { try { assets = await window.claude.use('assets') } catch (e) { } } if (!assets) $('#ownWrap').hidden = true
   drawNeon('#a3201a'); setMood(items[sel], false); cam.position.copy(CAM).add(new THREE.Vector3(0, 1.2, 2)); cam.lookAt(LOOK); requestAnimationFrame(frame)
   setTimeout(() => { $('#loader').classList.add('out'); G.from(tt.position, { y: -.5, duration: 1.6, ease: 'expo.out' }); G.from(tt.rotation, { y: -.8, duration: 1.8, ease: 'expo.out' }) }, 300)

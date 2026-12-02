@@ -75,20 +75,23 @@ function launch() {
   fliers.push({ pl, tr })
   G.to(o, { t: 1, duration: 7 + Math.random() * 3, ease: 'none', onUpdate: () => { const p = curve.getPoint(o.t), q = curve.getPoint(Math.min(1, o.t + .01)); pl.position.copy(p); m.lookAt(q, p, up); pl.quaternion.setFromRotationMatrix(m); pl.rotateZ(Math.sin(o.t * 9) * .35); tr.userData.push(p) }, onComplete: () => { S.remove(pl, tr); fliers.splice(fliers.findIndex(f => f.pl === pl), 1) } })
 }
-if (!reduce && page !== 'carnet') { setTimeout(launch, 2500); setInterval(() => Math.random() < .6 && launch(), 14000) }
+// (les avions qui traversaient l'écran toutes les 14 s sont retirés : trop coûteux)
 
 /* ---------- loop ---------- */
 let busy = false
 function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); flakeM.uniforms.uPx.value = R.getPixelRatio() }
 addEventListener('resize', size); size()
 const clock = new THREE.Clock()
-;(function frame() { const t = clock.getElapsedTime(); flakeM.uniforms.uT.value = t; if (busy || fliers.length) { cam.position.x = Math.sin(t * .3) * .2; cam.lookAt(0, 0, 0); R.render(S, cam) } else R.clear(); requestAnimationFrame(frame) })()
+;let looping = false, cleared = false
+function frame() { const t = clock.getElapsedTime(); flakeM.uniforms.uT.value = t; if (busy || fliers.length) { cleared = false; cam.position.x = Math.sin(t * .3) * .2; cam.lookAt(0, 0, 0); R.render(S, cam); requestAnimationFrame(frame) } else { if (!cleared) { R.clear(); cleared = true } looping = false } }
+function wake() { if (!looping) { looping = true; requestAnimationFrame(frame) } }
+setInterval(() => { if (busy || fliers.length) wake() }, 200)
 
 /* ---------- générique d'entrée : le kanji de la page s'assemble puis s'envole ---------- */
 const seen = sessionStorage.getItem('m3d-in')
 async function intro() {
   await Promise.race([document.fonts.load('400 150px "Zen Old Mincho"'), new Promise(r => setTimeout(r, 1500))])
-  setKanji(KANJI[page] || '・'); busy = true; flakes.visible = true; bd.material.opacity = 1
+  setKanji(KANJI[page] || '・'); busy = true; wake(); flakes.visible = true; bd.material.opacity = 1
   const fromTransition = seen === 'go'; sessionStorage.setItem('m3d-in', '1')
   flakeM.uniforms.uP.value = fromTransition ? 1 : 0; flakeM.uniforms.uOut.value = 0
   cap.textContent = LABEL[KANJI[page]] || ''; G.to(cap, { opacity: .8, duration: .6, delay: fromTransition ? 0 : .8 })
@@ -104,7 +107,7 @@ export function leave(href) {
   if (leaving) return; leaving = true
   const go = () => { sessionStorage.setItem('m3d-in', 'go'); location.href = href }
   setTimeout(go, 2600)
-  const k = KANJI_OF[href.split(/[?#]/)[0]] || '・'; setKanji(k); busy = true; flakes.visible = true
+  const k = KANJI_OF[href.split(/[?#]/)[0]] || '・'; setKanji(k); busy = true; wake(); flakes.visible = true
   flakeM.uniforms.uP.value = 0; flakeM.uniforms.uOut.value = 0; cap.textContent = LABEL[k] || ''
   G.timeline().to(bd.material, { opacity: 1, duration: .7, ease: 'power2.inOut' }).to(flakeM.uniforms.uP, { value: 1, duration: 1.2, ease: 'power3.out' }, '<').to(cap, { opacity: .8, duration: .4 }, '-=.5')
     .add(go, '+=.15')

@@ -51,7 +51,7 @@ export function buildKissa(S, opt = {}) {
   const laiton = new THREE.MeshStandardMaterial({ color: '#c99a55', metalness: 1, roughness: .28 })
   const noir = new THREE.MeshStandardMaterial({ color: '#141110', roughness: .55 })
   const alu = new THREE.MeshStandardMaterial({ color: '#c9c6c0', metalness: 1, roughness: .32 })
-  const verre = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: .04, transmission: 1, thickness: .02, ior: 1.45, transparent: true, opacity: .35, depthWrite: false })
+  const verre = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .05, metalness: .1, transparent: true, opacity: .22, depthWrite: false })
 
   /* comptoir en noyer verni, avec un jonc de laiton sur le bord */
   const top = M(new RoundedBoxGeometry(10.5, .14, 3.9, 4, .03), noyer, .5, -.07, .05, K); top.material.map.repeat.set(2, 1); top.material.map.wrapS = THREE.RepeatWrapping
@@ -159,8 +159,8 @@ export function buildKissa(S, opt = {}) {
   // verre de whisky avec glaçon
   const whisky = new THREE.Group(); whisky.position.set(.85, 0, -1.15); K.add(whisky)
   M(new THREE.CylinderGeometry(.07, .065, .14, 32, 1, true), verre, 0, .07, 0, whisky); M(new THREE.CylinderGeometry(.065, .062, .015, 32), verre, 0, .008, 0, whisky)
-  M(new THREE.CylinderGeometry(.062, .06, .06, 32), new THREE.MeshPhysicalMaterial({ color: '#c46a1c', roughness: .05, transmission: .6, transparent: true, opacity: .85 }), 0, .045, 0, whisky)
-  const ice = M(new RoundedBoxGeometry(.06, .06, .06, 3, .01), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: .15, transmission: .9, transparent: true, opacity: .6 }), .01, .08, 0, whisky); ice.rotation.set(.3, .5, .2)
+  M(new THREE.CylinderGeometry(.062, .06, .06, 32), new THREE.MeshPhysicalMaterial({ color: '#c46a1c', roughness: .05, transparent: true, opacity: .85 }), 0, .045, 0, whisky)
+  const ice = M(new RoundedBoxGeometry(.06, .06, .06, 3, .01), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: .15, transparent: true, opacity: .6 }), .01, .08, 0, whisky); ice.rotation.set(.3, .5, .2)
   // lampe de banquier
   const bk = new THREE.Group(); bk.position.set(3.0, 0, -1.25); K.add(bk)
   M(new THREE.CylinderGeometry(.13, .15, .03, 32), laiton, 0, .015, 0, bk); M(new THREE.CylinderGeometry(.012, .012, .32, 12), laiton, 0, .17, 0, bk)

@@ -259,7 +259,7 @@ function drawExquis() {
     const L = cur.lines || [], last = L[L.length - 1], myTurn = last.by !== me()
     box.append(el('div', 'k', L.length + (L.length > 1 ? ' phrases pliées' : ' phrase')))
     const st = el('div', 'strips'); for (let i = 0; i < L.length - 1; i++) st.appendChild(el('div', 'strip')); box.append(st)
-    if (myTurn) { box.append(el('div', 'k', 'La dernière phrase, de ' + NAME[last.by]), el('div', 'last', last.text)); const t = el('input', 't'); t.maxLength = 200; t.placeholder = 'Ta phrase, qui suit…'; const b = el('button', 'b red', 'Plier et passer'); b.onclick = guard(async () => { if (!t.value.trim()) return; await update('exquis', cur.id, { lines: [...L, { by: me(), text: t.value.trim().slice(0, 200) }] }); notify({ title: '🖋️ À toi d’écrire', message: NAME[me()] + ' a ajouté une phrase à votre histoire.', tags: ['pen'], page: 'carnet.html#exquis' }) }); box.append(el('div', 'gap'), t, el('div', 'gap'), b) }
+    if (myTurn) { box.append(el('div', 'k', 'La dernière phrase, de ' + NAME[last.by]), el('div', 'last', last.text)); const t = el('input', 't'); t.maxLength = 200; t.placeholder = 'Ta phrase, qui suit…'; const b = el('button', 'b red', 'Plier et passer'); b.onclick = guard(async () => { if (!t.value.trim()) return; await update('exquis', cur.id, { lines: [...L, { by: me(), text: t.value.trim().slice(0, 200) }] }); notify({ title: '🖋️ À toi d’écrire', message: NAME[me()] + ' a ajouté une phrase à notre histoire.', tags: ['pen'], page: 'carnet.html#exquis' }) }); box.append(el('div', 'gap'), t, el('div', 'gap'), b) }
     else box.append(el('div', 'empty', 'C’est au tour de ' + NAME[them()] + ' d’écrire.'))
     if (L.length >= 6) { const u = el('button', 'b', 'Déplier l’histoire'); u.style.marginLeft = '10px'; u.onclick = guard(async () => { await update('exquis', cur.id, { done: true }) }); box.append(u) }
     G.from(st.children, { scaleY: 0, stagger: .04, duration: .4 })
@@ -346,7 +346,7 @@ $('#snRec').onclick = guard(async () => {
   const { blob, dur } = await snRec.done; snRec = null; $('#snRecI').hidden = true; $('#snMsg').textContent = 'Envoi…'
   const peaks = await peaksOf(blob), m = await saveBlob(blob)
   await add('sounds', { by: me(), city: CITY(me()), label: ($('#snLabel').value.trim() || 'Sans titre').slice(0, 50), audio: m.id, audioData: m.data, peaks, dur: Math.round(dur), at: Date.now() })
-  $('#snLabel').value = ''; $('#snMsg').textContent = 'Gardé dans vos paysages sonores.'; notify({ title: '🎧 Le son de ' + CITY(me()), message: NAME[me()] + ' a enregistré 10 secondes autour de lui ou d’elle.', tags: ['headphones'], page: 'carnet.html#sons' })
+  $('#snLabel').value = ''; $('#snMsg').textContent = 'Gardé dans nos paysages sonores.'; notify({ title: '🎧 Le son de ' + CITY(me()), message: NAME[me()] + ' a enregistré 10 secondes autour de lui ou d’elle.', tags: ['headphones'], page: 'carnet.html#sons' })
 })
 function drawSounds() {
   const box = $('#sounds'); box.textContent = ''; const list = sounds.slice().sort(byAt).reverse().slice(0, 20)

@@ -131,14 +131,14 @@ bell.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 tools.prepend(bell)
 const np = document.createElement('div'); np.className = 'nj-np'; np.setAttribute('role', 'dialog'); np.setAttribute('aria-modal', 'true'); np.setAttribute('aria-label', 'Notifications')
 np.innerHTML = `<div class="sh"><button class="x" aria-label="Fermer">×</button>
-<h2>Sur ton téléphone</h2><p class="lead">Une notification quand une lettre arrive, quand une dédicace se pose sur la platine, quand un film rejoint votre liste, et 15 minutes avant une séance.</p>
+<h2>Sur ton téléphone</h2><p class="lead">Une notification quand une lettre arrive, quand une dédicace se pose sur la platine, quand un film rejoint notre liste, et 15 minutes avant une séance.</p>
 <div class="st"><b>1</b><div><p>Sur cet appareil, tu es :</p><div class="seg2"><button data-w="lina">Lina · Paris</button><button data-w="evan">Evan · Tokyo</button></div></div></div>
 <div class="st"><b>2</b><div><p>Installe l’app gratuite <b>ntfy</b> sur ton téléphone (pas de compte à créer).</p><div class="stores"><a class="b" href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a><a class="b" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a></div></div></div>
 <div class="st"><b>3</b><div><p>Dans l’app, touche <b>+</b> et abonne-toi à ce nom, exactement :</p><div class="code"><code id="njTopic"></code><button class="b" id="njCopy">Copier</button></div></div></div>
 <div class="st"><b>4</b><div><p>Envoie-toi un essai :</p><button class="b red" id="njTest">Recevoir une notification test</button><div class="msg" id="njMsg" role="status"></div></div></div>
 <label class="tg"><input type="checkbox" id="njOn"> Prévenir l’autre quand j’envoie quelque chose</label>
 <p class="fine">Le texte des lettres n’est jamais mis dans la notification : elle dit seulement qu’une lettre est arrivée. Les notifications passent par ntfy.sh, un service gratuit.</p>
-<details><summary>Code du couple (le même pour vous deux)</summary><input id="njBase" maxlength="40" autocomplete="off" spellcheck="false"><button class="b" id="njBaseOk">Enregistrer</button></details></div>`
+<details><summary>Code du couple (le même pour nous deux)</summary><input id="njBase" maxlength="40" autocomplete="off" spellcheck="false"><button class="b" id="njBaseOk">Enregistrer</button></details></div>`
 document.body.appendChild(np)
 const q = s => np.querySelector(s)
 function refreshNP() {

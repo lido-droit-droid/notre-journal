@@ -88,7 +88,7 @@ import { paperPlane, trail } from './plane3d.js'
 const $ = s => document.querySelector(s), G = window.gsap; G.ticker.lagSmoothing(0)
 
 const R = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true })
-R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1
+R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1
 const S = new THREE.Scene()
 const cam = new THREE.PerspectiveCamera(36, 1, .0005, 200)
 const ctl = new OrbitControls(cam, R.domElement); ctl.enableDamping = true; ctl.dampingFactor = .06; ctl.enablePan = false; ctl.minDistance = 1.6; ctl.maxDistance = 7; ctl.rotateSpeed = .45; ctl.zoomSpeed = .6; ctl.autoRotate = true; ctl.autoRotateSpeed = .25
