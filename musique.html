@@ -15,9 +15,9 @@
    COLOUR and TYPE: crème chaud, noyer, aluminium, couleurs franches des pochettes ; Instrument Serif, Inter Tight, Caveat
    LAYOUT: scène plein écran, titre géant en bas à gauche, dock en verre */
 html,body{background:#ffe3d6}
-.now{position:fixed;left:44px;bottom:112px;z-index:15;max-width:min(560px,46vw);pointer-events:none}
+.now{position:fixed;left:40px;bottom:112px;z-index:15;max-width:min(420px,30vw);pointer-events:none}
 .now .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.now h1{margin:6px 0 4px;font:800 clamp(40px,5vw,84px)/.92 'Unbounded',sans-serif;letter-spacing:-.04em;text-transform:uppercase}
+.now h1{margin:6px 0 4px;font:800 clamp(30px,3.4vw,58px)/.92 'Unbounded',sans-serif;letter-spacing:-.04em;text-transform:uppercase}
 .now .a{font:500 17px 'Familjen Grotesk';color:var(--ink)}
 .now .n{font:400 38px/1 'Reenie Beanie',cursive;color:var(--red);margin-top:12px;min-height:33px}
 .now .by{font-size:12px;color:var(--mute);margin-top:8px}
@@ -37,6 +37,12 @@ html,body{background:#ffe3d6}
 .player iframe{display:block;width:100%;border:0}
 .player audio{width:100%;display:block}
 .player .x{border:0;background:none;font-size:18px;line-height:1;padding:4px 6px}
+.ded{position:fixed;left:50%;top:92px;transform:translate(-50%,-160px);z-index:30;display:flex;align-items:center;gap:14px;background:#fff8f0;border:2px solid #17132b;border-radius:22px;box-shadow:0 5px 0 #ff3b2f;padding:10px 10px 10px 20px;transition:transform .7s cubic-bezier(.2,.9,.2,1.2)}
+.ded.on{transform:translate(-50%,0)}
+.ded b{font:800 14px 'Unbounded',sans-serif}
+.ded span{font:400 26px/1 'Reenie Beanie',cursive;color:#ff3b2f}
+.check{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;font-size:14px}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:#ff3b2f}
 .count{position:fixed;right:44px;bottom:126px;z-index:15;font:300 18px 'Unbounded',sans-serif;color:var(--mute)}
 .count b{font-weight:800;color:var(--ink);font-size:40px}
 </style>
@@ -58,6 +64,7 @@ html,body{background:#ffe3d6}
   <div class="acts"><button class="btn red" id="play">Poser le disque</button><a class="btn ghost" id="listen" target="_blank" rel="noopener" hidden>Écouter</a></div>
 </section>
 <div class="count" id="count"></div>
+<div class="ded" id="ded" role="status"><div><b id="dedT">Une dédicace est arrivée</b><br><span id="dedS"></span></div><button class="btn red" id="dedGo">La poser</button></div>
 <aside class="player" id="player" aria-label="Lecteur"><div class="ph"><span><i></i><b id="plabel">En lecture</b></span><button class="x" id="pclose" aria-label="Arrêter">×</button></div><div class="frame" id="pframe"></div></aside>
 
 <div class="dock glass">
@@ -74,6 +81,8 @@ html,body{background:#ffe3d6}
     <label class="field"><span>Titre</span><input name="title" required maxlength="80" autocomplete="off"></label>
     <label class="field"><span>Artiste</span><input name="artist" maxlength="80" autocomplete="off"></label>
     <label class="field"><span>Lien Spotify, YouTube, Deezer, SoundCloud ou Apple Music (il jouera sur la platine)</span><input name="link" type="url" maxlength="400" placeholder="https://" autocomplete="off"></label>
+    <label class="field"><span>Photo de pochette (facultatif)</span><input name="cover" type="file" accept="image/*"></label>
+    <label class="check"><input type="checkbox" name="ded"><span><b>Dédicace</b> : la chanson voyage 8 heures avant d’arriver sur la platine de l’autre.</span></label>
     <label class="field" id="ownWrap"><span>Ou un son à vous (vocal, mp3, m4a)</span><input name="own" type="file" accept="audio/*"></label>
     <label class="field"><span>Un mot</span><textarea name="note" maxlength="200" placeholder="ça me fait penser à toi…"></textarea></label>
     <div style="display:flex;gap:10px"><button class="btn ghost" type="button" id="cancel">Annuler</button><button class="btn red" type="submit">Ajouter la pochette</button></div>
@@ -97,7 +106,7 @@ R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.outputColorSpace = THREE.
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap
 const S = new THREE.Scene(); S.background = new THREE.Color('#ffe3d6'); S.fog = new THREE.Fog('#ffe3d6', 7, 15)
 S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture
-const cam = new THREE.PerspectiveCamera(30, 1, .05, 50), CAM = new THREE.Vector3(.15, 1.65, 5.6), LOOK = new THREE.Vector3(.15, .05, 0)
+const cam = new THREE.PerspectiveCamera(30, 1, .05, 50), CAM = new THREE.Vector3(.35, 2.35, 5.6), LOOK = new THREE.Vector3(.35, .45, 0)
 S.add(new THREE.HemisphereLight('#fff6ea', '#a89c8b', .55))
 const sun = new THREE.DirectionalLight('#ffe8cc', 2.5); sun.position.set(-3, 5.5, 3.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 9; sun.shadow.blurSamples = 16; sun.shadow.bias = -.0004; Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); S.add(sun)
 const fill = new THREE.DirectionalLight('#dfe7ff', .35); fill.position.set(4, 2, -2); S.add(fill)
@@ -109,7 +118,7 @@ function ctex(w, h, draw, srgb = true) { const c = document.createElement('canva
 const walnut = ctex(1024, 512, (g, w, h) => { g.fillStyle = '#5a3a22'; g.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { const y = Math.random() * h; g.strokeStyle = `rgba(${Math.random() < .5 ? '30,16,8' : '140,96,60'},${.08 + Math.random() * .18})`; g.lineWidth = .6 + Math.random() * 2.4; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 32) g.lineTo(x, y + Math.sin(x * .01 + i) * 6 + Math.sin(x * .003 + i * .3) * 14); g.stroke() } grain(g, w, h, .08) })
 const alu = new THREE.MeshStandardMaterial({ color: '#d9dbde', metalness: 1, roughness: .28 })
 const dark = new THREE.MeshStandardMaterial({ color: '#1d1d20', roughness: .7 })
-const tt = new THREE.Group(); S.add(tt); tt.position.set(1.18, 0, .05); tt.rotation.y = -.16
+const tt = new THREE.Group(); S.add(tt); tt.position.set(1.85, 0, .05); tt.rotation.y = -.2
 {
   const plinth = new THREE.Mesh(new RoundedBoxGeometry(1.75, .16, 1.28, 5, .035), new THREE.MeshPhysicalMaterial({ map: walnut, roughness: .45, clearcoat: .6, clearcoatRoughness: .3 })); plinth.position.y = .1; plinth.castShadow = plinth.receiveShadow = true; tt.add(plinth)
   for (const [x, z] of [[-.75, -.52], [.75, -.52], [-.75, .52], [.75, .52]]) { const f = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, .03, 32), dark); f.position.set(x, .015, z); f.castShadow = true; tt.add(f) }
@@ -125,6 +134,27 @@ const arm = new THREE.Group(); arm.position.set(.58, .26, -.4); tt.add(arm)
   const tube = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, .74, 24), alu); tube.rotation.x = Math.PI / 2; tube.rotation.y = -.08; tube.position.set(-.03, 0, .37); tube.castShadow = true; arm.add(tube)
   const head = new THREE.Mesh(new RoundedBoxGeometry(.06, .02, .11, 3, .006), dark); head.position.set(-.06, -.015, .76); head.rotation.y = -.35; head.castShadow = true; arm.add(head)
   const cw = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .08, 32), alu); cw.rotation.x = Math.PI / 2; cw.position.set(0, 0, -.12); arm.add(cw)
+}
+/* the crate (bac à vinyles) */
+const crate = new THREE.Group(); crate.position.set(-.25, 0, .35); crate.rotation.y = .14; S.add(crate)
+{ const pine = new THREE.MeshPhysicalMaterial({ map: walnut, color: '#f0c98f', roughness: .6, clearcoat: .2 })
+  const part = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, .015), pine); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; crate.add(m) }
+  part(1.3, .06, 1.45, 0, .03, 0); for (const sx of [-.65, .65]) part(.06, .62, 1.45, sx, .31, 0); part(1.3, .62, .06, 0, .31, -.72); part(1.3, .34, .06, 0, .17, .72)
+  const lab = ctex(512, 128, (g, w, h) => { g.fillStyle = '#f0c98f'; g.fillRect(0, 0, w, h); g.fillStyle = '#5a3a22'; g.font = "800 54px Unbounded"; g.textAlign = 'center'; g.fillText('NOS SONS', w / 2, 84) })
+  const lm = new THREE.Mesh(new THREE.PlaneGeometry(.7, .17), new THREE.MeshStandardMaterial({ map: lab, roughness: .8 })); lm.position.set(0, .2, .754); crate.add(lm) }
+/* neon on the back wall */
+const neonTex = ctex(1024, 256, () => { })
+function drawNeon(col) { const c = neonTex.image, g = c.getContext('2d'); g.clearRect(0, 0, 1024, 256); g.font = "400 150px 'Reenie Beanie'"; g.textAlign = 'center'; for (const [b, a] of [[40, .6], [18, .9], [0, 1]]) { g.shadowColor = col; g.shadowBlur = b; g.fillStyle = b ? col : '#fff'; g.globalAlpha = a; g.fillText('on écoute ensemble ♪', 512, 170) } g.globalAlpha = 1; neonTex.needsUpdate = true }
+const neon = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.05), new THREE.MeshBasicMaterial({ map: neonTex, transparent: true, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending })); neon.position.set(1.3, .95, -2.92); neon.scale.setScalar(.62); S.add(neon)
+const neonBoard = new THREE.Mesh(new RoundedBoxGeometry(4.6, 1.3, .08, 4, .05), new THREE.MeshStandardMaterial({ color: '#2b1530', roughness: .5 })); neonBoard.position.set(1.3, .95, -3); neonBoard.scale.setScalar(.62); neonBoard.castShadow = true; S.add(neonBoard)
+for (const x of [-1.4, 2.6]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, 1.4, 6), new THREE.MeshBasicMaterial({ color: '#17132b' })); w.position.set(1.3 + (x - .6) * .62, 2.05, -3); S.add(w) }
+const mood = new THREE.PointLight('#ff9ec4', 0, 7, 1.4); mood.position.set(.3, 1.6, 1.2); S.add(mood)
+const BG0 = new THREE.Color('#ffe3d6')
+function setMood(it, playingNow) {
+  const P = it && !it.placeholder ? PALETTES[hash((it.title || '') + '|' + (it.artist || '')) % PALETTES.length] : ['#ff9ec4']
+  const c = new THREE.Color(P[0]), bg = BG0.clone().lerp(c, playingNow ? .32 : .14)
+  G.to(S.background, { r: bg.r, g: bg.g, b: bg.b, duration: 1.2 }); G.to(S.fog.color, { r: bg.r, g: bg.g, b: bg.b, duration: 1.2 })
+  mood.color.set(P[0]); G.to(mood, { intensity: playingNow ? 7 : 2.5, duration: 1.2 }); drawNeon('#' + c.clone().lerp(new THREE.Color('#ff3b8a'), .4).getHexString())
 }
 const ARM_REST = 0, ARM_PLAY = -.5
 const PLATTER = new THREE.Vector3(-.2, .232, 0)
@@ -154,7 +184,19 @@ function coverArt(it, w = 1024) {
     const lines = wrap(g, t, w * .84).slice(0, 3); lines.forEach((l, i) => g.fillText(l, w * .08, w * .78 - (lines.length - 1 - i) * fs * .92))
     g.font = `600 ${30 * s}px 'Familjen Grotesk'`; g.fillText((it.artist || '').toUpperCase(), w * .08, w * .9)
     g.font = `${44 * s}px 'Gochi Hand'`; g.textAlign = 'right'; g.fillText('de ' + nameOf(it.by), w * .93, w * .1); g.textAlign = 'left'
+    sticker(g, w, it)
   })
+}
+function sticker(g, w, it) {
+  if (!it.dedicate) return; const s = w / 1024, now = Date.now(), transit = it.arriveAt > now
+  g.save(); g.translate(w * .8, w * .24); g.rotate(.2); g.fillStyle = '#ff3b2f'; g.beginPath(); g.arc(0, 0, 120 * s, 0, 7); g.fill(); g.fillStyle = '#fff8f0'; g.textAlign = 'center'; g.font = `800 ${30 * s}px Unbounded`; g.fillText('DÉDICACE', 0, -6 * s)
+  g.font = `${38 * s}px 'Reenie Beanie'`; g.fillText(transit ? 'en route · ' + new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(new Date(it.arriveAt)) : 'pour toi', 0, 38 * s); g.restore()
+}
+function coverSrc(it) { if (it.cover && /^[\w-]+$/.test(it.cover)) return '/_blob/' + it.cover; if (it.coverData && /^data:image\/(jpeg|png|webp);base64,/.test(it.coverData)) return it.coverData; return '' }
+function photoCover(tex, it) {
+  const src = coverSrc(it); if (!src) return; const im = new Image(); im.onload = () => { const c = tex.image, g = c.getContext('2d'), w = c.width, r = Math.max(w / im.width, w / im.height); g.drawImage(im, (w - im.width * r) / 2, (w - im.height * r) / 2, im.width * r, im.height * r)
+    const gr = g.createLinearGradient(0, w * .55, 0, w); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.65)'); g.fillStyle = gr; g.fillRect(0, w * .5, w, w * .5)
+    g.fillStyle = '#fff8f0'; const t = (it.title || '').toUpperCase(), fs = fitText(g, t, w * .84, w * .13, '800 $px Unbounded'), L = wrap(g, t, w * .84).slice(0, 2); L.forEach((l, i) => g.fillText(l, w * .08, w * .84 - (L.length - 1 - i) * fs * .92)); g.font = `600 ${w * .03}px 'Familjen Grotesk'`; g.fillText((it.artist || '').toUpperCase(), w * .08, w * .93); sticker(g, w, it); tex.needsUpdate = true }; im.src = src
 }
 function drawLabel(it) {
   const c = labelTex.image, g = c.getContext('2d'), w = c.width, P = PALETTES[hash((it.title || '') + '|' + (it.artist || '')) % PALETTES.length]
@@ -165,22 +207,22 @@ function drawLabel(it) {
 }
 const backTex = ctex(512, 512, (g, w, h) => { g.fillStyle = '#efe6d5'; g.fillRect(0, 0, w, h); grain(g, w, h, .1) })
 const edgeMat = new THREE.MeshStandardMaterial({ color: '#e7dcc8', roughness: .85 }), backMat = new THREE.MeshStandardMaterial({ map: backTex, roughness: .85 })
-const sleeveGeo = new THREE.BoxGeometry(1, 1, .022)
+const sleeveGeo = new THREE.BoxGeometry(1, 1, .022); sleeveGeo.translate(0, .5, 0)
 let items = [], sleeves = [], sel = 0, cur = 0
 function buildSleeves() {
-  sleeves.forEach(s => { S.remove(s); s.material[4].map.dispose() }); sleeves = []
-  items.forEach((it, i) => { const m = new THREE.Mesh(sleeveGeo, [edgeMat, edgeMat, edgeMat, edgeMat, new THREE.MeshPhysicalMaterial({ map: coverArt(it), roughness: .55, clearcoat: .25, clearcoatRoughness: .5 }), backMat]); m.castShadow = true; m.userData.i = i; m.position.set(-1.2, .55, -3); S.add(m); sleeves.push(m) })
+  sleeves.forEach(s => { crate.remove(s); s.material[4].map.dispose() }); sleeves = []
+  items.forEach((it, i) => { const m = new THREE.Mesh(sleeveGeo, [edgeMat, edgeMat, edgeMat, edgeMat, (() => { const t = coverArt(it); photoCover(t, it); return new THREE.MeshPhysicalMaterial({ map: t, roughness: .55, clearcoat: .25, clearcoatRoughness: .5 }) })(), backMat]); m.castShadow = true; m.userData.i = i; m.scale.setScalar(1.12); m.position.set(0, .06, .5 - i * .06); crate.add(m); sleeves.push(m) })
 }
-function slot(d) {
-  const a = Math.abs(d), sg = Math.sign(d)
-  if (a < 1) return { x: -1.05 + d * .82, z: .62 - a * .38, ry: -d * .95, y: .52 }
-  return { x: -1.05 + sg * (.82 + (a - 1) * .2), z: .24 - (a - 1) * .06, ry: -sg * .95, y: .52 }
+function slot(i, d) {
+  const n = Math.max(items.length, 1), sp = Math.min(.08, 1.25 / n), z = .58 - i * sp, cl = x => Math.max(0, Math.min(1, x))
+  const rx = d < 0 ? -.05 + .72 * cl(-d) : -.05 - .2 * cl(d)
+  return { z: z + (d < 0 ? .06 * cl(-d) : 0), y: .06 + .34 * Math.max(0, 1 - Math.abs(d)), rx }
 }
 
 /* UI */
 function show() {
   const it = items[sel]; if (!it) return
-  $('#nk').textContent = it.placeholder ? 'Nos sons' : 'Pochette ' + (sel + 1) + ' / ' + items.length
+  $('#nk').textContent = it.placeholder ? 'Nos sons' : (it.dedicate ? (it.by === store.me ? (it.arriveAt > Date.now() ? 'Ta dédicace · en route' : 'Ta dédicace · arrivée') : 'Dédicace de ' + nameOf(it.by)) : 'Pochette ' + (sel + 1) + ' / ' + items.length)
   $('#nt').textContent = it.placeholder ? (it.first ? 'Votre première chanson' : 'À remplir') : it.title
   $('#na').textContent = it.placeholder ? 'Ajoutez les sons qui vous font penser l’un à l’autre.' : (it.artist || '')
   $('#nn').textContent = it.note || ''
@@ -190,7 +232,7 @@ function show() {
   const sc = $('#scr'); sc.classList.remove('draw'); void sc.offsetWidth; sc.classList.add('draw')
   $('#count').innerHTML = ''; const real = items.filter(x => !x.placeholder).length; if (real) { const b = document.createElement('b'); b.textContent = real; $('#count').append(b, document.createTextNode(real > 1 ? ' sons' : ' son')) }
 }
-function select(i) { i = Math.max(0, Math.min(items.length - 1, i)); if (i === sel) return; sel = i; sfx.tick(); show() }
+function select(i) { i = Math.max(0, Math.min(items.length - 1, i)); if (i === sel) return; sel = i; sfx.tick(); show(); if (playing < 0) setMood(items[sel], false) }
 $('#prev').onclick = () => select(sel - 1); $('#next').onclick = () => select(sel + 1)
 addEventListener('keydown', e => { if (e.target.closest('input,textarea')) return; if (e.key === 'ArrowLeft') select(sel - 1); if (e.key === 'ArrowRight') select(sel + 1) })
 let wheelT = 0; addEventListener('wheel', e => { if (e.target.closest('.panel')) return; const n = performance.now(); if (n - wheelT < 180) return; wheelT = n; select(sel + (e.deltaY + e.deltaX > 0 ? 1 : -1)) }, { passive: true })
@@ -230,7 +272,7 @@ $('#pclose').onclick = () => stop()
 let playing = -1, busy = false
 function stop(cb) {
   if (playing < 0) return cb && cb()
-  busy = true; sfx.crackle(false); closePlayer(); tt.userData.led.material.color.set('#ff5a3c')
+  busy = true; sfx.crackle(false); closePlayer(); setMood(items[sel], false); tt.userData.led.material.color.set('#ff5a3c')
   G.timeline({ onComplete: () => { disc.visible = false; playing = -1; busy = false; show(); cb && cb() } })
     .to(arm.rotation, { y: ARM_REST, duration: .7, ease: 'power2.inOut' })
     .to(disc.position, { y: '+=.5', duration: .5, ease: 'power2.in' })
@@ -240,10 +282,10 @@ function play(i) {
   const it = items[i]; if (!it || it.placeholder) return openPanel()
   busy = true; drawLabel(it); playing = i
   const sl = sleeves[i], wp = PLATTER.clone(); tt.localToWorld(wp)
-  disc.visible = true; disc.scale.set(1, 1, 1); disc.position.copy(sl.position); disc.quaternion.copy(sl.quaternion); disc.rotateX(Math.PI / 2); disc.translateY(-.02)
-  const out = disc.position.clone().add(new THREE.Vector3(.5, .05, 0).applyQuaternion(sl.quaternion))
+  const wpos = new THREE.Vector3(0, .62, 0); sl.localToWorld(wpos); const wq = new THREE.Quaternion(); sl.getWorldQuaternion(wq); disc.visible = true; disc.scale.set(1, 1, 1); disc.position.copy(wpos); disc.quaternion.copy(wq); disc.rotateX(Math.PI / 2); disc.translateY(-.02)
+  const out = disc.position.clone().add(new THREE.Vector3(0, .75, .1))
   const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0)), q0 = disc.quaternion.clone(), qq = { t: 0 }
-  G.timeline({ onComplete: () => { busy = false; if (!openPlayer(it)) sfx.crackle(true); tt.userData.led.material.color.set('#7dff9a'); show() } })
+  setMood(it, true); G.timeline({ onComplete: () => { busy = false; if (!openPlayer(it)) sfx.crackle(true); tt.userData.led.material.color.set('#7dff9a'); show() } })
     .to(disc.position, { x: out.x, y: out.y, z: out.z, duration: .7, ease: 'power2.out' })
     .to(disc.position, { x: wp.x, z: wp.z, duration: 1.1, ease: 'power2.inOut' })
     .to(disc.position, { y: wp.y + .55, duration: .55, ease: 'power2.out' }, '<')
@@ -263,13 +305,27 @@ $('#form').addEventListener('submit', async e => {
   let audio = ''
   const file = f.own.files[0]
   if (file) { if (!assets) return toast('Les sons à vous marchent sur la version partagée du site.'); if (file.size > 19e6) return toast('Fichier trop lourd (20 Mo maximum).'); try { toast('Envoi du son…'); audio = (await assets.upload(file)).id } catch (err) { return toast('Le son n’a pas pu être envoyé.') } }
-  try { await add('songs', { audio, title: title.slice(0, 80), artist: f.artist.value.trim().slice(0, 80), link: safeLink(link), note: f.note.value.trim().slice(0, 200), by: store.me, at: Date.now() }); f.reset(); $('#panel').classList.remove('on'); toast('Pochette ajoutée.'); pendingSel = 'last' } catch (err) { toast(errMsg(err)) }
+  let cover = '', coverData = ''
+  const cf = f.cover.files[0]
+  if (cf) { try { const im = new Image(), u = URL.createObjectURL(cf); im.src = u; await im.decode(); const c = document.createElement('canvas'), k = Math.min(1, 640 / Math.max(im.naturalWidth, im.naturalHeight)); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); if (assets) { const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); cover = (await assets.upload(b)).id } else coverData = c.toDataURL('image/jpeg', .72) } catch (err) { return toast('La photo n’a pas pu être lue.') } }
+  const dedicate = !!f.ded.checked, now0 = Date.now()
+  try { await add('songs', { cover, coverData, dedicate, arriveAt: dedicate ? now0 + 8 * 3600e3 : 0, audio, title: title.slice(0, 80), artist: f.artist.value.trim().slice(0, 80), link: safeLink(link), note: f.note.value.trim().slice(0, 200), by: store.me, at: Date.now() }); f.reset(); $('#panel').classList.remove('on'); toast(dedicate ? 'Dédicace envoyée : elle arrive dans 8 heures sur sa platine.' : 'Pochette ajoutée.'); pendingSel = 'last' } catch (err) { toast(errMsg(err)) }
 })
 let pendingSel = null
 
+/* dedications */
+function checkDedication(real) {
+  const seen = k => { try { return localStorage.getItem('nj-ded-' + k) } catch (e) { return 1 } }
+  const d = real.find(s => s.dedicate && s.by !== store.me && s.arriveAt <= Date.now() && !seen(s.id)); if (!d) return
+  $('#dedT').textContent = 'Une dédicace de ' + nameOf(d.by) + ' est arrivée'; $('#dedS').textContent = '« ' + d.title + ' »' + (d.note ? ' — ' + d.note : ''); $('#ded').classList.add('on')
+  $('#dedGo').onclick = () => { try { localStorage.setItem('nj-ded-' + d.id, '1') } catch (e) { } $('#ded').classList.remove('on'); const i = items.findIndex(x => x.id === d.id); if (i >= 0) { sel = i; show(); setTimeout(() => $('#play').click(), 600) } }
+}
+setInterval(() => { if (watch._local && watch._local.songs) watch._local.songs.cb(watch._local.songs.read()) }, 60000)
+
 /* data */
 function onSongs(list) {
-  const real = list.filter(s => s && s.title).sort((a, b) => (a.at || 0) - (b.at || 0))
+  const now = Date.now(), real = list.filter(s => s && s.title && !(s.dedicate && s.arriveAt > now && s.by !== store.me)).sort((a, b) => (a.at || 0) - (b.at || 0))
+  checkDedication(real)
   resolveNames(real.map(s => s.by)).then(() => { buildSleeves(); show() })
   items = real.length ? real : Array.from({ length: 5 }, (_, i) => ({ placeholder: true, first: i === 0 }))
   if (pendingSel === 'last') { sel = real.length - 1; pendingSel = null } else sel = Math.min(sel, items.length - 1)
@@ -284,7 +340,7 @@ const clock = new THREE.Clock()
 function frame() {
   const dt = Math.min(clock.getDelta(), .05), k = 1 - Math.pow(.0008, dt)
   cur += (sel - cur) * k
-  sleeves.forEach((m, i) => { const d = i - cur, p = slot(d), vis = Math.abs(d) < 7; m.visible = vis; if (!vis) return; m.position.x += (p.x - m.position.x) * k; m.position.y += (p.y + (i === sel ? .04 : 0) - m.position.y) * k; m.position.z += (p.z - m.position.z) * k; m.rotation.y += (p.ry - m.rotation.y) * k; m.rotation.x = -.04 })
+  sleeves.forEach((m, i) => { const d = i - cur, p = slot(i, d); m.position.x += (0 - m.position.x) * k; m.position.y += (p.y - m.position.y) * k; m.position.z += (p.z - m.position.z) * k; m.rotation.x += (p.rx - m.rotation.x) * k; m.rotation.y = 0 })
   if (playing >= 0 && !busy) disc.rotation.y -= dt * 3.49
   cam.position.x += (CAM.x + par.x * .35 - cam.position.x) * k * .5; cam.position.y += (CAM.y - par.y * .15 - cam.position.y) * k * .5; cam.position.z = CAM.z; cam.lookAt(LOOK)
   R.render(S, cam); requestAnimationFrame(frame)
@@ -295,7 +351,7 @@ async function boot() {
   clocks()
   try { await Promise.race([Promise.all(['150px Unbounded', '600 30px "Familjen Grotesk"', '44px \"Gochi Hand\"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
   await store.ready; watch('songs', onSongs); if (window.claude && window.claude.use) { try { assets = await window.claude.use('assets') } catch (e) { } } if (!assets) $('#ownWrap').hidden = true
-  cam.position.copy(CAM).add(new THREE.Vector3(0, 1.2, 2)); cam.lookAt(LOOK); requestAnimationFrame(frame)
+  drawNeon('#ff4f9a'); setMood(items[sel], false); cam.position.copy(CAM).add(new THREE.Vector3(0, 1.2, 2)); cam.lookAt(LOOK); requestAnimationFrame(frame)
   setTimeout(() => { $('#loader').classList.add('out'); G.from(tt.position, { y: -.5, duration: 1.6, ease: 'expo.out' }); G.from(tt.rotation, { y: -.8, duration: 1.8, ease: 'expo.out' }) }, 300)
 }
 boot()
