@@ -160,7 +160,7 @@ function drawLabel(it) {
   const c = labelTex.image, g = c.getContext('2d'), w = c.width, P = PALETTES[hash((it.title || '') + '|' + (it.artist || '')) % PALETTES.length]
   g.fillStyle = P[0]; g.beginPath(); g.arc(w / 2, w / 2, w / 2, 0, 7); g.fill(); g.fillStyle = P[1]; g.beginPath(); g.arc(w / 2, w / 2, w * .44, 0, 7); g.fill()
   g.fillStyle = P[0]; g.textAlign = 'center'; fitText(g, it.title || '', w * .6, 60, "800 $px Unbounded"); g.fillText(it.title || '', w / 2, w * .34)
-  g.font = "600 22px 'Familjen Grotesk'"; g.fillText((it.artist || '').toUpperCase(), w / 2, w * .72); g.font = '30px 'Gochi Hand''; g.fillText('33 ⅓', w / 2, w * .82)
+  g.font = "600 22px 'Familjen Grotesk'"; g.fillText((it.artist || '').toUpperCase(), w / 2, w * .72); g.font = '30px \"Gochi Hand\"'; g.fillText('33 ⅓', w / 2, w * .82)
   g.fillStyle = '#111'; g.beginPath(); g.arc(w / 2, w / 2, 12, 0, 7); g.fill(); g.textAlign = 'left'; labelTex.needsUpdate = true
 }
 const backTex = ctex(512, 512, (g, w, h) => { g.fillStyle = '#efe6d5'; g.fillRect(0, 0, w, h); grain(g, w, h, .1) })
@@ -293,7 +293,7 @@ function frame() {
 let assets = null
 async function boot() {
   clocks()
-  try { await Promise.race([Promise.all(['150px Unbounded', '600 30px "Familjen Grotesk"', '44px 'Gochi Hand''].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
+  try { await Promise.race([Promise.all(['150px Unbounded', '600 30px "Familjen Grotesk"', '44px \"Gochi Hand\"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
   await store.ready; watch('songs', onSongs); if (window.claude && window.claude.use) { try { assets = await window.claude.use('assets') } catch (e) { } } if (!assets) $('#ownWrap').hidden = true
   cam.position.copy(CAM).add(new THREE.Vector3(0, 1.2, 2)); cam.lookAt(LOOK); requestAnimationFrame(frame)
   setTimeout(() => { $('#loader').classList.add('out'); G.from(tt.position, { y: -.5, duration: 1.6, ease: 'expo.out' }); G.from(tt.rotation, { y: -.8, duration: 1.8, ease: 'expo.out' }) }, 300)

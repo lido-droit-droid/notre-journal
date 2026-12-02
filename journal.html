@@ -418,11 +418,11 @@ function drawRight(blank = false) {
 }
 function drawLeft() {
   const { g } = leftTex.userData; basePaper(g, false); const now = Date.now(), mc = myCity(), oc = otherCity()
-  g.fillStyle = INK; g.font = '76px 'Gochi Hand''; g.fillText(dayLong(tzOf(mc)), 90, 190)
+  g.fillStyle = INK; g.font = '76px \"Gochi Hand\"'; g.fillText(dayLong(tzOf(mc)), 90, 190)
   g.fillStyle = '#6f6a62'; g.font = '500 26px "Familjen Grotesk"'; g.fillText(`${mc}, ${hm(tzOf(mc))}  ·  chez toi à ${oc}, ${hm(tzOf(oc))}`, 92, 240)
   g.fillStyle = '#1c1c1e'; g.font = '800 44px Unbounded'; g.fillText('Courrier en route', 90, 360)
   const tr = letters.filter(l => l.arriveAt > now).sort((a, b) => a.arriveAt - b.arriveAt); let y = 420
-  if (!tr.length) { g.fillStyle = '#8a8378'; g.font = '44px 'Gochi Hand''; g.fillText('Aucune lettre en route pour l’instant.', 92, y + 10); y += 70 }
+  if (!tr.length) { g.fillStyle = '#8a8378'; g.font = '44px \"Gochi Hand\"'; g.fillText('Aucune lettre en route pour l’instant.', 92, y + 10); y += 70 }
   tr.slice(0, 4).forEach(l => {
     g.strokeStyle = 'rgba(0,0,0,.12)'; g.setLineDash([6, 8]); g.beginPath(); g.moveTo(90, y - 34); g.lineTo(TW - 90, y - 34); g.stroke(); g.setLineDash([])
     g.fillStyle = '#ece0c7'; g.fillRect(92, y - 14, 70, 46); g.fillStyle = RED; g.beginPath(); g.arc(162, y + 32, 10, 0, 7); g.fill()
@@ -432,9 +432,9 @@ function drawLeft() {
   })
   y += 40; g.fillStyle = '#1c1c1e'; g.font = '800 44px Unbounded'; g.fillText('Lettres reçues', 90, y); y += 60
   const rec = letters.filter(l => l.from !== me && l.arriveAt <= now).sort((a, b) => b.arriveAt - a.arriveAt)
-  if (!rec.length) { g.fillStyle = '#8a8378'; g.font = '44px 'Gochi Hand''; g.fillText('La première mettra 8 heures.', 92, y + 10) }
-  rec.slice(0, 3).forEach(l => { g.fillStyle = INK; g.font = '46px 'Gochi Hand''; g.fillText('de ' + nameOf(l.from) + ' — ' + dayShort(tzOf(mc), new Date(l.arriveAt)) + (l.opened ? '' : '  · nouvelle'), 92, y + 10); y += 64 })
-  g.fillStyle = RED; g.font = '30px 'Gochi Hand''; g.save(); g.translate(TW - 330, TH - 90); g.rotate(-.05); g.fillText('ouvre la boîte aux lettres ↗', 0, 0); g.restore()
+  if (!rec.length) { g.fillStyle = '#8a8378'; g.font = '44px \"Gochi Hand\"'; g.fillText('La première mettra 8 heures.', 92, y + 10) }
+  rec.slice(0, 3).forEach(l => { g.fillStyle = INK; g.font = '46px \"Gochi Hand\"'; g.fillText('de ' + nameOf(l.from) + ' — ' + dayShort(tzOf(mc), new Date(l.arriveAt)) + (l.opened ? '' : '  · nouvelle'), 92, y + 10); y += 64 })
+  g.fillStyle = RED; g.font = '30px \"Gochi Hand\"'; g.save(); g.translate(TW - 330, TH - 90); g.rotate(-.05); g.fillText('ouvre la boîte aux lettres ↗', 0, 0); g.restore()
   leftTex.needsUpdate = true
 }
 
@@ -501,13 +501,13 @@ const stampTex = canvasTex(256, 300, (g, w, h) => { return; g.clearRect(0, 0, w,
 const stamp = new THREE.Mesh(new THREE.PlaneGeometry(.15, .175), new THREE.MeshStandardMaterial({ map: stampTex, transparent: true, roughness: .8 })); stamp.position.set(EW / 2 - .13, EH / 2 - .14, .025); stamp.rotation.z = .06; env.add(stamp)
 const addrTex = canvasTex(1024, 200, () => { })
 const addr = new THREE.Mesh(new THREE.PlaneGeometry(.62, .12), new THREE.MeshBasicMaterial({ map: addrTex, transparent: true })); addr.position.set(-EW / 2 + .36, -EH / 2 + .1, .023); env.add(addr)
-function drawAddr() { const { g } = addrTex.userData; g.clearRect(0, 0, 1024, 200); g.fillStyle = isDark(ST.env) ? '#f3ead8' : INK; g.font = '96px 'Gochi Hand''; g.fillText('Pour toi · ' + otherCity(), 10, 130); addrTex.needsUpdate = true }
+function drawAddr() { const { g } = addrTex.userData; g.clearRect(0, 0, 1024, 200); g.fillStyle = isDark(ST.env) ? '#f3ead8' : INK; g.font = '96px \"Gochi Hand\"'; g.fillText('Pour toi · ' + otherCity(), 10, 130); addrTex.needsUpdate = true }
 function applyEnvStyle(st) {
   eBack.material.color.set(st.env).multiplyScalar(.9); pocket.material.color.set(st.env); flap.material.color.set(st.env).multiplyScalar(.96)
   const gold = st.wax === '#b38b3f'; sealMat.color.set(st.wax); sealMat.metalness = gold ? .75 : 0; sealMat.roughness = gold ? .25 : .3
   heartM.material.color.set(st.wax).multiplyScalar(.72); heartM.material.metalness = gold ? .75 : 0
   drawStampOn(stampTex.userData.g, 256, 300, st.stamp); stampTex.needsUpdate = true
-  const { g } = addrTex.userData; g.clearRect(0, 0, 1024, 200); g.fillStyle = isDark(st.env) ? '#f3ead8' : (st.ink || INK); g.font = '96px 'Gochi Hand''; g.fillText('Pour toi · ' + (st.to || otherCity()), 10, 130); addrTex.needsUpdate = true
+  const { g } = addrTex.userData; g.clearRect(0, 0, 1024, 200); g.fillStyle = isDark(st.env) ? '#f3ead8' : (st.ink || INK); g.font = '96px \"Gochi Hand\"'; g.fillText('Pour toi · ' + (st.to || otherCity()), 10, 130); addrTex.needsUpdate = true
 }
 const parts = [stamp, addr]; parts.forEach(m => { m.material.opacity = 0 })
 
@@ -766,7 +766,7 @@ function frame() {
 /* ---------------- boot ---------------- */
 async function boot() {
   lbar(.15); clocks()
-  try { await Promise.race([Promise.all(['56px 'Gochi Hand'', '600 56px 'Gochi Hand'', '40px "Nothing You Could Do"', '800 44px Unbounded', '500 26px "Familjen Grotesk"', '600 26px "Familjen Grotesk"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
+  try { await Promise.race([Promise.all(['56px \"Gochi Hand\"', '46px "Permanent Marker"', '40px "Nothing You Could Do"', '800 44px Unbounded', '500 26px "Familjen Grotesk"', '600 26px "Familjen Grotesk"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
   lbar(.45); drawRight(); drawLeft(); applyEnvStyle(ST); swatches(); syncPhotoBtns(); stampTex.userData.g && stampTex.needsUpdate
   // redraw stamp with fonts
   await buildGlobe(); lbar(.8)
