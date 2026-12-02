@@ -6,7 +6,7 @@
 <title>Notre journal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Familjen+Grotesk:wght@400;500;600&family=Reenie+Beanie&family=Caveat:wght@400;600&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Familjen+Grotesk:wght@400;500;600&family=Reenie+Beanie&family=Gochi+Hand&family=Permanent+Marker&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
 <style>
 /* VOICE: intime, précieux, cinématographique
    IDEA: un vrai carnet posé sur un bureau, filmé en 3D ; la lettre traverse le globe en 8 heures
@@ -53,7 +53,7 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' wid
 .hud.on{opacity:1}
 .hud .lab{font-size:13px;color:var(--mute)}
 .hud .chrono{font:800 clamp(64px,9vw,136px)/1 'Unbounded',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-4px}
-.hud .msg{font:400 28px/1.2 'Caveat',cursive;color:var(--blue);margin-top:6px;min-height:34px}
+.hud .msg{font:400 28px/1.2 'Gochi Hand',cursive;color:var(--blue);margin-top:6px;min-height:34px}
 .tag{position:fixed;z-index:14;transform:translate(-50%,-140%);font:400 22px/1 'Unbounded',sans-serif;pointer-events:none;opacity:0;transition:opacity .5s;white-space:nowrap}
 .tag small{display:block;font:500 11px 'Familjen Grotesk',sans-serif;color:var(--mute);text-align:center;margin-top:3px}
 .fade{position:fixed;inset:0;z-index:30;background:var(--cream);opacity:0;pointer-events:none;transition:opacity .55s}
@@ -74,8 +74,8 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' wid
 .letter{width:min(620px,90vw);max-height:84vh;overflow:auto;background:#fbf8f1;padding:46px 50px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);
  background-image:repeating-linear-gradient(transparent 0 33px,#c9d3e6 33px 34px);background-position:0 92px;transform-origin:50% 0}
 .letter .meta{font-size:12px;color:var(--mute);margin-bottom:14px}
-.letter .body{font:400 27px/34px 'Caveat',cursive;color:var(--blue);white-space:pre-wrap}
-.letter .from{text-align:right;font:400 27px/34px 'Caveat',cursive;color:var(--blue);margin-top:10px}
+.letter .body{font:400 27px/34px 'Gochi Hand',cursive;color:var(--blue);white-space:pre-wrap}
+.letter .from{text-align:right;font:400 27px/34px 'Gochi Hand',cursive;color:var(--blue);margin-top:10px}
 .toast{position:fixed;left:50%;top:92px;transform:translate(-50%,-140px);z-index:50;padding:12px 20px;border-radius:22px;font-size:14px;transition:transform .5s}
 .toast.on{transform:translate(-50%,0)}
 .loader{position:fixed;inset:0;z-index:60;background:#eadcff;display:grid;place-items:center;transition:opacity 1s}
@@ -217,7 +217,7 @@ const OPT = {
 }
 const ST = { tool: 'plume', ink: '#1f2d63', paper: '#fbf8f1', env: '#ece0c7', wax: '#8f1a12', stamp: 'avion' }
 try { const sv = JSON.parse(localStorage.getItem('nj-style') || '{}'); for (const k in ST) if (sv[k] && OPT[k].items.some(i => i.k === sv[k])) ST[k] = sv[k] } catch (e) { }
-const TOOLF = { plume: { f: 'Caveat', w: 400, s: 54, a: 1 }, crayon: { f: '"Nothing You Could Do"', w: 400, s: 42, a: .92 }, feutre: { f: 'Caveat', w: 600, s: 57, a: 1 } }
+const TOOLF = { plume: { f: "'Gochi Hand'", w: 400, s: 50, a: 1 }, crayon: { f: '"Nothing You Could Do"', w: 400, s: 42, a: .92 }, feutre: { f: "'Permanent Marker'", w: 400, s: 46, a: 1 } }
 const fontOf = (st, scale = 1) => { const t = TOOLF[st.tool] || TOOLF.plume; return `${t.w} ${Math.round(t.s * scale)}px ${t.f}` }
 const isDark = hex => { const c = parseInt(hex.slice(1), 16); return ((c >> 16 & 255) * .3 + (c >> 8 & 255) * .59 + (c & 255) * .11) < 110 }
 
@@ -254,7 +254,7 @@ function drawStampOn(g, w, h, kind) {
     lab('AMOUR', '#fffdf8')
   } else {
     const gr = g.createLinearGradient(X, Y, X + W, Y + Hh); gr.addColorStop(0, '#ffd2dc'); gr.addColorStop(1, '#ef8aa6'); g.fillStyle = gr; g.fillRect(X, Y, W, Hh)
-    g.fillStyle = '#7a1230'; g.textAlign = 'center'; g.font = '600 30px "Familjen Grotesk"'; g.fillText('PAR', X + W / 2, Y + 96); g.fillText('AVION', X + W / 2, Y + 134); g.font = '64px Unbounded'; g.fillText('8 h', X + W / 2, Y + 210); g.textAlign = 'left'
+    g.fillStyle = '#7a1230'; g.textAlign = 'center'; g.font = '600 30px "Familjen Grotesk"'; g.fillText('PAR', X + W / 2, Y + 96); g.fillText('AVION', X + W / 2, Y + 134); g.font = '800 56px Unbounded'; g.fillText('8 h', X + W / 2, Y + 210); g.textAlign = 'left'
   }
   g.restore()
 }
@@ -418,23 +418,23 @@ function drawRight(blank = false) {
 }
 function drawLeft() {
   const { g } = leftTex.userData; basePaper(g, false); const now = Date.now(), mc = myCity(), oc = otherCity()
-  g.fillStyle = INK; g.font = '76px Caveat'; g.fillText(dayLong(tzOf(mc)), 90, 190)
+  g.fillStyle = INK; g.font = '76px 'Gochi Hand''; g.fillText(dayLong(tzOf(mc)), 90, 190)
   g.fillStyle = '#6f6a62'; g.font = '500 26px "Familjen Grotesk"'; g.fillText(`${mc}, ${hm(tzOf(mc))}  ·  chez toi à ${oc}, ${hm(tzOf(oc))}`, 92, 240)
-  g.fillStyle = '#1c1c1e'; g.font = '48px Unbounded'; g.fillText('Courrier en route', 90, 360)
+  g.fillStyle = '#1c1c1e'; g.font = '800 44px Unbounded'; g.fillText('Courrier en route', 90, 360)
   const tr = letters.filter(l => l.arriveAt > now).sort((a, b) => a.arriveAt - b.arriveAt); let y = 420
-  if (!tr.length) { g.fillStyle = '#8a8378'; g.font = '44px Caveat'; g.fillText('Aucune lettre en route pour l’instant.', 92, y + 10); y += 70 }
+  if (!tr.length) { g.fillStyle = '#8a8378'; g.font = '44px 'Gochi Hand''; g.fillText('Aucune lettre en route pour l’instant.', 92, y + 10); y += 70 }
   tr.slice(0, 4).forEach(l => {
     g.strokeStyle = 'rgba(0,0,0,.12)'; g.setLineDash([6, 8]); g.beginPath(); g.moveTo(90, y - 34); g.lineTo(TW - 90, y - 34); g.stroke(); g.setLineDash([])
     g.fillStyle = '#ece0c7'; g.fillRect(92, y - 14, 70, 46); g.fillStyle = RED; g.beginPath(); g.arc(162, y + 32, 10, 0, 7); g.fill()
     g.fillStyle = '#1c1c1e'; g.font = '600 26px "Familjen Grotesk"'; g.fillText(l.from === me ? 'Ta lettre vers ' + l.toCity : 'Une lettre arrive de ' + l.fromCity, 190, y + 4)
     const p = Math.min(1, (now - l.sentAt) / H8); g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(190, y + 20, 400, 5); g.fillStyle = INK; g.fillRect(190, y + 20, 400 * p, 5)
-    g.font = '48px Unbounded'; g.textAlign = 'right'; g.fillText(fmt(l.arriveAt - now), TW - 90, y + 26); g.textAlign = 'left'; y += 110
+    g.font = '800 44px Unbounded'; g.textAlign = 'right'; g.fillText(fmt(l.arriveAt - now), TW - 90, y + 26); g.textAlign = 'left'; y += 110
   })
-  y += 40; g.fillStyle = '#1c1c1e'; g.font = '48px Unbounded'; g.fillText('Lettres reçues', 90, y); y += 60
+  y += 40; g.fillStyle = '#1c1c1e'; g.font = '800 44px Unbounded'; g.fillText('Lettres reçues', 90, y); y += 60
   const rec = letters.filter(l => l.from !== me && l.arriveAt <= now).sort((a, b) => b.arriveAt - a.arriveAt)
-  if (!rec.length) { g.fillStyle = '#8a8378'; g.font = '44px Caveat'; g.fillText('La première mettra 8 heures.', 92, y + 10) }
-  rec.slice(0, 3).forEach(l => { g.fillStyle = INK; g.font = '46px Caveat'; g.fillText('de ' + nameOf(l.from) + ' — ' + dayShort(tzOf(mc), new Date(l.arriveAt)) + (l.opened ? '' : '  · nouvelle'), 92, y + 10); y += 64 })
-  g.fillStyle = RED; g.font = '30px Caveat'; g.save(); g.translate(TW - 330, TH - 90); g.rotate(-.05); g.fillText('ouvre la boîte aux lettres ↗', 0, 0); g.restore()
+  if (!rec.length) { g.fillStyle = '#8a8378'; g.font = '44px 'Gochi Hand''; g.fillText('La première mettra 8 heures.', 92, y + 10) }
+  rec.slice(0, 3).forEach(l => { g.fillStyle = INK; g.font = '46px 'Gochi Hand''; g.fillText('de ' + nameOf(l.from) + ' — ' + dayShort(tzOf(mc), new Date(l.arriveAt)) + (l.opened ? '' : '  · nouvelle'), 92, y + 10); y += 64 })
+  g.fillStyle = RED; g.font = '30px 'Gochi Hand''; g.save(); g.translate(TW - 330, TH - 90); g.rotate(-.05); g.fillText('ouvre la boîte aux lettres ↗', 0, 0); g.restore()
   leftTex.needsUpdate = true
 }
 
@@ -497,17 +497,17 @@ const sealDisk = new THREE.Mesh(new THREE.CylinderGeometry(.085, .09, .022, 64),
 const heart = new THREE.Shape(); heart.moveTo(0, -.03); heart.bezierCurveTo(-.05, .0, -.03, .04, 0, .02); heart.bezierCurveTo(.03, .04, .05, 0, 0, -.03)
 const heartM = new THREE.Mesh(new THREE.ExtrudeGeometry(heart, { depth: .006, bevelEnabled: true, bevelThickness: .002, bevelSize: .002, bevelSegments: 3 }), new THREE.MeshPhysicalMaterial({ color: '#8a1a13', roughness: .35, clearcoat: 1 })); heartM.position.z = .011; seal.add(heartM)
 seal.scale.setScalar(0.001)
-const stampTex = canvasTex(256, 300, (g, w, h) => { return; g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-out'; for (let x = 0; x <= w; x += 22) for (const y of [0, h]) { g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill() } for (let y = 0; y <= h; y += 22) for (const x of [0, w]) { g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill() } g.globalCompositeOperation = 'source-over'; const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#ffd2dc'); gr.addColorStop(1, '#ef8aa6'); g.fillStyle = gr; g.fillRect(20, 20, w - 40, h - 40); g.fillStyle = '#7a1230'; g.font = '600 30px "Familjen Grotesk"'; g.textAlign = 'center'; g.fillText('PAR', w / 2, 120); g.fillText('AVION', w / 2, 158); g.font = '64px Unbounded'; g.fillText('8 h', w / 2, 230) })
+const stampTex = canvasTex(256, 300, (g, w, h) => { return; g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-out'; for (let x = 0; x <= w; x += 22) for (const y of [0, h]) { g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill() } for (let y = 0; y <= h; y += 22) for (const x of [0, w]) { g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill() } g.globalCompositeOperation = 'source-over'; const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#ffd2dc'); gr.addColorStop(1, '#ef8aa6'); g.fillStyle = gr; g.fillRect(20, 20, w - 40, h - 40); g.fillStyle = '#7a1230'; g.font = '600 30px "Familjen Grotesk"'; g.textAlign = 'center'; g.fillText('PAR', w / 2, 120); g.fillText('AVION', w / 2, 158); g.font = '800 56px Unbounded'; g.fillText('8 h', w / 2, 230) })
 const stamp = new THREE.Mesh(new THREE.PlaneGeometry(.15, .175), new THREE.MeshStandardMaterial({ map: stampTex, transparent: true, roughness: .8 })); stamp.position.set(EW / 2 - .13, EH / 2 - .14, .025); stamp.rotation.z = .06; env.add(stamp)
 const addrTex = canvasTex(1024, 200, () => { })
 const addr = new THREE.Mesh(new THREE.PlaneGeometry(.62, .12), new THREE.MeshBasicMaterial({ map: addrTex, transparent: true })); addr.position.set(-EW / 2 + .36, -EH / 2 + .1, .023); env.add(addr)
-function drawAddr() { const { g } = addrTex.userData; g.clearRect(0, 0, 1024, 200); g.fillStyle = isDark(ST.env) ? '#f3ead8' : INK; g.font = '96px Caveat'; g.fillText('Pour toi · ' + otherCity(), 10, 130); addrTex.needsUpdate = true }
+function drawAddr() { const { g } = addrTex.userData; g.clearRect(0, 0, 1024, 200); g.fillStyle = isDark(ST.env) ? '#f3ead8' : INK; g.font = '96px 'Gochi Hand''; g.fillText('Pour toi · ' + otherCity(), 10, 130); addrTex.needsUpdate = true }
 function applyEnvStyle(st) {
   eBack.material.color.set(st.env).multiplyScalar(.9); pocket.material.color.set(st.env); flap.material.color.set(st.env).multiplyScalar(.96)
   const gold = st.wax === '#b38b3f'; sealMat.color.set(st.wax); sealMat.metalness = gold ? .75 : 0; sealMat.roughness = gold ? .25 : .3
   heartM.material.color.set(st.wax).multiplyScalar(.72); heartM.material.metalness = gold ? .75 : 0
   drawStampOn(stampTex.userData.g, 256, 300, st.stamp); stampTex.needsUpdate = true
-  const { g } = addrTex.userData; g.clearRect(0, 0, 1024, 200); g.fillStyle = isDark(st.env) ? '#f3ead8' : (st.ink || INK); g.font = '96px Caveat'; g.fillText('Pour toi · ' + (st.to || otherCity()), 10, 130); addrTex.needsUpdate = true
+  const { g } = addrTex.userData; g.clearRect(0, 0, 1024, 200); g.fillStyle = isDark(st.env) ? '#f3ead8' : (st.ink || INK); g.font = '96px 'Gochi Hand''; g.fillText('Pour toi · ' + (st.to || otherCity()), 10, 130); addrTex.needsUpdate = true
 }
 const parts = [stamp, addr]; parts.forEach(m => { m.material.opacity = 0 })
 
@@ -766,7 +766,7 @@ function frame() {
 /* ---------------- boot ---------------- */
 async function boot() {
   lbar(.15); clocks()
-  try { await Promise.race([Promise.all(['56px Caveat', '600 56px Caveat', '40px "Nothing You Could Do"', '48px Unbounded', '500 26px "Familjen Grotesk"', '600 26px "Familjen Grotesk"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
+  try { await Promise.race([Promise.all(['56px 'Gochi Hand'', '600 56px 'Gochi Hand'', '40px "Nothing You Could Do"', '800 44px Unbounded', '500 26px "Familjen Grotesk"', '600 26px "Familjen Grotesk"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
   lbar(.45); drawRight(); drawLeft(); applyEnvStyle(ST); swatches(); syncPhotoBtns(); stampTex.userData.g && stampTex.needsUpdate
   // redraw stamp with fonts
   await buildGlobe(); lbar(.8)
