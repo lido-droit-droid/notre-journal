@@ -174,9 +174,20 @@ input.t:focus,textarea.t:focus{border-color:var(--red)}
 .snd b{font:400 19px 'Yomogi',cursive}
 .foot{padding:8vw 6vw;color:var(--mute);font-size:13px}
 @media (max-width:860px){.hero,.rub{grid-template-columns:1fr}.rub .hd{position:static}.jarwrap,.grid2,.ans,.moods{grid-template-columns:1fr}.skyday{grid-template-columns:1fr 1fr}.skyday .d{grid-column:1/-1}.pill{display:none!important}}
+#room{position:fixed;inset:0;z-index:40;background:#0d0a10;transition:opacity 1.4s cubic-bezier(.16,1,.3,1)}
+#room:not(.on){opacity:0;pointer-events:none}
+#roomGl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#roomHint{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);color:#f4ede3;font:500 10.5px 'Zen Kaku Gothic New',sans-serif;letter-spacing:.24em;text-transform:uppercase;white-space:nowrap;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#roomTitle{position:absolute;left:6vw;top:13vh;color:#f4ede3;pointer-events:none;mix-blend-mode:difference}
+#roomTitle b{display:block;font:400 clamp(54px,8vw,120px)/1 'Zen Old Mincho',serif;letter-spacing:.06em}
+#roomTitle span{font:500 10px 'Zen Kaku Gothic New',sans-serif;letter-spacing:.3em;text-transform:uppercase}
+#backRoom{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;color:var(--ink);background:rgba(244,237,227,.7);backdrop-filter:blur(10px)}
+body.inroom{overflow:hidden}
 </style>
 </head>
-<body data-page="carnet">
+<body data-page="carnet" class="inroom">
+<section id="room" class="on" aria-label="La chambre"><canvas id="roomGl"></canvas><div id="roomTitle"><b>手帳</b><span>la chambre · notre carnet</span></div><div id="roomHint" role="status"></div></section>
+<button class="btn" id="backRoom" hidden>Retourner dans la chambre</button>
 <header class="top">
   <a class="brand" href="index.html">Notre <i>journal</i></a>
   <nav class="pill glass" aria-label="Pages"><a href="journal.html">journal</a><a href="carnet.html" aria-current="page">carnet</a><a href="musique.html">musique</a><a href="films.html">films</a></nav>
@@ -267,7 +278,16 @@ input.t:focus,textarea.t:focus{border-color:var(--red)}
 <div class="slip" id="slip"></div>
 <div class="toast glass" id="toast"></div>
 
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script type="module">
+import { closeBook } from './room.js'
+const room = document.getElementById('room'), back = document.getElementById('backRoom')
+const direct = /[?&]direct/.test(location.search) || location.hash.length > 1
+if (direct) { room.classList.remove('on'); document.body.classList.remove('inroom'); back.hidden = false }
+addEventListener('carnet-open', () => { room.classList.remove('on'); document.body.classList.remove('inroom'); scrollTo(0, 0); setTimeout(() => back.hidden = false, 900); window.gsap && window.gsap.from('#heroT .w>span', { yPercent: 110, duration: 1.4, stagger: .12, ease: 'expo.out', delay: .3 }) })
+back.onclick = () => { back.hidden = true; document.body.classList.add('inroom'); room.classList.add('on'); setTimeout(closeBook, 400) }
+</script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module" src="carnet.js"></script>
 <script type="module" src="fx.js"></script>
