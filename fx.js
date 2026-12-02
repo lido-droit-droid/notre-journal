@@ -1,4 +1,5 @@
 // Notre journal — shared finishing touches: custom cursor, ambient sound, presence of the other
+import './motion.js'
 import { store, resolveNames, nameOf, NAME, who, setWho, topicOf, ntfyBase, setNtfyBase, notifOn, setNotifOn, notify } from './lib.js'
 
 const page = document.body.dataset.page || 'monde'
@@ -185,9 +186,12 @@ requestAnimationFrame(() => setTimeout(() => veil.classList.add('gone'), 250))
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || a.target === '_blank') return
   const href = a.getAttribute('href'); if (!/^[\w-]+\.html(\?|#|$)/.test(href) || a.dataset.go) return
-  e.preventDefault(); const k = KANJI[href.split(/[?#]/)[0]] || ''; veil.querySelector('b').textContent = k; veil.classList.remove('gone'); veil.classList.add('come'); void veil.offsetWidth; veil.classList.remove('come'); setTimeout(() => { location.href = href }, 850)
+  e.preventDefault(); if (window.njLeave) return window.njLeave(href); const k = KANJI[href.split(/[?#]/)[0]] || ''; veil.querySelector('b').textContent = k; veil.classList.remove('gone'); veil.classList.add('come'); void veil.offsetWidth; veil.classList.remove('come'); setTimeout(() => { location.href = href }, 850)
 }, true)
 addEventListener('pageshow', e => { if (e.persisted) veil.classList.add('gone') })
 if (matchMedia('(pointer:fine)').matches) addEventListener('pointermove', e => {
   document.querySelectorAll('.btn,.nj-bell,.nj-sound').forEach(b => { const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy); if (d < 90 && r.width) b.style.translate = `${dx * .18}px ${dy * .25}px`; else if (b.style.translate) b.style.translate = '' })
 }, { passive: true })
+
+/* identité animée en 3D (générique, transitions, avions qui passent, titres) */
+import('./motion3d.js').catch(() => { })

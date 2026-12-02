@@ -19,6 +19,16 @@ const POPS = {
   calendrier: [P('M20 135 V60 H80 V135 Z', '#fbf7ee'), P('M70 135 V48 H130 V135 Z', '#c63d2f'), P('M120 135 V66 H180 V135 Z', '#fbf7ee')]
 }
 
+function loops(s) {
+  const id = s.dataset.id, ly = [...s.querySelectorAll('.tlayer')]
+  ly.forEach((x, k) => G.to(x, { y: -3 - k * 2, rotateZ: (k % 2 ? 1 : -1) * 1.2, duration: 2.2 + k * .5, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: k * .3 }))
+  if (id === 'avion' && ly[0]) { G.to([ly[0], ly[1]], { x: 26, y: -14, rotateZ: -4, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut' }); G.to(ly[2].querySelector('path'), { strokeDashoffset: -60, duration: 2, repeat: -1, ease: 'none' }) }
+  if (id === 'ciel' && ly[2]) G.to(ly[2], { y: -18, x: -10, duration: 6, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+  if (id === 'bocal' && ly[1]) G.to(ly[1], { y: -10, rotateZ: 3, duration: 1.4, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+  if (id === 'capsule' && ly[1]) G.to(ly[1], { scale: 1.06, transformOrigin: '50% 85%', duration: 1.2, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+  if (id === 'calendrier') ly.forEach((x, k) => G.to(x, { rotateY: 180, duration: 1, delay: 1.5 + k * .6, repeat: -1, repeatDelay: 3.5, ease: 'power2.inOut' }))
+  if (id === 'retour' && ly[2]) G.to(ly[2], { x: 120, y: -30, duration: 5, repeat: -1, ease: 'sine.inOut', yoyo: true })
+}
 function moonSVG(ph) { const lit = Math.cos(ph * 2 * Math.PI), r = 9, right = ph < .5, rx = Math.abs(lit) * r; return `<svg viewBox="-10 -10 20 20" width="18" height="18"><circle r="9" fill="#2b2733"/><path d="M0 -9 A9 9 0 0 ${right ? 1 : 0} 0 9 A${rx} 9 0 0 ${(lit > 0) === right ? 0 : 1} 0 -9" fill="#f3ecd8"/></svg>` }
 function moonPhase(ms = Date.now()) { const Pd = 29.530588853, ref = Date.UTC(2000, 0, 6, 18, 14); return (((ms - ref) / 86400e3) % Pd + Pd) % Pd / Pd }
 const dayOfYear = () => { const n = new Date(), s = new Date(n.getFullYear(), 0, 0); return Math.floor((n - s) / 86400e3) }
@@ -69,7 +79,8 @@ export function buildBook() {
     const s = spreads[i], ly = s.querySelectorAll('.tlayer')
     if (G) {
       G.fromTo(s.querySelectorAll('.tpage'), { opacity: 0 }, { opacity: 1, duration: .5 })
-      if (ly.length) G.fromTo(ly, { rotateX: -88 }, { rotateX: 0, duration: 1.1, stagger: .12, delay: .35, ease: 'back.out(1.5)' })
+      document.querySelectorAll('.tlayer').forEach(x => G.killTweensOf(x))
+      if (ly.length) G.fromTo(ly, { rotateX: -88 }, { rotateX: 0, duration: 1.1, stagger: .12, delay: .35, ease: 'back.out(1.5)', onComplete: () => loops(s) })
       G.fromTo(s.querySelectorAll('.tkanji,.tcover b'), { opacity: 0, y: 20 }, { opacity: .9, y: 0, duration: 1, delay: .2, ease: 'expo.out' })
     }
     if (s.dataset.id === 'retour') setTimeout(() => window.dispatchEvent(new Event('resize')), 400)
