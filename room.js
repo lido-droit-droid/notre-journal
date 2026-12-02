@@ -11,10 +11,11 @@ const G = window.gsap
 const wrap = document.getElementById('room'), canvas = document.getElementById('roomGl'), hint = document.getElementById('roomHint')
 const R = new THREE.WebGLRenderer({ canvas, antialias: true })
 R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .55
-R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap
 const S = new THREE.Scene(); S.background = new THREE.Color('#0d0a10')
 S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .015
 const cam = new THREE.PerspectiveCamera(42, 1, .02, 40)
+const LIGHT = !/[?&]bloom/.test(location.search) // rendu direct, sans halo : 5 à 10 fois plus léger
 const composer = new EffectComposer(R); composer.addPass(new RenderPass(S, cam))
 const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .6, .45, .9); composer.addPass(bloom); composer.addPass(new OutputPass())
 
@@ -59,7 +60,7 @@ const sheerT = tex(256, 512, (g, w, h) => { g.fillStyle = 'rgba(245,238,226,.9)'
 const curtains = []; for (const s of [-1, 1]) { const geo = new THREE.PlaneGeometry(.55, 2.3, 40, 1), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 40) * .025); geo.computeVertexNormals(); const c = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: sheerT, transparent: true, opacity: .55, side: THREE.DoubleSide, roughness: 1 })); c.position.set(WX + s * (WW / 2 + .2), 1.55, -2.38); S.add(c); curtains.push(c) }
 box(WW + 1.1, .025, .025, mat({ color: '#2a211c', metalness: .6, roughness: .4 }), [WX, 2.72, -2.38], S, .01)
 // moonlight through the window
-const moon = new THREE.DirectionalLight('#8fa6ff', .22); moon.position.set(WX + .6, 3.2, -4.5); moon.target.position.set(WX, 0, 0); moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024); Object.assign(moon.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); S.add(moon, moon.target)
+const moon = new THREE.DirectionalLight('#8fa6ff', .22); moon.position.set(WX + .6, 3.2, -4.5); moon.target.position.set(WX, 0, 0); moon.castShadow = false; moon.shadow.mapSize.set(1024, 1024); Object.assign(moon.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); S.add(moon, moon.target)
 S.add(new THREE.HemisphereLight('#4b4370', '#1b120c', .12))
 
 /* desk under the window */
@@ -102,7 +103,7 @@ const glowL = new THREE.PointLight('#ffb56b', 1.2, 3, 1.8); glowL.position.copy(
 const fairy = []; { const pts = [], N = 26; for (let i = 0; i <= N; i++) { const t = i / N, x = -.1 + t * 2.5; pts.push(new THREE.Vector3(x, 2.35 - Math.sin(t * Math.PI * 3) ** 2 * .18, -2.46)) }
   const curve = new THREE.CatmullRomCurve3(pts); const wire = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, .002, 6), mat({ color: '#222' })); S.add(wire)
   for (let i = 1; i < N; i += 1) { const p = curve.getPoint(i / N), b = new THREE.Mesh(new THREE.SphereGeometry(.012, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffd28a' })); b.position.copy(p).add(new THREE.Vector3(0, -.015, 0)); S.add(b); fairy.push(b) }
-  for (const i of [6, 18]) { const l = new THREE.PointLight('#ffc27a', .35, 1.6, 2); l.position.copy(curve.getPoint(i / N)); l.position.z += .1; S.add(l) }
+  for (const i of [12]) { const l = new THREE.PointLight('#ffc27a', .6, 2, 2); l.position.copy(curve.getPoint(i / N)); l.position.z += .1; S.add(l) }
   const pstring = new THREE.CatmullRomCurve3([new THREE.Vector3(.35, 1.75, -2.47), new THREE.Vector3(.95, 1.68, -2.47), new THREE.Vector3(1.55, 1.75, -2.47)]); S.add(new THREE.Mesh(new THREE.TubeGeometry(pstring, 40, .0015, 5), mat({ color: '#9a7a55' })))
   const polT = k => tex(256, 300, (g, w, h) => { g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, w, h); const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, ['#f3b59a', '#9fb7d9', '#e9c87e', '#c9a1c9'][k]); gr.addColorStop(1, ['#6b3a5e', '#2f3f63', '#8a3a2e', '#3d5a45'][k]); g.fillStyle = gr; g.fillRect(16, 16, w - 32, w - 32); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(w * .6, w * .4, 26, 0, 7); g.fill(); g.fillStyle = '#2a2a2a'; g.font = '30px Yomogi'; g.fillText(['Paris', 'Tokyo', 'nous', '♥'][k], 22, h - 22) })
   for (let k = 0; k < 4; k++) { const t = .12 + k * .25, p = pstring.getPoint(t), m = new THREE.Mesh(new THREE.PlaneGeometry(.14, .165), mat({ map: polT(k), roughness: .8 })); m.position.set(p.x, p.y - .09, -2.465); m.rotation.z = (k % 2 ? 1 : -1) * .07; S.add(m) }
@@ -176,7 +177,7 @@ function frame() {
     fairy.forEach((b, i) => b.material.color.setHSL(.1, 1, .6 + Math.sin(t * 2 + i * 1.7) * .12))
     curtains.forEach((c, i) => c.rotation.y = Math.sin(t * .6 + i) * .03)
     lampL.intensity = 9 + Math.sin(t * 9) * .08
-    composer.render()
+    if (LIGHT) R.render(S, cam); else composer.render()
   } else clock.getDelta()
   requestAnimationFrame(frame)
 }
