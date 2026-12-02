@@ -194,4 +194,5 @@ if (matchMedia('(pointer:fine)').matches) addEventListener('pointermove', e => {
 }, { passive: true })
 
 /* identité animée en 3D (générique, transitions, avions qui passent, titres) */
-if (!/[?&]nom3d/.test(location.search)) import('./motion3d.js').catch(() => { })
+// la scène des transitions en kanji (motion3d.js) est retirée : elle figeait le navigateur sur Mac
+if (/[?&]m3d/.test(location.search)) import('./motion3d.js').catch(() => { })
