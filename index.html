@@ -144,9 +144,28 @@ earth.add(atmo)
 const PARIS = ll(48.8566, 2.3522), TOKYO = ll(35.6762, 139.6503)
 function pin(p, c) { const g = new THREE.Group(); g.position.copy(p.clone().multiplyScalar(1.0015)); g.lookAt(p.clone().multiplyScalar(2)); g.add(new THREE.Mesh(new THREE.CircleGeometry(.007, 24), new THREE.MeshBasicMaterial({ color: c }))); const ring = new THREE.Mesh(new THREE.RingGeometry(.011, .015, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true })); g.add(ring); g.userData.ring = ring; earth.add(g); return g }
 const pinP = pin(PARIS, '#fff8f0'), pinT = pin(TOKYO, '#ff3b2f')
-function arcPoint(t) { const a = PARIS.clone().normalize(), b = TOKYO.clone().normalize(), om = Math.acos(a.dot(b)), s = Math.sin(om); return a.multiplyScalar(Math.sin((1 - t) * om) / s).add(b.multiplyScalar(Math.sin(t * om) / s)).multiplyScalar(1 + .2 * Math.sin(Math.PI * t)) }
+function arcPoint(t) { const a = PARIS.clone().normalize(), b = TOKYO.clone().normalize(), om = Math.acos(a.dot(b)), s = Math.sin(om); return a.multiplyScalar(Math.sin((1 - t) * om) / s).add(b.multiplyScalar(Math.sin(t * om) / s)).multiplyScalar(1 + .26 * Math.sin(Math.PI * t)) }
 const arcPts = []; for (let i = 0; i <= 200; i++) arcPts.push(arcPoint(i / 200))
-earth.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arcPts), 400, .0022, 8), new THREE.MeshBasicMaterial({ color: '#ff3b2f' })))
+/* le fil rouge du destin (運命の赤い糸) : un vrai fil tressé, qui vibre doucement et se déroule de Paris à Tokyo */
+const fil = (() => {
+  const curve = new THREE.CatmullRomCurve3(arcPts), SEG = 600
+  const fc = document.createElement('canvas'); fc.width = 256; fc.height = 32; const g = fc.getContext('2d')
+  g.fillStyle = '#b3121f'; g.fillRect(0, 0, 256, 32)
+  for (let x = -40; x < 300; x += 7) { g.strokeStyle = 'rgba(255,170,170,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 32); g.lineTo(x + 18, 0); g.stroke(); g.strokeStyle = 'rgba(60,0,8,.35)'; g.beginPath(); g.moveTo(x + 3.5, 32); g.lineTo(x + 21.5, 0); g.stroke() }
+  const tw = new THREE.CanvasTexture(fc); tw.colorSpace = THREE.SRGBColorSpace; tw.wrapS = tw.wrapT = THREE.RepeatWrapping; tw.repeat.set(260, 1); tw.anisotropy = 8
+  const u = { t: { value: 0 }, amp: { value: .006 } }
+  const wobble = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float t; uniform float amp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat k = uv.x; vec3 rad = normalize(position); transformed += rad * sin(3.14159 * k) * (sin(k * 18.0 - t * 2.2) * amp + sin(k * 7.0 + t * 1.3) * amp * .6);') }
+  const mat = new THREE.MeshPhysicalMaterial({ map: tw, roughness: .55, sheen: 1, sheenRoughness: .35, sheenColor: new THREE.Color('#ff9aa8'), emissive: new THREE.Color('#a10f1c'), emissiveIntensity: .8 })
+  mat.onBeforeCompile = wobble
+  const geo = new THREE.TubeGeometry(curve, SEG, .0055, 10); const tube = new THREE.Mesh(geo, mat); earth.add(tube)
+  const halo = new THREE.Mesh(new THREE.TubeGeometry(curve, SEG, .016, 8), new THREE.MeshBasicMaterial({ color: '#ff2a3a', transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false }))
+  halo.material.onBeforeCompile = wobble; earth.add(halo)
+  // un petit nœud du même fil autour de chaque ville
+  for (const p of [PARIS, TOKYO]) { const k = new THREE.Mesh(new THREE.TorusKnotGeometry(.011, .0032, 96, 10, 2, 3), mat); k.position.copy(p.clone().multiplyScalar(1.006)); k.lookAt(p.clone().multiplyScalar(2)); k.scale.set(1, 1, .45); earth.add(k) }
+  const total = geo.index.count, totalH = halo.geometry.index.count
+  return { u, draw(f) { const n = Math.floor(f * SEG) * 10 * 6; geo.setDrawRange(0, Math.min(total, n)); halo.geometry.setDrawRange(0, Math.min(totalH, Math.floor(f * SEG) * 8 * 6)) } }
+})()
+fil.draw(0)
 const letter = paperPlane({ scale: .045 }); earth.add(letter)
 const planeTrail = trail(36, '#fff8f0'); earth.add(planeTrail)
 const sunL = new THREE.DirectionalLight('#fff6e8', 1.6); S.add(sunL, new THREE.HemisphereLight('#8fa6ff', '#201a30', .35))
@@ -221,7 +240,8 @@ function frame() {
   const t = clock.getElapsedTime()
   if (!diving) ctl.update()
   earthMat.uniforms.cloudShift.value = t * .0005; clouds.material.uniforms.t.value = t
-  const u = (t * .045) % 1, p = arcPoint(u).multiplyScalar(1.012 + Math.sin(t * 2) * .002), p2 = arcPoint(Math.min(1, u + .004)).multiplyScalar(1.012); letter.position.copy(p); _z.subVectors(p2, p).normalize(); _y.copy(p).normalize(); _x.crossVectors(_y, _z).normalize(); _y.crossVectors(_z, _x); _m4.makeBasis(_x, _y, _z); letter.quaternion.setFromRotationMatrix(_m4); letter.rotateZ(Math.sin(t * 1.3) * .25); if (u > .985) planeTrail.visible = false; else { planeTrail.visible = true; planeTrail.userData.push(p) }; sunL.position.copy(sunDir().multiplyScalar(10))
+  fil.u.t.value = t
+  const u = (t * .045) % 1, p = arcPoint(u).multiplyScalar(1.04 + Math.sin(t * 2) * .003), p2 = arcPoint(Math.min(1, u + .004)).multiplyScalar(1.04); letter.position.copy(p); _z.subVectors(p2, p).normalize(); _y.copy(p).normalize(); _x.crossVectors(_y, _z).normalize(); _y.crossVectors(_z, _x); _m4.makeBasis(_x, _y, _z); letter.quaternion.setFromRotationMatrix(_m4); letter.rotateZ(Math.sin(t * 1.3) * .25); if (u > .985) planeTrail.visible = false; else { planeTrail.visible = true; planeTrail.userData.push(p) }; sunL.position.copy(sunDir().multiplyScalar(10))
   for (const g of [pinP, pinT]) { const f = (t * .7) % 1; g.userData.ring.scale.setScalar(1 + f * 2.2); g.userData.ring.material.opacity = 1 - f }
   const ma = t * .04 + 2.1; moon.position.set(Math.cos(ma) * 3.2, .85 + Math.sin(ma * .7) * .3, Math.sin(ma) * 3.2); moon.rotation.y = -ma
   moonLight.position.copy(moon.position).add(sunDir().multiplyScalar(10))
@@ -229,7 +249,7 @@ function frame() {
   R.render(S, cam); requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
-setTimeout(() => $('#intro').classList.add('out'), 300)
+setTimeout(() => { $('#intro').classList.add('out'); const o = { f: 0 }; G.to(o, { f: 1, duration: 3.2, delay: .9, ease: 'power2.inOut', onUpdate: () => fil.draw(o.f) }) }, 300)
 { const end = cam.position.clone(); cam.position.multiplyScalar(2.4); G.to(cam.position, { x: end.x, y: end.y, z: end.z, duration: 3.4, ease: 'expo.out' }) }
 </script>
 <script type="module">
