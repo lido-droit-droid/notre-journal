@@ -68,8 +68,8 @@ const CSS = `
 .hx-lcd .dot{color:#ff5a1f}
 .hx-keys{display:flex;gap:10px;align-items:center}
 .hx-key{position:relative;height:46px;min-width:46px;padding:0 12px;border-radius:23px;border:0;background:linear-gradient(#fbfbf8,#e2e2dc);box-shadow:0 3px 0 #c9c9c2,0 5px 10px rgba(0,0,0,.15),inset 0 1px 0 #fff;font-weight:700;font-size:11px;transition:transform .08s,box-shadow .08s}
-.hx-send{height:52px;padding:0 22px;border-radius:26px;border:0;background:linear-gradient(#ff7a3d,#ff5a1f);color:#fff;font-weight:700;letter-spacing:.06em;box-shadow:0 4px 0 #c63d0c,0 8px 16px rgba(255,90,31,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,box-shadow .08s}
-.hx-send:disabled{filter:grayscale(1) brightness(1.15);opacity:.55;cursor:default}
+.hx .hx-send{height:52px;padding:0 22px;border-radius:26px;border:0;background:linear-gradient(#ff7a3d,#ff5a1f);color:#fff;font-weight:700;letter-spacing:.06em;box-shadow:0 4px 0 #c63d0c,0 8px 16px rgba(255,90,31,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,box-shadow .08s}
+.hx .hx-send:disabled{filter:grayscale(1) brightness(1.15);opacity:.55;cursor:default}
 /* capsule et trajet */
 .hx-cap{position:absolute;left:50%;top:46%;width:120px;height:46px;margin:-23px 0 0 -60px;border-radius:23px;display:none;z-index:4;
   background:linear-gradient(180deg,#ffffff 0%,#c9c6dc 30%,#f5f3ff 48%,#8f8ab0 52%,#e7e4f6 70%,#b4b0cc 100%);box-shadow:0 10px 30px rgba(60,40,140,.35),inset 0 1px 0 #fff}
