@@ -81,8 +81,8 @@ async function poster(f) { const k = f.title + '|' + (f.year || ''); if (k in PC
 /* le nuage : nos films, puis les coups de cœur d’Evan, puis sa liste à voir */
 let ours = [], pool = []
 const evanTop = SEEN_FILMS.filter(f => f.rating >= 9 || (f.liked && f.rating >= 7)).map(f => ({ ...f, src: 'evan' }))
-const evanWant = WATCHLIST.slice(0, 40).map(f => ({ ...f, src: 'avoir' }))
-const N = innerWidth < 700 ? 26 : 44, items = []
+const evanWant = WATCHLIST.slice(0, 120).map(f => ({ ...f, src: 'avoir' }))
+const N = innerWidth < 700 ? 48 : 90, items = []
 function buildPool() { const seen = new Set(); pool = []; for (const f of [...ours, ...evanTop.sort(() => Math.random() - .5), ...evanWant.sort(() => Math.random() - .5)]) { const k = (f.title + f.year).toLowerCase(); if (seen.has(k)) continue; seen.add(k); pool.push(f) } }
 let pi = 0
 const nextFilm = () => pool[(pi++) % Math.max(1, pool.length)]
