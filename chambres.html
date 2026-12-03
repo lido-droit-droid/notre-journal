@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOS CHAMBRES — PARIS ⇄ TOKYO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* NOS CHAMBRES : les deux chambres côte à côte, vues en coupe, séparées par un mur que traverse le fil rouge.
+   Chacune a sa fenêtre, à l'heure de sa ville. On entre dans une chambre : les livres y flottent en apesanteur.
+   On en attrape un, il vient vers nous et s'ouvre. Chacun pose ses livres dans sa chambre. */
+:root{--bg:#04030c;--vio:#6b4dff;--vio2:#b49bff;--red:#ff2a3a;--moon:#ece8ff;--dim:rgba(236,232,255,.58)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--moon);font:12px/1.4 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.03em}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
+.ui{position:fixed;z-index:10}
+.btn{padding:10px 14px;border-radius:22px;border:1px solid rgba(236,232,255,.35);background:rgba(10,6,20,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-weight:700;font-size:11px;color:var(--moon);text-decoration:none}
+.btn:hover{border-color:var(--vio2);color:#fff}
+.btn.red{background:linear-gradient(#ff4d5b,#ff2a3a);border-color:#ff4d5b;color:#fff;box-shadow:0 3px 0 #b3121f}
+.btn.vio{background:var(--vio);border-color:var(--vio);color:#fff}
+.btn[disabled]{opacity:.45;cursor:default}
+.lab{position:fixed;z-index:9;transform:translate(-50%,0);text-align:center;pointer-events:none;transition:opacity .5s}
+.lab b{display:block;font:900 clamp(18px,2.2vw,30px)/.95 'Archivo';font-stretch:125%;letter-spacing:-.02em;color:#fff}
+.lab span{display:block;margin-top:6px;color:var(--vio2)}
+.lab .btn{pointer-events:auto;display:inline-block;margin-top:10px}
+.lab.off{opacity:0}.lab.off .btn{pointer-events:none}
+.head{left:22px;top:64px;max-width:min(460px,calc(100vw - 44px));transition:opacity .5s}
+.head b{display:block;font:900 clamp(22px,2.6vw,36px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
+.head p{margin:8px 0 0;text-transform:none;font:400 14px/1.5 'Archivo';color:var(--dim);letter-spacing:0}
+.head.off{opacity:0;pointer-events:none}
+.inbar{left:22px;top:64px;display:none;gap:8px;flex-wrap:wrap}
+.inbar.on{display:flex}
+.who{left:50%;top:70px;transform:translateX(-50%);text-align:center;display:none;pointer-events:none}
+.who.on{display:block}
+.who b{display:block;font:900 clamp(20px,2.4vw,34px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
+.who span{color:var(--vio2)}
+.empty{left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--dim);display:none;pointer-events:none;max-width:420px;line-height:1.7}
+.empty.on{display:block}
+.hint{right:22px;bottom:22px;max-width:300px;text-align:right;color:var(--dim);line-height:1.7}
+.tip{position:fixed;z-index:12;pointer-events:none;padding:7px 10px;background:rgba(8,6,20,.85);border:1px solid rgba(180,155,255,.35);opacity:0;transition:opacity .15s;max-width:260px}
+.tip.on{opacity:1}.tip b{display:block;color:#fff;font-weight:500}
+.mark{position:fixed;left:18px;bottom:-1vw;z-index:5;font:900 clamp(40px,8vw,150px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.2px rgba(236,232,255,.5);pointer-events:none;white-space:nowrap}
+/* le livre ouvert */
+#bk{position:fixed;z-index:20;right:max(22px,4vw);top:50%;transform:translate(30px,-50%);width:min(380px,calc(100vw - 44px));max-height:80vh;overflow:auto;padding:20px;background:rgba(14,10,34,.72);border:1px solid rgba(180,155,255,.35);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+#bk.on{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+#bk .k{color:var(--vio2)}
+#bk h2{margin:8px 0 4px;font:900 26px/1 'Archivo';font-stretch:125%;letter-spacing:-.02em;color:#fff;text-transform:none}
+#bk .a{color:var(--dim)}
+#bk .note,#bk .q{margin:16px 0 0;text-transform:none;font:400 15px/1.55 'Archivo';letter-spacing:0;color:#fff;white-space:pre-wrap}
+#bk .q{font-style:italic;color:#e6dcff;border-left:2px solid var(--red);padding-left:12px}
+#bk .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+/* poser un livre */
+#add{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,3,12,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#add.on{display:flex}
+#add .box{width:min(560px,94vw);max-height:88vh;overflow:auto;padding:22px;background:#0b0718;border:1px solid rgba(180,155,255,.4)}
+#add h2{margin:0 0 6px;font:900 24px/1 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
+#add p{margin:0 0 14px;text-transform:none;font:400 14px/1.5 'Archivo';color:var(--dim);letter-spacing:0}
+#add input,#add textarea{width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid rgba(236,232,255,.25);color:#fff;font:400 15px/1.4 'Archivo';text-transform:none;letter-spacing:0;border-radius:0}
+#add textarea{margin-top:10px;resize:vertical}
+#add .res{display:grid;gap:6px;margin:10px 0}
+#add .res button{display:flex;gap:12px;align-items:center;padding:8px;background:rgba(255,255,255,.03);border:1px solid rgba(236,232,255,.15);text-align:left;text-transform:none;font:400 14px 'Archivo';letter-spacing:0}
+#add .res button.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+#add .res img,#add .res i{width:38px;height:56px;object-fit:cover;flex:none;background:#2a2050}
+#add .res small{display:block;color:var(--dim)}
+#add .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:60;padding:10px 16px;background:rgba(14,10,34,.9);border:1px solid rgba(180,155,255,.4);opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.load{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:var(--bg);transition:opacity 1s}
+.load.out{opacity:0;pointer-events:none}
+.load b{font:900 clamp(30px,5vw,70px)/.9 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.03em;text-align:center}
+.load span{display:block;margin-top:12px;font:500 11px 'IBM Plex Mono';color:var(--vio2);letter-spacing:.2em}
+@media(max-width:760px){.hint{display:none}#bk{top:auto;bottom:16px;transform:translate(0,30px)}#bk.on{transform:none}.head p{display:none}}
+</style>
+</head>
+<body data-page="chambres">
+<canvas id="c" aria-label="Nos deux chambres côte à côte"></canvas>
+<div class="load" id="load"><b>NOS CHAMBRES<span>部屋 · PARIS ⇄ TOKYO</span></b></div>
+<div class="ui head" id="head"><b>NOS CHAMBRES · 部屋</b><p>Deux chambres côte à côte, chacune à l’heure de sa ville. Entre dans celle de l’autre : ses livres flottent dans la pièce. Attrapes-en un pour l’ouvrir.</p></div>
+<div class="lab" id="labL"><b></b><span></span><button class="btn" type="button">ENTRER</button></div>
+<div class="lab" id="labR"><b></b><span></span><button class="btn" type="button">ENTRER</button></div>
+<div class="ui inbar" id="inbar"><button class="btn" id="bBack" type="button">← LES DEUX CHAMBRES</button><button class="btn" id="bOther" type="button"></button><button class="btn red" id="bAdd" type="button">+ POSER UN LIVRE</button></div>
+<div class="ui who" id="who"><b></b><span></span></div>
+<div class="ui empty" id="empty"></div>
+<div class="ui hint" id="hint">CLIQUE SUR UNE CHAMBRE POUR Y ENTRER.<br>DEDANS, FAIS GLISSER POUR REGARDER AUTOUR DE TOI.</div>
+<div class="tip" id="tip"></div>
+<div id="bk" role="dialog" aria-label="Le livre"><div class="k" id="bkK"></div><h2 id="bkT"></h2><div class="a" id="bkA"></div><p class="note" id="bkN"></p><p class="q" id="bkQ"></p><div class="row" id="bkRow"></div></div>
+<div id="add" role="dialog" aria-label="Poser un livre"><div class="box"><h2>POSER UN LIVRE</h2><p>Cherche un livre que tu as lu, que tu lis ou que tu aimes. Il ira flotter dans ta chambre.</p>
+  <input id="aQ" placeholder="Titre ou auteur" autocomplete="off" aria-label="Titre ou auteur"><div class="res" id="aR"></div>
+  <textarea id="aN" rows="3" maxlength="600" placeholder="Pourquoi ce livre (facultatif)" aria-label="Pourquoi ce livre"></textarea>
+  <textarea id="aP" rows="2" maxlength="400" placeholder="Une phrase que tu as aimée (facultatif)" aria-label="Une phrase"></textarea>
+  <div class="row"><button class="btn" id="aX" type="button">ANNULER</button><button class="btn red" id="aOk" type="button" disabled>DANS MA CHAMBRE</button></div></div></div>
+<div class="toast" id="toast"></div>
+<div class="mark">NOS CHAMBRES</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { store, watch, add, update, who, otherWho, NAME, notify } from './lib.js'
+const G = window.gsap
+const $ = s => document.querySelector(s)
+const me = who(), them = otherWho()
+const CITY = { lina: 'Paris', evan: 'Tokyo' }, TZ = { lina: 'Europe/Paris', evan: 'Asia/Tokyo' }
+const hourIn = tz => { const p = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: 'numeric', hour12: false, timeZone: tz }).formatToParts(new Date()); const h = +p.find(x => x.type === 'hour').value % 24, m = +p.find(x => x.type === 'minute').value; return h + m / 60 }
+const hm = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 3000) }
+const esc = t => { const d = document.createElement('div'); d.textContent = t || ''; return d.innerHTML }
+const roomName = w => w === me ? 'TA CHAMBRE' : 'LA CHAMBRE ' + (w === 'evan' ? 'D’EVAN' : 'DE LINA')
+
+/* ---------- scène ---------- */
+const cv = $('#c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true })
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1
+const S = new THREE.Scene(); S.background = new THREE.Color('#04030c'); S.fog = new THREE.Fog('#04030c', 16, 34)
+const cam = new THREE.PerspectiveCamera(42, 1, .05, 100)
+const W = 5.4, H = 3.4, D = 4.2, GAP = .24, CX = { lina: -(W / 2 + GAP / 2), evan: W / 2 + GAP / 2 }
+S.add(new THREE.HemisphereLight('#b9a8ff', '#120a24', .55))
+
+// étoiles autour
+{ const n = 900, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const r = 22 + Math.random() * 20, t = Math.random() * 6.283, u = Math.random() * 2 - 1; p.set([r * Math.sqrt(1 - u * u) * Math.cos(t), r * u, r * Math.sqrt(1 - u * u) * Math.sin(t) - 6], i * 3) }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); S.add(new THREE.Points(g, new THREE.PointsMaterial({ color: '#d8ccff', size: .06, transparent: true, opacity: .8 }))) }
+
+// le ciel de la fenêtre, à l'heure de la ville
+function skyTex(city, h) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 384; const g = c.getContext('2d')
+  const night = h < 6 || h >= 20, dusk = (h >= 6 && h < 8) || (h >= 17 && h < 20)
+  const gr = g.createLinearGradient(0, 0, 0, 384)
+  if (night) { gr.addColorStop(0, '#05041a'); gr.addColorStop(.7, '#1b0f45'); gr.addColorStop(1, '#3a1f6a') }
+  else if (dusk) { gr.addColorStop(0, '#2a1a6a'); gr.addColorStop(.6, '#a24a9a'); gr.addColorStop(1, '#ff8a5c') }
+  else { gr.addColorStop(0, '#6f7fe0'); gr.addColorStop(.7, '#b8b2f2'); gr.addColorStop(1, '#e8dcff') }
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 384)
+  if (night) { for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .8})`; g.fillRect(Math.random() * 512, Math.random() * 220, 1.5, 1.5) } g.fillStyle = '#f4efff'; g.beginPath(); g.arc(400, 70, 18, 0, 6.283); g.fill() }
+  else { g.fillStyle = dusk ? 'rgba(255,200,150,.9)' : 'rgba(255,255,240,.9)'; g.beginPath(); g.arc(120, dusk ? 250 : 80, 24, 0, 6.283); g.fill() }
+  // la ville
+  const base = night ? '#0a0718' : dusk ? '#2b1640' : '#4a3f86'
+  let seed = city === 'Paris' ? 3 : 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280
+  for (let x = 0; x < 512;) {
+    const w = 24 + rnd() * 40, hh = city === 'Paris' ? 70 + rnd() * 40 : 60 + rnd() * 150
+    g.fillStyle = base; g.fillRect(x, 384 - hh, w, hh)
+    if (city === 'Paris') { g.beginPath(); g.moveTo(x - 2, 384 - hh); g.lineTo(x + w / 2, 384 - hh - 16); g.lineTo(x + w + 2, 384 - hh); g.fill() }
+    for (let yy = 384 - hh + 10; yy < 380; yy += 12) for (let xx = x + 5; xx < x + w - 5; xx += 9) if (rnd() < (night ? .35 : .08)) { g.fillStyle = night ? (rnd() < .5 ? '#ffd38a' : '#ffefc7') : 'rgba(255,255,255,.35)'; g.fillRect(xx, yy, 4, 6) }
+    x += w + 2
+  }
+  // un repère de la ville
+  g.fillStyle = base
+  if (city === 'Paris') { g.beginPath(); g.moveTo(300, 384); g.lineTo(326, 150); g.lineTo(330, 150); g.lineTo(356, 384); g.fill(); g.fillRect(326, 135, 4, 18) ; if (night) { g.fillStyle = '#ffd38a'; for (let i = 0; i < 14; i++) g.fillRect(310 + Math.random() * 36, 190 + Math.random() * 190, 2, 2) } }
+  else { g.fillStyle = night ? '#ff4a3a' : '#e0503e'; g.beginPath(); g.moveTo(296, 384); g.lineTo(326, 120); g.lineTo(356, 384); g.fill(); g.fillStyle = base; g.fillRect(312, 250, 28, 6); g.fillRect(318, 190, 16, 5) }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
+}
+
+const rooms = {}
+const wallMat = (c, e = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: .9, metalness: 0, emissive: c, emissiveIntensity: e })
+function buildRoom(w) {
+  const g = new THREE.Group(); g.position.x = CX[w]; S.add(g)
+  const warm = w === 'lina'
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), wallMat(warm ? '#2a1d55' : '#1f1a52', .12)); back.position.set(0, H / 2, -D / 2); g.add(back)
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), wallMat('#120c26')); floor.rotation.x = -Math.PI / 2; floor.position.z = 0; g.add(floor)
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), wallMat('#0d0920')); ceil.rotation.x = Math.PI / 2; ceil.position.y = H; g.add(ceil)
+  const side = new THREE.Mesh(new THREE.PlaneGeometry(D, H), wallMat('#1a1340', .08)); side.rotation.y = w === 'lina' ? Math.PI / 2 : -Math.PI / 2; side.position.set(w === 'lina' ? -W / 2 : W / 2, H / 2, 0); g.add(side)
+  // le bord de la coupe : un liseré violet
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W, H, D)), new THREE.LineBasicMaterial({ color: '#8a6dff', transparent: true, opacity: .5 })); edge.position.set(0, H / 2, 0); g.add(edge)
+  // fenêtre
+  const city = CITY[w], sky = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.5), new THREE.MeshBasicMaterial({ map: skyTex(city, hourIn(TZ[w])), toneMapped: false })); sky.position.set(w === 'lina' ? -.6 : .6, H * .58, -D / 2 + .01); g.add(sky)
+  const fr = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(2.2, 1.5)), new THREE.LineBasicMaterial({ color: '#d8ccff' })); fr.position.copy(sky.position); fr.position.z += .005; g.add(fr)
+  const cross = new THREE.Mesh(new THREE.PlaneGeometry(.03, 1.5), new THREE.MeshBasicMaterial({ color: '#d8ccff' })); cross.position.copy(fr.position); g.add(cross)
+  // un lit bas, une lampe
+  const bedX = w === 'lina' ? -W / 2 + 1.1 : W / 2 - 1.1
+  const bed = new THREE.Mesh(new RoundedBoxGeometry(1.9, .42, 2.4, 4, .08), new THREE.MeshStandardMaterial({ color: warm ? '#3b2a7a' : '#2c2a70', roughness: .8 })); bed.position.set(bedX, .21, -D / 2 + 1.3); g.add(bed)
+  const pil = new THREE.Mesh(new RoundedBoxGeometry(.8, .16, .4, 4, .07), new THREE.MeshStandardMaterial({ color: '#ece8ff', roughness: .9 })); pil.position.set(bedX, .5, -D / 2 + .38); g.add(pil)
+  const lampX = w === 'lina' ? 1.6 : -1.6
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.14, 24, 16), new THREE.MeshBasicMaterial({ color: warm ? '#ffd9a8' : '#ffc9e0' })); lamp.position.set(lampX, .95, -D / 2 + .5); g.add(lamp)
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .8), new THREE.MeshStandardMaterial({ color: '#8b84b8', metalness: .6, roughness: .3 })); stem.position.set(lampX, .45, -D / 2 + .5); g.add(stem)
+  const L = new THREE.PointLight(warm ? '#ffcf9a' : '#ffb8d8', 7, 7, 1.6); L.position.set(lampX, 1.1, -D / 2 + .7); g.add(L)
+  const L2 = new THREE.PointLight('#8a6dff', 5, 8, 1.4); L2.position.set(0, H - .4, 0); g.add(L2)
+  const books = new THREE.Group(); g.add(books)
+  rooms[w] = { g, books, sky, list: [] }
+}
+buildRoom('lina'); buildRoom('evan')
+// le mur entre les deux, et le fil rouge qui le traverse
+{ const wall = new THREE.Mesh(new THREE.BoxGeometry(GAP, H + .02, D), new THREE.MeshStandardMaterial({ color: '#0a0716', roughness: 1 })); wall.position.set(0, H / 2, 0); S.add(wall)
+  const a = new THREE.Vector3(CX.lina + 1.2, H * .48, -D / 2 + .02), b = new THREE.Vector3(CX.evan - 1.2, H * .48, -D / 2 + .02)
+  const curve = new THREE.CatmullRomCurve3([a, new THREE.Vector3(-1.6, H * .3, -D / 2 + .25), new THREE.Vector3(0, H * .36, -D / 2 + .3), new THREE.Vector3(1.6, H * .3, -D / 2 + .25), b])
+  S.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 120, .012, 8), new THREE.MeshBasicMaterial({ color: '#ff2a3a', toneMapped: false })))
+  S.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 120, .04, 8), new THREE.MeshBasicMaterial({ color: '#ff2a3a', transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false }))) }
+
+/* ---------- livres ---------- */
+const PAL = ['#c8362d', '#14233d', '#e2b35b', '#2f5d62', '#7a2630', '#d9d1c0', '#5c6a3a', '#6b4dff', '#ece8ff', '#1a1715']
+const hsh = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
+function wrap(g, text, x, y, maxW, lh, maxL) { const words = String(text).split(/\s+/); let line = '', n = 0; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; if (++n >= maxL - 1) break } else line = t } if (line) g.fillText(line, x, y) }
+function genCover(b) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 384; const g = c.getContext('2d'), bg = PAL[hsh(b.title) % PAL.length], light = ['#e2b35b', '#d9d1c0', '#ece8ff'].includes(bg)
+  g.fillStyle = bg; g.fillRect(0, 0, 256, 384); g.fillStyle = light ? '#1a1530' : '#f3ecff'
+  g.font = '900 30px Archivo, sans-serif'; wrap(g, b.title.toUpperCase(), 20, 60, 216, 32, 6)
+  g.font = '500 15px "IBM Plex Mono", monospace'; g.fillText((b.author || '').toUpperCase().slice(0, 24), 20, 350)
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
+}
+function spineTex(b, col) {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 384; const g = c.getContext('2d'); g.fillStyle = col; g.fillRect(0, 0, 64, 384)
+  g.save(); g.translate(40, 20); g.rotate(Math.PI / 2); g.fillStyle = ['#e2b35b', '#d9d1c0', '#ece8ff'].includes(col) ? '#1a1530' : '#f3ecff'; g.font = '700 22px Archivo, sans-serif'; g.fillText(b.title.toUpperCase().slice(0, 26), 0, 0); g.restore()
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
+}
+const TL = new THREE.TextureLoader(); TL.setCrossOrigin('anonymous')
+const pagesMat = new THREE.MeshStandardMaterial({ color: '#efe8d8', roughness: .95 })
+function makeBook(b, i, n) {
+  const col = PAL[hsh(b.title) % PAL.length], th = .05 + (hsh(b.title + 'x') % 5) * .015
+  const front = new THREE.MeshStandardMaterial({ map: genCover(b), roughness: .55 })
+  if (b.cover) TL.load(b.cover, t => { if (t.image && t.image.width > 10) { t.colorSpace = THREE.SRGBColorSpace; front.map = t; front.needsUpdate = true } })
+  const back = new THREE.MeshStandardMaterial({ color: col, roughness: .6 }), spine = new THREE.MeshStandardMaterial({ map: spineTex(b, col), roughness: .6 })
+  const m = new THREE.Mesh(new THREE.BoxGeometry(.36, .54, th), [pagesMat, spine, pagesMat, pagesMat, front, back])
+  // une place dans la pièce, répartie et un peu au hasard
+  const a = (i / Math.max(n, 1)) * Math.PI * 2 + (hsh(b.title) % 100) / 100, r = .9 + (hsh(b.title + 'r') % 100) / 100 * 1.2
+  m.userData = { b, home: new THREE.Vector3(Math.cos(a) * r, .9 + (hsh(b.title + 'y') % 100) / 100 * (H - 1.6), Math.sin(a) * r * .7 - .2), ph: Math.random() * 6.28, sp: .5 + Math.random() * .6, rot: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6), spin: new THREE.Vector3((Math.random() - .5) * .3, (Math.random() - .5) * .4, (Math.random() - .5) * .3) }
+  m.position.copy(m.userData.home); m.rotation.setFromVector3(m.userData.rot)
+  return m
+}
+// des feuilles qui flottent quand une chambre est vide
+function sheets(room) { for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.PlaneGeometry(.3, .42), new THREE.MeshStandardMaterial({ color: '#efe8d8', side: THREE.DoubleSide, roughness: 1, transparent: true, opacity: .75 })); s.userData = { sheet: true, home: new THREE.Vector3((Math.random() - .5) * 3.4, 1 + Math.random() * 1.8, (Math.random() - .5) * 2.4), ph: Math.random() * 6.28, sp: .4 + Math.random() * .4, rot: new THREE.Vector3(Math.random() * 6, Math.random() * 6, 0), spin: new THREE.Vector3(.1, .2, .05) }; s.position.copy(s.userData.home); room.books.add(s) } }
+
+let BOOKS = []
+function drawBooks() {
+  for (const w of ['lina', 'evan']) {
+    const r = rooms[w], list = BOOKS.filter(b => b.by === w && !b.removed).sort((a, b) => a.at - b.at)
+    if (picked && picked.parent === r.books && !list.find(b => b.id === picked.userData.b.id)) closeBook(true)
+    const keep = new Set(list.map(b => b.id))
+    for (const m of [...r.books.children]) if (m.userData.sheet || !keep.has(m.userData.b.id)) { if (m === picked) continue; r.books.remove(m) }
+    const have = new Set(r.books.children.filter(m => !m.userData.sheet).map(m => m.userData.b.id))
+    list.forEach((b, i) => { if (!have.has(b.id)) { const m = makeBook(b, i, list.length); r.books.add(m); if (ready) G.from(m.scale, { x: .01, y: .01, z: .01, duration: .9, ease: 'back.out(2)' }) } })
+    if (!list.length) sheets(r)
+    r.list = list
+  }
+  labels(); emptyMsg()
+}
+
+/* ---------- caméra : vue d'ensemble, ou dans une chambre ---------- */
+let inside = null, yaw = 0, pitch = 0, ready = false
+const camPos = new THREE.Vector3(0, 2.2, 11.5), camLook = new THREE.Vector3(0, 1.6, 0)
+function overview(anim = true) {
+  inside = null; closeBook(true)
+  const p = new THREE.Vector3(0, 2.1, innerWidth < 760 ? 17 : 11.8), l = new THREE.Vector3(0, 1.6, 0)
+  if (anim) { G.to(camPos, { x: p.x, y: p.y, z: p.z, duration: 1.6, ease: 'power3.inOut' }); G.to(camLook, { x: l.x, y: l.y, z: l.z, duration: 1.6, ease: 'power3.inOut' }) } else { camPos.copy(p); camLook.copy(l) }
+  $('#inbar').classList.remove('on'); $('#who').classList.remove('on'); $('#head').classList.remove('off'); $('#hint').innerHTML = 'CLIQUE SUR UNE CHAMBRE POUR Y ENTRER.<br>DEDANS, FAIS GLISSER POUR REGARDER AUTOUR DE TOI.'
+  history.replaceState(null, '', location.pathname); labels(); emptyMsg()
+}
+function enter(w) {
+  inside = w; yaw = 0; pitch = 0; closeBook(true)
+  const x = CX[w]
+  G.to(camPos, { x, y: 1.65, z: D / 2 + .35, duration: 1.8, ease: 'power3.inOut' }); G.to(camLook, { x, y: 1.75, z: -D / 2, duration: 1.8, ease: 'power3.inOut' })
+  $('#head').classList.add('off'); $('#inbar').classList.add('on'); $('#bAdd').style.display = w === me ? '' : 'none'
+  $('#bOther').textContent = w === me ? 'CHEZ ' + NAME[them].toUpperCase() + ' →' : '← TA CHAMBRE'
+  $('#who').classList.add('on'); $('#who b').textContent = roomName(w); $('#who span').textContent = CITY[w].toUpperCase() + ' · ' + hm(TZ[w])
+  $('#hint').innerHTML = 'ATTRAPE UN LIVRE QUI FLOTTE POUR L’OUVRIR.<br>FAIS GLISSER POUR REGARDER AUTOUR DE TOI.'
+  history.replaceState(null, '', '#' + w); labels(); emptyMsg()
+}
+$('#bBack').onclick = () => overview()
+$('#bOther').onclick = () => enter(inside === me ? them : me)
+for (const [id, w] of [['#labL', 'lina'], ['#labR', 'evan']]) $(id + ' .btn').onclick = () => enter(w)
+function labels() {
+  for (const [id, w] of [['#labL', 'lina'], ['#labR', 'evan']]) {
+    const e = $(id); e.classList.toggle('off', !!inside)
+    const n = rooms[w].list.length
+    e.querySelector('b').textContent = roomName(w)
+    e.querySelector('span').textContent = CITY[w].toUpperCase() + ' · ' + hm(TZ[w]) + ' · ' + (n ? n + (n > 1 ? ' LIVRES' : ' LIVRE') : 'PAS ENCORE DE LIVRE')
+    e.querySelector('.btn').textContent = w === me ? 'ENTRER DANS TA CHAMBRE' : 'ENTRER CHEZ ' + NAME[w].toUpperCase()
+  }
+}
+function emptyMsg() {
+  const e = $('#empty'), show = inside && !rooms[inside].list.length
+  e.classList.toggle('on', !!show)
+  if (show) e.textContent = inside === me ? 'TA CHAMBRE EST ENCORE VIDE. POSE UN PREMIER LIVRE : IL FLOTTERA ICI, ET L’AUTRE POURRA VENIR L’OUVRIR.' : NAME[inside].toUpperCase() + ' N’A PAS ENCORE POSÉ DE LIVRE ICI.'
+}
+setInterval(() => { labels(); if (inside) $('#who span').textContent = CITY[inside].toUpperCase() + ' · ' + hm(TZ[inside]) }, 30000)
+
+/* ---------- attraper un livre ---------- */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2()
+let picked = null, drag = null, hover = null
+function hit(e) {
+  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, cam)
+  const objs = inside ? rooms[inside].books.children.filter(m => !m.userData.sheet) : []
+  const h = ray.intersectObjects(objs, false)[0]; if (h) return { book: h.object }
+  if (!inside) { const rr = ray.intersectObjects([rooms.lina.g, rooms.evan.g], true)[0]; if (rr) { let o = rr.object; while (o.parent && !Object.values(rooms).find(r => r.g === o)) o = o.parent; const w = Object.keys(rooms).find(k => rooms[k].g === o); if (w) return { room: w } } }
+  return null
+}
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw, pitch, moved: false } })
+addEventListener('pointermove', e => {
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true; if (inside && drag.moved && !picked) { yaw = Math.max(-1.1, Math.min(1.1, drag.yaw - dx * .004)); pitch = Math.max(-.5, Math.min(.6, drag.pitch + dy * .003)) } }
+  const h = e.target === cv ? hit(e) : null, tip = $('#tip')
+  hover = h && h.book ? h.book : null
+  cv.style.cursor = h ? 'pointer' : drag && inside ? 'grabbing' : inside ? 'grab' : 'default'
+  if (h && h.book && h.book !== picked) { tip.innerHTML = `<b>${esc(h.book.userData.b.title)}</b>${esc(h.book.userData.b.author || '')}`; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 14 + 'px'; tip.classList.add('on') } else tip.classList.remove('on')
+})
+addEventListener('pointerup', e => {
+  const d = drag; drag = null; if (!d || d.moved || e.target !== cv) return
+  const h = hit(e)
+  if (h && h.book) return openBook(h.book)
+  if (h && h.room && !inside) return enter(h.room)
+  if (picked) closeBook()
+})
+function openBook(m) {
+  if (picked === m) return; closeBook(true); picked = m
+  const dir = new THREE.Vector3(); cam.getWorldDirection(dir)
+  const side = new THREE.Vector3().crossVectors(dir, cam.up).normalize()
+  const wp = cam.position.clone().add(dir.multiplyScalar(1.15)).add(side.multiplyScalar(innerWidth < 760 ? 0 : -.32)); if (innerWidth < 760) wp.y += .2
+  const lp = m.parent.worldToLocal(wp.clone())
+  G.to(m.position, { x: lp.x, y: lp.y, z: lp.z, duration: .9, ease: 'power3.out' })
+  const q0 = m.quaternion.clone(); m.lookAt(cam.position); const q1 = m.quaternion.clone(); m.quaternion.copy(q0)
+  const o = { t: 0 }; G.to(o, { t: 1, duration: .9, ease: 'power3.out', onUpdate: () => m.quaternion.slerpQuaternions(q0, q1, o.t) })
+  G.to(m.scale, { x: 1.5, y: 1.5, z: 1.5, duration: .9, ease: 'power3.out' })
+  const b = m.userData.b, mine = b.by === me
+  $('#bkK').textContent = (mine ? 'DANS TA CHAMBRE' : 'DANS LA CHAMBRE ' + (b.by === 'evan' ? 'D’EVAN' : 'DE LINA')) + (b.from ? ' · ' + (b.from === me ? 'UN DE TES LIVRES' : 'VU CHEZ ' + NAME[b.from].toUpperCase()) : '')
+  $('#bkT').textContent = b.title; $('#bkA').textContent = [b.author, b.year].filter(Boolean).join(' · ')
+  $('#bkN').textContent = b.note || ''; $('#bkN').style.display = b.note ? '' : 'none'
+  $('#bkQ').textContent = b.passage ? '« ' + b.passage + ' »' : ''; $('#bkQ').style.display = b.passage ? '' : 'none'
+  const row = $('#bkRow'); row.innerHTML = ''
+  const btn = (t, cls, fn) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.textContent = t; x.onclick = fn; row.appendChild(x); return x }
+  if (!mine) {
+    const already = BOOKS.some(x => x.by === me && !x.removed && x.title === b.title)
+    const k = btn(already ? 'DÉJÀ DANS TA CHAMBRE' : 'JE VEUX LE LIRE', 'red', async () => {
+      k.disabled = true
+      try { await add('livres', { by: me, title: b.title, author: b.author || '', year: b.year || '', cover: b.cover || '', note: '', passage: '', from: b.by, at: Date.now() }) } catch (e) { k.disabled = false; return toast('Ça n’a pas marché, réessaie.') }
+      k.textContent = 'IL FLOTTE AUSSI DANS TA CHAMBRE'; toast('Le livre est aussi dans ta chambre.')
+      notify({ title: '📚 ' + NAME[me] + ' veut lire un de tes livres', message: b.title, tags: ['books'], page: 'chambres.html#' + b.by })
+    }); if (already) k.disabled = true
+  } else {
+    btn('LE RETIRER DE MA CHAMBRE', '', async () => { if (!confirmDel()) return; try { await update('livres', b.id, { removed: true }) } catch (e) { return } closeBook(true) })
+  }
+  btn('LE REPOSER', '', () => closeBook())
+  $('#bk').classList.add('on')
+}
+let delArm = 0
+function confirmDel() { if (Date.now() - delArm < 4000) return true; delArm = Date.now(); toast('Appuie encore une fois pour le retirer.'); return false }
+function closeBook(instant) {
+  const m = picked; picked = null; $('#bk').classList.remove('on'); if (!m) return
+  const hmv = m.userData.home
+  if (instant) { G.killTweensOf(m.position); G.killTweensOf(m.scale); m.position.copy(hmv); m.scale.set(1, 1, 1); return }
+  G.to(m.position, { x: hmv.x, y: hmv.y, z: hmv.z, duration: 1.2, ease: 'power2.inOut' }); G.to(m.scale, { x: 1, y: 1, z: 1, duration: 1, ease: 'power2.inOut' })
+}
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#add').classList.contains('on')) $('#add').classList.remove('on'); else if (picked) closeBook(); else if (inside) overview() })
+
+/* ---------- poser un livre (Open Library) ---------- */
+let found = null, qT = 0
+$('#bAdd').onclick = () => { found = null; $('#aQ').value = ''; $('#aR').innerHTML = ''; $('#aN').value = ''; $('#aP').value = ''; $('#aOk').disabled = true; $('#add').classList.add('on'); setTimeout(() => $('#aQ').focus(), 50) }
+$('#aX').onclick = () => $('#add').classList.remove('on')
+$('#add').onclick = e => { if (e.target === $('#add')) $('#add').classList.remove('on') }
+$('#aQ').oninput = () => { clearTimeout(qT); qT = setTimeout(search, 350) }
+async function search() {
+  const q = $('#aQ').value.trim(), box = $('#aR'); if (q.length < 2) { box.innerHTML = ''; return }
+  box.innerHTML = '<div style="color:var(--dim)">RECHERCHE…</div>'
+  let docs = []
+  try { docs = (await (await fetch('https://openlibrary.org/search.json?limit=8&fields=title,author_name,first_publish_year,cover_i&q=' + encodeURIComponent(q))).json()).docs || [] } catch (e) { }
+  box.innerHTML = ''
+  const list = docs.map(d => ({ title: d.title, author: (d.author_name || [])[0] || '', year: d.first_publish_year ? String(d.first_publish_year) : '', cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : '' }))
+  list.push({ title: q, author: '', year: '', cover: '', manual: true })
+  for (const b of list) {
+    const x = document.createElement('button'); x.type = 'button'
+    x.innerHTML = (b.cover ? `<img alt="" src="${b.cover.replace('-M.', '-S.')}">` : '<i></i>') + `<span>${esc(b.manual ? '« ' + b.title + ' » tel que je l’ai écrit' : b.title)}<small>${esc([b.author, b.year].filter(Boolean).join(' · '))}</small></span>`
+    x.onclick = () => { found = b; box.querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); $('#aOk').disabled = false }
+    box.appendChild(x)
+  }
+}
+$('#aOk').onclick = async () => {
+  if (!found) return; $('#aOk').disabled = true
+  const b = { by: me, title: found.title.slice(0, 160), author: found.author, year: found.year, cover: found.cover, note: $('#aN').value.trim().slice(0, 600), passage: $('#aP').value.trim().slice(0, 400), at: Date.now() }
+  try { await add('livres', b) } catch (e) { $('#aOk').disabled = false; return toast('Ça n’a pas marché, réessaie.') }
+  $('#add').classList.remove('on'); toast('Il flotte maintenant dans ta chambre.')
+  notify({ title: '📚 ' + NAME[me] + ' a posé un livre dans sa chambre', message: b.title + (b.author ? ' · ' + b.author : ''), tags: ['books'], page: 'chambres.html#' + me })
+}
+
+/* ---------- boucle ---------- */
+function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < 760 ? 58 : 42; cam.updateProjectionMatrix() }
+addEventListener('resize', size); size()
+const clock = new THREE.Clock(), tmp = new THREE.Vector3(), lookV = new THREE.Vector3()
+function proj(v) { tmp.copy(v).project(cam); return [(tmp.x + 1) / 2 * innerWidth, (1 - tmp.y) / 2 * innerHeight] }
+function loop() {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime
+  for (const w in rooms) for (const m of rooms[w].books.children) {
+    if (m === picked) continue
+    const u = m.userData; if (G.isTweening(m.position)) continue
+    m.position.set(u.home.x + Math.sin(t * .3 * u.sp + u.ph) * .12, u.home.y + Math.sin(t * .5 * u.sp + u.ph * 2) * .14, u.home.z + Math.cos(t * .25 * u.sp + u.ph) * .1)
+    m.rotation.x += u.spin.x * dt * (m === hover ? .2 : 1); m.rotation.y += u.spin.y * dt * (m === hover ? .2 : 1); m.rotation.z += u.spin.z * dt * (m === hover ? .2 : 1)
+  }
+  if (picked) picked.position.y += Math.sin(t * 1.4) * .0006
+  cam.position.copy(camPos)
+  lookV.copy(camLook)
+  if (inside) { const dx = camLook.x - camPos.x, dz = camLook.z - camPos.z, r = Math.hypot(dx, dz), a = Math.atan2(dx, dz) + yaw; lookV.set(camPos.x + Math.sin(a) * r, camLook.y + pitch * r * .6, camPos.z + Math.cos(a) * r) }
+  else { const s = Math.sin(t * .15) * .4; cam.position.x += s }
+  cam.lookAt(lookV)
+  if (!inside) { const top = H + .25; for (const [id, w] of [['#labL', 'lina'], ['#labR', 'evan']]) { const [x, y] = proj(new THREE.Vector3(CX[w], top, D / 2)); const e = $(id); e.style.left = x + 'px'; e.style.top = Math.max(110, y - 110) + 'px' } }
+  R.render(S, cam); requestAnimationFrame(loop)
+}
+
+await store.ready
+watch('livres', a => { BOOKS = a; drawBooks() })
+overview(false); loop(); ready = true
+const h = location.hash.slice(1); if (h === 'lina' || h === 'evan') setTimeout(() => enter(h), 900)
+setTimeout(() => $('#load').classList.add('out'), 500)
+</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script type="module" src="cosmos.js?v=6"></script>
+</body>
+</html>
