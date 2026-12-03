@@ -209,7 +209,7 @@ function buildRoom(w) {
   // la coque : un tube aux coins arrondis, ouvert vers nous
   const outer = rrShape(W + .36, H + .36, RAD + .18), inner = rrShape(W, H, RAD); outer.holes.push(inner)
   const shellGeo = new THREE.ExtrudeGeometry(outer, { depth: D, bevelEnabled: false, curveSegments: 16 }); shellGeo.translate(0, H / 2, -D / 2)
-  const shell = new THREE.Mesh(shellGeo, [std('#8f8aa6', { roughness: .85 }), std('#d9d2ec', { roughness: .6, side: THREE.DoubleSide })]); shell.receiveShadow = true; g.add(shell)
+  const shell = new THREE.Mesh(shellGeo, [std('#8f8aa6', { roughness: .85 }), std('#d9d2ec', { roughness: .6, side: THREE.DoubleSide })]); g.add(shell)
   const back = new THREE.Mesh(new THREE.ShapeGeometry(inner, 16), std('#ffffff', { map: panelTex, roughness: .55 })); back.position.set(0, H / 2, -D / 2); back.receiveShadow = true; g.add(back)
   // les nervures de la capsule
   const ribPts = inner.getPoints(24).map(p => new THREE.Vector3(p.x, p.y + H / 2, 0)), ribM = new THREE.LineBasicMaterial({ color: '#7a6aa8', transparent: true, opacity: .55 })
@@ -277,8 +277,8 @@ function buildRoom(w) {
 buildRoom('lina'); buildRoom('evan')
 // le noyau de la tour entre les deux capsules, que traverse le fil rouge
 let THREAD
-{ const core = new THREE.Mesh(new THREE.BoxGeometry(GAP, H + 1.2, D + .2), std('#5a5570', { roughness: .95 })); core.position.set(0, H / 2, -.1); S.add(core)
-  for (let i = 0; i < 6; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(GAP + .01, .015, D + .21), std('#3a3650')); l.position.set(0, -.3 + i * .78, -.1); S.add(l) }
+{ const core = new THREE.Mesh(new THREE.BoxGeometry(GAP - .46, H + 1.2, D - .2), std('#5a5570', { roughness: .95 })); core.position.set(0, H / 2, -.1); S.add(core)
+  for (let i = 0; i < 6; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(GAP - .45, .015, D - .19), std('#3a3650')); l.position.set(0, -.3 + i * .78, -.1); S.add(l) }
   const y = H * .82, z = -D / 2 + .06
   THREAD = new THREE.CatmullRomCurve3([new THREE.Vector3(CX.lina + 2.2, y, z), new THREE.Vector3(-1.2, y - .1, z), new THREE.Vector3(0, y - .04, z), new THREE.Vector3(1.2, y - .1, z), new THREE.Vector3(CX.evan - 2.2, y, z)])
   S.add(new THREE.Mesh(new THREE.TubeGeometry(THREAD, 120, .012, 8), new THREE.MeshBasicMaterial({ color: '#ff2a3a', toneMapped: false })))
@@ -430,7 +430,7 @@ function hit(e) {
 }
 cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw, pitch, moved: false } })
 addEventListener('pointermove', e => {
-  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true; if (inside && drag.moved && !picked) { yaw = Math.max(-1.1, Math.min(1.1, drag.yaw - dx * .004)); pitch = Math.max(-.5, Math.min(.6, drag.pitch + dy * .003)) } }
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true; if (inside && drag.moved && !picked) { yaw = Math.max(-.62, Math.min(.62, drag.yaw - dx * .004)); pitch = Math.max(-.5, Math.min(.6, drag.pitch + dy * .003)) } }
   const h = e.target === cv ? hit(e) : null, tip = $('#tip'); hover = h && h.obj ? h.obj : null
   cv.style.cursor = h ? 'pointer' : drag && inside ? 'grabbing' : inside ? 'grab' : 'default'
   let t = ''
