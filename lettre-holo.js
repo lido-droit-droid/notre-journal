@@ -13,7 +13,9 @@ const fmtD = (ms, tz) => new Intl.DateTimeFormat('fr-FR', { day: '2-digit', mont
 
 // encres (les trois molettes de l'appareil)
 const INKS = [['#2a1f5c', 'VIOLET'], ['#141418', 'NOIR'], ['#1d3fd6', 'BLEU']]
-let ink = 0
+let ink = 0, mark = 0
+const MARKS = () => ['♥', '愛', NAME[who()][0]]
+try { mark = +(localStorage.getItem('nj-holo-mark') || 0) % 3 } catch (e) { }
 try { ink = +(localStorage.getItem('nj-holo-ink') || 0) % INKS.length } catch (e) { }
 
 /* sons de touches (synthétisés, pas de fichiers) */
@@ -99,6 +101,20 @@ const CSS = `
 .hx-lcd .r{display:flex;justify-content:space-between;opacity:.6}
 .hx-lcd .dot{color:#ff5a1f}
 .hx-keys{display:flex;gap:10px;align-items:center}
+.hx-key.mk{font:700 17px 'Archivo';min-width:46px;padding:0}
+/* cachet chromé */
+.hx-seal{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;display:grid;place-items:center;z-index:5;transform:translateZ(4px);
+  background:radial-gradient(circle at 32% 28%,#fff 0 8%,transparent 30%),conic-gradient(from 20deg,#8f8ab0,#fff,#6d6a86,#e9e6ff,#5f5a80,#fff,#8f8ab0);
+  box-shadow:0 6px 14px rgba(60,40,140,.35),inset 0 0 0 3px rgba(255,255,255,.7),inset 0 -4px 8px rgba(40,30,80,.35)}
+.hx-seal b{font:900 26px 'Archivo';color:#4a4570;text-shadow:0 1px 0 #fff,0 -1px 0 rgba(40,30,80,.4)}
+/* lumière dans l'appareil et rayon vers l'autre ville */
+.hx-in{position:absolute;left:50%;top:10px;width:150px;height:70px;margin-left:-75px;border-radius:10px;pointer-events:none;opacity:0;z-index:-1;
+  background:linear-gradient(120deg,#ff9ae6,#ffe28a,#8affd6,#8ac4ff,#c4a2ff);filter:blur(10px)}
+.hx-dev>*:not(.hx-in){position:relative;z-index:1}
+.hx-dev>.hx-slot{position:absolute}
+.hx-beam{position:fixed;width:3px;margin-left:-1.5px;top:0;pointer-events:none;z-index:5;transform-origin:50% 100%;
+  background:linear-gradient(to top,rgba(255,255,255,1),rgba(196,162,255,.9) 30%,rgba(138,196,255,.5) 70%,transparent);box-shadow:0 0 18px 4px rgba(180,150,255,.6)}
+.hx-spark{position:fixed;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px #c4a2ff;pointer-events:none;z-index:5}
 .hx-key{position:relative;height:46px;min-width:46px;padding:0 12px;border-radius:23px;border:0;background:linear-gradient(rgba(255,255,255,.85),rgba(228,220,255,.6));border:1px solid rgba(255,255,255,.9);box-shadow:0 3px 0 rgba(120,95,210,.55),0 5px 10px rgba(0,0,0,.15),inset 0 1px 0 #fff;font-weight:700;font-size:11px;transition:transform .08s,box-shadow .08s}
 .hx .hx-send{height:52px;padding:0 22px;border-radius:26px;border:0;background:linear-gradient(#ff7a3d,#ff5a1f);color:#fff;font-weight:700;letter-spacing:.06em;box-shadow:0 4px 0 #c63d0c,0 8px 16px rgba(255,90,31,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,box-shadow .08s}
 .hx .hx-send:disabled{filter:grayscale(1) brightness(1.15);opacity:.55;cursor:default}
@@ -133,10 +149,10 @@ function build() {
     <div class="hx-wrap"><div class="hx-glow"></div><div class="hx-sheet"><div class="hx-iri"></div><div class="hx-meta"><span class="m1"></span><span class="m2"></span></div>
       <textarea class="hx-txt" maxlength="6000" spellcheck="true" aria-label="Ma lettre"></textarea>
       <div class="hx-ph"></div><div class="hx-sign"></div></div><div class="hx-rim"></div></div>
-    <div class="hx-dev"><div class="hx-slot"></div>
+    <div class="hx-dev"><div class="hx-in"></div><div class="hx-slot"></div>
       <div class="hx-knobs" role="group" aria-label="Encre">${INKS.map(([c, n], i) => `<button class="hx-k" type="button" data-ink="${i}" aria-label="Encre ${n.toLowerCase()}" style="--c:${c}"><small>${n}</small><i></i></button>`).join('')}</div>
       <div class="hx-lcd" aria-live="polite"><div class="r"><span class="l1"></span><span class="dot">●</span></div><b class="l2"></b><div class="hx-bar"><i></i></div><div class="r"><span class="l3"></span><span class="l4"></span></div></div>
-      <div class="hx-keys"><button class="hx-key" type="button" id="hxPh" aria-label="Ajouter une photo">+ PHOTO</button><input type="file" accept="image/*" hidden id="hxFi"><button class="hx-send" type="button" id="hxGo">ENVOYER</button></div>
+      <div class="hx-keys"><button class="hx-key mk" type="button" id="hxMk" aria-label="Changer le cachet"></button><button class="hx-key" type="button" id="hxPh" aria-label="Ajouter une photo">+ PHOTO</button><input type="file" accept="image/*" hidden id="hxFi"><button class="hx-send" type="button" id="hxGo">ENVOYER</button></div>
     </div>
   </div>
   <div class="hx-route"><h2 class="ttl"></h2><div class="hx-line"><i></i><b class="p"></b><b class="t"></b><span class="p"></span><span class="t"></span></div><p class="t2"></p>
@@ -144,6 +160,7 @@ function build() {
   document.body.appendChild(root)
   $('.hx-x').onclick = close; root.querySelector('.close').onclick = close; root.querySelector('.again').onclick = () => { key(); reset() }
   root.querySelectorAll('.hx-k').forEach(b => b.onclick = () => { ink = +b.dataset.ink; try { localStorage.setItem('nj-holo-ink', ink) } catch (e) { } key(1400 + ink * 300); paint() })
+  $('#hxMk').onclick = () => { mark = (mark + 1) % 3; try { localStorage.setItem('nj-holo-mark', mark) } catch (e) { } key(1100, .06); $('#hxMk').textContent = MARKS()[mark]; G.fromTo('#hxMk', { rotate: -20 }, { rotate: 0, duration: .4, ease: 'back.out(3)' }) }
   $('#hxPh').onclick = () => { key(); if (PH.length < 2) $('#hxFi').click() }
   $('#hxFi').onchange = async () => { const f = $('#hxFi').files[0]; $('#hxFi').value = ''; if (!f || PH.length >= 2) return; try { PH.push(await shrink(f)); photos() } catch (e) { } }
   let tt; $('.hx-txt').oninput = () => { lcd(); const w = $('.hx-wrap'); w.classList.add('typing'); clearTimeout(tt); tt = setTimeout(() => w.classList.remove('typing'), 700) }
@@ -163,6 +180,7 @@ function photos() {
   $('#hxPh').textContent = PH.length >= 2 ? '2/2 PHOTOS' : '+ PHOTO'; lcd()
 }
 function paint() {
+  $('#hxMk').textContent = MARKS()[mark]
   root.style.setProperty('--ink', INKS[ink][0])
   root.querySelectorAll('.hx-k').forEach((b, i) => b.classList.toggle('on', i === ink))
 }
@@ -183,7 +201,7 @@ function reset() {
   $('.m2').textContent = `POUR ${NAME[other()].toUpperCase()}`
   $('.hx-sign').textContent = NAME[me()].toUpperCase()
   const t = $('.hx-txt'); t.value = ''; t.placeholder = `Mon ${other() === 'evan' ? 'Evan' : 'cœur'},\n\n…`
-  G.set(['.hx-stage', '.hx-sheet', '.hx-dev', '.hx-bar i'].map(s => $(s)), { clearProps: 'all' }); $('.hx-wrap').style.visibility = ''; $('.hx-dev').classList.remove('busy'); root.querySelectorAll('.hx-fold,.hx-chute').forEach(e => e.remove()); $('.hx-route').style.display = 'none'
+  G.set(['.hx-stage', '.hx-sheet', '.hx-dev', '.hx-bar i'].map(s => $(s)), { clearProps: 'all' }); $('.hx-wrap').style.visibility = ''; $('.hx-dev').classList.remove('busy'); root.querySelectorAll('.hx-fold,.hx-chute,.hx-beam,.hx-spark').forEach(e => e.remove()); $('.hx-route').style.display = 'none'
   paint(); lcd(); steps(0); setTimeout(() => t.focus(), 350)
 }
 
@@ -210,6 +228,8 @@ async function send() {
     .add(() => key(420, .1, .18))
     .to(P[0], { rotateX: -180, z: 2, duration: .8, ease: 'power3.inOut' }, '-=.25')
   // la lettre pliée devient une carte de verre qui se retourne (Milkinside)
+  const seal = document.createElement('div'); seal.className = 'hx-seal'; seal.innerHTML = `<b>${MARKS()[mark]}</b>`; seal.style.top = (h3 * 1.5) + 'px'; card.appendChild(seal)
+  await G.timeline().fromTo(seal, { scale: 2.4, opacity: 0, rotate: -40 }, { scale: 1, opacity: 1, rotate: 0, duration: .45, ease: 'power4.in' }).add(() => { key(160, .2, .4); key(90, .3, .3) }).to(card, { y: 6, duration: .08, yoyo: true, repeat: 1 })
   $('.l2').textContent = 'SCELLÉE'
   const dr = dev.getBoundingClientRect(), slot = $('.hx-slot').getBoundingClientRect()
   const cw = Math.min(260, W * .5), k = cw / W
@@ -227,6 +247,11 @@ async function send() {
     .add(whoosh)
     .to(card, { y: `+=${h3 * k + 30}`, duration: .9, ease: 'power2.in' })
   fold.remove(); chute.remove()
+  const inn = $('.hx-in'); G.fromTo(inn, { opacity: 0, x: -60 }, { opacity: .95, x: 60, duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: 1 })
+  const sx = slot.left + slot.width / 2, beam = document.createElement('div'); beam.className = 'hx-beam'; beam.style.left = sx + 'px'; beam.style.height = slot.top + 'px'; root.appendChild(beam)
+  G.fromTo(beam, { scaleY: 0, opacity: 1 }, { scaleY: 1, duration: .9, delay: .5, ease: 'power3.out' })
+  for (let i = 0; i < 18; i++) { const sp = document.createElement('div'); sp.className = 'hx-spark'; sp.style.left = (sx - 3) + 'px'; sp.style.top = slot.top + 'px'; root.appendChild(sp)
+    G.fromTo(sp, { y: 0, x: 0, opacity: 1, scale: Math.random() + .4 }, { y: -slot.top * (.4 + Math.random() * .6), x: (Math.random() - .5) * 120, opacity: 0, duration: 1.2 + Math.random(), delay: .5 + i * .07, ease: 'power2.out', onComplete: () => sp.remove() }) }
   // l'appareil envoie
   const bar = $('.hx-bar i'); $('.l2').textContent = 'ENVOI → ' + cityOf(other()).toUpperCase()
   let L
@@ -237,6 +262,7 @@ async function send() {
   }
   key(2200, .05, .2); await wait(120); key(2600, .05, .2)
   $('.l2').textContent = 'ENVOYÉE'
+  { const b = root.querySelector('.hx-beam'); b && G.to(b, { opacity: 0, duration: .5, onComplete: () => b.remove() }) }
   await G.to($('.hx-stage'), { y: 30, opacity: 0, duration: .6, delay: .5, ease: 'power2.in' })
   route(L)
 }
@@ -244,7 +270,7 @@ async function send() {
 async function store_(text) {
   await store.ready
   const sentAt = Date.now(), L = { from: store.me, fromCity: cityOf(me()), toCity: cityOf(other()), text: text.slice(0, 6000), sentAt, arriveAt: sentAt + H8, opened: false,
-    style: { theme: 'holo', tool: 'feutre', ink: INKS[ink][0], paper: '#f4f1fb', env: '#d9d5ec', wax: '#ff5a1f', stamp: 'avion', liner: 'uni', mark: 'coeur' }, photos: PH.slice(), stk: [], objs: [], via: 'chambre' }
+    style: { theme: 'holo', tool: 'feutre', ink: INKS[ink][0], paper: '#f4f1fb', env: '#d9d5ec', wax: '#ff5a1f', stamp: 'avion', liner: 'uni', mark: ['coeur', 'ai', 'init'][mark] }, photos: PH.slice(), stk: [], objs: [], via: 'chambre' }
   if (/[?&]essai/.test(location.search)) return L // page d’essai : rien n’est envoyé
   if (store.db) { await store.db.collection('letters').doc().set(L) }
   else { const K = 'notre-journal-3d'; let a = []; try { a = JSON.parse(localStorage.getItem(K)) || [] } catch (e) { } a.push({ id: Math.random().toString(36).slice(2), ...L }); localStorage.setItem(K, JSON.stringify(a)) }
