@@ -208,3 +208,107 @@ if (q) new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersectin
 
 /* 10 : les bandes se déplient en accordéon */
 new MutationObserver(() => { const s = document.querySelectorAll('#exBox .strip'); if (s.length && !s[0]._hx) { s.forEach(x => x._hx = 1); G.from(s, { scaleY: 0, rotateX: -80, transformOrigin: '50% 0', duration: .7, stagger: .08, ease: 'power3.out' }) } }).observe(document.getElementById('exBox') || document.body, { childList: true, subtree: true })
+
+/* ===== Orbites : les 15 rubriques tournent autour d'un globe de verre (choix F de la planche carnet-formes) ===== */
+const ocss = `
+body.orb .hero,body.orb .chap,body.orb main>.rub,body.orb section.rub:not(.inpanel),body.orb .foot,body.orb .toc{display:none!important}
+body.orb{overflow:hidden!important}
+#orb{position:fixed;inset:0;z-index:3;display:none;overflow:hidden}
+body.orb #orb{display:block}
+#orb .rings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#orb .rings ellipse{fill:none;stroke:rgba(107,77,255,.28);stroke-width:1.2}
+#orb .core{position:absolute;left:50%;top:52%;width:var(--R);height:var(--R);margin:calc(var(--R)/-2) 0 0 calc(var(--R)/-2);border-radius:50%;z-index:50;pointer-events:none;
+  background:radial-gradient(circle at 32% 28%,#fff 0 5%,transparent 22%),conic-gradient(from var(--hga,0deg),#c4a2ff,#8ac4ff,#8affd6,#ffe28a,#ff9ae6,#c4a2ff);animation:hoGlobe 18s linear infinite;
+  box-shadow:inset -30px -40px 70px rgba(40,20,120,.5),inset 20px 20px 50px rgba(255,255,255,.6),0 40px 90px rgba(60,40,140,.35)}
+#orb .title{position:absolute;left:24px;bottom:18px;z-index:60;font:900 clamp(44px,9vw,150px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.4px rgba(26,21,48,.75);pointer-events:none}
+#orb .hint{position:absolute;right:24px;bottom:22px;z-index:60;font:500 11px 'IBM Plex Mono';text-transform:uppercase;color:var(--mute)}
+.oit{position:absolute;left:0;top:0;width:96px;margin:-48px 0 0 -48px;text-align:center;cursor:pointer;border:0;background:none;padding:0;color:var(--ink)}
+.oit .ic{position:relative;width:76px;height:76px;margin:0 auto;border-radius:50%;display:grid;place-items:center;overflow:hidden;
+  background:linear-gradient(150deg,rgba(255,255,255,.75),rgba(220,210,255,.35));border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 12px 26px rgba(60,40,140,.28);backdrop-filter:blur(10px)}
+.oit .ic .obj,.oit .ic #jar{position:absolute;left:50%;top:50%;width:150px!important;margin:-75px 0 0 -75px;transform:scale(.42);pointer-events:none}
+.oit .ic b{font:900 26px 'Archivo';color:var(--vio)}
+.oit span{display:block;margin-top:6px;font:500 10px/1.2 'IBM Plex Mono';text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .25s}
+.oit:hover span,.oit:focus span{opacity:1}
+.oit:hover .ic{box-shadow:inset 0 1px 0 #fff,0 0 0 3px rgba(107,77,255,.5),0 16px 30px rgba(60,40,140,.35)}
+#opanel{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(230,225,245,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#opanel.on{display:flex}
+#opanel .box{position:relative;width:min(1100px,94vw);max-height:86vh;overflow:auto;border-radius:28px;background:linear-gradient(150deg,rgba(255,255,255,.8),rgba(245,242,255,.6));border:1px solid #fff;box-shadow:0 40px 90px rgba(60,40,140,.35)}
+#opanel .rub{display:grid!important;padding:34px!important;border:0!important}
+#opanel .rub .hd{position:static!important}
+#opanel .rv{opacity:1!important;transform:none!important}
+#opanel .nav{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;padding:14px 18px;background:linear-gradient(rgba(248,246,255,.95),rgba(248,246,255,0));font:500 11px 'IBM Plex Mono';text-transform:uppercase}
+#opanel .nav button{background:none;border:0;font:inherit;cursor:pointer;color:var(--ink)}
+@media(max-width:860px){#opanel .rub{grid-template-columns:1fr!important}.oit{width:70px;margin:-35px 0 0 -35px}.oit .ic{width:56px;height:56px}.oit .ic .obj,.oit .ic #jar{transform:scale(.3)}}
+`
+const ost = document.createElement('style'); ost.textContent = ocss; document.head.appendChild(ost)
+const SECS = [...document.querySelectorAll('section.rub')]
+const KJ = { calendrier: '暦', pense: '想', bonnenuit: '夜', meteo: '天', sons: '音' }
+let orbBuilt = false, items = [], spin = 0, hover = false, drag = null, cur = -1
+function buildOrbit() {
+  if (orbBuilt) return; orbBuilt = true
+  const o = document.createElement('div'); o.id = 'orb'
+  o.innerHTML = '<svg class="rings"></svg><div class="core"></div><div class="title">CARNET</div><div class="hint">Clique sur un objet · fais glisser pour tourner</div>'
+  document.body.appendChild(o)
+  const pn = document.createElement('div'); pn.id = 'opanel'; pn.innerHTML = '<div class="box"><div class="nav"><button type="button" class="pv">← PRÉCÉDENT</button><button type="button" class="cl">FERMER ×</button><button type="button" class="nx">SUIVANT →</button></div><div class="slot"></div></div>'
+  document.body.appendChild(pn)
+  pn.querySelector('.cl').onclick = closePanel; pn.querySelector('.pv').onclick = () => openPanel((cur + SECS.length - 1) % SECS.length); pn.querySelector('.nx').onclick = () => openPanel((cur + 1) % SECS.length)
+  pn.addEventListener('click', e => { if (e.target === pn) closePanel() })
+  SECS.forEach((sec, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'oit'; b.setAttribute('aria-label', sec.querySelector('h3').textContent)
+    const ic = document.createElement('div'); ic.className = 'ic'
+    const ob = sec.querySelector('.hd .obj, .hd #jar')
+    if (ob) { const c = ob.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); ic.appendChild(c) }
+    else ic.innerHTML = `<b>${KJ[sec.id] || '・'}</b>`
+    const lb = document.createElement('span'); lb.textContent = sec.querySelector('.n').textContent + ' ' + sec.querySelector('h3').textContent
+    b.append(ic, lb); b.onclick = () => { if (!drag || !drag.moved) openPanel(i) }
+    b.onmouseenter = () => hover = true; b.onmouseleave = () => hover = false
+    o.appendChild(b); items.push(b)
+  })
+  o.addEventListener('pointerdown', e => { drag = { x: e.clientX, s: spin, moved: false } })
+  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; spin = drag.s + dx * .006 })
+  addEventListener('pointerup', () => setTimeout(() => drag = null, 0))
+  let last = performance.now()
+  const RINGS = [{ k: .62, tilt: 72, rot: -14, n: 5 }, { k: .86, tilt: 76, rot: 10, n: 5 }, { k: 1.1, tilt: 70, rot: -4, n: 5 }]
+  const frame = t => {
+    const dt = Math.min(50, t - last); last = t
+    if (!hover && !drag && !document.getElementById('opanel').classList.contains('on')) spin += dt * .00012
+    const W = innerWidth, H = innerHeight, cx = W / 2, cy = H * .52, R = Math.min(W * .5, H * .62)
+    o.style.setProperty('--R', R * .42 + 'px')
+    let svg = ''
+    let idx = 0
+    RINGS.forEach((rg, ri) => {
+      const rx = R * rg.k, ry = rx * Math.cos(rg.tilt * Math.PI / 180), rr = rg.rot * Math.PI / 180
+      svg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rg.rot} ${cx} ${cy})"/>`
+      for (let j = 0; j < rg.n; j++, idx++) {
+        const it = items[idx]; if (!it) continue
+        const a = spin * (ri % 2 ? -1 : 1) * (1 + ri * .25) + j / rg.n * Math.PI * 2 + ri
+        const x0 = Math.cos(a) * rx, y0 = Math.sin(a) * ry, z = Math.sin(a)
+        const x = cx + x0 * Math.cos(rr) - y0 * Math.sin(rr), y = cy + x0 * Math.sin(rr) + y0 * Math.cos(rr)
+        const s = .72 + (z + 1) * .2
+        it.style.transform = `translate(${x}px,${y}px) scale(${s.toFixed(3)})`
+        it.style.zIndex = z > 0 ? 60 + Math.round(z * 20) : 10 + Math.round((z + 1) * 20)
+        it.style.opacity = (.55 + (z + 1) * .225).toFixed(2)
+      }
+    })
+    o.querySelector('.rings').innerHTML = svg
+    requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+  G.from(items, { opacity: 0, scale: 0, duration: .8, stagger: .05, ease: 'back.out(2)', delay: .3 })
+}
+let home = null
+function openPanel(i) {
+  closeSlot(); cur = i; const sec = SECS[i], pn = document.getElementById('opanel')
+  home = { sec, parent: sec.parentNode, next: sec.nextSibling }
+  sec.classList.add('inpanel'); pn.querySelector('.slot').appendChild(sec); pn.classList.add('on'); pn.querySelector('.box').scrollTop = 0
+  history.replaceState(null, '', '#' + sec.id)
+  G.fromTo(pn.querySelector('.box'), { scale: .85, opacity: 0, y: 30 }, { scale: 1, opacity: 1, y: 0, duration: .5, ease: 'power3.out' })
+}
+function closeSlot() { if (!home) return; home.sec.classList.remove('inpanel'); home.parent.insertBefore(home.sec, home.next); home = null }
+function closePanel() { const pn = document.getElementById('opanel'); G.to(pn.querySelector('.box'), { scale: .9, opacity: 0, duration: .3, onComplete: () => { pn.classList.remove('on'); closeSlot(); history.replaceState(null, '', location.pathname + location.search) } }) }
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('opanel')?.classList.contains('on')) closePanel() })
+window.__orbit = () => {
+  buildOrbit(); document.body.classList.add('orb')
+  const h = location.hash.slice(1), i = SECS.findIndex(s => s.id === h); if (i >= 0) setTimeout(() => openPanel(i), 600)
+}
+if (window.__orbitWanted || !document.body.classList.contains('inroom')) window.__orbit()
