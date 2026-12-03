@@ -38,6 +38,21 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 .kanji{position:fixed;right:28px;bottom:26px;z-index:2;font:900 64px/1 'Archivo';color:rgba(180,155,255,.2);pointer-events:none}
 .old{position:fixed;right:22px;top:62px;z-index:30;color:var(--dim);text-decoration:none}
 .old:hover{color:#fff}
+.add{position:fixed;right:22px;bottom:calc(min(10.5vw,200px) + 18px);z-index:40;padding:14px 20px;border:0;border-radius:26px;background:linear-gradient(#8a6dff,#6b4dff);color:#fff;font-weight:700;letter-spacing:.06em;box-shadow:0 4px 0 #4a2fd0,0 10px 24px rgba(107,77,255,.35)}
+.add:active{transform:translateY(3px)}
+.cov.new::after{content:'';position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+#pa{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,3,12,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#pa.on{display:flex}
+#pa .box{width:min(560px,92vw);max-height:84vh;overflow:auto;padding:22px;border-radius:24px;background:linear-gradient(150deg,rgba(60,44,140,.55),rgba(20,14,50,.6));border:1px solid rgba(200,180,255,.45);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+#pa h2{margin:0 0 6px;font:900 26px/1 'Archivo';font-stretch:125%;letter-spacing:-.02em;color:#fff}
+#pa p{margin:0 0 12px;text-transform:none;font:400 14px/1.45 'Archivo';color:var(--dim);letter-spacing:0}
+#pa input,#pa textarea{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(200,180,255,.4);background:rgba(0,0,0,.3);color:#fff;font:400 15px 'Archivo';text-transform:none}
+#pa .res{margin:10px 0;display:grid;gap:6px}
+#pa .res button{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;padding:6px;border:1px solid transparent;border-radius:12px;background:rgba(255,255,255,.04);text-align:left;text-transform:none;font:400 14px 'Archivo';letter-spacing:0}
+#pa .res button.on,#pa .res button:hover{border-color:var(--vio2);background:rgba(180,155,255,.12)}
+#pa .res img{width:52px;height:52px;border-radius:4px;object-fit:cover}
+#pa .res b{display:block;color:#fff}
+#pa .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 @media(max-width:760px){.cov{width:58px;height:58px;margin:-29px 0 0 -29px}.card{grid-template-columns:80px 1fr}.card .c{width:80px;height:80px}.head p{display:none}}
 </style>
 </head>
@@ -48,17 +63,31 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 <div class="head"><b>SATURNE · NOTRE PLAYLIST « NANA »</b><p>Ses anneaux sont un disque : nos morceaux y tournent. Attrape une pochette pour l’écouter. Fais glisser pour faire tourner les anneaux.</p></div>
 <a class="old" href="musique-kissa.html">LE KISSA →</a>
 <div class="card" id="card" aria-live="polite"><div class="c" id="cC"></div><div><div class="m" id="cK"></div><h2 id="cT"></h2><div class="m" id="cA"></div><div class="row"><button class="btn red" id="cPlay" type="button">▶ ÉCOUTER</button><button class="btn" id="cNext" type="button">SUIVANT →</button></div><div class="bar"><i id="cBar"></i></div></div></div>
+<button class="add" id="bAdd" type="button">+ AJOUTER UN SON</button>
+<div id="pa" role="dialog" aria-label="Ajouter un son"><div class="box"><h2>AJOUTER UN SON</h2><p>Tape le titre ou l’artiste, choisis le bon morceau : il rejoint les anneaux de Saturne, avec sa pochette et son extrait.</p>
+  <input id="paQ" placeholder="ex. Naima John Coltrane" autocomplete="off" aria-label="Titre ou artiste"><div class="res" id="paR"></div>
+  <textarea id="paN" rows="2" maxlength="200" placeholder="Un mot pour l’autre (facultatif)" aria-label="Un mot"></textarea>
+  <div class="row"><button class="btn" id="paX" type="button">ANNULER</button><button class="btn red" id="paOk" type="button" disabled>DANS LES ANNEAUX</button></div></div></div>
 <div class="mark">SATURNE</div>
 <div class="kanji">土星</div>
 <script type="module">
 import { NANA, preview } from './nana.js'
+import { store, watch, add, who, NAME, notify } from './lib.js'
 const $ = s => document.querySelector(s)
 /* ciel */
 const c = $('#sky'), g = c.getContext('2d'); let W, H, stars = []
 const size = () => { const d = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); stars = Array.from({ length: Math.round(W * H / 2400) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() ** 3 * 1.5 + .25, p: Math.random() * 6.28, v: .4 + Math.random() * 1.6 })) }
 size(); addEventListener('resize', size)
 /* pochettes dans les anneaux */
-const covs = NANA.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cov'; b.style.backgroundImage = `url("${s.art}")`; b.setAttribute('aria-label', s.title + ' · ' + s.artist); b.onclick = () => { if (!drag || !drag.moved) pick(i) }; document.body.appendChild(b); return b })
+let SONGS = NANA.slice(), covs = []
+function build() {
+  covs.forEach(b => b.remove())
+  covs = SONGS.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cov' + (s.added ? ' new' : ''); b.style.backgroundImage = `url("${s.art}")`; b.setAttribute('aria-label', s.title + ' · ' + s.artist); b.onclick = () => { if (!drag || !drag.moved) pick(i) }; document.body.appendChild(b); return b })
+}
+build()
+// les sons qu'on ajoute (collection « songs », la même que l'ancienne page musique)
+store.ready.then(() => watch('songs', a => { const svgCover = x => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><radialGradient id="g" cx=".35" cy=".3"><stop offset="0" stop-color="#e7dcff"/><stop offset=".5" stop-color="#6b4dff"/><stop offset="1" stop-color="#140a3a"/></radialGradient></defs><rect width="300" height="300" fill="url(#g)"/><text x="20" y="250" fill="#fff" font-family="Arial" font-weight="900" font-size="26">${String(x.title).replace(/[<&]/g, '').slice(0, 22).toUpperCase()}</text><text x="20" y="278" fill="#ece8ff" font-family="monospace" font-size="14">${String(x.artist || '').replace(/[<&]/g, '').slice(0, 30).toUpperCase()}</text></svg>`)
+    const extra = a.filter(x => x && x.title).map(x => ({ ...x, art: x.art || svgCover(x) })).sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => ({ id: x.trackId || 0, title: x.title, artist: x.artist || '', album: x.album || '', year: x.year || '', art: x.art, added: true, note: x.note || '', by: x.byWho || '' })); SONGS = NANA.concat(extra); build(); if (cur >= SONGS.length) cur = -1 }))
 let spin = 0, drag = null, cur = -1, audio = null
 addEventListener('pointerdown', e => { if (e.target.closest('.card,.cx-bar,a')) return; drag = { x: e.clientX, s: spin, moved: false } })
 addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; spin = drag.s + dx * .005 })
@@ -90,20 +119,41 @@ function frame(t) {
 }
 requestAnimationFrame(frame)
 function pick(i) {
-  cur = i; const s = NANA[i]; covs.forEach((b, k) => b.classList.toggle('on', k === i))
-  $('#cC').style.backgroundImage = `url("${s.art}")`; $('#cK').textContent = `${String(i + 1).padStart(2, '0')} / ${NANA.length} · ${s.year}`; $('#cT').textContent = s.title; $('#cA').textContent = s.artist + ' · ' + s.album
+  cur = i; const s = SONGS[i]; covs.forEach((b, k) => b.classList.toggle('on', k === i))
+  $('#cC').style.backgroundImage = `url("${s.art}")`; $('#cK').textContent = `${String(i + 1).padStart(2, '0')} / ${SONGS.length} · ${s.year}`; $('#cT').textContent = s.title; $('#cA').textContent = s.artist + (s.album ? ' · ' + s.album : '') + (s.added ? ' · ajouté' + (s.by && NAME[s.by] ? ' par ' + NAME[s.by] : '') : '') + (s.note ? ' — « ' + s.note + ' »' : '')
   $('#card').classList.add('on'); play()
 }
 async function play() {
   if (cur < 0) return pick(0)
   if (audio) { audio.pause(); audio = null }
   $('#cPlay').textContent = '…'; $('#cBar').style.width = 0
-  const u = await preview(NANA[cur].id); if (!u) { $('#cPlay').textContent = 'PAS D’EXTRAIT'; return }
-  audio = new Audio(u); audio.volume = .8; audio.onended = () => pick((cur + 1) % NANA.length)
+  const u = await preview(SONGS[cur].id); if (!u) { $('#cPlay').textContent = 'PAS D’EXTRAIT'; return }
+  audio = new Audio(u); audio.volume = .8; audio.onended = () => pick((cur + 1) % SONGS.length)
   try { await audio.play(); $('#cPlay').textContent = '❚❚ PAUSE' } catch (e) { $('#cPlay').textContent = '▶ ÉCOUTER' }
 }
 $('#cPlay').onclick = () => { if (audio && !audio.paused) { audio.pause(); $('#cPlay').textContent = '▶ ÉCOUTER' } else if (audio) { audio.play(); $('#cPlay').textContent = '❚❚ PAUSE' } else play() }
-$('#cNext').onclick = () => pick((cur + 1) % NANA.length)
+/* ajouter un son : recherche iTunes (pochette + extrait) */
+let found = null, qt
+$('#bAdd').onclick = () => { found = null; $('#paQ').value = ''; $('#paN').value = ''; $('#paR').innerHTML = ''; $('#paOk').disabled = true; $('#pa').classList.add('on'); setTimeout(() => $('#paQ').focus(), 50) }
+$('#paX').onclick = () => $('#pa').classList.remove('on')
+$('#pa').onclick = e => { if (e.target.id === 'pa') $('#pa').classList.remove('on') }
+$('#paQ').oninput = () => { clearTimeout(qt); qt = setTimeout(async () => {
+  const q = $('#paQ').value.trim(); if (q.length < 2) return
+  try {
+    const j = await (await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=8&country=FR&term=' + encodeURIComponent(q))).json(), R = $('#paR'); R.innerHTML = ''
+    for (const r of j.results || []) { const b = document.createElement('button'); b.type = 'button'; const art = (r.artworkUrl100 || '').replace('100x100bb', '600x600bb'); b.innerHTML = `<img src="${r.artworkUrl100}" alt=""><span><b></b><span></span></span>`; b.querySelector('b').textContent = r.trackName; b.querySelector('span span').textContent = r.artistName + ' · ' + (r.collectionName || '') + ' · ' + String(r.releaseDate || '').slice(0, 4)
+      b.onclick = () => { R.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); found = { trackId: r.trackId, title: r.trackName, artist: r.artistName, album: r.collectionName || '', year: +String(r.releaseDate || '').slice(0, 4) || '', art, link: r.trackViewUrl || '' }; $('#paOk').disabled = false }
+      R.appendChild(b) }
+    if (!(j.results || []).length) R.innerHTML = '<p>Rien trouvé, essaie avec l’artiste.</p>'
+  } catch (e) { $('#paR').innerHTML = '<p>La recherche ne répond pas, réessaie.</p>' }
+}, 350) }
+$('#paOk').onclick = async () => {
+  if (!found) return; $('#paOk').disabled = true
+  try { await add('songs', { ...found, note: $('#paN').value.trim().slice(0, 200), by: store.me, byWho: who(), at: Date.now() }) } catch (e) { $('#paOk').disabled = false; return }
+  $('#pa').classList.remove('on')
+  notify({ title: '🪐 ' + NAME[who()] + ' a ajouté un son', message: found.title + ' · ' + found.artist, tags: ['notes'], page: 'musique.html' })
+}
+$('#cNext').onclick = () => pick((cur + 1) % SONGS.length)
 </script>
 <script type="module" src="cosmos.js?v=1"></script>
 </body>
