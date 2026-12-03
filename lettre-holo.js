@@ -143,10 +143,10 @@ const $ = s => root.querySelector(s)
 function build() {
   if (root) return
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st)
-  root = document.createElement('div'); root.className = 'hx'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Écrire une lettre')
+  root = document.createElement('div'); root.className = 'hx'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'L’émetteur : écrire une lettre')
   root.innerHTML = `
   <div class="hx-bg"></div><div class="hx-blob a"></div><div class="hx-blob b"></div><div class="hx-blob c"></div><div class="hx-grain"></div>
-  <div class="hx-top"><div class="hx-steps"><span data-i="0">01 ÉCRIRE</span><span data-i="1">02 SCELLER</span><span data-i="2">03 ENVOYER</span></div><button class="hx-x" type="button">FERMER ×</button></div>
+  <div class="hx-top"><div class="hx-steps"><span>L’ÉMETTEUR ·</span><span data-i="0">01 ÉCRIRE</span><span data-i="1">02 SCELLER</span><span data-i="2">03 ENVOYER</span></div><button class="hx-x" type="button">FERMER ×</button></div>
   <div class="hx-stage">
     <div class="hx-wrap"><div class="hx-glow"></div><div class="hx-sheet"><div class="hx-iri"></div><div class="hx-meta"><span class="m1"></span><span class="m2"></span></div>
       <textarea class="hx-txt" maxlength="6000" spellcheck="true" aria-label="Ma lettre"></textarea>
@@ -194,7 +194,7 @@ function lcd() {
   $('.l4').textContent = PH.length ? PH.length + ' PHOTO' + (PH.length > 1 ? 'S' : '') : ''
   $('#hxGo').disabled = !n
 }
-function steps(i) { root.querySelectorAll('.hx-steps span').forEach((s, k) => s.classList.toggle('on', k === i)) }
+function steps(i) { root.querySelectorAll('.hx-steps span[data-i]').forEach((s, k) => s.classList.toggle('on', k === i)) }
 
 function reset() {
   posting = false; PH = []; photos()

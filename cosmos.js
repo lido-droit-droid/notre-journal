@@ -9,7 +9,7 @@ const PAGES = [
   ['salle.html', 'LA LUNE', '月'],
   ['musique.html', 'SATURNE', '土星'],
   ['carnet.html', 'LES CONSTELLATIONS', '星座'],
-  ['carte.html', 'NOS ADRESSES', '地図']
+  ['carte.html', 'NOS COORDONNÉES', '地図']
 ]
 const here = (location.pathname.split('/').pop() || 'index.html')
 const css = `
