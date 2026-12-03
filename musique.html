@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#04030c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Paris ⇄ Tokyo">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SATURNE — NOTRE MUSIQUE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,9 +18,9 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 .planet{position:fixed;left:50%;top:50%;border-radius:50%;z-index:20;pointer-events:none;
   background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.55) 0 4%,transparent 22%),repeating-linear-gradient(170deg,rgba(255,255,255,.06) 0 6px,rgba(0,0,0,.08) 6px 14px),radial-gradient(circle at 38% 36%,#e7dcff 0%,#9b84e8 35%,#4b2fb0 68%,#140a3a 100%);
   box-shadow:inset -40px -50px 90px rgba(0,0,0,.75),0 0 80px rgba(140,110,255,.45),0 0 200px rgba(107,77,255,.2)}
-.cov{position:fixed;left:0;top:0;width:86px;height:86px;margin:-43px 0 0 -43px;border:0;padding:0;background:#222 center/cover;border-radius:4px;box-shadow:0 8px 20px rgba(0,0,0,.5);will-change:transform}
+.cov{position:fixed;left:0;top:0;width:172px;height:172px;margin:-86px 0 0 -86px;border:0;padding:0;background:#222 center/cover;border-radius:4px;box-shadow:0 16px 40px rgba(0,0,0,.5);will-change:transform;border-radius:8px}
 .cov:hover{outline:2px solid #fff}
-.cov.on{outline:2px solid var(--red)}
+.cov.on{outline:4px solid var(--red)}
 .ring{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .card{position:fixed;left:22px;bottom:calc(min(10.5vw,200px) + 18px);z-index:40;width:min(400px,calc(100vw - 44px));display:grid;grid-template-columns:120px 1fr;gap:16px;padding:14px;
   background:rgba(14,10,34,.6);border:1px solid rgba(180,155,255,.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transform:translateY(20px);transition:opacity .4s,transform .4s}
@@ -40,7 +41,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 .old:hover{color:#fff}
 .add{position:fixed;right:22px;bottom:calc(min(10.5vw,200px) + 18px);z-index:40;padding:14px 20px;border:0;border-radius:26px;background:linear-gradient(#8a6dff,#6b4dff);color:#fff;font-weight:700;letter-spacing:.06em;box-shadow:0 4px 0 #4a2fd0,0 10px 24px rgba(107,77,255,.35)}
 .add:active{transform:translateY(3px)}
-.cov.new::after{content:'';position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+.cov.new::after{content:'';position:absolute;right:-8px;top:-8px;width:20px;height:20px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
 #pa{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,3,12,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #pa.on{display:flex}
 #pa .box{width:min(560px,92vw);max-height:84vh;overflow:auto;padding:22px;border-radius:24px;background:linear-gradient(150deg,rgba(60,44,140,.55),rgba(20,14,50,.6));border:1px solid rgba(200,180,255,.45);box-shadow:0 30px 80px rgba(0,0,0,.5)}
@@ -53,7 +54,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 #pa .res img{width:52px;height:52px;border-radius:4px;object-fit:cover}
 #pa .res b{display:block;color:#fff}
 #pa .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
-@media(max-width:760px){.old{top:auto;bottom:100px;left:22px;right:auto}.cov{width:58px;height:58px;margin:-29px 0 0 -29px}.card{grid-template-columns:80px 1fr}.card .c{width:80px;height:80px}.head p{display:none}}
+@media(max-width:760px){.old{top:auto;bottom:100px;left:22px;right:auto}.cov{width:116px;height:116px;margin:-58px 0 0 -58px}.card{grid-template-columns:80px 1fr}.card .c{width:80px;height:80px}.head p{display:none}}
 </style>
 </head>
 <body data-page="musique">
@@ -113,7 +114,7 @@ function frame(t) {
     const x0 = Math.cos(a) * RX * k, y0 = Math.sin(a) * RX * k * TILT, z = Math.sin(a)
     const x = cx + x0 * Math.cos(ROT) - y0 * Math.sin(ROT), y = cy + x0 * Math.sin(ROT) + y0 * Math.cos(ROT)
     const s = .62 + (z + 1) * .26 + (i === cur ? .25 : 0)
-    b.style.transform = `translate(${x}px,${y}px) scale(${s.toFixed(3)}) rotate(${(ROT * 57.3).toFixed(1)}deg)`
+    b.style.transform = `translate(${x}px,${y}px) scale(${(s * .5).toFixed(3)}) rotate(${(ROT * 57.3).toFixed(1)}deg)`
     b.style.zIndex = z > 0 ? 25 + Math.round(z * 10) : 5 + Math.round((z + 1) * 6)
     b.style.opacity = (.45 + (z + 1) * .275).toFixed(2)
   })

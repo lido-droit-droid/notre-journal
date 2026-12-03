@@ -23,21 +23,56 @@ store.ready = (async () => {
   if (store.user) { try { store.me = (await store.user.id()) || 'moi' } catch (e) { } try { store.owner = (await store.user.isOwner()) ?? true } catch (e) { } }
   if (!store.db) { try { store.db = await firebaseDB() } catch (e) { console.warn('base partagée indisponible', e) } }
 })()
-/* la base partagée (Firebase) : nos données vivent dans un « espace » dont la clé n'est écrite nulle part dans le code.
-   Elle arrive avec le lien envoyé (…/#k=CLÉ), puis reste sur l'appareil. Sans clé, le site garde tout sur l'appareil. */
-function spaceKey() {
-  try {
-    const m = location.hash.match(/(?:^#|&)k=([A-Za-z0-9_-]{20,})/)
-    if (m) { localStorage.setItem('nj-espace', m[1]); history.replaceState(null, '', location.pathname + location.search + location.hash.replace(/(^#|&)k=[A-Za-z0-9_-]+/, '').replace(/^#&?$/, '')) }
-    return localStorage.getItem('nj-espace')
-  } catch (e) { return null }
+/* la base partagée (Firebase), protégée par notre mot de passe.
+   Le mot de passe n'est écrit nulle part : il sert à calculer (PBKDF2, 150 000 tours) la clé de notre espace.
+   Un mauvais mot de passe mène à un espace qui n'existe pas : le site le refuse. La clé reste ensuite sur l'appareil. */
+const V = 'https://www.gstatic.com/firebasejs/10.12.2/'
+let FS = null
+async function fs() {
+  if (FS) return FS
+  const { initializeApp } = await import(V + 'firebase-app.js'), F = await import(V + 'firebase-firestore.js')
+  return FS = { F, db: F.initializeFirestore(initializeApp(FB), { localCache: F.persistentLocalCache() }) }
+}
+async function derive(pw) {
+  const enc = new TextEncoder(), k = await crypto.subtle.importKey('raw', enc.encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveBits'])
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('notre-journal · paris ⇄ tokyo'), iterations: 150000 }, k, 256)
+  return btoa(String.fromCharCode(...new Uint8Array(bits))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+const ls2 = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v) } catch (e) { return null } }
+function gate() {
+  const setup = /[?&]nouveau\b/.test(location.search)
+  return new Promise(done => {
+    const o = document.createElement('div'); o.id = 'nj-gate'
+    o.innerHTML = `<style>#nj-gate{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#1a1040,#04030c 70%);color:#ece8ff;font:500 12px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.04em}
+#nj-gate .b{width:min(380px,88vw);text-align:center}#nj-gate h1{margin:0 0 6px;font:900 clamp(30px,8vw,46px)/.95 Archivo,sans-serif;font-stretch:125%;letter-spacing:-.03em;color:#fff}
+#nj-gate p{margin:0 0 22px;color:rgba(236,232,255,.6);line-height:1.6}#nj-gate i{display:block;width:8px;height:8px;margin:0 auto 18px;border-radius:50%;background:#ff2a3a;box-shadow:0 0 12px #ff2a3a}
+#nj-gate input{display:block;width:100%;margin:0 0 10px;padding:14px;background:rgba(255,255,255,.05);border:1px solid rgba(180,155,255,.45);color:#fff;font:400 16px Archivo,sans-serif;text-align:center;border-radius:0}
+#nj-gate button{width:100%;padding:14px;border:0;background:linear-gradient(#ff4d5b,#ff2a3a);color:#fff;font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;cursor:pointer}#nj-gate .e{min-height:18px;margin-top:12px;color:#ff8a94}</style>
+<form class="b"><i></i><h1>PARIS ⇄ TOKYO</h1><p>${setup ? 'Choisis le mot de passe du site. Il ne sera écrit nulle part : garde-le bien, et donne-le à Evan de vive voix ou dans un message à part.' : 'Ce site est à nous deux. Entre notre mot de passe.'}</p>
+<input type="password" id="g1" autocomplete="${setup ? 'new-password' : 'current-password'}" placeholder="Mot de passe" required minlength="${setup ? 8 : 1}">${setup ? '<input type="password" id="g2" autocomplete="new-password" placeholder="Encore une fois" required>' : ''}
+<button type="submit">${setup ? 'CRÉER NOTRE ESPACE' : 'ENTRER'}</button><div class="e"></div></form>`
+    document.documentElement.appendChild(o)
+    const err = t => o.querySelector('.e').textContent = t, btn = o.querySelector('button')
+    o.querySelector('form').onsubmit = async e => {
+      e.preventDefault(); const pw = o.querySelector('#g1').value
+      if (setup && pw !== o.querySelector('#g2').value) return err('Les deux mots de passe sont différents.')
+      if (setup && pw.length < 8) return err('Au moins 8 caractères.')
+      btn.disabled = true; err(''); btn.textContent = '…'
+      try {
+        const key = await derive(pw), { F, db } = await fs(), ref = F.doc(db, 'espaces', key, 'meta', 'cle')
+        if (setup) await F.setDoc(ref, { creee: Date.now() })
+        else { const d = await F.getDocFromServer(ref).catch(() => F.getDoc(ref)); if (!d.exists()) { btn.disabled = false; btn.textContent = 'ENTRER'; return err('Ce n’est pas le bon mot de passe.') } }
+        ls2('nj-cle', key); if (setup) history.replaceState(null, '', location.pathname)
+        o.remove(); done(key)
+      } catch (x) { btn.disabled = false; btn.textContent = setup ? 'CRÉER NOTRE ESPACE' : 'ENTRER'; err('Pas de connexion. Réessaie.') }
+    }
+    setTimeout(() => o.querySelector('#g1').focus(), 50)
+  })
 }
 async function firebaseDB() {
-  const key = spaceKey(); if (!FB || !key) return null
-  const V = 'https://www.gstatic.com/firebasejs/10.12.2/'
-  const { initializeApp } = await import(V + 'firebase-app.js')
-  const F = await import(V + 'firebase-firestore.js')
-  const db = F.initializeFirestore(initializeApp(FB), { localCache: F.persistentLocalCache() })
+  let key = /[?&]nouveau\b/.test(location.search) ? null : ls2('nj-cle')
+  if (!key) key = await gate()
+  const { F, db } = await fs()
   const clean = o => JSON.parse(JSON.stringify(o))
   return {
     collection(col) {

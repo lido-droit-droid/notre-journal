@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#04030c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Paris ⇄ Tokyo">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NOS COORDONNÉES — PARIS ⇄ TOKYO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -237,9 +238,54 @@ function list() {
 function open(p, fly) {
   cur = p; $('#cN').textContent = p.name; $('#cA').textContent = p.addr; $('#cT').textContent = (CAT[p.cat] || 'LIEU') + ' — ' + (p.city || '').toUpperCase()
   rateUI(); notesUI()
-  $('#cL').innerHTML = `<a class="bar" style="display:block" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + ' ' + p.addr)}" target="_blank" rel="noopener">ITINÉRAIRE ↗</a>`
+  routeUI(p)
   $('#card').classList.add('on'); drawPins(); list()
   if (map && fly !== false) map.flyTo({ center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 16), pitch: 60, offset: [innerWidth > 760 ? -170 : 0, innerWidth > 760 ? 0 : -120], duration: 1600 })
+}
+
+/* itinéraire directement sur la carte (OSRM / OpenStreetMap), depuis ma position ou depuis une autre de nos adresses */
+const PROF = [['foot', 'À PIED'], ['bike', 'À VÉLO'], ['car', 'EN VOITURE']]
+let rProf = 'foot', rFrom = 'moi'
+const km = (a, b) => { const R = 6371, dLa = (b[1] - a[1]) * Math.PI / 180, dLo = (b[0] - a[0]) * Math.PI / 180, x = Math.sin(dLa / 2) ** 2 + Math.cos(a[1] * Math.PI / 180) * Math.cos(b[1] * Math.PI / 180) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)) }
+function routeUI(p) {
+  const others = all().filter(x => x.id !== p.id && km([x.lng, x.lat], [p.lng, p.lat]) < 60)
+  $('#cL').innerHTML = `<div class="k" style="margin:4px 0 8px;opacity:.7">ITINÉRAIRE</div>
+    <select id="rF" class="bar" style="width:100%;margin-bottom:8px;background:transparent;color:inherit"><option value="moi">DEPUIS MA POSITION</option>${others.map(x => `<option value="${esc(x.id)}">DEPUIS ${esc(x.name.toUpperCase())}</option>`).join('')}</select>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${PROF.map(([k, t]) => `<button type="button" class="bar rP${k === rProf ? ' on' : ''}" data-k="${k}" style="flex:1">${t}</button>`).join('')}</div>
+    <div id="rOut" style="margin-top:8px;font-size:12px;letter-spacing:.04em"></div>
+    <a class="bar" style="display:block;margin-top:8px;opacity:.75" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(p.lat + ',' + p.lng)}" target="_blank" rel="noopener">EN TRANSPORTS EN COMMUN ↗</a>`
+  $('#rF').value = rFrom === 'moi' || others.some(x => x.id === rFrom) ? rFrom : 'moi'
+  $('#rF').onchange = e => { rFrom = e.target.value; go() }
+  document.querySelectorAll('.rP').forEach(b => b.onclick = () => { rProf = b.dataset.k; document.querySelectorAll('.rP').forEach(x => x.classList.toggle('on', x === b)); go() })
+  clearRoute()
+  async function go() {
+    const out = $('#rOut'); out.textContent = 'CALCUL DU TRAJET…'
+    let from
+    if ($('#rF').value === 'moi') {
+      try { from = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(q => res([q.coords.longitude, q.coords.latitude]), rej, { enableHighAccuracy: true, timeout: 12000 })) } catch (e) { out.textContent = 'POSITION INDISPONIBLE : AUTORISE LA LOCALISATION, OU CHOISIS UNE AUTRE ADRESSE DE DÉPART.'; return }
+      if (km(from, [p.lng, p.lat]) > 60) { out.textContent = 'TU ES TROP LOIN DE CETTE ADRESSE : CHOISIS UNE DE NOS ADRESSES COMME DÉPART.'; return }
+    } else { const o = all().find(x => x.id === $('#rF').value); from = [o.lng, o.lat] }
+    try {
+      const u = `https://routing.openstreetmap.de/routed-${rProf}/route/v1/driving/${from[0]},${from[1]};${p.lng},${p.lat}?overview=full&geometries=geojson`
+      const j = await (await fetch(u)).json(), r = j.routes && j.routes[0]; if (!r) throw 0
+      const min = Math.round(r.duration / 60), d = r.distance >= 1000 ? (r.distance / 1000).toFixed(1).replace('.', ',') + ' KM' : Math.round(r.distance) + ' M'
+      out.innerHTML = `<b style="font-size:20px">${min >= 60 ? Math.floor(min / 60) + ' H ' + String(min % 60).padStart(2, '0') : min + ' MIN'}</b> · ${d}`
+      drawRoute(r.geometry, from, [p.lng, p.lat])
+    } catch (e) { out.textContent = 'LE TRAJET N’A PAS PU ÊTRE CALCULÉ. RÉESSAIE.' }
+  }
+}
+function clearRoute() { if (!map || !map.getSource('route')) return; map.getSource('route').setData({ type: 'FeatureCollection', features: [] }) }
+function drawRoute(geom, a, b) {
+  if (!map) return
+  const data = { type: 'Feature', geometry: geom }
+  if (map.getSource('route')) map.getSource('route').setData(data)
+  else {
+    map.addSource('route', { type: 'geojson', data })
+    map.addLayer({ id: 'route-glow', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ff2a3a', 'line-width': 14, 'line-opacity': .25, 'line-blur': 6 } })
+    map.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ff4d5b', 'line-width': 4, 'line-dasharray': [1, 1.6] } })
+  }
+  const bb = geom.coordinates.reduce((m, c) => [Math.min(m[0], c[0]), Math.min(m[1], c[1]), Math.max(m[2], c[0]), Math.max(m[3], c[1])], [180, 90, -180, -90])
+  map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: innerWidth > 760 ? { top: 120, bottom: 80, left: 80, right: 440 } : { top: 140, bottom: 380, left: 40, right: 40 }, pitch: 45, duration: 1400 })
 }
 function rateUI() {
   const by = heartsOf(cur.id), R = $('#cR'); R.innerHTML = ''
@@ -267,7 +313,7 @@ $('#say').onsubmit = async e => {
   await add('avis', { place: cur.id, kind: $('#sayK').value, who: me, text: t.slice(0, 500), at: Date.now() }); $('#sayT').value = ''; toast('ANECDOTE AJOUTÉE')
   notify({ title: NAME[me] + ' a écrit sur ' + cur.name, message: t.slice(0, 120), tags: ['pencil2'], page: 'carte.html' })
 }
-$('#cx').onclick = () => { $('#card').classList.remove('on'); cur = null; drawPins(); list() }
+$('#cx').onclick = () => { $('#card').classList.remove('on'); cur = null; clearRoute(); drawPins(); list() }
 
 /* villes */
 document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
