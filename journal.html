@@ -295,7 +295,7 @@ $('#bMagic').onclick = magic; $('#mMagic').onclick = magic
 $('#sun').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); hearts(r.left + r.width / 2, r.top + r.height / 2, 10); G.fromTo('#sun', { rotate: 0 }, { rotate: 360, duration: 1, ease: 'back.out(1.2)' }) }
 
 /* ---------- écrire (même parcours que dans la chambre) ---------- */
-const write = () => import('./lettre.js').then(m => m.openLetter(() => { }))
+const write = () => import('./lettre-holo.js?v=2').then(m => m.openLetter(() => { }))
 $('#bWrite').onclick = write; $('#mWrite').onclick = write
 addEventListener('nj-letter-sent', () => { if (!store.db) load() })
 

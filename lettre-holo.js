@@ -12,11 +12,11 @@ const fmtH = (ms, tz) => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', min
 const fmtD = (ms, tz) => new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: 'short', timeZone: tz }).format(new Date(ms)).toUpperCase().replace('.', '')
 
 // encres (les trois molettes de l'appareil)
-const INKS = [['#2a1f5c', 'VIOLET'], ['#141418', 'NOIR'], ['#1d3fd6', 'BLEU']]
+const INKS = [['#ece8ff', 'LUNE'], ['#c4b2ff', 'VIOLET'], ['#ff8a93', 'ROUGE']]
 let ink = 0, mark = 0
 const MARKS = () => ['♥', '愛', NAME[who()][0]]
 try { mark = +(localStorage.getItem('nj-holo-mark') || 0) % 3 } catch (e) { }
-try { ink = +(localStorage.getItem('nj-holo-ink') || 0) % INKS.length } catch (e) { }
+try { ink = +(localStorage.getItem('nj-holo-ink2') || 0) % INKS.length } catch (e) { }
 
 /* sons de touches (synthétisés, pas de fichiers) */
 let AC = null
@@ -25,20 +25,22 @@ function whoosh() { try { AC = AC || new (window.AudioContext || window.webkitAu
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap');
-.hx{position:fixed;inset:0;z-index:90;display:none;overflow:hidden;color:#1a1530;font:12px/1.3 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.02em}
+.hx{position:fixed;inset:0;z-index:90;display:none;overflow:hidden;color:#ece8ff;font:12px/1.3 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.02em}
 .hx.on{display:block}
 .hx *,.hx *::before,.hx *::after{box-sizing:border-box}
 .hx a{color:inherit;font-weight:700;font-size:11px}
 .hx button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 /* fond holographique */
-.hx-bg{position:absolute;inset:-20%;background:linear-gradient(125deg,#cfd3e6 0%,#e9e3f6 22%,#b9b7e8 40%,#f4f1fb 55%,#c6c9e4 72%,#dcd2f2 100%);background-size:200% 200%;animation:hxBg 18s ease-in-out infinite alternate}
+.hx-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 72% 28%,rgba(107,77,255,.32),transparent 70%),radial-gradient(ellipse 45% 40% at 15% 85%,rgba(255,42,58,.12),transparent 70%),radial-gradient(ellipse at 50% 50%,#120a2e 0%,#06041a 60%,#030210 100%)}
+.hx-bg::after{content:'';position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 33% 72%,#fff,transparent),radial-gradient(1.5px 1.5px at 58% 12%,#fff,transparent),radial-gradient(1px 1px at 81% 64%,#fff,transparent),radial-gradient(1px 1px at 91% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 24% 41%,#fff,transparent),radial-gradient(1px 1px at 67% 88%,#fff,transparent),radial-gradient(1px 1px at 45% 35%,#fff,transparent);background-size:340px 340px;opacity:.8;animation:hxTw 4s ease-in-out infinite alternate}
+@keyframes hxTw{to{opacity:.4}}
 @keyframes hxBg{to{background-position:100% 100%}}
-.hx-blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.75;mix-blend-mode:multiply}
+.hx-blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.35;mix-blend-mode:screen}
 .hx-blob.a{width:46vw;height:46vw;left:-8vw;top:-10vw;background:radial-gradient(circle,#9b8cff,transparent 65%);animation:hxA 16s ease-in-out infinite alternate}
 .hx-blob.b{width:40vw;height:40vw;right:-10vw;bottom:-14vw;background:radial-gradient(circle,#7fd3ff,transparent 65%);animation:hxA 20s ease-in-out infinite alternate-reverse}
 .hx-blob.c{width:30vw;height:30vw;right:18vw;top:6vh;background:radial-gradient(circle,#ffb8e6,transparent 65%);animation:hxA 13s ease-in-out infinite alternate}
 @keyframes hxA{to{transform:translate(6vw,5vh) scale(1.15)}}
-.hx-grain{position:absolute;inset:0;opacity:.18;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 1px,transparent 1px 3px);pointer-events:none}
+.hx-grain{position:absolute;inset:0;opacity:.04;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 1px,transparent 1px 3px);pointer-events:none}
 /* barre du haut */
 .hx-top{position:absolute;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;gap:10px;z-index:3;font-weight:500}
 .hx-steps{display:flex;gap:14px}.hx-steps span{opacity:.4}.hx-steps span.on{opacity:1}
@@ -46,13 +48,13 @@ const CSS = `
 /* la feuille de verre */
 .hx-stage{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(640px,92vw);display:flex;flex-direction:column;align-items:center;gap:18px;z-index:2}
 .hx-sheet{position:relative;width:100%;height:min(50vh,470px);border-radius:26px;padding:20px 24px 16px;display:flex;flex-direction:column;
-  background:linear-gradient(150deg,rgba(255,255,255,.62),rgba(255,255,255,.22) 45%,rgba(255,255,255,.42));border:1px solid rgba(255,255,255,.9);
-  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.5),0 30px 80px rgba(60,40,140,.25),0 2px 0 rgba(255,255,255,.6);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);overflow:hidden}
+  background:linear-gradient(150deg,rgba(60,44,140,.42),rgba(20,14,50,.35) 45%,rgba(50,36,120,.4));border:1px solid rgba(200,180,255,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 30px 80px rgba(0,0,0,.5),0 0 60px rgba(107,77,255,.18);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);overflow:hidden}
 .hx-sheet::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 45%,rgba(196,180,255,.35) 50%,transparent 62%);background-size:250% 100%;animation:hxShine 7s ease-in-out infinite}
 @keyframes hxShine{0%,100%{background-position:120% 0}50%{background-position:-20% 0}}
-.hx-meta{display:flex;justify-content:space-between;font-size:11px;opacity:.75;padding-bottom:10px;border-bottom:1px solid rgba(26,21,48,.15)}
-.hx-txt{flex:1;width:100%;margin-top:12px;border:0;outline:0;resize:none;background:transparent;text-transform:none;font:400 19px/1.5 'Archivo';font-stretch:100%;letter-spacing:-.005em;color:var(--ink,#2a1f5c)}
-.hx-txt::placeholder{color:rgba(26,21,48,.35)}
+.hx-meta{display:flex;justify-content:space-between;font-size:11px;opacity:.75;padding-bottom:10px;border-bottom:1px solid rgba(236,232,255,.18)}
+.hx-txt{flex:1;width:100%;margin-top:12px;border:0;outline:0;resize:none;background:transparent;text-transform:none;font:400 19px/1.5 'Archivo';font-stretch:100%;letter-spacing:-.005em;color:var(--ink,#ece8ff)}
+.hx-txt::placeholder{color:rgba(236,232,255,.35)}
 .hx-ph{display:flex;gap:8px;min-height:0}
 .hx-ph div{position:relative;width:64px;height:64px;border-radius:12px;background:#fff center/cover;border:1px solid #fff;box-shadow:0 6px 16px rgba(60,40,140,.2)}
 .hx-ph span{position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:#1a1530;color:#fff;font-size:11px;display:grid;place-items:center;cursor:pointer}
@@ -78,7 +80,7 @@ const CSS = `
 .hx-pn>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:1px solid rgba(255,255,255,.9);
   background:linear-gradient(150deg,rgba(255,255,255,.78),rgba(236,230,255,.55) 50%,rgba(255,255,255,.7));box-shadow:inset 0 1px 0 #fff}
 .hx-pn>.bk{transform:rotateX(180deg);background:linear-gradient(160deg,#f6f4ff,#d9d3f3 45%,#fbfaff 55%,#c9c2ea)}
-.hx-pn .ct{position:absolute;left:0;width:100%;padding:20px 24px 16px;color:var(--ink,#2a1f5c)}
+.hx-pn .ct{position:absolute;left:0;width:100%;padding:20px 24px 16px;color:var(--ink,#ece8ff)}
 .hx-pn .ct .tx{white-space:pre-wrap;margin-top:12px;font:400 19px/1.5 'Archivo';text-transform:none}
 .hx-sweep{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.95) 48%,rgba(190,170,255,.6) 52%,transparent 65%);background-size:300% 100%;background-position:150% 0;mix-blend-mode:screen}
 .hx-chute{position:fixed;left:0;right:0;top:0;overflow:hidden;z-index:6;pointer-events:none}
@@ -116,17 +118,17 @@ const CSS = `
   background:linear-gradient(to top,rgba(255,255,255,1),rgba(196,162,255,.9) 30%,rgba(138,196,255,.5) 70%,transparent);box-shadow:0 0 18px 4px rgba(180,150,255,.6)}
 .hx-spark{position:fixed;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px #c4a2ff;pointer-events:none;z-index:5}
 .hx-key{position:relative;height:46px;min-width:46px;padding:0 12px;border-radius:23px;border:0;background:linear-gradient(rgba(255,255,255,.85),rgba(228,220,255,.6));border:1px solid rgba(255,255,255,.9);box-shadow:0 3px 0 rgba(120,95,210,.55),0 5px 10px rgba(0,0,0,.15),inset 0 1px 0 #fff;font-weight:700;font-size:11px;transition:transform .08s,box-shadow .08s}
-.hx .hx-send{height:52px;padding:0 22px;border-radius:26px;border:0;background:linear-gradient(#ff7a3d,#ff5a1f);color:#fff;font-weight:700;letter-spacing:.06em;box-shadow:0 4px 0 #c63d0c,0 8px 16px rgba(255,90,31,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,box-shadow .08s}
+.hx .hx-send{height:52px;padding:0 22px;border-radius:26px;border:0;background:linear-gradient(#ff4d5b,#ff2a3a);color:#fff;font-weight:700;letter-spacing:.06em;box-shadow:0 4px 0 #b3121f,0 8px 16px rgba(255,42,58,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,box-shadow .08s}
 .hx .hx-send:disabled{filter:grayscale(1) brightness(1.15);opacity:.55;cursor:default}
 /* capsule et trajet */
 .hx-cap{position:absolute;left:50%;top:46%;width:120px;height:46px;margin:-23px 0 0 -60px;border-radius:23px;display:none;z-index:4;
   background:linear-gradient(180deg,#ffffff 0%,#c9c6dc 30%,#f5f3ff 48%,#8f8ab0 52%,#e7e4f6 70%,#b4b0cc 100%);box-shadow:0 10px 30px rgba(60,40,140,.35),inset 0 1px 0 #fff}
 .hx-cap::after{content:'';position:absolute;left:12px;right:12px;top:8px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff,rgba(255,255,255,0))}
 .hx-route{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(680px,90vw);display:none;z-index:3;text-align:center}
-.hx-route h2{margin:0 0 26px;font:900 clamp(34px,6.5vw,86px)/.86 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:#1a1530}
-.hx-line{position:relative;height:2px;background:rgba(26,21,48,.18);margin:34px 10px}
-.hx-line i{position:absolute;left:0;top:0;height:2px;width:0;background:#ff5a1f;box-shadow:0 0 10px #ff5a1f}
-.hx-line b{position:absolute;top:-6px;width:14px;height:14px;border-radius:50%;background:#1a1530}
+.hx-route h2{margin:0 0 26px;font:900 clamp(34px,6.5vw,86px)/.86 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:#fff}
+.hx-line{position:relative;height:2px;background:rgba(236,232,255,.2);margin:34px 10px}
+.hx-line i{position:absolute;left:0;top:0;height:2px;width:0;background:#ff2a3a;box-shadow:0 0 10px #ff2a3a}
+.hx-line b{position:absolute;top:-6px;width:14px;height:14px;border-radius:50%;background:#ece8ff}
 .hx-line b.p{left:-7px}.hx-line b.t{right:-7px}
 .hx-line span{position:absolute;top:16px;font-weight:500}.hx-line span.p{left:-10px}.hx-line span.t{right:-10px}
 .hx-route p{text-transform:none;font:400 16px/1.5 'Archivo';margin:46px auto 22px;max-width:520px}
@@ -159,7 +161,7 @@ function build() {
     <div class="row"><button class="hx-key again" type="button">ÉCRIRE UNE AUTRE LETTRE</button><a class="hx-key" href="journal.html" style="display:inline-flex;align-items:center">VOIR LE JOURNAL</a><button class="hx-key close" type="button">FERMER</button></div></div>`
   document.body.appendChild(root)
   $('.hx-x').onclick = close; root.querySelector('.close').onclick = close; root.querySelector('.again').onclick = () => { key(); reset() }
-  root.querySelectorAll('.hx-k').forEach(b => b.onclick = () => { ink = +b.dataset.ink; try { localStorage.setItem('nj-holo-ink', ink) } catch (e) { } key(1400 + ink * 300); paint() })
+  root.querySelectorAll('.hx-k').forEach(b => b.onclick = () => { ink = +b.dataset.ink; try { localStorage.setItem('nj-holo-ink2', ink) } catch (e) { } key(1400 + ink * 300); paint() })
   $('#hxMk').onclick = () => { mark = (mark + 1) % 3; try { localStorage.setItem('nj-holo-mark', mark) } catch (e) { } key(1100, .06); $('#hxMk').textContent = MARKS()[mark]; G.fromTo('#hxMk', { rotate: -20 }, { rotate: 0, duration: .4, ease: 'back.out(3)' }) }
   $('#hxPh').onclick = () => { key(); if (PH.length < 2) $('#hxFi').click() }
   $('#hxFi').onchange = async () => { const f = $('#hxFi').files[0]; $('#hxFi').value = ''; if (!f || PH.length >= 2) return; try { PH.push(await shrink(f)); photos() } catch (e) { } }
