@@ -55,20 +55,23 @@ a{color:inherit;text-decoration:none}
 
 <script type="module">
 import { store, watch } from './lib.js'
-// les dates de son année au Japon (à corriger si besoin : départ et retour)
-const DEPART = new Date('2026-09-01T12:00:00+09:00'), RETOUR = new Date('2027-08-31T12:00:00+09:00')
+// son départ (23 septembre 2026) et son retour (fin juillet 2027, date exacte à confirmer)
+const DEPART = new Date('2026-09-23T12:00:00+02:00'), RETOUR = new Date('2027-07-31T12:00:00+02:00')
+// l'orbite fait une vraie année (365 jours depuis son départ) ; son retour arrive avant la fin du tour
+const YEAR = 365.25 * 864e5
 const $ = s => document.querySelector(s)
 const hm = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
 const fmtD = d => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(d).toUpperCase()
 const tick = () => { $('#clk').textContent = `PARIS ${hm('Europe/Paris')} — TOKYO ${hm('Asia/Tokyo')}` }; tick(); setInterval(tick, 20000)
 
 const total = RETOUR - DEPART
-const frac = d => Math.max(0, Math.min(1, (d - DEPART) / total))
+const frac = d => Math.max(0, Math.min(1, (d - DEPART) / YEAR)), fRet = frac(RETOUR)
 const now = new Date(), fNow = frac(now), dayN = Math.max(0, Math.floor((now - DEPART) / 864e5)), days = Math.round(total / 864e5)
 $('#cDay').textContent = `JOUR ${dayN} SUR ${days}`
-$('#cBig').textContent = Math.round(fNow * 100) + ' % du tour'
-$('#cBar').style.width = (fNow * 100).toFixed(1) + '%'
-$('#cLeft').textContent = now < RETOUR ? `RETOUR DANS ${Math.ceil((RETOUR - now) / 864e5)} JOURS — ${fmtD(RETOUR)}` : 'LA BOUCLE EST FERMÉE'
+const pv = Math.max(0, Math.min(1, (now - DEPART) / total))
+$('#cBig').textContent = Math.round(pv * 100) + ' % du voyage'
+$('#cBar').style.width = (pv * 100).toFixed(1) + '%'
+$('#cLeft').textContent = now < RETOUR ? `RETOUR DANS ${Math.ceil((RETOUR - now) / 864e5)} JOURS — FIN JUILLET 2027` : 'IL EST RENTRÉ'
 const lunar = () => { const d = (Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5, p = ((d % 29.530588) + 29.530588) % 29.530588; return Math.round((1 - Math.cos(p / 29.530588 * 2 * Math.PI)) / 2 * 100) }
 $('#side').innerHTML = `<b>LA TERRE</b> AUJOURD'HUI<br>${fmtD(now)}<br><b>9 712 KM</b> ENTRE NOUS<br>LUNE ÉCLAIRÉE À ${lunar()} %`
 
@@ -149,7 +152,7 @@ function frame(t) {
   // orbite : arrière
   const back = [], front = []
   for (let i = 0; i <= 240; i++) { const a = angOf(i / 240), p = P(a); (p.z < 0 ? back : front).push([p, i / 240]) }
-  const drawOrbit = (pts) => { for (let i = 1; i < pts.length; i++) { const [p0, f0] = pts[i - 1], [p1, f1] = pts[i]; if (Math.abs(f1 - f0) > .01) continue; const done = f1 <= fNow; g.strokeStyle = done ? 'rgba(255,42,58,.85)' : 'rgba(236,232,255,.22)'; g.lineWidth = done ? 1.6 : 1; g.setLineDash(done ? [] : [2, 5]); g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x, p1.y); g.stroke() } g.setLineDash([]) }
+  const drawOrbit = (pts) => { for (let i = 1; i < pts.length; i++) { const [p0, f0] = pts[i - 1], [p1, f1] = pts[i]; if (Math.abs(f1 - f0) > .01) continue; const done = f1 <= fNow, trip = f1 <= fRet; g.strokeStyle = done ? 'rgba(255,42,58,.85)' : trip ? 'rgba(236,232,255,.3)' : 'rgba(236,232,255,.1)'; g.lineWidth = done ? 1.6 : 1; g.setLineDash(done ? [] : trip ? [2, 5] : [1, 8]); g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x, p1.y); g.stroke() } g.setLineDash([]) }
   drawOrbit(back)
   // mois
   for (let m = 0; m < 13; m++) {
@@ -170,8 +173,10 @@ function frame(t) {
   drawOrbit(front); memDraw(false)
 
   // départ et retour
-  const pd = P(angOf(0)), pr = P(angOf(.9999))
-  label(pd.x - 14, pd.y + 22, `DÉPART · ${DEPART.toLocaleDateString('fr-FR')}`, .75, '255,42,58', 'right')
+  const pd = P(angOf(0)), pr = P(angOf(fRet))
+  label(pd.x - 14, pd.y + 22, `DÉPART · 23 SEPT.`, .75, '255,42,58', 'right')
+  glow(pr.x, pr.y, 14, 'rgba(255,255,255,.6)'); g.fillStyle = '#fff'; g.beginPath(); g.arc(pr.x, pr.y, 3.5, 0, 6.283); g.fill(); label(pr.x, pr.y - 14, 'RETOUR · FIN JUILLET', .9, '255,255,255')
+  hot.push({ x: pr.x, y: pr.y, r: 14, t: 'Son retour', s: ' · fin juillet 2027 (date à confirmer)' })
   g.fillStyle = '#ff2a3a'; g.beginPath(); g.arc(pd.x, pd.y, 3, 0, 6.283); g.fill()
 
   // la Terre aujourd'hui (+ la Lune autour d'elle)
