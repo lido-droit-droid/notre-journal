@@ -64,6 +64,7 @@ const moon = new THREE.DirectionalLight('#8fa6ff', .22); moon.position.set(WX + 
 S.add(new THREE.HemisphereLight('#4b4370', '#1b120c', .12))
 
 /* desk under the window */
+const HINT = 'Touche le carnet pour l’ouvrir · le bloc-notes pour écrire une lettre'
 const DESK = { x: -.55, z: -2.05, y: .76, w: 1.5, d: .72 }
 const deskM = mat({ map: deskT, roughness: .45 })
 box(DESK.w, .045, DESK.d, deskM, [DESK.x, DESK.y - .022, DESK.z], S, .01)
@@ -85,7 +86,20 @@ const glowL = new THREE.PointLight('#ffb56b', 1.2, 3, 1.8); glowL.position.copy(
   const pot = new THREE.Mesh(new THREE.CylinderGeometry(.06, .045, .1, 24), mat({ color: '#b5643c', roughness: .8 })); pot.position.set(DESK.x + .62, DESK.y + .05, DESK.z - .2); pot.castShadow = true; S.add(pot)
   const leafM = mat({ color: '#3f6b3a', roughness: .6, side: THREE.DoubleSide }); for (let i = 0; i < 14; i++) { const lf = new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 6), leafM); lf.scale.set(.35, 1, .08); const a = i / 14 * Math.PI * 2; lf.position.set(pot.position.x + Math.cos(a) * .04, DESK.y + .16 + Math.random() * .08, pot.position.z + Math.sin(a) * .04); lf.rotation.set(Math.sin(a) * .7, a, Math.cos(a) * .7); lf.castShadow = true; S.add(lf) }
   const bookCols = ['#2f3f63', '#8a3a2e', '#c9a35b', '#3d5a45']; bookCols.forEach((c, i) => box(.04 + Math.random() * .02, .22 + Math.random() * .05, .16, mat({ color: c, roughness: .7 }), [DESK.x + .2 + i * .055, DESK.y + .12, DESK.z - .25], S, .004))
-  for (let i = 0; i < 3; i++) { const env = box(.22, .004, .12, mat({ color: ['#efe3cc', '#f6efe2', '#e8d9bd'][i], roughness: .9 }), [DESK.x + .3, DESK.y + .002 + i * .004, DESK.z + .18], S, 0); env.rotation.y = (i - 1) * .15 }
+  }
+/* le bloc-notes pour écrire une lettre */
+const pad = new THREE.Group(); pad.position.set(DESK.x + .34, DESK.y, DESK.z + .19); pad.rotation.y = .22; S.add(pad)
+{ const PW = .15, PL = .21
+  const sheetT = tex(300, 420, (g, w, h) => { g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(70,100,160,.3)'; g.lineWidth = 1.5; for (let y = 70; y < h - 10; y += 22) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke() } g.strokeStyle = 'rgba(200,70,70,.45)'; g.beginPath(); g.moveTo(34, 0); g.lineTo(34, h); g.stroke(); g.fillStyle = 'rgba(31,45,99,.75)'; g.font = '24px "Gochi Hand", cursive'; g.fillText('Mon cœur,', 44, 88); g.fillStyle = 'rgba(31,45,99,.35)'; g.fillRect(44, 102, 170, 2); g.fillRect(44, 124, 130, 2) })
+  box(PW, .016, PL, mat({ color: '#ece5d6', roughness: .95 }), [0, .008, 0], pad, .002)
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(PW - .002, PL - .022), mat({ map: sheetT, roughness: .9 })); top.rotation.x = -Math.PI / 2; top.position.set(0, .0165, .01); pad.add(top)
+  box(PW + .006, .02, .024, mat({ color: '#9b1e18', roughness: .55 }), [0, .01, -PL / 2 + .011], pad, .003)
+  const pen = new THREE.Group(); pen.position.set(PW / 2 + .03, .006, .02); pen.rotation.y = -.25; pad.add(pen)
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.0055, .0055, .13, 14), mat({ color: '#1c2238', roughness: .25, metalness: .3 })); body.rotation.x = Math.PI / 2; pen.add(body)
+  const nib = new THREE.Mesh(new THREE.ConeGeometry(.0055, .022, 14), mat({ color: '#c9a35b', roughness: .2, metalness: .9 })); nib.rotation.x = Math.PI / 2; nib.position.z = .076; pen.add(nib)
+  const clip = new THREE.Mesh(new THREE.BoxGeometry(.0018, .002, .045), nib.material); clip.position.set(0, .006, -.035); pen.add(clip)
+  pad.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true }) }
+{
 }
 // chair
 { const cm = mat({ color: '#3a2a20', roughness: .5 }), chair = new THREE.Group(); chair.position.set(DESK.x - .75, 0, DESK.z + .75); chair.rotation.y = .7; S.add(chair); box(.44, .04, .42, cm, [0, .46, 0], chair, .015); box(.44, .5, .03, cm, [0, .73, .22], chair, .015); for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(.03, .46, .03, cm, [dx * .19, .23, dz * .18], chair, .005) }
@@ -140,7 +154,7 @@ let state = 'out', opened = false
 const par = { x: 0, y: 0 }
 addEventListener('pointermove', e => { par.x = e.clientX / innerWidth - .5; par.y = e.clientY / innerHeight - .5 }, { passive: true })
 const setView = (v, d = 2.4, ease = 'power3.inOut') => { G.to(camP, { x: views[v].p.x, y: views[v].p.y, z: views[v].p.z, duration: d, ease }); G.to(camT, { x: views[v].t.x, y: views[v].t.y, z: views[v].t.z, duration: d, ease }) }
-function enter() { if (state !== 'out') return; state = 'entering'; G.to(leaf.rotation, { y: 1.9, duration: 1.6, ease: 'power2.inOut' }); G.to(S, { environmentIntensity: .05, duration: 3 }); G.to(R, { toneMappingExposure: .85, duration: 2.6 }); setTimeout(() => setView('room', 3.2), 500); setTimeout(() => { state = 'room'; say('Touche le carnet pour l’ouvrir · fais-le glisser pour le déplacer') }, 3600) }
+function enter() { if (state !== 'out') return; state = 'entering'; G.to(leaf.rotation, { y: 1.9, duration: 1.6, ease: 'power2.inOut' }); G.to(S, { environmentIntensity: .05, duration: 3 }); G.to(R, { toneMappingExposure: .85, duration: 2.6 }); setTimeout(() => setView('room', 3.2), 500); setTimeout(() => { state = 'room'; say(HINT) }, 3600) }
 function say(t) { hint.textContent = t; G.fromTo(hint, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .8 }) }
 function openBook() {
   if (opened) return; opened = true; state = 'book'; say('')
@@ -150,13 +164,16 @@ function openBook() {
   G.to(hinge.rotation, { z: Math.PI * .995, duration: 1.6, delay: .7, ease: 'power3.inOut' })
   setTimeout(() => { window.dispatchEvent(new CustomEvent('carnet-open')) }, 2700)
 }
-export function closeBook() { opened = false; state = 'room'; G.to(hinge.rotation, { z: 0, duration: 1.2, ease: 'power3.inOut' }); G.to(band.position, { y: .004, x: BW / 2 - .04, duration: .6, delay: 1 }); G.to(band.material, { opacity: 1, duration: .5, delay: 1 }); setView('room', 1.8); say('Touche le carnet pour l’ouvrir · fais-le glisser pour le déplacer') }
+export function closeBook() { opened = false; state = 'room'; G.to(hinge.rotation, { z: 0, duration: 1.2, ease: 'power3.inOut' }); G.to(band.position, { y: .004, x: BW / 2 - .04, duration: .6, delay: 1 }); G.to(band.material, { opacity: 1, duration: .5, delay: 1 }); setView('room', 1.8); say(HINT) }
 const ray = new THREE.Raycaster(), mp = new THREE.Vector2(), deskPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -DESK.y), hit = new THREE.Vector3()
 let drag = null, hover = false
+const pickPad = e => { mp.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mp, cam); return ray.intersectObject(pad, true).length > 0 }
+let padHover = false
+function openPad() { state = 'letter'; say(''); import('./lettre.js').then(m => m.openLetter(() => { state = 'room'; say(HINT) })) }
 const pick = e => { mp.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mp, cam); return ray.intersectObject(book, true).length > 0 }
-canvas.addEventListener('pointerdown', e => { if (state === 'out') return enter(); if (state !== 'room') return; if (pick(e)) { drag = { x: e.clientX, y: e.clientY, moved: false, off: null }; canvas.setPointerCapture(e.pointerId) } })
+canvas.addEventListener('pointerdown', e => { if (state === 'out') return enter(); if (state !== 'room') return; if (pickPad(e)) { G.to(pad.position, { y: DESK.y + .03, duration: .25, yoyo: true, repeat: 1 }); return openPad() } if (pick(e)) { drag = { x: e.clientX, y: e.clientY, moved: false, off: null }; canvas.setPointerCapture(e.pointerId) } })
 canvas.addEventListener('pointermove', e => {
-  if (state === 'room' && !drag) { const h = pick(e); if (h !== hover) { hover = h; canvas.style.cursor = h ? 'grab' : ''; G.to(halo.material, { opacity: h ? .35 : 0, duration: .4 }); G.to(book.position, { y: DESK.y + (h ? .012 : 0), duration: .4 }) } }
+  if (state === 'room' && !drag) { const ph = pickPad(e); if (ph !== padHover) { padHover = ph; G.to(pad.position, { y: DESK.y + (ph ? .012 : 0), duration: .35 }); if (ph) canvas.style.cursor = 'pointer' } if (ph) return; const h = pick(e); if (h !== hover) { hover = h; canvas.style.cursor = h ? 'grab' : ''; G.to(halo.material, { opacity: h ? .35 : 0, duration: .4 }); G.to(book.position, { y: DESK.y + (h ? .012 : 0), duration: .4 }) } }
   if (!drag) return; if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) { drag.moved = true; canvas.style.cursor = 'grabbing' }
   if (!drag.moved) return; mp.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mp, cam); if (!ray.ray.intersectPlane(deskPlane, hit)) return
   if (!drag.off) drag.off = new THREE.Vector3().subVectors(book.position, hit)
@@ -170,7 +187,7 @@ function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false);
 addEventListener('resize', size); size()
 const clock = new THREE.Clock()
 function frame() {
-  if (wrap.classList.contains('on')) {
+  if (wrap.classList.contains('on') && state !== 'letter') {
     const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime, k = 1 - Math.pow(.004, dt)
     const sway = state === 'book' ? .02 : .12
     cam.position.set(camP.x + par.x * sway, camP.y - par.y * sway * .6, camP.z); look.lerp(camT, k); cam.lookAt(look)
