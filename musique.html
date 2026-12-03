@@ -60,7 +60,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 <canvas id="sky"></canvas>
 <svg class="ring" id="ring"></svg>
 <div class="planet" id="planet"></div>
-<div class="head"><b>SATURNE · NOTRE PLAYLIST « NANA »</b><p>Ses anneaux sont un disque : nos morceaux y tournent. Attrape une pochette pour l’écouter, fais glisser pour faire tourner les anneaux, ajoute les tiens.</p></div>
+<div class="head"><b>SATURNE · NOTRE PLAYLIST « NANA »</b><div id="nRings" style="margin-top:6px;color:#ffb070"></div><p>Ses anneaux sont un disque : nos morceaux y tournent. Attrape une pochette pour l’écouter, fais glisser pour faire tourner les anneaux, ajoute les tiens.</p></div>
 <a class="old" id="enter" href="interstellar.html">ENTRER DANS SATURNE · LE KISSA →</a>
 <div class="card" id="card" aria-live="polite"><div class="c" id="cC"></div><div><div class="m" id="cK"></div><h2 id="cT"></h2><div class="m" id="cA"></div><div class="row"><button class="btn red" id="cPlay" type="button">▶ ÉCOUTER</button><button class="btn" id="cNext" type="button">SUIVANT →</button></div><div class="bar"><i id="cBar"></i></div></div></div>
 <button class="add" id="bAdd" type="button">+ AJOUTER UN SON</button>
@@ -79,7 +79,8 @@ const c = $('#sky'), g = c.getContext('2d'); let W, H, stars = []
 const size = () => { const d = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); stars = Array.from({ length: Math.round(W * H / 2400) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() ** 3 * 1.5 + .25, p: Math.random() * 6.28, v: .4 + Math.random() * 1.6 })) }
 size(); addEventListener('resize', size)
 /* pochettes dans les anneaux */
-let SONGS = NANA.slice(), covs = []
+let SONGS = NANA.slice(), covs = [], RINGS = []
+store.ready.then(() => watch('anneaux', a => { RINGS = a.filter(x => x && x.color).sort((x, y) => x.at - y.at); const n = $('#nRings'); if (n) n.textContent = RINGS.length ? RINGS.length + (RINGS.length > 1 ? ' ANNEAUX' : ' ANNEAU') + ' · UN PAR DISQUE ÉCOUTÉ JUSQU’AU BOUT DANS LE KISSA' : 'CHAQUE DISQUE ÉCOUTÉ JUSQU’AU BOUT DANS LE KISSA AJOUTERA UN ANNEAU' }))
 function build() {
   covs.forEach(b => b.remove())
   covs = SONGS.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cov' + (s.added ? ' new' : ''); b.style.backgroundImage = `url("${s.art}")`; b.setAttribute('aria-label', s.title + ' · ' + s.artist); b.onclick = () => { if (!drag || !drag.moved) pick(i) }; document.body.appendChild(b); return b })
@@ -103,6 +104,8 @@ function frame(t) {
   // anneaux fins (sillons du disque)
   let svg = ''
   for (let k = 0; k < 9; k++) { const rx = PR * 1.35 + k * (RX - PR * 1.35) / 8, ry = rx * TILT; svg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${ROT * 57.3} ${cx} ${cy})" fill="none" stroke="rgba(214,200,255,${k % 3 ? .12 : .22})" stroke-width="${k % 3 ? 1 : 1.5}"/>` }
+  // nos anneaux : un par disque écouté jusqu'au bout dans le kissa, de la couleur de sa pochette
+  RINGS.forEach((r, k) => { const rx = PR * 1.12 + k * Math.min(2.2, (PR * .2) / Math.max(1, RINGS.length / 8)), ry = rx * TILT; svg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${ROT * 57.3} ${cx} ${cy})" fill="none" stroke="${r.color}" stroke-opacity=".75" stroke-width="1.6"/>` })
   $('#ring').innerHTML = svg
   const N = covs.length
   covs.forEach((b, i) => {

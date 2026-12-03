@@ -42,14 +42,38 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 .load.out{opacity:0;pointer-events:none}
 .load b{font:900 clamp(30px,5vw,70px)/.9 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.03em;text-align:center}
 .load span{display:block;margin-top:12px;font:500 11px 'IBM Plex Mono';color:var(--vio2);letter-spacing:.2em}
-@media(max-width:760px){.hint{display:none}.now{bottom:110px}}
+/* la radio de Saturne */
+.radio{right:22px;top:104px;width:min(330px,calc(100vw - 44px));padding:12px 14px;background:rgba(14,10,34,.6);border:1px solid rgba(255,42,58,.4);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.radio .on{display:inline-block;width:8px;height:8px;border-radius:50%;background:#555;margin-right:8px;vertical-align:1px}
+.radio.live .on{background:var(--red);box-shadow:0 0 10px var(--red);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+.radio b{display:block;margin:8px 0 2px;font:900 17px/1.05 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.01em}
+.radio .a{color:var(--dim)}.radio .nx{margin-top:8px;color:var(--dim);font-size:10px}
+.radio .btn{margin-top:10px}
+.radio .p{height:2px;background:rgba(236,232,255,.12);margin-top:8px}.radio .p i{display:block;height:100%;width:0;background:var(--red)}
+/* la machine des sphères */
+#sph{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:rgba(4,3,12,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#sph.on{display:flex}
+#sph .box{position:relative;width:min(900px,96vw);display:grid;grid-template-columns:1fr 250px;gap:18px;align-items:center}
+#sphC{width:100%;aspect-ratio:1;max-height:80vh}
+#sph h2{margin:0 0 6px;font:900 26px/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
+#sph p{margin:0 0 14px;text-transform:none;font:400 14px/1.45 'Archivo';color:var(--dim);letter-spacing:0}
+#sph .pl{display:grid;gap:6px}
+#sph .pl button{display:flex;justify-content:space-between;padding:9px 12px;border-radius:14px;border:1px solid rgba(236,232,255,.2);background:rgba(255,255,255,.03);text-align:left}
+#sph .pl button.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);color:#fff}
+#sph .pl small{color:var(--dim)}
+#sph .x{position:absolute;right:0;top:-44px;background:none;border:1px solid rgba(236,232,255,.3);border-radius:18px;padding:7px 11px}
+@media(max-width:760px){.hint{display:none}.now{bottom:110px}.radio{top:auto;bottom:250px}#sph .box{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-page="musique">
 <canvas id="c" aria-label="Le kissa de Saturne : attrape un disque sur un mur et pose-le sur la platine"></canvas>
 <a class="ui back" href="musique.html">← LES ANNEAUX</a>
-<div class="ui hint" id="hint"><b>ATTRAPE UN DISQUE</b> QUI PASSE DANS L’ANNEAU ET POSE-LE SUR LA PLATINE.<br>LES CARTES SUR LE COMPTOIR : TES DEMANDES.<br>LES TABOURETS : NOTRE RENDEZ-VOUS D’ÉCOUTE.</div>
+<div class="ui hint" id="hint"><b>ATTRAPE UN DISQUE</b> QUI PASSE DANS L’ANNEAU ET POSE-LE SUR LA PLATINE.<br>LES CARTES SUR LE COMPTOIR : TES DEMANDES.<br>LES TABOURETS : NOTRE RENDEZ-VOUS D’ÉCOUTE.<br>LA MACHINE À ANNEAUX : LA MUSIQUE DES SPHÈRES.</div>
 <div class="ui now" id="now"><span class="k" id="nK">SUR LA PLATINE</span><h2 id="nT"></h2><div class="a" id="nA"></div><div class="row"><button class="btn red" id="nP" type="button">❚❚ PAUSE</button><button class="btn" id="nS" type="button">EN FAIRE LE DISQUE DU SOIR</button></div></div>
+<div class="ui radio" id="radio"><span class="on"></span><span id="rK">LA RADIO DE SATURNE · ÉTEINTE</span><b id="rT">On entend la même chose à Paris et à Tokyo.</b><div class="a" id="rA">Allume-la : le morceau qui passe est le même pour nous deux, à la même seconde.</div><div class="p"><i id="rP"></i></div><div class="nx" id="rN"></div><button class="btn red" id="rB" type="button">ALLUMER LA RADIO</button></div>
+<div id="sph" role="dialog" aria-label="La machine des sphères"><div class="box"><button class="x" id="sphX" type="button">FERMER ×</button><canvas id="sphC"></canvas>
+  <div><h2>LA MUSIQUE DES SPHÈRES</h2><p>Chaque planète joue une note quand elle passe en haut de son orbite, à la vitesse de sa vraie année. Allume ou éteins les planètes pour composer. Coltrane en a fait un album : Mars, Venus, Jupiter, Saturn.</p><div class="pl" id="sphL"></div></div></div></div>
 <div class="bar"><i id="bar"></i></div>
 <div class="tip" id="tip"></div>
 <div class="mark">LE KISSA</div>
@@ -186,18 +210,34 @@ for (const [x, who2] of [[-1.1, 'lina'], [1.3, 'evan']]) {
 }
 store.ready.then(() => watch('kissa_rdv', a => { const now = Date.now(), next = a.filter(r => r && r.at > now - 3 * 3600e3).sort((x, y) => x.at - y.at)[0], here = (next && next.here) || {}; stools.forEach(s => { const on = !!here[s.who] && now - here[s.who] < 4 * 3600e3; s.halo.visible = on; s.seat.material.emissive.set(on ? '#ff8a3d' : '#000000'); s.seat.material.emissiveIntensity = on ? .6 : 0 }) }))
 
+/* ---------- la radio sur le comptoir et la machine des sphères ---------- */
+const radioM = new THREE.Group(); radioM.position.set(-.85, 1.07, -.25); S.add(radioM)
+const rBody = new THREE.Mesh(new RoundedBoxGeometry(.62, .3, .2, 3, .04), new THREE.MeshPhysicalMaterial({ color: '#1b1030', roughness: .25, clearcoat: 1 })); rBody.position.y = .15; radioM.add(rBody)
+const rScrT = ctex(512, 128, (g, w, h) => { g.fillStyle = '#05030c'; g.fillRect(0, 0, w, h) })
+const rScr = new THREE.Mesh(new THREE.PlaneGeometry(.46, .11), new THREE.MeshBasicMaterial({ map: rScrT, toneMapped: false })); rScr.position.set(0, .18, .101); radioM.add(rScr)
+const rLed = new THREE.Mesh(new THREE.SphereGeometry(.018, 12, 8), neonM('#552222')); rLed.position.set(.25, .06, .1); radioM.add(rLed)
+const rAnt = new THREE.Mesh(new THREE.CylinderGeometry(.005, .005, .5), chrome); rAnt.position.set(.24, .5, 0); rAnt.rotation.z = -.3; radioM.add(rAnt)
+const drawScr = (a, b) => { const g = rScrT.image.getContext('2d'), w = 512, h = 128; g.fillStyle = '#05030c'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff5a66'; g.font = "700 30px 'IBM Plex Mono'"; g.fillText(a.slice(0, 26), 16, 52); g.fillStyle = '#c9b8ff'; g.font = "500 24px 'IBM Plex Mono'"; g.fillText(b.slice(0, 32), 16, 96); rScrT.needsUpdate = true }
+drawScr('RADIO SATURNE', 'ÉTEINTE')
+const orr = new THREE.Group(); orr.position.set(2.15, 1.07, -.15); S.add(orr)
+const orrBase = new THREE.Mesh(new THREE.CylinderGeometry(.22, .26, .05, 40), chrome); orrBase.position.y = .025; orr.add(orrBase)
+const orrSun = new THREE.Mesh(new THREE.SphereGeometry(.06, 24, 16), neonM('#ffd2a0')); orrSun.position.y = .32; orr.add(orrSun)
+const orrStem = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .3), chrome); orrStem.position.y = .17; orr.add(orrStem)
+const ORB = []
+;['#c9c4d8', '#ffd9a8', '#7fb6ff', '#ff8a6b', '#e8c48f', '#e9d7a8'].forEach((c, i) => { const r = .1 + i * .045; const ringM = new THREE.Mesh(new THREE.TorusGeometry(r, .002, 6, 64), new THREE.MeshBasicMaterial({ color: '#8d7bd6', transparent: true, opacity: .5 })); ringM.rotation.x = Math.PI / 2; ringM.position.y = .32; orr.add(ringM); const pl = new THREE.Mesh(new THREE.SphereGeometry(.013 + i * .002, 12, 8), neonM(c)); pl.position.y = .32; orr.add(pl); ORB.push({ pl, r, sp: [4.15, 1.62, 1, .53, .084, .034][i] }) })
+
 /* ---------- interaction : survoler, attraper, poser ---------- */
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('#tip')
 const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -.9), hitP = new THREE.Vector3()
 let drag = null, hover = null
 const pick = e => { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, cam) }
-const targets = () => covers.concat(cards.children, stools.map(s => s.seat), [plinth, vinyl, platter])
+const targets = () => covers.concat(cards.children, stools.map(s => s.seat), [plinth, vinyl, platter, rBody, rScr, orrBase, orrSun])
 function overDeck() { const p = new THREE.Vector3(); vinyl.getWorldPosition(p); p.project(cam); return Math.hypot(p.x - mouse.x, (p.y - mouse.y) * innerHeight / innerWidth) < .14 }
 addEventListener('pointermove', e => {
   pick(e)
   if (drag) { if (ray.ray.intersectPlane(dragPlane, hitP)) { drag.m.position.lerp(hitP, .5) } glowIn.material.color.set(overDeck() ? '#ffb070' : '#7b5cff'); return }
   const h = ray.intersectObjects(targets(), false)[0]; hover = h ? h.object : null
-  if (hover) { let t = '', s = ''; if (hover.userData.rec) { t = hover.userData.rec.title; s = hover.userData.rec.artist } else if (cards.children.includes(hover)) { t = 'Les cartes de demande'; s = 'écris le morceau que tu veux entendre' } else if (stools.some(x => x.seat === hover)) { t = 'Le rendez-vous d’écoute'; s = 'on écoute le même album, chacun de son côté' } else { t = 'La platine'; s = current ? current.title : 'pose un disque dessus' }
+  if (hover) { let t = '', s = ''; if (hover.userData.rec) { t = hover.userData.rec.title; s = hover.userData.rec.artist } else if (cards.children.includes(hover)) { t = 'Les cartes de demande'; s = 'écris le morceau que tu veux entendre' } else if (stools.some(x => x.seat === hover)) { t = 'Le rendez-vous d’écoute'; s = 'on écoute le même album, chacun de son côté' } else if (hover === rBody || hover === rScr) { t = 'La radio de Saturne'; s = 'le même morceau pour nous deux, à la même seconde' } else if (hover === orrBase || hover === orrSun) { t = 'La machine des sphères'; s = 'les planètes jouent de la musique' } else { t = 'La platine'; s = current ? current.title : 'pose un disque dessus' }
     tip.innerHTML = `<b>${t}</b>${s}`; tip.style.left = Math.min(innerWidth - 270, e.clientX + 14) + 'px'; tip.style.top = e.clientY + 14 + 'px'; tip.classList.add('on'); document.body.style.cursor = 'pointer' }
   else { tip.classList.remove('on'); document.body.style.cursor = '' }
 })
@@ -207,6 +247,8 @@ addEventListener('pointerdown', e => {
   if (o.userData.rec) { o.userData.it.busy = true; drag = { m: o, x: e.clientX, y: e.clientY, moved: false }; dragPlane.constant = -wp.z * 0 - .9; G.to(o.scale, { x: 1.3, y: 1.3, z: 1.3, duration: .3 }); tip.classList.remove('on') }
   else if (cards.children.includes(o)) openModal('cartes')
   else if (stools.some(x => x.seat === o)) openModal('rdv')
+  else if (o === rBody || o === rScr) toggleRadio()
+  else if (o === orrBase || o === orrSun) openSpheres()
   else openModal('soir')
 })
 addEventListener('pointerup', e => {
@@ -226,9 +268,10 @@ async function placeOnDeck(m) {
   G.to(arm.rotation, { y: .25, duration: 1, ease: 'power2.inOut', delay: .3 })
   $('#nK').textContent = 'SUR LA PLATINE'; $('#nT').textContent = rec.title; $('#nA').textContent = rec.artist + (rec.album ? ' · ' + rec.album : ''); $('#now').classList.add('on')
   if (audio) { audio.pause(); audio = null }
+  if (radioOn) toggleRadio()
   const u = rec.trackId ? await preview(rec.trackId) : ''
   if (!u) { $('#nP').textContent = 'PAS D’EXTRAIT'; return }
-  audio = new Audio(u); audio.onended = () => { G.to(arm.rotation, { y: -.35, duration: 1 }); $('#nP').textContent = '▶ ÉCOUTER' }
+  audio = new Audio(u); audio.onended = () => { G.to(arm.rotation, { y: -.35, duration: 1 }); $('#nP').textContent = '▶ ÉCOUTER'; addRing(rec, img) }
   try { await audio.play(); $('#nP').textContent = '❚❚ PAUSE' } catch (e) { $('#nP').textContent = '▶ ÉCOUTER' }
 }
 $('#nP').onclick = () => { if (!audio) return; if (audio.paused) { audio.play(); $('#nP').textContent = '❚❚ PAUSE'; G.to(arm.rotation, { y: .25, duration: .8 }) } else { audio.pause(); $('#nP').textContent = '▶ ÉCOUTER'; G.to(arm.rotation, { y: -.35, duration: .8 }) } }
@@ -240,6 +283,66 @@ function openModal(part) { const f = $('#modal iframe'); f.src = 'comptoir.html?
 $('#mX').onclick = () => $('#modal').classList.remove('on')
 $('#modal').onclick = e => { if (e.target.id === 'modal') $('#modal').classList.remove('on') }
 
+/* ---------- chaque écoute complète ajoute un anneau à Saturne ---------- */
+function colorOf(img) { try { const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d'); g.drawImage(img, 0, 0, 8, 8); const d = g.getImageData(0, 0, 8, 8).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2] } const n = d.length / 4; return '#' + [r, gg, b].map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('') } catch (e) { return '#b49bff' } }
+async function addRing(rec, img) { try { await add('anneaux', { title: rec.title, artist: rec.artist, color: img ? colorOf(img) : '#b49bff', byWho: me, at: Date.now() }) } catch (e) { } const t = $('#nK'); t.textContent = 'ÉCOUTÉ JUSQU’AU BOUT · UN ANNEAU DE PLUS SUR SATURNE' }
+store.ready.then(() => watch('anneaux', () => { }))
+
+/* ---------- la radio de Saturne : le morceau se calcule à partir de l'heure, donc il est le même pour nous deux ---------- */
+const SLOT = 30
+let radioOn = false, radioAudio = null, radioSlot = -1, POOL = recs.slice()
+const hash = n => { let x = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return x >>> 0 }
+const trackAt = slot => POOL[hash(slot) % POOL.length]
+async function radioTick() {
+  if (!radioOn) return
+  const now = Date.now() / 1000, slot = Math.floor(now / SLOT), off = now - slot * SLOT
+  $('#rP').style.width = (off / SLOT * 100) + '%'
+  if (slot === radioSlot) return
+  radioSlot = slot; const r = trackAt(slot), nx = trackAt(slot + 1)
+  $('#rT').textContent = r.title; $('#rA').textContent = r.artist; $('#rN').textContent = 'ENSUITE : ' + nx.title + ' · ' + nx.artist
+  drawScr(r.title.toUpperCase(), r.artist.toUpperCase())
+  const u = r.trackId ? await preview(r.trackId) : ''; if (!radioOn || slot !== radioSlot) return
+  if (radioAudio) radioAudio.pause(); if (!u) return
+  radioAudio = new Audio(u); radioAudio.volume = .85
+  radioAudio.addEventListener('loadedmetadata', () => { try { radioAudio.currentTime = Math.min(off + .3, (radioAudio.duration || 30) - 1) } catch (e) { } })
+  try { await radioAudio.play() } catch (e) { }
+}
+function toggleRadio() {
+  radioOn = !radioOn; $('#radio').classList.toggle('live', radioOn); rLed.material.color.set(radioOn ? '#ff2a3a' : '#552222')
+  if (radioOn) { if (audio) { audio.pause(); $('#nP').textContent = '▶ ÉCOUTER' } $('#rK').textContent = 'EN CE MOMENT SUR SATURNE · PARIS ET TOKYO'; $('#rB').textContent = 'ÉTEINDRE'; radioSlot = -1; radioTick() }
+  else { if (radioAudio) radioAudio.pause(); radioAudio = null; $('#rK').textContent = 'LA RADIO DE SATURNE · ÉTEINTE'; $('#rB').textContent = 'ALLUMER LA RADIO'; drawScr('RADIO SATURNE', 'ÉTEINTE') }
+}
+$('#rB').onclick = toggleRadio
+setInterval(radioTick, 250)
+
+/* ---------- la musique des sphères ---------- */
+const PLANETS = [['MERCURE', .241, '#c9c4d8', 880], ['VÉNUS', .615, '#ffd9a8', 659.25], ['TERRE', 1, '#7fb6ff', 523.25], ['MARS', 1.881, '#ff8a6b', 392], ['JUPITER', 11.86, '#e8c48f', 261.63], ['SATURNE', 29.46, '#e9d7a8', 196], ['URANUS', 84.0, '#9fe3ea', 146.83], ['NEPTUNE', 164.8, '#7f8cff', 98]]
+const YEAR_S = 2.6  // une année terrestre = 2,6 secondes
+const sphOn = PLANETS.map((p, i) => i < 6)
+let AC = null, sphOpen = false
+function bell(f, v = .25) { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime; for (const [m, a] of [[1, 1], [2.76, .25], [5.4, .08]]) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + 2.4 / m); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 2.5) } }
+function sphList() { const L = $('#sphL'); L.innerHTML = ''; PLANETS.forEach(([n, y, c], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = sphOn[i] ? 'on' : ''; b.style.setProperty('--c', c); b.innerHTML = `<span>${n}</span><small>${y < 1 ? Math.round(y * 365) + ' JOURS' : y + ' ANS'}</small>`; b.onclick = () => { sphOn[i] = !sphOn[i]; sphList() }; L.appendChild(b) }) }
+function openSpheres() { sphOpen = true; $('#sph').classList.add('on'); sphList(); if (radioOn) toggleRadio(); if (audio && !audio.paused) { audio.pause(); $('#nP').textContent = '▶ ÉCOUTER' } }
+$('#sphX').onclick = () => { sphOpen = false; $('#sph').classList.remove('on') }
+const lastPhase = PLANETS.map(() => 0), flash = PLANETS.map(() => 0)
+function drawSpheres(T) {
+  const c = $('#sphC'), d = Math.min(devicePixelRatio, 2), w = c.clientWidth, h = c.clientHeight; if (!w) return
+  if (c.width !== w * d) { c.width = w * d; c.height = h * d } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h)
+  const cx = w / 2, cy = h / 2, R = Math.min(w, h) * .46
+  const sg = g.createRadialGradient(cx, cy, 0, cx, cy, R * .14); sg.addColorStop(0, '#fff3dc'); sg.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = sg; g.beginPath(); g.arc(cx, cy, R * .14, 0, 7); g.fill()
+  PLANETS.forEach(([n, y, col, f], i) => {
+    const r = R * (.18 + i * .1), ph = (T / (YEAR_S * y)) % 1, a = -Math.PI / 2 + ph * Math.PI * 2
+    g.strokeStyle = sphOn[i] ? 'rgba(214,200,255,.35)' : 'rgba(214,200,255,.08)'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke()
+    if (sphOn[i] && ph < lastPhase[i]) { flash[i] = 1; if (sphOpen) bell(f, .16 + (7 - i) * .01) }
+    lastPhase[i] = ph; flash[i] *= .93
+    const x = cx + Math.cos(a) * r, y2 = cy + Math.sin(a) * r
+    if (flash[i] > .05) { g.strokeStyle = col; g.globalAlpha = flash[i]; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2 - .3, -Math.PI / 2 + .3); g.stroke(); g.globalAlpha = 1 }
+    g.fillStyle = sphOn[i] ? col : 'rgba(236,232,255,.2)'; g.beginPath(); g.arc(x, y2, 4 + i * .6 + flash[i] * 6, 0, 7); g.fill()
+    if (sphOn[i]) { g.globalAlpha = .3 + flash[i] * .7; g.fillStyle = col; g.beginPath(); g.arc(x, y2, 12 + flash[i] * 14, 0, 7); g.fill(); g.globalAlpha = 1 }
+  })
+  g.strokeStyle = 'rgba(255,42,58,.6)'; g.setLineDash([3, 5]); g.beginPath(); g.moveTo(cx, cy - R * .16); g.lineTo(cx, cy - R); g.stroke(); g.setLineDash([])
+}
+
 /* ---------- boucle ---------- */
 const par = new THREE.Vector2()
 addEventListener('pointermove', e => { par.set(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5) })
@@ -248,6 +351,8 @@ function frame(t) {
   const T = (t - t0) / 1000
   if (audio && !audio.paused) { vinyl.rotation.y -= .055; $('#bar').style.width = (audio.currentTime / (audio.duration || 30) * 100) + '%' }
   sky.rotation.y = Math.sin(T * .02) * .03
+  ORB.forEach(o => { const a = T * o.sp * .8; o.pl.position.set(Math.cos(a) * o.r, .32, Math.sin(a) * o.r) })
+  if (sphOpen) drawSpheres(T)
   if (!drag) spin += .0018 * (audio && !audio.paused ? 1.6 : 1)
   const tmp = new THREE.Vector3()
   for (const it of ring) { if (it.busy) { it.m.lookAt(cam.position); continue } ringPos(it, it.m.position); it.m.lookAt(cam.position); const front = Math.cos(it.base + spin); it.m.scale.setScalar(.85 + (front + 1) * .18) }
