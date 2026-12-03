@@ -180,7 +180,7 @@ const sigCss = document.createElement('style'); sigCss.textContent = `
 .nj-veil b{font:400 clamp(60px,9vw,140px)/1 'Zen Old Mincho',serif;letter-spacing:.1em;writing-mode:vertical-rl;opacity:.9}
 @media (max-width:760px){.nj-sig{display:none}}`
 document.head.appendChild(sigCss); document.body.appendChild(sig)
-const KANJI = { 'index.html': '地球', 'journal.html': '手紙', 'carnet.html': '手帳', 'musique.html': '音楽', 'films.html': '映画', 'salle.html': '映画', 'carte.html': '地図' }
+const KANJI = { 'index.html': '年', 'terre.html': '地球', 'journal.html': '手紙', 'carnet.html': '手帳', 'musique.html': '音楽', 'films.html': '映画', 'salle.html': '映画', 'carte.html': '地図' }
 const veil = document.createElement('div'); veil.className = 'nj-veil'; veil.innerHTML = '<b>' + ({ monde: '地球', journal: '手紙', carnet: '手帳', musique: '音楽', films: '映画', carte: '地図' }[page] || '') + '</b>'; document.body.appendChild(veil)
 requestAnimationFrame(() => setTimeout(() => veil.classList.add('gone'), 250))
 document.addEventListener('click', e => {

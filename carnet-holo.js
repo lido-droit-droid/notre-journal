@@ -261,7 +261,10 @@ body.orb .top,body.orb .top a,body.orb .top .clk b,body.orb .brand{color:#ece8ff
 .oit .ic{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85),rgba(200,185,255,.35) 40%,rgba(40,20,110,.75) 100%)!important;border:1px solid rgba(255,255,255,.35)!important;
   box-shadow:inset -10px -12px 20px rgba(0,0,0,.55),0 0 18px rgba(160,130,255,.45)!important}
 .oit .ic b{color:#fff!important;text-shadow:0 0 10px #b49bff}
-.oit span{opacity:.75!important;font-size:9px!important}
+.oit span{opacity:.8!important;font-size:9px!important}
+.oit .ic{box-shadow:inset -10px -12px 20px rgba(0,0,0,.55),0 0 22px rgba(200,180,255,.6),0 0 60px rgba(107,77,255,.35)!important}
+#orb .hud{top:auto}
+#orb .hud[style*='left']{top:70px!important}
 .oit:hover span{opacity:1!important}
 .oit:hover .ic{box-shadow:inset -10px -12px 20px rgba(0,0,0,.55),0 0 0 2px #fff,0 0 30px #b49bff!important}
 `
@@ -272,7 +275,7 @@ let orbBuilt = false, items = [], spin = 0, hover = false, drag = null, cur = -1
 function buildOrbit() {
   if (orbBuilt) return; orbBuilt = true
   const o = document.createElement('div'); o.id = 'orb'
-  o.innerHTML = '<canvas class="stars"></canvas><div class="hud" style="left:24px;top:70px"><b>PARIS</b> 48°51′N 2°21′E<br><b>TOKYO</b> 35°41′N 139°41′E<br>9 712 KM</div><div class="hud" id="hudR" style="right:54px;top:132px;text-align:right"></div><svg class="rings"></svg><div class="core"></div><div class="title">CARNET</div><div class="hint">Clique sur un objet · fais glisser pour tourner</div>'
+  o.innerHTML = '<canvas class="stars"></canvas><div class="hud" style="left:24px;top:70px"><b>PARIS</b> 48°51′N 2°21′E<br><b>TOKYO</b> 35°41′N 139°41′E<br>9 712 KM</div><div class="hud" id="hudR" style="right:54px;top:132px;text-align:right"></div><svg class="rings"></svg><div class="title">CONSTELLATIONS</div><div class="hint">Clique sur une étoile pour ouvrir sa rubrique</div>'
   document.body.appendChild(o)
   // champ d'étoiles qui scintillent, et une étoile filante de temps en temps
   const cv = o.querySelector('.stars'), g = cv.getContext('2d'); let ST = []
@@ -285,7 +288,7 @@ function buildOrbit() {
     g.globalAlpha = 1 }
   const hudR = o.querySelector('#hudR'), hm2 = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
   const lunar = () => { const d = (Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5, p = ((d % 29.530588) + 29.530588) % 29.530588; return Math.round((1 - Math.cos(p / 29.530588 * 2 * Math.PI)) / 2 * 100) }
-  const hud = () => { hudR.innerHTML = `<b>15 OBJETS</b> EN ORBITE<br>PARIS ${hm2('Europe/Paris')} · TOKYO ${hm2('Asia/Tokyo')}<br>LUNE ÉCLAIRÉE À ${lunar()} %` }
+  const hud = () => { hudR.innerHTML = `<b>15 ÉTOILES</b> DANS NOTRE CIEL<br>PARIS ${hm2('Europe/Paris')} · TOKYO ${hm2('Asia/Tokyo')}<br>LUNE ÉCLAIRÉE À ${lunar()} %` }
   hud(); setInterval(hud, 30000)
   const pn = document.createElement('div'); pn.id = 'opanel'; pn.innerHTML = '<div class="box"><div class="nav"><button type="button" class="pv">← PRÉCÉDENT</button><button type="button" class="cl">FERMER ×</button><button type="button" class="nx">SUIVANT →</button></div><div class="slot"></div></div>'
   document.body.appendChild(pn)
@@ -306,34 +309,19 @@ function buildOrbit() {
   addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; spin = drag.s + dx * .006 })
   addEventListener('pointerup', () => setTimeout(() => drag = null, 0))
   let last = performance.now()
-  const RINGS = [{ k: .62, tilt: 72, rot: -14, n: 5 }, { k: .86, tilt: 76, rot: 10, n: 5 }, { k: 1.1, tilt: 70, rot: -4, n: 5 }]
+  // les 15 rubriques forment une constellation qui va de Paris (à gauche) à Tokyo (à droite)
+  const STAR = [[.1,.62],[.17,.48],[.24,.56],[.3,.4],[.37,.47],[.43,.33],[.48,.52],[.55,.42],[.6,.6],[.66,.47],[.72,.33],[.78,.45],[.83,.62],[.88,.5],[.93,.38]]
+  const LINKS = [[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[6,7],[7,8],[7,9],[9,10],[9,11],[11,12],[11,13],[13,14]]
+  let mx = 0, my = 0; addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5 }, { passive: true })
   const frame = t => {
-    const dt = Math.min(50, t - last); last = t
-    if (!hover && !drag && !document.getElementById('opanel').classList.contains('on')) spin += dt * .00012
-    const W = innerWidth, H = innerHeight, cx = W / 2, cy = H * .52, R = Math.min(W * .5, H * .62)
-    o.style.setProperty('--R', R * (document.querySelector('#orb .core.earth') ? .5 : .42) + 'px')
     drawStars(t)
+    const W = innerWidth, H = innerHeight
+    const pos = STAR.map(([x, y], i) => { const d = .6 + (i % 3) * .2; return [x * W - mx * 30 * d + Math.sin(t / 2400 + i) * 3, (y * .85 + .1) * H - my * 20 * d + Math.cos(t / 2900 + i * 1.7) * 3] })
     let svg = ''
-    let idx = 0
-    RINGS.forEach((rg, ri) => {
-      const rx = R * rg.k, ry = rx * Math.cos(rg.tilt * Math.PI / 180), rr = rg.rot * Math.PI / 180
-      svg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rg.rot} ${cx} ${cy})"/>`
-      for (let j = 0; j < rg.n; j++, idx++) {
-        const it = items[idx]; if (!it) continue
-        const a = spin * (ri % 2 ? -1 : 1) * (1 + ri * .25) + j / rg.n * Math.PI * 2 + ri
-        const x0 = Math.cos(a) * rx, y0 = Math.sin(a) * ry, z = Math.sin(a)
-        const x = cx + x0 * Math.cos(rr) - y0 * Math.sin(rr), y = cy + x0 * Math.sin(rr) + y0 * Math.cos(rr)
-        const s = .72 + (z + 1) * .2
-        it.style.transform = `translate(${x}px,${y}px) scale(${s.toFixed(3)})`
-        it.style.zIndex = z > 0 ? 60 + Math.round(z * 20) : 10 + Math.round((z + 1) * 20)
-        it.style.opacity = (.55 + (z + 1) * .225).toFixed(2)
-        // traînée lumineuse derrière chaque objet, le long de son orbite
-        const dir = ri % 2 ? 1 : -1, pts = []
-        for (let q = 0; q <= 8; q++) { const b = a + dir * q * .05, xx = Math.cos(b) * rx, yy = Math.sin(b) * ry; pts.push([cx + xx * Math.cos(rr) - yy * Math.sin(rr), cy + xx * Math.sin(rr) + yy * Math.cos(rr)]) }
-        for (let q = 0; q < 8; q++) svg += `<path d="M${pts[q][0].toFixed(1)} ${pts[q][1].toFixed(1)}L${pts[q + 1][0].toFixed(1)} ${pts[q + 1][1].toFixed(1)}" stroke="rgba(200,180,255,${(.55 * (1 - q / 8)).toFixed(2)})" stroke-width="${(2.6 * (1 - q / 8) + .4).toFixed(2)}"/>`
-      }
-    })
+    for (const [a, b] of LINKS) svg += `<path d="M${pos[a][0].toFixed(1)} ${pos[a][1].toFixed(1)}L${pos[b][0].toFixed(1)} ${pos[b][1].toFixed(1)}" stroke="rgba(200,180,255,.32)" stroke-width="1"/>`
+    svg += `<text x="${pos[0][0]}" y="${pos[0][1] + 64}" fill="rgba(255,42,58,.85)" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">PARIS</text><text x="${pos[14][0]}" y="${pos[14][1] - 52}" fill="rgba(255,42,58,.85)" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">TOKYO</text>`
     o.querySelector('.rings').innerHTML = svg
+    items.forEach((it, i) => { const p = pos[i]; if (!p) return; const tw = .9 + .1 * Math.sin(t / 700 + i * 2.3); it.style.transform = `translate(${p[0]}px,${p[1]}px) scale(${tw.toFixed(3)})`; it.style.zIndex = 60; it.style.opacity = 1 })
     requestAnimationFrame(frame)
   }
   requestAnimationFrame(frame)
@@ -421,5 +409,4 @@ async function earthCore() {
   G.fromTo('#orb .rings,#orb .oit,#orb .hud,#orb .title', { opacity: 0 }, { opacity: 1, duration: 1.2, delay: 1.6, stagger: .02 })
 }
 const _orb = window.__orbit
-window.__orbit = () => { _orb(); earthCore() }
-if (document.body.classList.contains('orb')) earthCore()
+// la Terre a sa propre page (terre.html) : le carnet reste une constellation

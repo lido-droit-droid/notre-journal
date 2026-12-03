@@ -3,269 +3,208 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PARIS ⇄ TOKYO — notre planète</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;500;700;900&family=Zen+Kaku+Gothic+New:wght@300;400;500;700;900&family=Yomogi&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<title>NOTRE ANNÉE — PARIS ⇄ TOKYO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: vertigineux, tendre, cinématographique
-   IDEA: la vraie Terre, éclairée par le vrai soleil de maintenant ; on plonge dedans jusqu'à Paris ou Tokyo
-   PICTURE: globe photoréaliste (jour, nuit, nuages, océans brillants, atmosphère), lune, étoiles, arc du courrier
-   COLOUR and TYPE: noir spatial, bleu atmosphère, rouge courrier, papier ; Zodiak, Switzer, Reenie Beanie
-   LAYOUT: planète plein écran, mot-titre en haut à gauche, boutons-jouets en haut à droite, annotations manuscrites */
-:root{--ink:#17132b;--red:#ff3b2f;--paper:#fff8f0}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#02030a;color:var(--paper);font:16px/1.45 'Zen Kaku Gothic New',system-ui,sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
-:focus-visible{outline:3px solid var(--red);outline-offset:3px}
-.word{position:fixed;left:36px;top:30px;z-index:10;pointer-events:none;transition:opacity .6s}
-.word h1{margin:0;font:800 clamp(40px,5.4vw,88px)/.86 'Zen Old Mincho',serif;letter-spacing:-.04em;text-transform:uppercase}
-.word h1>span{display:block}
-.word h1 .swap{color:var(--red);font-weight:300;font-size:.5em;letter-spacing:0;margin:.18em 0 .1em}
-.word p{margin:14px 0 0;max-width:340px;font-size:15px;color:#bcb6d6}
-.nav{position:fixed;right:30px;top:30px;z-index:12;display:flex;gap:10px}
-.chip{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:24px;background:var(--paper);color:var(--ink);font:500 13px 'Zen Old Mincho',serif;text-transform:uppercase;letter-spacing:.02em;text-decoration:none;box-shadow:0 5px 0 var(--red);transition:transform .15s,box-shadow .15s}
-.chip:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--red)}
-.chip .d{width:10px;height:10px;border-radius:50%;background:var(--red)}
-.clocks{position:fixed;left:36px;bottom:30px;z-index:12;display:flex;gap:12px}
-.tick{background:var(--paper);color:var(--ink);border-radius:16px;padding:8px 14px;box-shadow:0 5px 0 var(--red);min-width:128px}
-.tick b{display:block;font:800 26px/1 'Zen Old Mincho',serif;font-variant-numeric:tabular-nums}
-.tick span{font-size:12px;text-transform:uppercase;letter-spacing:.08em}
-.tick i{font-style:normal;font-size:12px;color:#6b6585}
-.hint{position:fixed;right:30px;bottom:34px;z-index:12;font:400 21px/1 'Yomogi',cursive;color:var(--paper);opacity:.85;transition:opacity .5s}
-.note{position:fixed;z-index:11;font:400 27px/.9 'Yomogi',cursive;color:var(--paper);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .5s;transform:translate(-50%,-100%);text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.7)}
-.note.on{opacity:1;pointer-events:auto}
-.note small{display:inline-block;margin-top:6px;font:500 11px 'Zen Old Mincho',serif;color:var(--ink);background:var(--paper);border-radius:10px;padding:4px 9px;text-transform:uppercase;letter-spacing:.06em;text-shadow:none;box-shadow:0 3px 0 var(--red)}
-.alt{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:12;font:500 12px 'Zen Old Mincho',serif;letter-spacing:.08em;text-transform:uppercase;color:#d8d3ee;opacity:0;transition:opacity .4s;text-shadow:0 2px 10px rgba(0,0,0,.6)}
-.alt.on{opacity:1}
-.alt b{color:var(--paper);font-weight:800;font-size:24px;letter-spacing:0;margin:0 8px;font-variant-numeric:tabular-nums}
-.veil{position:fixed;inset:0;z-index:40;background:var(--paper);opacity:0;pointer-events:none;transition:opacity .6s}
-.veil.on{opacity:1}
-.intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#02030a;transition:opacity 1.4s}
-.intro.out{opacity:0;pointer-events:none}
-.intro b{font:800 56px/1 'Zen Old Mincho',serif;letter-spacing:-.04em}
-.intro b i{font-style:normal;color:var(--red);font-weight:300}
-.intro span{display:block;text-align:center;margin-top:12px;font-size:13px;color:#8d87a8}
-/* 2026 */
-.word h1{font:400 clamp(46px,6vw,104px)/.95 'Zen Old Mincho',serif!important;letter-spacing:.01em!important;text-transform:none!important}
-.word h1 .swap{display:block;font:500 11px/1 'Zen Kaku Gothic New',sans-serif!important;letter-spacing:.32em;text-transform:uppercase;margin:16px 0 14px;opacity:.8}
-.chip{height:auto!important;padding:10px 14px!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--paper)!important;font:500 11px/1 'Zen Kaku Gothic New',sans-serif!important;letter-spacing:.2em!important;opacity:.6;transition:opacity .4s!important;transform:none!important}
-.chip:hover{opacity:1}.chip .d{width:5px!important;height:5px!important}
-.tick{background:none!important;box-shadow:none!important;border-radius:0!important;border-top:1px solid rgba(244,237,227,.35);padding:10px 0 0!important;color:var(--paper)!important;min-width:120px}
-.tick b{font:400 30px/1 'Zen Old Mincho',serif!important}
-.tick span{font:500 9px 'Zen Kaku Gothic New',sans-serif!important;letter-spacing:.24em!important}
-.tick i{color:rgba(244,237,227,.6)!important;font-size:10px!important}
-.note small{background:none!important;box-shadow:none!important;color:var(--paper)!important;border:1px solid rgba(244,237,227,.5);border-radius:999px!important;font:500 9px 'Zen Kaku Gothic New',sans-serif!important;letter-spacing:.22em!important;padding:6px 10px!important}
+/* HISTOIRE : son année au Japon = un tour complet de la Terre autour du Soleil.
+   Le Soleil est l'année, la Terre avance chaque jour sur son orbite jusqu'à son retour.
+   Tout ce qu'on vit (lettres, films, adresses, capsules) se dépose sur l'orbite à sa date.
+   Autour : la Terre (notre planète, Paris et Tokyo reliés par le fil rouge), la Lune (la salle de cinéma,
+   « on regarde la même lune »), Saturne et ses anneaux (la musique, un disque), les constellations (le carnet).
+   DA unique du site : noir spatial, violet, fil rouge, blanc lunaire ; Archivo très large + IBM Plex Mono. */
+:root{--bg:#04030c;--vio:#6b4dff;--vio2:#b49bff;--red:#ff2a3a;--moon:#ece8ff;--dim:rgba(236,232,255,.55)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--moon);font:12px/1.4 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.03em}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+canvas.grab{cursor:grabbing}
+a{color:inherit;text-decoration:none}
+.top{position:fixed;left:22px;right:22px;top:18px;display:flex;justify-content:space-between;gap:16px;z-index:5;font-weight:500;pointer-events:none}
+.top>*{pointer-events:auto}
+.top nav{display:flex;gap:18px}
+.top nav a{opacity:.7}.top nav a:hover{opacity:1;color:var(--vio2)}
+.mark{position:fixed;left:18px;bottom:-1.4vw;z-index:4;font:900 clamp(46px,10.5vw,200px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.3px rgba(236,232,255,.75);pointer-events:none;white-space:nowrap}
+.count{position:fixed;left:22px;top:56px;z-index:5;line-height:1.7}
+.count b{display:block;font:900 clamp(34px,4.4vw,66px)/.9 'Archivo';font-stretch:125%;letter-spacing:-.03em;color:#fff;text-transform:none}
+.count .bar{width:210px;height:2px;background:rgba(236,232,255,.15);margin:8px 0}
+.count .bar i{display:block;height:100%;background:var(--red);box-shadow:0 0 8px var(--red)}
+.side{position:fixed;right:22px;top:56px;z-index:5;text-align:right;line-height:1.7;color:var(--dim)}
+.side b{color:#fff;font-weight:500}
+.tip{position:fixed;z-index:6;pointer-events:none;padding:8px 10px;background:rgba(8,6,20,.85);border:1px solid rgba(180,155,255,.35);backdrop-filter:blur(8px);max-width:260px;opacity:0;transition:opacity .2s;line-height:1.5}
+.tip.on{opacity:1}
+.tip b{display:block;color:#fff;font-weight:500}
+.tip p{margin:4px 0 0;text-transform:none;font:400 13px/1.4 'Archivo';letter-spacing:0;color:var(--moon)}
+.legend{position:fixed;right:22px;bottom:22px;z-index:5;line-height:1.9;color:var(--dim);text-align:right}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:8px;vertical-align:1px}
+.veil{position:fixed;inset:0;z-index:9;background:var(--bg);pointer-events:none;opacity:1;transition:opacity 1.2s}
+.veil.off{opacity:0}
+@media(max-width:760px){.top nav{display:none}.side{display:none}.legend{display:none}.count .bar{width:150px}}
 </style>
 </head>
-<body data-page="monde">
-<canvas id="gl"></canvas>
-<header class="word" id="word">
-  <h1><span>Paris</span><span class="swap">⇄ 9 712 km ⇄</span><span>Tokyo</span></h1>
-</header>
-<nav class="nav" aria-label="Lieux">
-  <a class="chip" href="journal.html" data-go="journal"><span class="d"></span>Journal</a>
-  <a class="chip" href="carnet.html">Carnet</a>
-  <a class="chip" href="musique.html" data-go="musique">Musique</a>
-  <a class="chip" href="salle.html" data-go="films">Films</a>
-  <a class="chip" href="carte.html">Adresses</a>
-</nav>
-<div class="clocks"><div class="tick"><b id="cP">--:--</b><span>Paris</span> <i id="dP"></i></div><div class="tick"><b id="cT">--:--</b><span>Tokyo</span> <i id="dT"></i></div></div>
-<div class="hint" id="hint">fais tourner la Terre ↻</div>
-<div class="alt" id="alt">altitude<b id="altv">0</b>km</div>
-<button class="note" id="n-journal" data-go="journal">Paris, chez moi<br><small>le journal</small></button>
-<button class="note" id="n-musique" data-go="musique">Tokyo, chez toi<br><small>nos sons</small></button>
-<button class="note" id="n-films" data-go="films">séance sous la lune<br><small>nos films</small></button>
+<body>
+<canvas id="c" aria-label="Notre année : la Terre sur son orbite autour du Soleil"></canvas>
+<header class="top"><span>PARIS ⇄ TOKYO</span>
+  <nav aria-label="Navigation"><a href="terre.html">LA TERRE</a><a href="salle.html">LA LUNE</a><a href="musique.html">SATURNE</a><a href="carnet.html?direct">LES CONSTELLATIONS</a><a href="carte.html">NOS ADRESSES</a></nav>
+  <span id="clk"></span></header>
+<div class="count"><span id="cDay"></span><b id="cBig"></b><div class="bar"><i id="cBar"></i></div><span id="cLeft"></span></div>
+<div class="side" id="side"></div>
+<div class="legend"><span>LETTRE <i style="background:#ff2a3a"></i></span><br><span>FILM <i style="background:#b49bff"></i></span><br><span>ADRESSE <i style="background:#7fd3ff"></i></span><br><span>CAPSULE <i style="background:#ffe28a"></i></span></div>
+<div class="mark">NOTRE ANNÉE</div>
+<div class="tip" id="tip"></div>
 <div class="veil" id="veil"></div>
-<div class="intro" id="intro"><div><b>Paris <i>⇄</i> Tokyo</b><span id="introP">chargement de la planète…</span></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-import * as THREE from 'three'
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { paperPlane, trail } from './plane3d.js'
-const $ = s => document.querySelector(s), G = window.gsap; G.ticker.lagSmoothing(0)
-
-const R = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true })
-R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1
-const S = new THREE.Scene()
-const cam = new THREE.PerspectiveCamera(36, 1, .0005, 200)
-const ctl = new OrbitControls(cam, R.domElement); ctl.enableDamping = true; ctl.dampingFactor = .06; ctl.enablePan = false; ctl.minDistance = 1.6; ctl.maxDistance = 7; ctl.rotateSpeed = .45; ctl.zoomSpeed = .6; ctl.autoRotate = true; ctl.autoRotateSpeed = .25
-
-function ll(lat, lon, r = 1) { const p = (90 - lat) * Math.PI / 180, t = (lon + 180) * Math.PI / 180; return new THREE.Vector3(-r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t)) }
-/* real sun direction for right now (approximate subsolar point) */
-function sunDir(d = new Date()) {
-  const N = (d - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5
-  const decl = 23.44 * Math.sin(2 * Math.PI * (284 + N) / 365)
-  const hrs = d.getUTCHours() + d.getUTCMinutes() / 60
-  return ll(decl, (12 - hrs) * 15).normalize()
-}
-
-/* stars */
-{ const n = 6000, pos = new Float32Array(n * 3), col = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(80 + Math.random() * 20); pos.set([v.x, v.y, v.z], i * 3); const c = new THREE.Color().setHSL(.6 + Math.random() * .1, .3, .7 + Math.random() * .3); col.set([c.r, c.g, c.b], i * 3) }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); S.add(new THREE.Points(g, new THREE.PointsMaterial({ size: .16, vertexColors: true, transparent: true, opacity: .9, depthWrite: false }))) }
-
-/* textures */
-const TL = new THREE.TextureLoader(); let loaded = 0
-const load = u => new Promise(r => TL.load(u, t => { loaded++; $('#introP').textContent = 'chargement de la planète… ' + Math.round(loaded / 4 * 100) + ' %'; r(t) }, undefined, () => r(null)))
-const [day, night, brc, moonT] = await Promise.all(['tex/earth_day_4096.jpg', 'tex/earth_night_4096.jpg', 'tex/earth_bump_roughness_clouds_4096.jpg', 'tex/moon_1024.jpg'].map(load))
-for (const t of [day, night, moonT]) if (t) t.colorSpace = THREE.SRGBColorSpace
-for (const t of [day, night, brc]) if (t) t.anisotropy = R.capabilities.getMaxAnisotropy()
-
-/* earth */
-const earth = new THREE.Group(); S.add(earth)
-const earthMat = new THREE.ShaderMaterial({
-  uniforms: { day: { value: day }, night: { value: night }, brc: { value: brc }, sun: { value: sunDir() }, cloudShift: { value: 0 } },
-  vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vW; void main(){ vUv=uv; vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-  fragmentShader: `uniform sampler2D day,night,brc; uniform vec3 sun; uniform float cloudShift; varying vec2 vUv; varying vec3 vN; varying vec3 vW;
-  void main(){
-    vec3 n=normalize(vN); vec3 v=normalize(cameraPosition-vW); float ndl=dot(n,sun);
-    float dayAmt=smoothstep(-.15,.3,ndl);
-    vec3 d=texture2D(day,vUv).rgb; vec3 ni=texture2D(night,vUv).rgb; vec4 b=texture2D(brc,vUv); float cl=texture2D(brc,vUv+vec2(cloudShift,0.)).b;
-    float ocean=1.-smoothstep(.2,.55,b.g);
-    vec3 col=d*(.05+1.1*max(ndl,0.));
-    vec3 h=normalize(sun+v); col+=vec3(1.,.93,.8)*pow(max(dot(n,h),0.),70.)*ocean*dayAmt;
-    col=mix(ni*vec3(1.8,1.35,.9)*1.5,col,dayAmt);
-    col=mix(col,vec3(1.)*(.04+.96*smoothstep(-.12,.4,ndl)),cl*.9);
-    float fres=pow(1.-max(dot(n,v),0.),3.); vec3 atm=mix(vec3(.3,.55,1.),vec3(1.,.5,.3),smoothstep(.35,0.,abs(ndl)))*smoothstep(-.3,.3,ndl);
-    col+=atm*fres*1.3;
-    gl_FragColor=vec4(col,1.);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }` })
-const globe = new THREE.Mesh(new THREE.SphereGeometry(1, 192, 128), earthMat); earth.add(globe)
-const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.08, 96, 64), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { sun: { value: sunDir() } },
-  vertexShader: 'varying vec3 vN; varying vec3 vW; void main(){ vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
-  fragmentShader: 'uniform vec3 sun; varying vec3 vN; varying vec3 vW; void main(){ vec3 v=normalize(cameraPosition-vW); float f=pow(max(0.,.74+dot(vN,v)),5.); float l=.2+.8*smoothstep(-.5,.4,dot(vN,sun)); vec3 c=vec3(.3,.58,1.)*f*l; gl_FragColor=vec4(c,1.); }' }))
-earth.add(atmo)
-
-/* cities and the mail arc */
-const PARIS = ll(48.8566, 2.3522), TOKYO = ll(35.6762, 139.6503)
-function pin(p, c) { const g = new THREE.Group(); g.position.copy(p.clone().multiplyScalar(1.0015)); g.lookAt(p.clone().multiplyScalar(2)); g.add(new THREE.Mesh(new THREE.CircleGeometry(.007, 24), new THREE.MeshBasicMaterial({ color: c }))); const ring = new THREE.Mesh(new THREE.RingGeometry(.011, .015, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true })); g.add(ring); g.userData.ring = ring; earth.add(g); return g }
-const pinP = pin(PARIS, '#fff8f0'), pinT = pin(TOKYO, '#ff3b2f')
-function arcPoint(t) { const a = PARIS.clone().normalize(), b = TOKYO.clone().normalize(), om = Math.acos(a.dot(b)), s = Math.sin(om); return a.multiplyScalar(Math.sin((1 - t) * om) / s).add(b.multiplyScalar(Math.sin(t * om) / s)).multiplyScalar(1 + .26 * Math.sin(Math.PI * t)) }
-const arcPts = []; for (let i = 0; i <= 200; i++) arcPts.push(arcPoint(i / 200))
-/* le fil rouge du destin (運命の赤い糸) : un vrai fil tressé, qui vibre doucement et se déroule de Paris à Tokyo */
-const fil = (() => {
-  const curve = new THREE.CatmullRomCurve3(arcPts), SEG = 600
-  const fc = document.createElement('canvas'); fc.width = 256; fc.height = 32; const g = fc.getContext('2d')
-  g.fillStyle = '#b3121f'; g.fillRect(0, 0, 256, 32)
-  for (let x = -40; x < 300; x += 7) { g.strokeStyle = 'rgba(255,170,170,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 32); g.lineTo(x + 18, 0); g.stroke(); g.strokeStyle = 'rgba(60,0,8,.35)'; g.beginPath(); g.moveTo(x + 3.5, 32); g.lineTo(x + 21.5, 0); g.stroke() }
-  const tw = new THREE.CanvasTexture(fc); tw.colorSpace = THREE.SRGBColorSpace; tw.wrapS = tw.wrapT = THREE.RepeatWrapping; tw.repeat.set(260, 1); tw.anisotropy = 8
-  const u = { t: { value: 0 }, amp: { value: .006 } }
-  const wobble = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float t; uniform float amp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat k = uv.x; vec3 rad = normalize(position); transformed += rad * sin(3.14159 * k) * (sin(k * 18.0 - t * 2.2) * amp + sin(k * 7.0 + t * 1.3) * amp * .6);') }
-  const mat = new THREE.MeshPhysicalMaterial({ map: tw, roughness: .55, sheen: 1, sheenRoughness: .35, sheenColor: new THREE.Color('#ff9aa8'), emissive: new THREE.Color('#a10f1c'), emissiveIntensity: .8 })
-  mat.onBeforeCompile = wobble
-  const grp = new THREE.Group(); earth.add(grp)
-  const geo = new THREE.TubeGeometry(curve, SEG, .0055, 10); const tube = new THREE.Mesh(geo, mat); grp.add(tube)
-  const halo = new THREE.Mesh(new THREE.TubeGeometry(curve, SEG, .016, 8), new THREE.MeshBasicMaterial({ color: '#ff2a3a', transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false }))
-  halo.material.onBeforeCompile = wobble; grp.add(halo)
-  // un petit nœud du même fil autour de chaque ville
-  for (const p of [PARIS, TOKYO]) { const k = new THREE.Mesh(new THREE.TorusKnotGeometry(.011, .0032, 96, 10, 2, 3), mat); k.position.copy(p.clone().multiplyScalar(1.006)); k.lookAt(p.clone().multiplyScalar(2)); k.scale.set(1, 1, .45); grp.add(k) }
-  const total = geo.index.count, totalH = halo.geometry.index.count
-  return { u, grp, draw(f) { const n = Math.floor(f * SEG) * 10 * 6; geo.setDrawRange(0, Math.min(total, n)); halo.geometry.setDrawRange(0, Math.min(totalH, Math.floor(f * SEG) * 8 * 6)) } }
-})()
-fil.draw(0)
-const letter = paperPlane({ scale: .045 }); earth.add(letter)
-const planeTrail = trail(36, '#fff8f0'); earth.add(planeTrail)
-const sunL = new THREE.DirectionalLight('#fff6e8', 1.6); S.add(sunL, new THREE.HemisphereLight('#8fa6ff', '#201a30', .35))
-const _m4 = new THREE.Matrix4(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3()
-
-/* moon (films) */
-const moon = new THREE.Mesh(new THREE.SphereGeometry(.22, 64, 48), new THREE.MeshStandardMaterial({ map: moonT, roughness: 1 })); S.add(moon)
-const moonLight = new THREE.DirectionalLight('#fff4e6', 2.4); moonLight.target = moon; S.add(moonLight, new THREE.AmbientLight('#4a4a6a', .12))
-
-/* screen-space clouds for the dive */
-const clouds = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { t: { value: 0 }, opacity: { value: 0 } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
-  fragmentShader: 'uniform float t,opacity; varying vec2 vUv; float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);} float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p*=2.;a*=.5;}return s;} void main(){ vec2 c=vUv-.5; float r=length(c); vec2 p=normalize(c+1e-4)*(1./(r+.08))*.5+vec2(t*.5); float f=fbm(p*1.5+vec2(0.,t*2.)); float a=smoothstep(.4,.75,f)*opacity*(.35+.65*smoothstep(0.,.4,r)); gl_FragColor=vec4(vec3(1.),a); }' }))
-clouds.frustumCulled = false; clouds.renderOrder = 999; S.add(clouds)
-
-/* camera start: both cities in view */
-const mid = arcPoint(.5).normalize()
-cam.position.copy(mid.clone().multiplyScalar(4.3)).add(new THREE.Vector3(0, .4, 0)); ctl.target.set(0, 0, 0); ctl.update()
-
-/* labels */
-const tmp = new THREE.Vector3()
-function place(sel, obj, lift) {
-  obj.getWorldPosition(tmp); const facing = obj === moon || tmp.clone().normalize().dot(cam.position.clone().normalize()) > .2
-  const p = tmp.clone().add(new THREE.Vector3(0, lift, 0)).project(cam), el = $(sel)
-  el.style.left = ((p.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - p.y) / 2 * innerHeight) + 'px'
-  el.classList.toggle('on', !diving && facing && p.z < 1)
-}
-
-/* dive into the Earth */
-let diving = false
-const targets = { journal: { p: PARIS, href: 'journal.html' }, musique: { p: TOKYO, href: 'musique.html' }, films: { p: null, href: 'salle.html' } }
-function go(k) {
-  if (diving) return; diving = true; ctl.enabled = false; ctl.autoRotate = false; $('#word').style.opacity = 0; $('#hint').style.opacity = 0
-  const t = targets[k]
-  if (!t.p) {
-    const m = moon.position.clone(), from = cam.position.clone(), o = { k: 0 }
-    G.to(o, { k: 1, duration: 2.6, ease: 'power3.inOut', onUpdate: () => { const end = m.clone().add(from.clone().sub(m).normalize().multiplyScalar(.32)); cam.position.lerpVectors(from, end, o.k); cam.lookAt(m) }, onComplete: () => leave(t.href) })
-    return
-  }
-  const n = t.p.clone().normalize(), start = cam.position.clone(), d0 = start.length(), sdir = start.clone().normalize()
-  const north = new THREE.Vector3(0, 1, 0), tangentN = north.clone().sub(n.clone().multiplyScalar(n.dot(north))).normalize()
-  const o = { k: 0 }
-  $('#alt').classList.add('on')
-  setTimeout(() => { fil.grp.visible = false; letter.visible = false; planeTrail.visible = false; planeTrail.userData.hide = true; pinP.visible = pinT.visible = false }, 350)
-  G.to(o, { k: 1, duration: 4.2, ease: 'power2.inOut', onUpdate: () => {
-    const k = o.k, dir = sdir.clone().lerp(n, Math.min(1, k * 1.5)).normalize()
-    const alt = THREE.MathUtils.lerp(d0, 1.1, Math.pow(k, .8))
-    cam.position.copy(dir).multiplyScalar(alt)
-    cam.up.copy(north); cam.lookAt(0, 0, 0)
-    $('#altv').textContent = Math.max(0, Math.round((alt - 1) * 6371)).toLocaleString('fr-FR')
-    clouds.material.uniforms.opacity.value = THREE.MathUtils.smoothstep(k, .4, .78)
-  }, onComplete: () => leave(t.href) })
-}
-function leave(href) { $('#veil').classList.add('on'); setTimeout(() => { location.href = href }, 650) }
-document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.go) }))
-const ray = new THREE.Raycaster(), mp = new THREE.Vector2()
-R.domElement.addEventListener('dblclick', e => { mp.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mp, cam); if (ray.intersectObject(moon).length) return go('films'); const h = ray.intersectObject(globe)[0]; if (!h) return; const p = earth.worldToLocal(h.point.clone()); go(p.distanceTo(PARIS) < p.distanceTo(TOKYO) ? 'journal' : 'musique') })
-
-/* presence of the other lights their city */
-addEventListener('nj-presence', e => { const there = e.detail.length > 0, city = e.detail[0] && e.detail[0].city; const p = city === 'Paris' ? pinP : pinT; for (const g of [pinP, pinT]) g.userData.ring.material.color.set(g === p && there ? '#30d67a' : (g === pinT ? '#ff3b2f' : '#fff8f0')); const n = city === 'Paris' ? $('#n-journal') : $('#n-musique'); n.firstChild.textContent = there ? (city === 'Paris' ? 'Paris · en ligne ✦' : 'Tokyo · en ligne ✦') : (city === 'Paris' ? 'Paris, chez moi' : 'Tokyo, chez toi') })
-/* clocks and daylight */
+import { store, watch } from './lib.js'
+// les dates de son année au Japon (à corriger si besoin : départ et retour)
+const DEPART = new Date('2026-09-01T12:00:00+09:00'), RETOUR = new Date('2027-08-31T12:00:00+09:00')
+const $ = s => document.querySelector(s)
 const hm = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
-const dayword = p => { const s = p.clone().normalize().dot(sunDir()); return s > .1 ? '· jour' : s > -.1 ? '· crépuscule' : '· nuit' }
-const clk = () => { $('#cP').textContent = hm('Europe/Paris'); $('#cT').textContent = hm('Asia/Tokyo'); $('#dP').textContent = dayword(PARIS); $('#dT').textContent = dayword(TOKYO); const s = sunDir(); earthMat.uniforms.sun.value.copy(s); atmo.material.uniforms.sun.value.copy(s) }
-clk(); setInterval(clk, 30000)
+const fmtD = d => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(d).toUpperCase()
+const tick = () => { $('#clk').textContent = `PARIS ${hm('Europe/Paris')} — TOKYO ${hm('Asia/Tokyo')}` }; tick(); setInterval(tick, 20000)
 
-/* loop */
-function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
-addEventListener('resize', size); size()
-const clock = new THREE.Clock()
-function frame() {
-  const t = clock.getElapsedTime()
-  if (!diving) ctl.update()
-  earthMat.uniforms.cloudShift.value = t * .0005; clouds.material.uniforms.t.value = t
-  fil.u.t.value = t
-  const u = (t * .045) % 1, p = arcPoint(u).multiplyScalar(1.04 + Math.sin(t * 2) * .003), p2 = arcPoint(Math.min(1, u + .004)).multiplyScalar(1.04); letter.position.copy(p); _z.subVectors(p2, p).normalize(); _y.copy(p).normalize(); _x.crossVectors(_y, _z).normalize(); _y.crossVectors(_z, _x); _m4.makeBasis(_x, _y, _z); letter.quaternion.setFromRotationMatrix(_m4); letter.rotateZ(Math.sin(t * 1.3) * .25); if (u > .985 || planeTrail.userData.hide) planeTrail.visible = false; else { planeTrail.visible = true; planeTrail.userData.push(p) }; sunL.position.copy(sunDir().multiplyScalar(10))
-  for (const g of [pinP, pinT]) { const f = (t * .7) % 1; g.userData.ring.scale.setScalar(1 + f * 2.2); g.userData.ring.material.opacity = 1 - f }
-  const ma = t * .04 + 2.1; moon.position.set(Math.cos(ma) * 3.2, .85 + Math.sin(ma * .7) * .3, Math.sin(ma) * 3.2); moon.rotation.y = -ma
-  moonLight.position.copy(moon.position).add(sunDir().multiplyScalar(10))
-  place('#n-journal', pinP, .03); place('#n-musique', pinT, .03); place('#n-films', moon, .3)
-  if (!/[?&]norender/.test(location.search)) R.render(S, cam); requestAnimationFrame(frame)
+const total = RETOUR - DEPART
+const frac = d => Math.max(0, Math.min(1, (d - DEPART) / total))
+const now = new Date(), fNow = frac(now), dayN = Math.max(0, Math.floor((now - DEPART) / 864e5)), days = Math.round(total / 864e5)
+$('#cDay').textContent = `JOUR ${dayN} SUR ${days}`
+$('#cBig').textContent = Math.round(fNow * 100) + ' % du tour'
+$('#cBar').style.width = (fNow * 100).toFixed(1) + '%'
+$('#cLeft').textContent = now < RETOUR ? `RETOUR DANS ${Math.ceil((RETOUR - now) / 864e5)} JOURS — ${fmtD(RETOUR)}` : 'LA BOUCLE EST FERMÉE'
+const lunar = () => { const d = (Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5, p = ((d % 29.530588) + 29.530588) % 29.530588; return Math.round((1 - Math.cos(p / 29.530588 * 2 * Math.PI)) / 2 * 100) }
+$('#side').innerHTML = `<b>LA TERRE</b> AUJOURD'HUI<br>${fmtD(now)}<br><b>9 712 KM</b> ENTRE NOUS<br>LUNE ÉCLAIRÉE À ${lunar()} %`
+
+/* ---------- les souvenirs déposés sur l'orbite ---------- */
+let mem = []
+const COL = { lettre: '#ff2a3a', film: '#b49bff', adresse: '#7fd3ff', capsule: '#ffe28a', avion: '#ffffff', photo: '#ff9ae6' }
+const put = (kind, list, pick) => { mem = mem.filter(m => m.kind !== kind).concat(list.map(pick).filter(m => m && m.at && m.at >= +DEPART - 864e5 * 30)); }
+store.ready.then(() => {
+  watch('letters', a => put('lettre', a, l => ({ kind: 'lettre', at: l.sentAt, t: 'Lettre de ' + (l.fromCity || ''), p: (l.text || '').slice(0, 90) + '…' })))
+  watch('films', a => put('film', a, f => ({ kind: 'film', at: f.at || f.addedAt, t: 'Film', p: f.title || f.t || '' })))
+  watch('lieux', a => put('adresse', a, p => ({ kind: 'adresse', at: p.at, t: 'Adresse épinglée', p: p.name })))
+  watch('capsules', a => put('capsule', a, c => ({ kind: 'capsule', at: c.at, t: 'Capsule scellée', p: c.openAt ? 's’ouvre le ' + new Date(c.openAt).toLocaleDateString('fr-FR') : 'pour un moment précis' })))
+  watch('planes', a => put('avion', a, p => ({ kind: 'avion', at: p.at, t: 'Avion en papier', p: p.text })))
+  watch('polaroids', a => put('photo', a, p => ({ kind: 'photo', at: p.at, t: 'Polaroid', p: p.caption || '' })))
+})
+try { const L = JSON.parse(localStorage.getItem('notre-journal-3d') || '[]'); mem = mem.concat(L.map(l => ({ kind: 'lettre', at: l.sentAt, t: 'Lettre de ' + (l.fromCity || ''), p: (l.text || '').slice(0, 90) + '…' }))) } catch (e) { }
+
+/* ---------- la scène ---------- */
+const c = $('#c'), g = c.getContext('2d')
+let W, H, DPR, cx, cy, RX, RY, stars = []
+const resize = () => {
+  DPR = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; c.width = W * DPR; c.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0)
+  cx = W * .5; cy = H * .5; RX = Math.min(W * .4, H * .78); RY = RX * .36
+  stars = Array.from({ length: Math.round(W * H / 2200) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() ** 3 * 1.6 + .25, p: Math.random() * 6.28, v: .4 + Math.random() * 1.8 }))
 }
-requestAnimationFrame(frame)
-setTimeout(() => { $('#intro').classList.add('out'); const o = { f: 0 }; G.to(o, { f: 1, duration: 3.2, delay: .9, ease: 'power2.inOut', onUpdate: () => fil.draw(o.f) }) }, 300)
-{ const end = cam.position.clone(); cam.position.multiplyScalar(2.4); G.to(cam.position, { x: end.x, y: end.y, z: end.z, duration: 3.4, ease: 'expo.out' }) }
-</script>
-<script type="module">
-import { watch, store } from './lib.js'
-const IC = { soleil: '☀️', eclaircie: '🌤️', nuage: '☁️', pluie: '🌧️', orage: '⛈️', arcenciel: '🌈', neige: '❄️', nuit: '🌙' }
-const day = tz => new Date().toLocaleString('sv-SE', { timeZone: tz }).slice(0, 10)
-store.ready.then(() => watch('moods', list => {
-  for (const [w, id, tz] of [['lina', 'n-journal', 'Europe/Paris'], ['evan', 'n-musique', 'Asia/Tokyo']]) {
-    const m = list.filter(x => x.by === w && x.day === day(tz)).sort((a, b) => a.at - b.at).pop(), n = document.getElementById(id); if (!n) continue
-    let s = n.querySelector('.mood'); if (!s) { s = document.createElement('span'); s.className = 'mood'; s.style.cssText = 'display:block;font-size:28px;line-height:1;margin-bottom:4px'; n.prepend(s) }
-    s.textContent = m ? IC[m.mood] || '' : ''; s.title = m && m.word ? m.word : ''
+resize(); addEventListener('resize', resize)
+let tilt = 0, view = .0, drag = null
+// angle sur l'orbite : le départ en bas à gauche, on tourne dans le sens inverse des aiguilles d'une montre
+const A0 = Math.PI * .62
+const angOf = f => A0 - f * Math.PI * 2
+const P = (a, k = 1) => { const ca = Math.cos(a + view), sa = Math.sin(a + view); return { x: cx + ca * RX * k, y: cy + sa * RY * k * (1 + tilt), z: sa } }
+const MOIS = ['JANV', 'FÉVR', 'MARS', 'AVR', 'MAI', 'JUIN', 'JUIL', 'AOÛT', 'SEPT', 'OCT', 'NOV', 'DÉC']
+const BODIES = []
+const hot = []  // zones cliquables
+c.addEventListener('pointerdown', e => { drag = { x: e.clientX, v: view, moved: false }; c.classList.add('grab') })
+addEventListener('pointermove', e => {
+  if (drag) { const dx = e.clientX - drag.x; if (Math.abs(dx) > 3) drag.moved = true; view = drag.v + dx * .004 }
+  hover(e.clientX, e.clientY)
+})
+addEventListener('pointerup', e => { c.classList.remove('grab'); const d = drag; drag = null; if (d && !d.moved) click(e.clientX, e.clientY) })
+let over = null
+function hover(x, y) {
+  over = null; for (const h of hot) if (Math.hypot(x - h.x, y - h.y) < h.r) { over = h; break }
+  const tp = $('#tip')
+  if (over) { tp.innerHTML = `<b>${over.t}</b>${over.s ? over.s : ''}${over.p ? `<p>${over.p}</p>` : ''}`; tp.style.left = Math.min(W - 280, x + 16) + 'px'; tp.style.top = (y + 14) + 'px'; tp.classList.add('on'); c.style.cursor = over.href ? 'pointer' : 'default' }
+  else { tp.classList.remove('on'); c.style.cursor = '' }
+}
+function click(x, y) { hover(x, y); if (over && over.href) go(over.href) }
+function go(href) { $('#veil').classList.remove('off'); setTimeout(() => location.href = href, 900) }
+
+function sphere(x, y, r, c1, c2, c3, lightX = -.35, lightY = -.35) {
+  const gr = g.createRadialGradient(x + r * lightX, y + r * lightY, r * .1, x, y, r)
+  gr.addColorStop(0, c1); gr.addColorStop(.55, c2); gr.addColorStop(1, c3)
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill()
+}
+function glow(x, y, r, col, a = 1) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); g.globalAlpha = 1 }
+function label(x, y, t, a = .8, col = '236,232,255', align = 'center', size = 10) { g.font = `500 ${size}px "IBM Plex Mono"`; g.textAlign = align; g.fillStyle = `rgba(${col},${a})`; g.fillText(t, x, y) }
+
+let t0 = performance.now(), intro = 0
+function frame(t) {
+  const T = (t - t0) / 1000; intro = Math.min(1, intro + .008)
+  if (!drag) view += Math.sin(T * .1) * .00012
+  tilt = (1 - easeOut(intro)) * 1.6
+  g.clearRect(0, 0, W, H); hot.length = 0
+  // ciel
+  const neb = g.createRadialGradient(W * .72, H * .3, 0, W * .72, H * .3, W * .6); neb.addColorStop(0, 'rgba(107,77,255,.16)'); neb.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = neb; g.fillRect(0, 0, W, H)
+  const neb2 = g.createRadialGradient(W * .15, H * .85, 0, W * .15, H * .85, W * .45); neb2.addColorStop(0, 'rgba(255,42,58,.07)'); neb2.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = neb2; g.fillRect(0, 0, W, H)
+  for (const s of stars) { g.globalAlpha = .3 + .7 * (.5 + .5 * Math.sin(T * s.v + s.p)); g.fillStyle = '#fff'; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.283); g.fill() }
+  g.globalAlpha = 1
+
+  // constellations (le carnet) en haut à droite
+  const CON = [[.78, .2], [.83, .14], [.88, .19], [.86, .27], [.92, .3], [.8, .3]].map(([x, y]) => [x * W, y * H])
+  g.strokeStyle = 'rgba(180,155,255,.35)'; g.lineWidth = .8; g.beginPath(); CON.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke()
+  CON.forEach(([x, y], i) => { glow(x, y, 9, 'rgba(220,210,255,.8)'); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, i === 1 ? 2.4 : 1.6, 0, 6.283); g.fill() })
+  label(CON[4][0], CON[4][1] + 22, 'LES CONSTELLATIONS · LE CARNET', .75)
+  hot.push({ x: W * .855, y: H * .22, r: Math.min(W, H) * .1, t: 'Les constellations', s: 'Le carnet : capsules, bocal, cassettes, questions…', href: 'carnet.html?direct' })
+
+  // orbite : arrière
+  const back = [], front = []
+  for (let i = 0; i <= 240; i++) { const a = angOf(i / 240), p = P(a); (p.z < 0 ? back : front).push([p, i / 240]) }
+  const drawOrbit = (pts) => { for (let i = 1; i < pts.length; i++) { const [p0, f0] = pts[i - 1], [p1, f1] = pts[i]; if (Math.abs(f1 - f0) > .01) continue; const done = f1 <= fNow; g.strokeStyle = done ? 'rgba(255,42,58,.85)' : 'rgba(236,232,255,.22)'; g.lineWidth = done ? 1.6 : 1; g.setLineDash(done ? [] : [2, 5]); g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x, p1.y); g.stroke() } g.setLineDash([]) }
+  drawOrbit(back)
+  // mois
+  for (let m = 0; m < 13; m++) {
+    const d = new Date(DEPART); d.setMonth(DEPART.getMonth() + m, 1); const f = frac(d); if (f <= 0 || f >= 1) continue
+    const p = P(angOf(f)), q = P(angOf(f), 1.09); g.strokeStyle = 'rgba(236,232,255,.3)'; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke()
+    label(P(angOf(f), 1.17).x, P(angOf(f), 1.17).y + 3, MOIS[d.getMonth()], p.z < 0 ? .35 : .6)
   }
-}))
+  // souvenirs déposés
+  const memDraw = z => mem.forEach(m => { const f = frac(new Date(m.at)); const k = 1 + ((m.at % 7) - 3) * .012, p = P(angOf(f), k); if ((p.z < 0) !== z) return; glow(p.x, p.y, 8, COL[m.kind], .55); g.fillStyle = COL[m.kind]; g.beginPath(); g.arc(p.x, p.y, 2.2, 0, 6.283); g.fill(); hot.push({ x: p.x, y: p.y, r: 8, t: m.t, s: ' · ' + new Date(m.at).toLocaleDateString('fr-FR'), p: m.p }) })
+  memDraw(true)
+
+  // le Soleil = l'année
+  const sr = Math.min(W, H) * .075
+  glow(cx, cy, sr * 4.2, 'rgba(255,190,120,.16)'); glow(cx, cy, sr * 2, 'rgba(255,214,150,.35)')
+  sphere(cx, cy, sr, '#fffaf0', '#ffd79a', '#ff8a3d', 0, 0)
+  label(cx, cy + sr + 22, 'LE SOLEIL · UNE ANNÉE', .7)
+
+  drawOrbit(front); memDraw(false)
+
+  // départ et retour
+  const pd = P(angOf(0)), pr = P(angOf(.9999))
+  label(pd.x - 14, pd.y + 22, `DÉPART · ${DEPART.toLocaleDateString('fr-FR')}`, .75, '255,42,58', 'right')
+  g.fillStyle = '#ff2a3a'; g.beginPath(); g.arc(pd.x, pd.y, 3, 0, 6.283); g.fill()
+
+  // la Terre aujourd'hui (+ la Lune autour d'elle)
+  const pe = P(angOf(fNow)), er = Math.max(11, Math.min(W, H) * .028) * (1 + pe.z * .12)
+  glow(pe.x, pe.y, er * 3, 'rgba(110,150,255,.35)')
+  sphere(pe.x, pe.y, er, '#cfe6ff', '#3a6fd8', '#0b1640', (cx - pe.x) / RX * .5, (cy - pe.y) / RY * .3)
+  g.strokeStyle = 'rgba(255,42,58,.9)'; g.lineWidth = 1.4; g.beginPath(); g.arc(pe.x, pe.y, er * .62, -2.5, -.9); g.stroke()  // le fil rouge
+  label(pe.x, pe.y - er - 14, "LA TERRE · AUJOURD'HUI", .95, '255,255,255')
+  hot.push({ x: pe.x, y: pe.y, r: er * 1.8, t: 'La Terre', s: ' · Paris et Tokyo, le fil rouge, nos lettres', href: 'terre.html' })
+  const ma = T * .35, mx = pe.x + Math.cos(ma) * er * 3.1, my = pe.y + Math.sin(ma) * er * 1.2, mr = er * .36
+  sphere(mx, my, mr, '#ffffff', '#c9c4d8', '#3a3550')
+  label(mx, my + mr + 13, 'LA LUNE · LA SALLE', .7)
+  hot.push({ x: mx, y: my, r: Math.max(14, mr * 2.4), t: 'La Lune', s: ' · la salle de cinéma, on regarde la même lune', href: 'salle.html' })
+
+  // Saturne = la musique (ses anneaux sont un disque)
+  const sx = W * .14, sy = H * .32, srr = Math.min(W, H) * .045
+  g.save(); g.translate(sx, sy); g.rotate(-.35)
+  g.strokeStyle = 'rgba(214,200,255,.25)'; for (let k = 0; k < 7; k++) { g.lineWidth = 1; g.beginPath(); g.ellipse(0, 0, srr * (1.6 + k * .12), srr * (.42 + k * .03), 0, Math.PI, 2 * Math.PI); g.stroke() }
+  sphere(0, 0, srr, '#f3e9ff', '#9b84e8', '#2a1b5c')
+  g.strokeStyle = 'rgba(214,200,255,.55)'; for (let k = 0; k < 7; k++) { g.lineWidth = k === 3 ? 2 : 1; g.beginPath(); g.ellipse(0, 0, srr * (1.6 + k * .12), srr * (.42 + k * .03), 0, 0, Math.PI); g.stroke() }
+  g.restore()
+  label(sx, sy + srr + 30, 'SATURNE · LA MUSIQUE', .75)
+  hot.push({ x: sx, y: sy, r: srr * 2, t: 'Saturne', s: ' · ses anneaux sont un disque : notre playlist Nana', href: 'musique.html' })
+
+  // une étoile filante de temps en temps
+  if (!frame.sh && Math.random() < .004) frame.sh = { x: Math.random() * W * .6, y: Math.random() * H * .3, k: 0 }
+  if (frame.sh) { const s = frame.sh; s.k += .02; const x = s.x + s.k * 520, y = s.y + s.k * 220, gr = g.createLinearGradient(x - 120, y - 50, x, y); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, `rgba(255,255,255,${1 - s.k})`); g.strokeStyle = gr; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - 120, y - 50); g.lineTo(x, y); g.stroke(); if (s.k >= 1) frame.sh = null }
+  requestAnimationFrame(frame)
+}
+const easeOut = x => 1 - Math.pow(1 - x, 3)
+requestAnimationFrame(frame)
+setTimeout(() => $('#veil').classList.add('off'), 100)
 </script>
-<script type="module">if (!/[?&]nofx/.test(location.search)) import('./fx.js')</script>
+<script type="module" src="cosmos.js?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,50 @@
+// Notre système : une seule barre de navigation et un seul style pour tout le site.
+// Histoire : son année au Japon = un tour de la Terre autour du Soleil.
+//   Notre année (le Soleil, l'accueil) · La Terre (Paris, Tokyo) · Le fil rouge (nos lettres)
+//   La Lune (la salle de cinéma) · Saturne (la musique) · Les constellations (le carnet) · Nos adresses (la carte)
+const PAGES = [
+  ['index.html', 'NOTRE ANNÉE', '年'],
+  ['terre.html', 'LA TERRE', '地球'],
+  ['journal.html', 'LE FIL ROUGE', '赤い糸'],
+  ['salle.html', 'LA LUNE', '月'],
+  ['musique.html', 'SATURNE', '土星'],
+  ['carnet.html', 'LES CONSTELLATIONS', '星座'],
+  ['carte.html', 'NOS ADRESSES', '地図']
+]
+const here = (location.pathname.split('/').pop() || 'index.html')
+const css = `
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap');
+:root{--cx-bg:#04030c;--cx-vio:#6b4dff;--cx-vio2:#b49bff;--cx-red:#ff2a3a;--cx-moon:#ece8ff}
+.cx-bar{position:fixed;left:0;right:0;top:0;z-index:2147483000;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 22px 22px;
+  font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--cx-moon);
+  background:linear-gradient(rgba(4,3,12,.82),rgba(4,3,12,0));pointer-events:none}
+.cx-bar>*{pointer-events:auto}
+.cx-bar a{color:inherit;text-decoration:none}
+.cx-bar .cx-brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.cx-bar .cx-brand i{width:7px;height:7px;border-radius:50%;background:var(--cx-red);box-shadow:0 0 8px var(--cx-red)}
+.cx-bar nav{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.cx-bar nav a{opacity:.62;transition:opacity .2s,color .2s;padding:4px 0;border-bottom:1px solid transparent}
+.cx-bar nav a:hover{opacity:1;color:var(--cx-vio2)}
+.cx-bar nav a[aria-current=page]{opacity:1;border-bottom-color:var(--cx-red)}
+.cx-bar .cx-clk{white-space:nowrap;opacity:.85}
+.cx-burger{display:none;background:none;border:1px solid rgba(236,232,255,.35);color:inherit;font:inherit;padding:6px 10px;cursor:pointer}
+@media(max-width:900px){.cx-bar nav{display:none;position:fixed;left:12px;right:12px;top:52px;flex-direction:column;gap:0;padding:8px;background:rgba(8,6,20,.94);border:1px solid rgba(180,155,255,.3)}
+  .cx-bar nav.on{display:flex}.cx-bar nav a{padding:12px 8px}.cx-burger{display:block}.cx-bar .cx-clk{display:none}}
+/* les anciennes barres de chaque page sont remplacées par celle-ci */
+/* la Terre : mêmes polices que le reste */
+body[data-page=monde] .word{top:70px!important}
+body[data-page=monde] .word h1,body[data-page=monde] .word h1 span{font-family:'Archivo',sans-serif!important;font-weight:900!important;font-stretch:125%;letter-spacing:-.04em;text-transform:uppercase}
+body[data-page=monde] .note{font:500 11px/1.4 'IBM Plex Mono',monospace!important;text-transform:uppercase;letter-spacing:.04em}
+body[data-page=monde] .tick b{font-family:'Archivo'!important;font-weight:900!important}
+header.top,nav.pill,body>.top,.brand,#backRoom,body[data-page=monde] nav.nav{display:none!important}
+`
+const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st)
+const bar = document.createElement('div'); bar.className = 'cx-bar'
+bar.innerHTML = `<a class="cx-brand" href="index.html"><i></i>PARIS ⇄ TOKYO</a>
+<nav aria-label="Notre système">${PAGES.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+<span class="cx-clk"></span><button class="cx-burger" type="button" aria-label="Menu">MENU</button>`
+document.body.appendChild(bar)
+bar.querySelector('.cx-burger').onclick = () => bar.querySelector('nav').classList.toggle('on')
+const hm = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
+const tick = () => { bar.querySelector('.cx-clk').textContent = `PARIS ${hm('Europe/Paris')} — TOKYO ${hm('Asia/Tokyo')}` }
+tick(); setInterval(tick, 20000)
