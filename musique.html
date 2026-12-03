@@ -113,6 +113,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { $, toast, clocks, store, watch, add, update, errMsg, safeLink, sfx, nameOf, resolveNames, dayShort, hash, PALETTES, grain, fitText, wrap, notify, NAME, who } from './lib.js'
 import { openStudio } from './studio.js'
 import { buildKissa } from './kissa.js'
+import { NANA, preview as nanaPreview } from './nana.js'
 const G = window.gsap; G.ticker.lagSmoothing(0)
 
 /* renderer */
@@ -214,9 +215,19 @@ function sticker(g, w, it) {
   g.save(); g.translate(w * .8, w * .24); g.rotate(.2); g.fillStyle = '#ff3b2f'; g.beginPath(); g.arc(0, 0, 120 * s, 0, 7); g.fill(); g.fillStyle = '#fff8f0'; g.textAlign = 'center'; g.font = `800 ${30 * s}px 'Zen Old Mincho'`; g.fillText('DÉDICACE', 0, -6 * s)
   g.font = `500 ${24 * s}px 'Zen Kaku Gothic New'`; g.fillText(transit ? 'en route · ' + new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(new Date(it.arriveAt)) : 'pour toi', 0, 38 * s); g.restore()
 }
-function coverSrc(it) { if (it.cover && /^[\w-]+$/.test(it.cover)) return '/_blob/' + it.cover; if (it.coverData && /^data:image\/(jpeg|png|webp);base64,/.test(it.coverData)) return it.coverData; return '' }
+// chaque disque a une pochette : la nôtre si on l’a faite, sinon la vraie pochette trouvée sur iTunes
+let ART = {}; try { ART = JSON.parse(localStorage.getItem('nj-art') || '{}') } catch (e) { }
+async function findArt(it) {
+  const k = ((it.title || '') + '|' + (it.artist || '')).toLowerCase(); if (k in ART) return ART[k]
+  try { const j = await (await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=1&term=' + encodeURIComponent((it.artist || '') + ' ' + (it.title || '')))).json(); const r = j.results && j.results[0]; ART[k] = r ? { art: r.artworkUrl100.replace('100x100bb', '600x600bb'), id: r.trackId } : null } catch (e) { return null }
+  try { localStorage.setItem('nj-art', JSON.stringify(ART)) } catch (e) { } return ART[k]
+}
+function coverSrc(it) { if (it.art) return it.art; if (it.cover && /^[\w-]+$/.test(it.cover)) return '/_blob/' + it.cover; if (it.coverData && /^data:image\/(jpeg|png|webp);base64,/.test(it.coverData)) return it.coverData; return '' }
 function photoCover(tex, it) {
-  const src = coverSrc(it); if (!src) return; const im = new Image(); im.onload = () => { const c = tex.image, g = c.getContext('2d'), w = c.width, r = Math.max(w / im.width, w / im.height); g.drawImage(im, (w - im.width * r) / 2, (w - im.height * r) / 2, im.width * r, im.height * r)
+  const src = coverSrc(it)
+  if (!src) { if (!it.placeholder && it.title) findArt(it).then(a => { if (a && a.art) { it.art = a.art; it.artFound = true; it.trackId = it.trackId || a.id; photoCover(tex, it) } }); return }
+  const im = new Image(); if (/^https?:/.test(src)) im.crossOrigin = 'anonymous'; im.onload = () => {
+    if (it.art) { const c = tex.image, g = c.getContext('2d'), w = c.width; g.drawImage(im, 0, 0, w, w); sticker(g, w, it); tex.needsUpdate = true; return } const c = tex.image, g = c.getContext('2d'), w = c.width, r = Math.max(w / im.width, w / im.height); g.drawImage(im, (w - im.width * r) / 2, (w - im.height * r) / 2, im.width * r, im.height * r)
     if (it.coverFull) { sticker(g, w, it); tex.needsUpdate = true; return }
     const gr = g.createLinearGradient(0, w * .55, 0, w); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.65)'); g.fillStyle = gr; g.fillRect(0, w * .5, w, w * .5)
     g.fillStyle = '#fff8f0'; const t = (it.title || '').toUpperCase(), fs = fitText(g, t, w * .84, w * .13, '800 $px "Zen Old Mincho"'), L = wrap(g, t, w * .84).slice(0, 2); L.forEach((l, i) => g.fillText(l, w * .08, w * .84 - (L.length - 1 - i) * fs * .92)); g.font = `600 ${w * .03}px 'Zen Kaku Gothic New'`; g.fillText((it.artist || '').toUpperCase(), w * .08, w * .93); sticker(g, w, it); tex.needsUpdate = true }; im.src = src
@@ -235,7 +246,7 @@ let items = [], sleeves = [], sel = 0, cur = 0, spinId = null
 function restoreTable() { const T = tableLoad(); sleeves.forEach(m => { const it = items[m.userData.i], t = it && it.id && T[it.id]; if (t) { toTable(m, t.x, t.z, t.rz); m.position.copy(m.userData.tp); m.rotation.copy(m.userData.tr) } }) }
 function buildSleeves() {
   sleeves.forEach(s => { s.parent && s.parent.remove(s); s.material[4].map.dispose() }); sleeves = []
-  items.forEach((it, i) => { const m = new THREE.Mesh(sleeveGeo, [edgeMat, edgeMat, edgeMat, edgeMat, (() => { const t = coverArt(it); photoCover(t, it); return new THREE.MeshPhysicalMaterial({ map: t, roughness: .55, clearcoat: .25, clearcoatRoughness: .5 }) })(), backMat]); m.castShadow = true; m.userData.i = i; m.userData.spin = 0; m.userData.mode = 'crate'; { const v = new THREE.Group(); v.position.set(0, .5, 0); v.visible = false; const d = new THREE.Mesh(new THREE.CylinderGeometry(.44, .44, .006, 96), new THREE.MeshStandardMaterial({ color: "#0d0d0f", roughness: .32, metalness: .2 })); d.rotation.x = Math.PI / 2; d.castShadow = true; const lb = new THREE.Mesh(new THREE.CircleGeometry(.15, 48), new THREE.MeshStandardMaterial({ color: PALETTES[hash((it.title || '') + '|' + (it.artist || '')) % PALETTES.length][0], roughness: .7 })); lb.position.z = .004; v.add(d, lb); m.add(v); m.userData.vinyl = v } if (it.id && it.id === spinId) { spinId = null; G.fromTo(m.userData, { spin: Math.PI * 2 }, { spin: 0, duration: 1.6, ease: 'power3.out', delay: .2 }) } m.scale.setScalar(1.12); m.position.set(0, .06, .5 - i * .06); crate.add(m); sleeves.push(m) })
+  items.forEach((it, i) => { const m = new THREE.Mesh(sleeveGeo, [edgeMat, edgeMat, edgeMat, edgeMat, (() => { const t = coverArt(it, it.nana ? 512 : 768); photoCover(t, it); return new THREE.MeshPhysicalMaterial({ map: t, roughness: .55, clearcoat: .25, clearcoatRoughness: .5 }) })(), backMat]); m.castShadow = true; m.userData.i = i; m.userData.spin = 0; m.userData.mode = 'crate'; { const v = new THREE.Group(); v.position.set(0, .5, 0); v.visible = false; const d = new THREE.Mesh(new THREE.CylinderGeometry(.44, .44, .006, 96), new THREE.MeshStandardMaterial({ color: "#0d0d0f", roughness: .32, metalness: .2 })); d.rotation.x = Math.PI / 2; d.castShadow = true; const lb = new THREE.Mesh(new THREE.CircleGeometry(.15, 48), new THREE.MeshStandardMaterial({ color: PALETTES[hash((it.title || '') + '|' + (it.artist || '')) % PALETTES.length][0], roughness: .7 })); lb.position.z = .004; v.add(d, lb); m.add(v); m.userData.vinyl = v } if (it.id && it.id === spinId) { spinId = null; G.fromTo(m.userData, { spin: Math.PI * 2 }, { spin: 0, duration: 1.6, ease: 'power3.out', delay: .2 }) } m.scale.setScalar(1.12); m.position.set(0, .06, .5 - i * .06); crate.add(m); sleeves.push(m) })
 }
 function slot(i, d) {
   const n = Math.max(items.length, 1), sp = Math.min(.08, 1.25 / n), z = .58 - i * sp, cl = x => Math.max(0, Math.min(1, x))
@@ -250,9 +261,9 @@ function show() {
   $('#nt').textContent = it.placeholder ? (it.first ? 'Notre première chanson' : 'À remplir') : it.title
   $('#na').textContent = it.placeholder ? 'Les sons qui nous font penser l’un à l’autre.' : (it.artist || '')
   $('#nn').textContent = it.note || ''
-  $('#nb').textContent = it.placeholder ? '' : 'ajoutée par ' + nameOf(it.by) + (it.at ? ' · ' + dayShort(new Date(it.at)) : '')
+  $('#nb').textContent = it.placeholder ? '' : it.nana ? 'dans notre playlist · Nana' : 'ajoutée par ' + nameOf(it.by) + (it.at ? ' · ' + dayShort(new Date(it.at)) : '')
   const l = safeLink(it.link || ''); const a = $('#listen'); a.hidden = !l; if (l) a.href = l
-  $('#bCover').hidden = !!it.placeholder; $('#play').textContent = it.placeholder ? '+ Ajouter un son' : (playing === sel ? 'Retirer le disque' : 'Poser le disque')
+  $('#bCover').hidden = !!it.placeholder || !!it.nana; $('#play').textContent = it.placeholder ? '+ Ajouter un son' : (playing === sel ? 'Retirer le disque' : 'Poser le disque')
   const sc = $('#scr'); sc.classList.remove('draw'); void sc.offsetWidth; sc.classList.add('draw')
   $('#count').innerHTML = ''; const real = items.filter(x => !x.placeholder).length; if (real) { const b = document.createElement('b'); b.textContent = real; $('#count').append(b, document.createTextNode(real > 1 ? ' sons' : ' son')) }
 }
@@ -312,6 +323,9 @@ function openPlayer(it) {
   const box = $('#pframe'); box.textContent = ''; audioEl = null
   if (it.audio && /^[\w-]+$/.test(it.audio)) {
     audioEl = document.createElement('audio'); audioEl.controls = true; audioEl.autoplay = true; audioEl.src = '/_blob/' + it.audio; box.appendChild(audioEl); $('#plabel').textContent = 'Notre son'
+  } else if (it.trackId && !embedOf(it.link || '')) {
+    audioEl = document.createElement('audio'); audioEl.controls = true; audioEl.autoplay = true; box.appendChild(audioEl); $('#plabel').textContent = 'Extrait · 30 s'
+    const a = audioEl; nanaPreview(it.trackId).then(u => { if (u && a === audioEl) { a.src = u; a.play().catch(() => { }) } })
   } else {
     const e = embedOf(it.link || ''); if (!e) return false
     const f = document.createElement('iframe'); f.src = e.src; f.height = e.h; f.allow = 'autoplay; encrypted-media; clipboard-write; picture-in-picture'; f.loading = 'eager'; f.title = 'Lecteur ' + e.kind; box.appendChild(f)
@@ -395,7 +409,9 @@ function onSongs(list) {
   const now = Date.now(), real = list.filter(s => s && s.title && !(s.dedicate && s.arriveAt > now && s.by !== store.me)).sort((a, b) => (a.at || 0) - (b.at || 0))
   checkDedication(real)
   resolveNames(real.map(s => s.by)).then(() => { buildSleeves(); restoreTable(); show() })
-  items = real.length ? real : Array.from({ length: 5 }, (_, i) => ({ placeholder: true, first: i === 0 }))
+  const have = new Set(real.map(s => (s.title || '').toLowerCase()))
+  const nana = NANA.filter(n => !have.has(n.title.toLowerCase())).map(n => ({ id: 'nana-' + n.id, nana: true, title: n.title, artist: n.artist, art: n.art, trackId: n.id, note: n.album + ' · ' + n.year, link: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(n.artist + ' ' + n.title) }))
+  items = real.concat(nana)
   if (pendingSel === 'last') { sel = real.length - 1; pendingSel = null } else sel = Math.min(sel, items.length - 1)
   if (playing >= items.length) playing = -1
   buildSleeves(); restoreTable(); show()
