@@ -63,14 +63,14 @@ body.grabbing,body.grabbing canvas{cursor:grabbing!important}
 <style>
 .kx-btn{position:fixed;z-index:60;padding:12px 18px;border-radius:24px;border:1px solid rgba(255,176,112,.55);background:rgba(20,10,30,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#ffb070;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;text-decoration:none}
 .kx-btn:hover{background:rgba(255,176,112,.15)}
-#kxOpen{right:22px;top:62px}#kxBack{left:22px;top:62px}
+#kxOpen{right:22px;top:104px}#kxBack{left:22px;top:62px}
 #kxDrawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100vw);z-index:70;transform:translateX(102%);transition:transform .6s cubic-bezier(.2,.8,.2,1);background:rgba(10,6,20,.9);border-left:1px solid rgba(255,176,112,.25);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 #kxDrawer.on{transform:none}
 #kxDrawer iframe{width:100%;height:100%;border:0}
 #kxClose{position:absolute;left:-1px;top:62px;transform:translateX(-100%);border-radius:24px 0 0 24px}
 </style>
 <a class="kx-btn" id="kxBack" href="musique.html">← LES ANNEAUX</a>
-<button class="kx-btn" id="kxOpen" type="button">LE COMPTOIR · DISQUE DU SOIR, CARTES, RENDEZ-VOUS →</button>
+<button class="kx-btn" id="kxOpen" type="button">LE COMPTOIR →</button>
 <aside id="kxDrawer" aria-label="Le comptoir"><button class="kx-btn" id="kxClose" type="button">FERMER ×</button><iframe title="Le comptoir" loading="lazy" data-src="comptoir.html?embed"></iframe></aside>
 <script>
 document.getElementById('kxOpen').onclick = () => { const d = document.getElementById('kxDrawer'), f = d.querySelector('iframe'); if (!f.src) f.src = f.dataset.src; d.classList.add('on') }
