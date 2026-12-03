@@ -83,7 +83,7 @@ button{cursor:pointer;text-transform:inherit}
 .load.out{opacity:0;pointer-events:none}
 .load b{font:900 clamp(30px,5vw,70px)/.9 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.03em;text-align:center}
 .load span{display:block;margin-top:12px;font:500 11px 'IBM Plex Mono';color:var(--vio2);letter-spacing:.2em}
-@media(max-width:760px){.hint{display:none}#bk{top:auto;bottom:12px;transform:translate(0,30px);max-height:58vh}#bk.on{transform:none}.head p{display:none}.who{top:170px}}
+@media(max-width:760px){.lab{max-width:46vw}.lab b{font-size:15px}.lab span{font-size:10px}.lab .btn{padding:8px 10px;font-size:10px}.hint{display:none}#bk{top:auto;bottom:12px;transform:translate(0,30px);max-height:58vh}#bk.on{transform:none}.head p{display:none}.who{top:170px}}
 </style>
 </head>
 <body data-page="chambres">
@@ -379,7 +379,7 @@ let yaw = 0, pitch = 0
 const camPos = new THREE.Vector3(0, 2.2, 11.5), camLook = new THREE.Vector3(0, 1.6, 0)
 function overview(anim = true) {
   inside = null; closeBook(true)
-  const p = new THREE.Vector3(0, 2.2, innerWidth < 760 ? 17 : 11.8), l = new THREE.Vector3(0, 1.6, 0)
+  const asp = innerWidth / innerHeight, vf = (asp < 1.1 ? 56 : 42) * Math.PI / 360, fitZ = 6.6 / Math.tan(Math.atan(Math.tan(vf) * asp)) + D / 2, p = new THREE.Vector3(0, 2.2, Math.max(11.8, fitZ)), l = new THREE.Vector3(0, 1.6, 0)
   if (anim) { G.to(camPos, { x: p.x, y: p.y, z: p.z, duration: 1.6, ease: 'power3.inOut' }); G.to(camLook, { x: l.x, y: l.y, z: l.z, duration: 1.6, ease: 'power3.inOut' }) } else { camPos.copy(p); camLook.copy(l) }
   $('#inbar').classList.remove('on'); $('#who').classList.remove('on'); $('#head').classList.remove('off')
   $('#hint').innerHTML = 'CLIQUE SUR UNE CHAMBRE POUR Y ENTRER.<br>LA LAMPE ALLUMÉE : L’AUTRE EST EN TRAIN DE LIRE.'
