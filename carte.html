@@ -126,7 +126,7 @@ const $ = s => document.querySelector(s), G = window.gsap
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2800) }
 const CAT = { resto: ['', 'restaurant'], cafe: ['', 'café'], bar: ['', 'bar'], cine: ['', 'cinéma'], balade: ['', 'promenade'], expo: ['', 'exposition'] }
-const CITIES = { paris: [[48.8625, 2.345], 13], lille: [[50.6365, 3.06], 14], tokyo: [[35.68, 139.74], 12] }
+const CITIES = { paris: [[48.8625, 2.345], 14], lille: [[50.6365, 3.06], 14], tokyo: [[35.68, 139.74], 12] }
 // les adresses de notre note « Resto Paris »
 const SEED = [
   { id: 's-jahjah', name: 'Jah Jah', addr: '11 rue des Petites-Écuries, 75010 Paris', cat: 'resto', city: 'paris', lat: 48.87314, lng: 2.35314 },
