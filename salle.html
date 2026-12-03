@@ -16,8 +16,8 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 a{color:inherit}
 .fog{position:fixed;inset:0;background:radial-gradient(60% 55% at 50% 48%,#d9d9d9 0%,#a9a9a9 38%,#7b7b7b 72%,#5d5d5d 100%)}
 #cloud{position:fixed;inset:0;perspective:900px;perspective-origin:50% 48%;overflow:hidden}
-.it{position:absolute;left:50%;top:48%;width:170px;aspect-ratio:2/3;margin:-127px 0 0 -85px;transform-style:preserve-3d;will-change:transform;cursor:pointer;background:#888}
-.it img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .8s}
+.it{position:absolute;left:50%;top:48%;width:var(--w,150px);aspect-ratio:2/3;margin:calc(var(--w,150px) * -.75) 0 0 calc(var(--w,150px) * -.5);transform-style:preserve-3d;will-change:transform;cursor:pointer;background:#888}
+.it img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .8s}
 .it img.ok{opacity:1}
 .it .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:8px;font:700 11px/1.1 'IBM Plex Mono';background:#7d7d7d;color:#eee}
 /* barres */
@@ -25,11 +25,11 @@ a{color:inherit}
 .bar{display:block;width:100%;padding:12px 14px;text-align:center;background:var(--glass);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px);color:#141414;font:500 14px 'IBM Plex Mono';text-decoration:none;transition:background .25s,color .25s}
 .bar:hover{background:rgba(255,255,255,.75)}
 .bar b{color:var(--blue);font-weight:500}
-.mark{position:fixed;left:0;right:0;bottom:-2vw;z-index:4;text-align:center;font:900 clamp(56px,13.5vw,230px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.04em;color:#fff;mix-blend-mode:normal;pointer-events:none;white-space:nowrap}
+.mark{position:fixed;left:0;right:0;bottom:-2vw;z-index:4;text-align:center;font:900 clamp(40px,10.6vw,200px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.04em;color:#fff;mix-blend-mode:normal;pointer-events:none;white-space:nowrap}
 .top{position:fixed;left:18px;right:18px;top:16px;z-index:6;display:flex;justify-content:space-between;gap:12px;font:500 13px 'IBM Plex Mono'}
 .top a{text-decoration:none}
 .top .c{color:#141414}
-.count{position:fixed;left:18px;bottom:18px;z-index:6;font:500 12px 'IBM Plex Mono';color:#141414}
+.count{position:fixed;left:18px;top:40px;z-index:6;font:500 12px 'IBM Plex Mono';color:#141414}
 /* fiche */
 .sheet{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;gap:4vw;padding:6vw;background:rgba(110,110,110,.25);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .sheet.on{display:flex}
@@ -89,7 +89,8 @@ function mount(el, f) {
 }
 function spawn(it, z) {
   const a = Math.random() * Math.PI * 2, r = 120 + Math.random() * 520
-  it.x = Math.cos(a) * r * (innerWidth / 900); it.y = Math.sin(a) * r * .62 * (innerHeight / 760); it.z = z; it.rot = (Math.random() - .5) * 4
+  it.x = Math.cos(a) * r * (innerWidth / 900); it.y = Math.sin(a) * r * .62 * (innerHeight / 760); it.z = z; it.rot = 0
+  it.el.style.setProperty('--w', (Math.random() < .18 ? 190 + Math.random() * 60 : 70 + Math.random() * 70) * (innerWidth < 700 ? .7 : 1) + 'px')
   mount(it.el, nextFilm())
 }
 function build() {
