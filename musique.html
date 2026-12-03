@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 .head b{font-weight:500;color:#fff}
 .mark{position:fixed;left:18px;bottom:-1.4vw;z-index:2;font:900 clamp(46px,10.5vw,200px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.3px rgba(236,232,255,.7);pointer-events:none;white-space:nowrap}
 .kanji{position:fixed;right:28px;bottom:26px;z-index:2;font:900 64px/1 'Archivo';color:rgba(180,155,255,.2);pointer-events:none}
-.old{position:fixed;right:22px;top:62px;z-index:30;color:var(--dim);text-decoration:none}
+.old{position:fixed;right:22px;top:62px;z-index:30;padding:10px 14px;border:1px solid rgba(255,176,112,.5);border-radius:22px;color:#ffb070;text-decoration:none;font-weight:700}
 .old:hover{color:#fff}
 .add{position:fixed;right:22px;bottom:calc(min(10.5vw,200px) + 18px);z-index:40;padding:14px 20px;border:0;border-radius:26px;background:linear-gradient(#8a6dff,#6b4dff);color:#fff;font-weight:700;letter-spacing:.06em;box-shadow:0 4px 0 #4a2fd0,0 10px 24px rgba(107,77,255,.35)}
 .add:active{transform:translateY(3px)}
@@ -61,7 +61,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 <svg class="ring" id="ring"></svg>
 <div class="planet" id="planet"></div>
 <div class="head"><b>SATURNE · NOTRE PLAYLIST « NANA »</b><p>Ses anneaux sont un disque : nos morceaux y tournent. Attrape une pochette pour l’écouter. Fais glisser pour faire tourner les anneaux.</p></div>
-<a class="old" href="musique-kissa.html">LE KISSA →</a>
+<a class="old" id="enter" href="interstellar.html">ENTRER DANS SATURNE · LE KISSA →</a>
 <div class="card" id="card" aria-live="polite"><div class="c" id="cC"></div><div><div class="m" id="cK"></div><h2 id="cT"></h2><div class="m" id="cA"></div><div class="row"><button class="btn red" id="cPlay" type="button">▶ ÉCOUTER</button><button class="btn" id="cNext" type="button">SUIVANT →</button></div><div class="bar"><i id="cBar"></i></div></div></div>
 <button class="add" id="bAdd" type="button">+ AJOUTER UN SON</button>
 <div id="pa" role="dialog" aria-label="Ajouter un son"><div class="box"><h2>AJOUTER UN SON</h2><p>Tape le titre ou l’artiste, choisis le bon morceau : il rejoint les anneaux de Saturne, avec sa pochette et son extrait.</p>
@@ -153,8 +153,9 @@ $('#paOk').onclick = async () => {
   $('#pa').classList.remove('on')
   notify({ title: '🪐 ' + NAME[who()] + ' a ajouté un son', message: found.title + ' · ' + found.artist, tags: ['notes'], page: 'musique.html' })
 }
+$('#enter').onclick = e => { e.preventDefault(); if (audio) audio.pause(); const p = $('#planet'); p.style.transition = 'transform 1.2s cubic-bezier(.6,0,.3,1)'; p.style.transform = 'scale(9)'; p.style.zIndex = 50; document.querySelectorAll('.cov').forEach(c => { c.style.transition = 'opacity .6s'; c.style.opacity = 0 }); setTimeout(() => location.href = 'interstellar.html', 1100) }
 $('#cNext').onclick = () => pick((cur + 1) % SONGS.length)
 </script>
-<script type="module" src="cosmos.js?v=1"></script>
+<script type="module" src="cosmos.js?v=2"></script>
 </body>
 </html>
