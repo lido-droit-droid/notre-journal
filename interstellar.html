@@ -112,7 +112,7 @@ const fil = new THREE.Mesh(new THREE.TorusGeometry(3.05, .018, 12, 120, Math.PI)
 const archL = new THREE.PointLight('#8a6dff', 14, 9, 2); archL.position.set(0, 3.2, -2.6); S.add(archL)
 // l'enseigne
 const signT = ctex(1024, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#b49bff'; g.shadowBlur = 30; g.fillStyle = '#f4efff'; g.font = "900 118px Archivo"; g.fillText('INTERSTELLAR', w / 2, h * .42); g.shadowColor = '#ff2a3a'; g.fillStyle = '#ffb3ba'; g.font = "500 34px 'IBM Plex Mono'"; g.fillText('ジャズ喫茶 · 土星 · SPACE', w / 2, h * .8) })
-const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, .9), new THREE.MeshBasicMaterial({ map: signT, transparent: true, toneMapped: false })); sign.position.set(0, 2.75, -3.05); sign.scale.setScalar(.8); S.add(sign)
+const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, .9), new THREE.MeshBasicMaterial({ map: signT, transparent: true, toneMapped: false })); sign.position.set(0, 3.4, -3.05); sign.scale.setScalar(.8); S.add(sign)
 setTimeout(() => { signT.image.getContext('2d'); const g = signT.image.getContext('2d'), w = 1024, h = 256; g.clearRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#b49bff'; g.shadowBlur = 30; g.fillStyle = '#f4efff'; g.font = "900 118px Archivo"; g.fillText('INTERSTELLAR', w / 2, h * .42); g.shadowColor = '#ff2a3a'; g.fillStyle = '#ffb3ba'; g.font = "500 34px 'IBM Plex Mono'"; g.fillText('ジャズ喫茶 · 土星 · SPACE', w / 2, h * .8); signT.needsUpdate = true }, 1500)
 
 /* ---------- le comptoir laqué ---------- */
