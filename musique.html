@@ -63,7 +63,7 @@ body.grabbing,body.grabbing canvas{cursor:grabbing!important}
 <canvas id="gl"></canvas><div class="grain"></div>
 <header class="top">
   <a class="brand" href="index.html">Notre <i>journal</i></a>
-  <nav class="pill glass" aria-label="Pages"><a href="journal.html">journal</a><a href="carnet.html">carnet</a><a href="musique.html" aria-current="page">musique</a><a href="films.html">films</a></nav>
+  <nav class="pill glass" aria-label="Pages"><a href="journal.html">journal</a><a href="carnet.html">carnet</a><a href="musique.html" aria-current="page">musique</a><a href="films.html">films</a><a href="carte.html">adresses</a></nav>
   <div class="right"><div class="clk"><b id="cP">--:--</b>Paris</div><div class="clk"><b id="cT">--:--</b>Tokyo</div></div>
 </header>
 
@@ -426,6 +426,7 @@ async function boot() {
 }
 boot()
 </script>
+<script type="module">import('./nana-ui.js')</script>
 <script type="module">if (!/[?&]nofx/.test(location.search)) import('./fx.js')</script>
 </body>
 </html>

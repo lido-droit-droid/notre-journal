@@ -3,6 +3,9 @@
 // siphon à café, tasse fumante, verre de whisky, lampe de banquier, carte du café, poussière dans la lumière.
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { NANA, preview } from './nana.js'
+// notre playlist « Nana » rangée en premier dans les bacs, avec ses vraies pochettes : [album, artiste, année, pochette, id, titre]
+const NANA_A = NANA.map(n => [n.album, n.artist, n.year, n.art, n.id, n.title])
 
 const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t }
 const noise = (g, w, h, a) => { const d = g.getImageData(0, 0, w, h), p = d.data; for (let i = 0; i < p.length; i += 4) { const n = (Math.random() - .5) * a * 255; p[i] += n; p[i + 1] += n; p[i + 2] += n } g.putImageData(d, 0, 0) }
@@ -25,6 +28,7 @@ export const ALBUMS = [
 const SLEEVE = [['#e9dfc9', '#1d1a17', '#c8362d'], ['#14233d', '#f0e6d2', '#e2b35b'], ['#2f5d62', '#f0e6d2', '#e9c46a'], ['#c9962f', '#1d1a17', '#7a2630'], ['#1a1715', '#efe6d2', '#d9541e'], ['#7a2630', '#f3e9dc', '#e2b35b'], ['#d9d1c0', '#22324f', '#a3201a'], ['#22324f', '#efe6d2', '#7fb3c8']]
 const hsh = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
 function sleeveArt(a) {
+  if (a[3]) { const t = tex(512, 512, (g, w) => { g.fillStyle = '#1a1715'; g.fillRect(0, 0, w, w) }); const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const g = t.image.getContext('2d'); g.drawImage(im, 0, 0, 512, 512); t.needsUpdate = true }; im.src = a[3]; return t }
   const [t, ar, y] = a, h = hsh(t + ar), [bg, fg, ac] = SLEEVE[h % SLEEVE.length], st = (h >> 3) % 4
   return tex(512, 512, (g, w) => {
     g.fillStyle = bg; g.fillRect(0, 0, w, w); g.fillStyle = ac
@@ -67,7 +71,7 @@ export function buildKissa(S, opt = {}) {
   /* étagères pleines de vinyles, à gauche et à droite */
   const recGeo = new THREE.BoxGeometry(.016, .31, .31), recMat = new THREE.MeshStandardMaterial({ roughness: .75 })
   const VINT = ['#efe6d2', '#1a1715', '#c9962f', '#a8432a', '#22324f', '#5c6a3a', '#d9d1c0', '#7a2630', '#2f5d62', '#e2b35b', '#3b3b3b', '#b9784a']
-  const picks = [], albumQ = ALBUMS.slice().sort(() => Math.random() - .5)
+  const picks = [], albumQ = NANA_A.slice().sort(() => Math.random() - .5).concat(ALBUMS.slice().sort(() => Math.random() - .5))
   const edgeM = new THREE.MeshStandardMaterial({ color: '#e7dcc8', roughness: .85 }), backM = new THREE.MeshStandardMaterial({ color: '#efe6d5', roughness: .85 })
   const groovesM = new THREE.MeshPhysicalMaterial({ map: tex(512, 512, (g, w) => { g.fillStyle = '#0d0d0f'; g.fillRect(0, 0, w, w); for (let r = 85; r < 252; r += 1.4) { g.strokeStyle = `rgba(255,255,255,${.02 + Math.random() * .04})`; g.beginPath(); g.arc(w / 2, w / 2, r, 0, 7); g.stroke() } g.fillStyle = '#c8362d'; g.beginPath(); g.arc(w / 2, w / 2, 80, 0, 7); g.fill(); g.fillStyle = '#0d0d0f'; g.beginPath(); g.arc(w / 2, w / 2, 6, 0, 7); g.fill() }), roughness: .35, clearcoat: .4, clearcoatRoughness: .3, envMapIntensity: .15 })
   function shelf(x0, x1) {
@@ -77,7 +81,7 @@ export function buildKissa(S, opt = {}) {
     const per = Math.floor((W - .1) / .019), n = per * rows.length, im = new THREE.InstancedMesh(recGeo, recMat, n); im.castShadow = true; im.receiveShadow = true
     const o = new THREE.Object3D(), c = new THREE.Color(); let k = 0
     rows.forEach(y => { let x = x0 + .05; for (let i = 0; i < per; i++) {
-      if (albumQ.length && Math.random() < .11 && i > 2 && i < per - 2) { const a = albumQ.shift(); const m = new THREE.Mesh(new THREE.BoxGeometry(.02, .31, .31), [new THREE.MeshStandardMaterial({ map: sleeveArt(a), roughness: .6 }), backM, edgeM, edgeM, new THREE.MeshStandardMaterial({ map: spineArt(a), roughness: .6 }), edgeM]); m.position.set(x + .002, y - .155 + .155, z); m.castShadow = m.receiveShadow = true; m.userData = { album: a, home: m.position.clone(), out: 0 }
+      if (albumQ.length && Math.random() < .16 && i > 2 && i < per - 2) { const a = albumQ.shift(); const m = new THREE.Mesh(new THREE.BoxGeometry(.02, .31, .31), [new THREE.MeshStandardMaterial({ map: sleeveArt(a), roughness: .6 }), backM, edgeM, edgeM, new THREE.MeshStandardMaterial({ map: spineArt(a), roughness: .6 }), edgeM]); m.position.set(x + .002, y - .155 + .155, z); m.castShadow = m.receiveShadow = true; m.userData = { album: a, home: m.position.clone(), out: 0 }
         const disc = new THREE.Mesh(new THREE.CylinderGeometry(.145, .145, .004, 64), [new THREE.MeshStandardMaterial({ color: '#111' }), groovesM, groovesM]); disc.rotation.z = Math.PI / 2; disc.visible = false; m.add(disc); m.userData.disc = disc
         K.add(m); picks.push(m); x += .024; continue }
       o.position.set(x, y - .155 + .155 * (.93 + Math.random() * .07), z + (Math.random() - .5) * .02); o.rotation.set(0, 0, (Math.random() - .5) * .03); const s = .93 + Math.random() * .07; o.scale.set(1, s, 1); o.updateMatrix(); im.setMatrixAt(k, o.matrix); c.set(VINT[(Math.random() * VINT.length) | 0]).multiplyScalar(.75 + Math.random() * .35); im.setColorAt(k, c); k++; x += .019 } })
@@ -197,13 +201,15 @@ export function buildKissa(S, opt = {}) {
 .kx-kxCard .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .kx-kxCard a,.kx-kxCard button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(243,233,220,.5);background:transparent;color:#f3e9dc;font:500 11px 'Zen Kaku Gothic New',sans-serif;letter-spacing:.18em;text-transform:uppercase;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
 .kx-kxCard a:hover,.kx-kxCard button:hover{background:#f3e9dc;color:#1c120b}
+.kx-kxCard button[hidden]{display:none}
 .kx-kxCard .note{margin-top:16px;font-size:12px;color:#9c8b76}
 @media(max-width:700px){.kx-kxCard{top:auto;bottom:96px;transform:translateY(30px)}.kx-kxCard.on{transform:none}}`
   document.head.appendChild(css)
   const tip = document.createElement('div'); tip.className = 'kx-tip'; document.body.appendChild(tip)
   const kxCard = document.createElement('aside'); kxCard.className = 'kx-kxCard'; kxCard.setAttribute('aria-live', 'polite')
-  kxCard.innerHTML = '<small>Sorti de l’étagère</small><h2></h2><p class="ar"></p><p class="yr"></p><div class="row"><a class="ls" target="_blank" rel="noopener">Écouter ↗</a><button class="ad" type="button">Ajouter à nos sons</button><button class="bk" type="button">Remettre</button></div><p class="note">Pochette dessinée pour le site.</p>'
+  kxCard.innerHTML = '<small>Sorti de l’étagère</small><h2></h2><p class="ar"></p><p class="yr"></p><div class="row"><button class="pv" type="button" hidden>▶ Extrait</button><a class="ls" target="_blank" rel="noopener">Écouter ↗</a><button class="ad" type="button">Ajouter à nos sons</button><button class="bk" type="button">Remettre</button></div><p class="note">Pochette dessinée pour le site.</p>'
   document.body.appendChild(kxCard)
+  const kxAudio = new Audio(); kxAudio.addEventListener('ended', () => { kxCard.querySelector('.pv').textContent = '▶ Extrait' })
   const ray = new THREE.Raycaster(), mp = new THREE.Vector2(); let hover = null, shown = null, anim = false
   const pick = e => { const r = cv.getBoundingClientRect(); mp.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(mp, cam); const h = ray.intersectObjects(picks, false)[0]; return h ? h.object : null }
   function setHover(m, e) {
@@ -214,8 +220,11 @@ export function buildKissa(S, opt = {}) {
   }
   function show(m) {
     if (anim) return; if (shown) putBack(true); anim = true; shown = m; tip.classList.remove('on')
-    const a = m.userData.album; kxCard.querySelector('h2').textContent = a[0]; kxCard.querySelector('.ar').textContent = a[1]; kxCard.querySelector('.yr').textContent = String(a[2])
-    kxCard.querySelector('.ls').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(a[1] + ' ' + a[0] + ' full album')
+    const a = m.userData.album, nana = !!a[4]; kxCard.querySelector('h2').textContent = nana ? a[5] : a[0]; kxCard.querySelector('.ar').textContent = a[1]; kxCard.querySelector('.yr').textContent = nana ? 'album « ' + a[0] + ' » · ' + a[2] : String(a[2])
+    kxCard.querySelector('small').textContent = nana ? 'Dans notre playlist · Nana' : 'Sorti de l’étagère'; kxCard.querySelector('.note').textContent = nana ? 'Pochette et extrait : iTunes.' : 'Pochette dessinée pour le site.'
+    kxCard.querySelector('.ls').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(a[1] + ' ' + (nana ? a[5] : a[0] + ' full album'))
+    const pv = kxCard.querySelector('.pv'); pv.hidden = !nana; pv.textContent = '▶ Extrait'
+    if (nana) preview(a[4]).then(u => { if (shown !== m || !u) return; kxAudio.src = u; kxAudio.volume = .7; kxAudio.play().then(() => pv.textContent = '❚❚ Pause').catch(() => { }) })
     const target = cam.position.clone().add(new THREE.Vector3(-.32, -.02, -3.1).applyQuaternion(cam.quaternion))
     const look = new THREE.Object3D(); look.position.copy(target); look.lookAt(cam.position); look.rotateY(-Math.PI / 2); look.rotateZ(.06)
     const q0 = m.quaternion.clone(), q1 = look.quaternion.clone(), o = { k: 0 }
@@ -228,12 +237,13 @@ export function buildKissa(S, opt = {}) {
     opt.onSound && opt.onSound('tick')
   }
   function putBack(quick) {
-    const m = shown; if (!m) return; shown = null; kxCard.classList.remove('on'); const d = m.userData.disc; G.killTweensOf(d.position); d.visible = false; d.position.y = 0
+    const m = shown; if (!m) return; shown = null; kxCard.classList.remove('on'); kxAudio.pause(); const d = m.userData.disc; G.killTweensOf(d.position); d.visible = false; d.position.y = 0
     const h = m.userData.home, q0 = m.quaternion.clone(), q1 = m.userData.q0, o = { k: 0 }, D = quick ? .5 : .9
     G.timeline().to(m.position, { x: h.x, y: h.y, z: h.z + .38, duration: D, ease: 'power3.inOut' }).to(m.scale, { x: 1, y: 1, z: 1, duration: D, ease: 'power3.inOut' }, '<').to(o, { k: 1, duration: D, ease: 'power3.inOut', onUpdate: () => m.quaternion.slerpQuaternions(q0, q1, o.k) }, '<').to(m.position, { z: h.z, duration: .35, ease: 'power2.in' })
   }
   kxCard.querySelector('.bk').onclick = () => putBack()
-  kxCard.querySelector('.ad').onclick = () => { if (!shown) return; const a = shown.userData.album; opt.onAdd && opt.onAdd({ title: a[0], artist: a[1], link: kxCard.querySelector('.ls').href }); putBack() }
+  kxCard.querySelector('.pv').onclick = () => { const pv = kxCard.querySelector('.pv'); if (kxAudio.paused && kxAudio.src) { kxAudio.play(); pv.textContent = '❚❚ Pause' } else { kxAudio.pause(); pv.textContent = '▶ Extrait' } }
+  kxCard.querySelector('.ad').onclick = () => { if (!shown) return; const a = shown.userData.album; opt.onAdd && opt.onAdd({ title: a[4] ? a[5] : a[0], artist: a[1], link: kxCard.querySelector('.ls').href }); putBack() }
   if (cv && cam) {
     cv.addEventListener('pointermove', e => { if (anim) return; const m = pick(e); if (m !== hover) setHover(m, e); else if (m) { tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px' } })
     cv.addEventListener('pointerdown', e => { const m = pick(e); if (m) { e.stopImmediatePropagation(); if (m === shown) return; show(m) } else if (shown) { putBack() } }, { capture: true })

@@ -116,7 +116,7 @@ html,body{background:#2b1530;color:#fff8f0}
 <canvas id="gl"></canvas><div class="grain"></div>
 <header class="top">
   <a class="brand" href="index.html">Notre <i>journal</i></a>
-  <nav class="pill glass" aria-label="Pages"><a href="journal.html">journal</a><a href="carnet.html">carnet</a><a href="musique.html">musique</a><a href="films.html" aria-current="page">films</a></nav>
+  <nav class="pill glass" aria-label="Pages"><a href="journal.html">journal</a><a href="carnet.html">carnet</a><a href="musique.html">musique</a><a href="films.html" aria-current="page">films</a><a href="carte.html">adresses</a></nav>
   <div class="right"><div class="clk"><b id="cP">--:--</b>Paris</div><div class="clk"><b id="cT">--:--</b>Tokyo</div></div>
 </header>
 
@@ -181,7 +181,8 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { $, toast, clocks, store, watch, add, update, errMsg, sfx, nameOf, resolveNames, hash, PALETTES, grain, fitText, wrap, safeLink, notify, NAME, who, otherWho } from './lib.js'
-import { attach as tmdbAttach, IMG, runtimeLabel } from './tmdb.js'
+import { attach as tmdbAttach, IMG, runtimeLabel, details as tmdbDetails } from './tmdb.js'
+import { initEvan } from './evan.js'
 const posterImgs = {}
 let repaintT = 0
 function posterImg(path) { if (!path) return null; let im = posterImgs[path]; if (!im) { im = posterImgs[path] = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { clearTimeout(repaintT); repaintT = setTimeout(() => { buildStrip(); drawScreen(); wallPosters(); if (wlOpen) wlBuild() }, 120) }; im.src = IMG(path, 'w780') } return im.complete && im.naturalWidth ? im : null }
@@ -523,6 +524,13 @@ async function boot() {
   setTimeout(() => { $('#loader').classList.add('out'); setCurtain(true, 2.4) }, 400)
 }
 boot()
+initEvan({ onAdd: async f => {
+  try {
+    let P = null; if (f.tmdbId) { try { P = await tmdbDetails(f.tmdbId) } catch (e) { } }
+    await add('films', { ...tmdbFields(P), title: f.title.slice(0, 80), year: f.year || (P && P.year) || '', status: 'avoir', note: '', trailer: P && P.trailer ? safeLink(P.trailer) : '', session: 0, ratings: {}, wants: { [who()]: true }, by: store.me, byWho: who(), at: Date.now() })
+    toast('« ' + f.title + ' » rejoint notre liste à voir.'); notify({ title: '🍿 ' + NAME[who()] + ' a ajouté un film', message: '« ' + f.title.slice(0, 80) + ' » rejoint notre liste à voir ensemble.', tags: ['movie_camera'], page: 'films.html' })
+  } catch (err) { toast(errMsg(err)) }
+} })
 </script>
 <script type="module">if (!/[?&]nofx/.test(location.search)) import('./fx.js')</script>
 </body>
