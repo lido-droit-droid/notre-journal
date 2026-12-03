@@ -12,8 +12,10 @@ export function clocks() {
 }
 
 /* data: claude db when available, otherwise this browser only */
+const FB = { apiKey: 'AIzaSyC7mbPmjkl-O18s6mxRa2IRovY9UwbLiYM', authDomain: 'notre-journal-4ead7.firebaseapp.com', projectId: 'notre-journal-4ead7', storageBucket: 'notre-journal-4ead7.firebasestorage.app', messagingSenderId: '148745888574', appId: '1:148745888574:web:2fc9ab6856ddac69f2826f' }
 export const store = { me: 'moi', owner: true, db: null, user: null, names: {}, ready: null }
 store.ready = (async () => {
+  await null
   if (window.claude && window.claude.use) {
     try { store.user = await window.claude.use('user') } catch (e) { }
     try { store.db = await window.claude.use('db') } catch (e) { }
@@ -23,7 +25,6 @@ store.ready = (async () => {
 })()
 /* la base partagée (Firebase) : nos données vivent dans un « espace » dont la clé n'est écrite nulle part dans le code.
    Elle arrive avec le lien envoyé (…/#k=CLÉ), puis reste sur l'appareil. Sans clé, le site garde tout sur l'appareil. */
-const FB = { apiKey: 'AIzaSyC7mbPmjkl-O18s6mxRa2IRovY9UwbLiYM', authDomain: 'notre-journal-4ead7.firebaseapp.com', projectId: 'notre-journal-4ead7', storageBucket: 'notre-journal-4ead7.firebasestorage.app', messagingSenderId: '148745888574', appId: '1:148745888574:web:2fc9ab6856ddac69f2826f' }
 function spaceKey() {
   try {
     const m = location.hash.match(/(?:^#|&)k=([A-Za-z0-9_-]{20,})/)
