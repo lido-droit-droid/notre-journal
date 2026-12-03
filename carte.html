@@ -254,7 +254,7 @@ function routeUI(p) {
     <div style="display:flex;gap:6px;flex-wrap:wrap">${PROF.map(([k, t]) => `<button type="button" class="bar rP${k === rProf ? ' on' : ''}" data-k="${k}" style="flex:1">${t}</button>`).join('')}</div>
     <div id="rOut" style="margin-top:8px;font-size:12px;letter-spacing:.04em"></div>
     <a class="bar" style="display:block;margin-top:8px;opacity:.75" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(p.lat + ',' + p.lng)}" target="_blank" rel="noopener">EN TRANSPORTS EN COMMUN ↗</a>`
-  $('#rF').value = rFrom === 'moi' || others.some(x => x.id === rFrom) ? rFrom : 'moi'
+  $('#rF').value = rFrom === 'moi' || others.some(x => String(x.id) === rFrom) ? rFrom : 'moi'
   $('#rF').onchange = e => { rFrom = e.target.value; go() }
   document.querySelectorAll('.rP').forEach(b => b.onclick = () => { rProf = b.dataset.k; document.querySelectorAll('.rP').forEach(x => x.classList.toggle('on', x === b)); go() })
   clearRoute()
@@ -264,7 +264,7 @@ function routeUI(p) {
     if ($('#rF').value === 'moi') {
       try { from = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(q => res([q.coords.longitude, q.coords.latitude]), rej, { enableHighAccuracy: true, timeout: 12000 })) } catch (e) { out.textContent = 'POSITION INDISPONIBLE : AUTORISE LA LOCALISATION, OU CHOISIS UNE AUTRE ADRESSE DE DÉPART.'; return }
       if (km(from, [p.lng, p.lat]) > 60) { out.textContent = 'TU ES TROP LOIN DE CETTE ADRESSE : CHOISIS UNE DE NOS ADRESSES COMME DÉPART.'; return }
-    } else { const o = all().find(x => x.id === $('#rF').value); from = [o.lng, o.lat] }
+    } else { const o = all().find(x => String(x.id) === $('#rF').value); from = [+o.lng, +o.lat] }
     try {
       const u = `https://routing.openstreetmap.de/routed-${rProf}/route/v1/driving/${from[0]},${from[1]};${p.lng},${p.lat}?overview=full&geometries=geojson`
       const j = await (await fetch(u)).json(), r = j.routes && j.routes[0]; if (!r) throw 0
