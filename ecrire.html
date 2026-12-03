@@ -4,7 +4,7 @@
 <body data-page="journal">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script type="module">
-import { openLetter } from './lettre-holo.js'
+const { openLetter } = await import('./lettre-holo.js?v=' + Date.now())
 openLetter(() => { location.href = 'journal.html' })
 </script>
 </body></html>
