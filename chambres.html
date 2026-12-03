@@ -551,11 +551,11 @@ async function lend(m) {
 /* ======================= la télé : des clips (extraits de 30 s d'Apple Music) ======================= */
 const CLIP_TERMS = [['What\'s Going On', 'Marvin Gaye'], ['Kokoroko', 'Kokoroko'], ['Celebration', 'Kool & The Gang'], ['September', 'Earth, Wind & Fire'], ['Rockit', 'Herbie Hancock'], ['Tyrone', 'Erykah Badu'], ['Come Down', 'Anderson .Paak'], ['Mas Que Nada', 'Sergio Mendes'], ['Golden', 'Jill Scott'], ['Cranes in the Sky', 'Solange']]
 let SEEDCLIPS = []
-async function clipSearch(q, n = 10) { try { const j = await (await fetch('https://itunes.apple.com/search?media=musicVideo&country=fr&limit=' + n + '&term=' + encodeURIComponent(q))).json(); return (j.results || []).filter(d => d.previewUrl).map(d => ({ title: d.trackName, artist: d.artistName, preview: d.previewUrl, art: (d.artworkUrl100 || '').replace('100x100', '200x200') })) } catch (e) { return [] } }
+async function clipSearch(q, n = 10) { try { const j = await (await fetch('https://itunes.apple.com/search?media=musicVideo&country=fr&limit=' + n + '&term=' + encodeURIComponent(q))).json(); return (j.results || []).filter(d => d.previewUrl).map(d => ({ title: d.trackName, artist: d.artistName, preview: d.previewUrl, art: d.artworkUrl100 || d.artworkUrl60 || '' })) } catch (e) { return [] } }
 async function loadSeedClips() {
-  try { const c = JSON.parse(localStorage.getItem('nj-clipseed2') || 'null'); if (c && Date.now() - c.at < 5 * 864e5) { SEEDCLIPS = c.list; return } } catch (e) { }
+  try { const c = JSON.parse(localStorage.getItem('nj-clipseed3') || 'null'); if (c && Date.now() - c.at < 5 * 864e5) { SEEDCLIPS = c.list; return } } catch (e) { }
   const out = []; for (const [t, a] of CLIP_TERMS) { const r = await clipSearch(t + ' ' + a, 5); const x = r.find(d => d.artist.toLowerCase().includes(a.toLowerCase().split(' ')[0])); if (x) out.push({ ...x, id: 'seed-' + out.length, tv: 'evan', seed: true }) }
-  SEEDCLIPS = out; try { localStorage.setItem('nj-clipseed2', JSON.stringify({ at: Date.now(), list: out })) } catch (e) { }
+  SEEDCLIPS = out; try { localStorage.setItem('nj-clipseed3', JSON.stringify({ at: Date.now(), list: out })) } catch (e) { }
 }
 const clipsOf = w => [...D_.clips.filter(c => c.tv === w && !c.removed).sort((a, b) => b.at - a.at), ...SEEDCLIPS.filter(c => c.tv === w)]
 const TVS = {}
@@ -564,7 +564,7 @@ function tvStart(w) {
   const list = clipsOf(w), r = rooms[w]; if (!list.length) return
   let T = TVS[w]
   if (!T) {
-    const v = document.createElement('video'); v.crossOrigin = 'anonymous'; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'
+    const v = document.createElement('video'); v.crossOrigin = 'anonymous'; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0'; document.body.appendChild(v); window.__tv = TVS
     const tex = new THREE.VideoTexture(v); tex.colorSpace = THREE.SRGBColorSpace
     T = TVS[w] = { v, tex, i: 0, cur: null }
     v.onended = () => tvPlay(w, T.i + 1); v.onerror = () => setTimeout(() => tvPlay(w, T.i + 1), 400)
