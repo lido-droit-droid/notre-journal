@@ -52,7 +52,7 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 <div class="ui now" id="now"><span class="k" id="nK">SUR LA PLATINE</span><h2 id="nT"></h2><div class="a" id="nA"></div><div class="row"><button class="btn red" id="nP" type="button">❚❚ PAUSE</button><button class="btn" id="nS" type="button">EN FAIRE LE DISQUE DU SOIR</button></div></div>
 <div class="bar"><i id="bar"></i></div>
 <div class="tip" id="tip"></div>
-<div class="mark">INTERSTELLAR</div>
+<div class="mark">LE KISSA</div>
 <div id="modal" role="dialog" aria-label="Le comptoir"><div class="box"><button class="x" id="mX" type="button">FERMER ×</button><iframe title="Le comptoir"></iframe></div></div>
 <div class="load" id="load"><b>INTERSTELLAR SPACE<span>LE KISSA DE SATURNE · ジャズ喫茶</span></b></div>
 
@@ -72,7 +72,7 @@ R.setPixelRatio(Math.min(devicePixelRatio, 1.6)); R.outputColorSpace = THREE.SRG
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap
 const S = new THREE.Scene(); S.background = new THREE.Color('#05030c'); S.fog = new THREE.Fog('#05030c', 14, 30)
 const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture
-const cam = new THREE.PerspectiveCamera(38, 1, .05, 80), CAM = new THREE.Vector3(0, 1.75, 5.4), LOOK = new THREE.Vector3(0, 1.05, -.4)
+const cam = new THREE.PerspectiveCamera(38, 1, .05, 80), CAM = new THREE.Vector3(0, 2.75, 7.6), LOOK = new THREE.Vector3(0, 1.35, -1.2)
 cam.position.copy(CAM); cam.lookAt(LOOK)
 const size = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < 760 ? 52 : 38; cam.updateProjectionMatrix() }
 size(); addEventListener('resize', size)
@@ -84,7 +84,7 @@ const spaceTex = ctex(4096, 1024, (g, w, h) => {
   for (let i = 0; i < 2600; i++) { const r = Math.random() ** 4 * 2.4 + .4; g.globalAlpha = .3 + Math.random() * .7; g.fillStyle = Math.random() < .1 ? '#ffd9b0' : Math.random() < .2 ? '#c9b8ff' : '#fff'; g.fillRect(Math.random() * w, Math.random() * h * .8, r, r) } g.globalAlpha = 1
   const neb = g.createRadialGradient(w * .2, h * .3, 0, w * .2, h * .3, w * .25); neb.addColorStop(0, 'rgba(107,77,255,.25)'); neb.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = neb; g.fillRect(0, 0, w, h)
   // la planète, immense, en bas : on est dans ses anneaux
-  const px = w * .62, py = h * 1.9, pr = h * 1.25
+  const px = w * .6, py = h * 1.45, pr = h * .95
   const pg = g.createRadialGradient(px - pr * .3, py - pr * .6, pr * .1, px, py, pr); pg.addColorStop(0, '#f1e6ff'); pg.addColorStop(.35, '#a48be8'); pg.addColorStop(.7, '#4b2fb0'); pg.addColorStop(1, '#120830')
   g.fillStyle = pg; g.beginPath(); g.arc(px, py, pr, 0, 7); g.fill()
   for (let k = 0; k < 18; k++) { g.strokeStyle = `rgba(255,255,255,${.03 + (k % 3) * .02})`; g.lineWidth = 8 + k % 4 * 6; g.beginPath(); g.arc(px, py, pr - 40 - k * 32, Math.PI * 1.05, Math.PI * 1.95); g.stroke() }
@@ -112,7 +112,7 @@ const fil = new THREE.Mesh(new THREE.TorusGeometry(3.05, .018, 12, 120, Math.PI)
 const archL = new THREE.PointLight('#8a6dff', 14, 9, 2); archL.position.set(0, 3.2, -2.6); S.add(archL)
 // l'enseigne
 const signT = ctex(1024, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#b49bff'; g.shadowBlur = 30; g.fillStyle = '#f4efff'; g.font = "900 118px Archivo"; g.fillText('INTERSTELLAR', w / 2, h * .42); g.shadowColor = '#ff2a3a'; g.fillStyle = '#ffb3ba'; g.font = "500 34px 'IBM Plex Mono'"; g.fillText('ジャズ喫茶 · 土星 · SPACE', w / 2, h * .8) })
-const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, .9), new THREE.MeshBasicMaterial({ map: signT, transparent: true, toneMapped: false })); sign.position.set(0, 3.25, -3.1); S.add(sign)
+const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, .9), new THREE.MeshBasicMaterial({ map: signT, transparent: true, toneMapped: false })); sign.position.set(0, 2.75, -3.05); sign.scale.setScalar(.8); S.add(sign)
 setTimeout(() => { signT.image.getContext('2d'); const g = signT.image.getContext('2d'), w = 1024, h = 256; g.clearRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#b49bff'; g.shadowBlur = 30; g.fillStyle = '#f4efff'; g.font = "900 118px Archivo"; g.fillText('INTERSTELLAR', w / 2, h * .42); g.shadowColor = '#ff2a3a'; g.fillStyle = '#ffb3ba'; g.font = "500 34px 'IBM Plex Mono'"; g.fillText('ジャズ喫茶 · 土星 · SPACE', w / 2, h * .8); signT.needsUpdate = true }, 1500)
 
 /* ---------- le comptoir laqué ---------- */
@@ -156,7 +156,7 @@ const covers = [], loader = new THREE.TextureLoader(); loader.setCrossOrigin('an
 const recs = NANA.map(n => ({ trackId: n.id, title: n.title, artist: n.artist, album: n.album, art: n.art }))
 const shelfGlass = new THREE.MeshPhysicalMaterial({ color: '#c9bcff', roughness: .05, transmission: .9, thickness: .05, transparent: true, opacity: .55 })
 function wall(side, list) {
-  const grp = new THREE.Group(); grp.position.set(side * 4.3, 0, -.6); grp.rotation.y = -side * .62; S.add(grp)
+  const grp = new THREE.Group(); grp.position.set(side * 3.9, 0, -1.2); grp.rotation.y = -side * .5; S.add(grp)
   const cols = 4, rows = Math.ceil(list.length / cols)
   for (let r = 0; r < rows; r++) { const sh = new THREE.Mesh(new THREE.BoxGeometry(2.3, .025, .3), shelfGlass); sh.position.set(0, .6 + r * .62 - .3, 0); grp.add(sh); const ln = new THREE.Mesh(new THREE.BoxGeometry(2.3, .006, .006), neonM('#7b5cff')); ln.position.set(0, .6 + r * .62 - .286, .15); grp.add(ln) }
   list.forEach((rec, i) => {
@@ -178,8 +178,8 @@ const cards = new THREE.Group(); cards.position.set(-1.9, 1.075, .25); S.add(car
 for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.36, .22), new THREE.MeshStandardMaterial({ map: cardT, roughness: .8 })); m.rotation.x = -Math.PI / 2; m.rotation.z = (i - 1) * .18; m.position.set(i * .06, i * .003, -i * .03); m.castShadow = true; cards.add(m) }
 const stoolM = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .2, clearcoat: 1, emissive: '#000000' })
 const stools = []
-for (const [x, who2] of [[-.9, 'lina'], [1.5, 'evan']]) {
-  const g = new THREE.Group(); g.position.set(x, 0, 1.35); S.add(g)
+for (const [x, who2] of [[-1.1, 'lina'], [1.3, 'evan']]) {
+  const g = new THREE.Group(); g.position.set(x, 0, 1.2); S.add(g)
   const seat = new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, .06, 40), stoolM('#2a1f3f')); seat.position.y = .78; seat.castShadow = true; g.add(seat)
   const leg = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .76, 16), chrome); leg.position.y = .38; g.add(leg)
   const base = new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, .03, 32), chrome); base.position.y = .015; g.add(base)
@@ -255,7 +255,7 @@ function frame(t) {
   R.render(S, cam); requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
-G.fromTo(cam.position, { z: 10, y: 3 }, { z: CAM.z, y: CAM.y, duration: 2.6, ease: 'power3.out' })
+G.fromTo(cam.position, { z: 13, y: 4 }, { z: CAM.z, y: CAM.y, duration: 2.6, ease: 'power3.out' })
 setTimeout(() => $('#load').classList.add('out'), 400)
 </script>
 <script type="module" src="cosmos.js?v=3"></script>
