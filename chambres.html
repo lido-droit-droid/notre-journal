@@ -209,7 +209,7 @@ function buildRoom(w) {
   // la coque : un tube aux coins arrondis, ouvert vers nous
   const outer = rrShape(W + .36, H + .36, RAD + .18), inner = rrShape(W, H, RAD); outer.holes.push(inner)
   const shellGeo = new THREE.ExtrudeGeometry(outer, { depth: D, bevelEnabled: false, curveSegments: 16 }); shellGeo.translate(0, H / 2, -D / 2)
-  const shell = new THREE.Mesh(shellGeo, [std('#8f8aa6', { roughness: .85 }), std('#ffffff', { map: panelTex, roughness: .55, side: THREE.DoubleSide })]); shell.receiveShadow = true; g.add(shell)
+  const shell = new THREE.Mesh(shellGeo, [std('#8f8aa6', { roughness: .85 }), std('#d9d2ec', { roughness: .6, side: THREE.DoubleSide })]); shell.receiveShadow = true; g.add(shell)
   const back = new THREE.Mesh(new THREE.ShapeGeometry(inner, 16), std('#ffffff', { map: panelTex, roughness: .55 })); back.position.set(0, H / 2, -D / 2); back.receiveShadow = true; g.add(back)
   // les nervures de la capsule
   const ribPts = inner.getPoints(24).map(p => new THREE.Vector3(p.x, p.y + H / 2, 0)), ribM = new THREE.LineBasicMaterial({ color: '#7a6aa8', transparent: true, opacity: .55 })
@@ -269,8 +269,8 @@ function buildRoom(w) {
   const leafM = std('#3c6a4a', { roughness: .7 })
   for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 8), leafM); l.scale.set(.5, 1.9, .2); const a = i / 9 * 6.283; l.position.set(pot.position.x + Math.cos(a) * .12, .55 + rnd(i) * .3, pot.position.z + Math.sin(a) * .12); l.rotation.set(Math.sin(a) * .6, a, Math.cos(a) * .6); g.add(l) }
   const strip = new THREE.Mesh(new THREE.BoxGeometry(W - 1.4, .02, .08), new THREE.MeshBasicMaterial({ color: warm ? '#ffd9b0' : '#ffd0ea', toneMapped: false })); strip.position.set(0, H - .02, -.4); g.add(strip)
-  const fill = new THREE.PointLight(warm ? '#ffcf9a' : '#ffb8d8', 2.2, 7, 1.6); fill.position.set(0, H - .35, -.4); g.add(fill)
-  const top = new THREE.PointLight('#8a6dff', 2, 8, 1.4); top.position.set(0, H - .5, 1.2); g.add(top)
+  const fill = new THREE.PointLight(warm ? '#ffcf9a' : '#ffb8d8', 1.5, 7, 1.6); fill.position.set(0, H - .35, -.4); g.add(fill)
+  const top = new THREE.PointLight('#8a6dff', 1.6, 8, 1.4); top.position.set(0, H - .5, 1.2); g.add(top)
   const books = new THREE.Group(), phrases = new THREE.Group(), shared = new THREE.Group(); g.add(books, phrases, shared)
   rooms[w] = { g, books, phrases, shared, sky, wx, wxP, reels, tv, win: { x: winX, y: winY, r: WR }, lamp: { L: lampL, shadeM }, list: [], weather: null, ns: { x: bedX - o * .15, z: bedZ + .1, y: .52 }, lampObj: shade }
 }
