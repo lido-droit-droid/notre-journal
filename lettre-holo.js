@@ -53,12 +53,42 @@ const CSS = `
 .hx-ph{display:flex;gap:8px;min-height:0}
 .hx-ph div{position:relative;width:64px;height:64px;border-radius:12px;background:#fff center/cover;border:1px solid #fff;box-shadow:0 6px 16px rgba(60,40,140,.2)}
 .hx-ph span{position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:#1a1530;color:#fff;font-size:11px;display:grid;place-items:center;cursor:pointer}
-.hx-sign{text-align:right;font:900 15px 'Archivo';font-stretch:125%;letter-spacing:-.02em;padding-top:6px}
+.hx-sign{align-self:flex-end;font:900 22px 'Archivo';font-stretch:125%;letter-spacing:-.02em;padding-top:6px;background:linear-gradient(100deg,#4d4870 0%,#ffffff 18%,#8d88b0 32%,#f4f1ff 46%,#5f5a80 60%,#ffffff 76%,#6d6a86 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hxChrome 5s linear infinite;filter:drop-shadow(0 1px 0 rgba(255,255,255,.8))}
+@keyframes hxChrome{to{background-position:-300% 0}}
+/* B : contour arc-en-ciel qui s'allume quand on écrit */
+@property --hxa{syntax:'<angle>';inherits:false;initial-value:0deg}
+.hx-wrap{position:relative;width:100%}
+.hx-rim,.hx-glow{position:absolute;inset:-2px;border-radius:28px;pointer-events:none;background:conic-gradient(from var(--hxa),#ff7ad9,#ffd36e,#7dffcf,#6fb7ff,#a98bff,#ff7ad9);animation:hxSpin 6s linear infinite}
+.hx-rim{padding:2px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.55;transition:opacity .4s}
+.hx-glow{filter:blur(22px);opacity:.18;transition:opacity .5s;z-index:-1}
+.hx-wrap.typing .hx-rim{opacity:1}.hx-wrap.typing .hx-glow{opacity:.6}
+.hx-wrap.typing .hx-rim,.hx-wrap.typing .hx-glow{animation-duration:2.2s}
+@keyframes hxSpin{to{--hxa:360deg}}
+/* C : reflets irisés qui suivent la souris */
+.hx-iri{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:soft-light;opacity:0;transition:opacity .4s;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.9),transparent 60%),conic-gradient(from 90deg at var(--mx,50%) var(--my,50%),#ff9ae6,#ffe28a,#8affd6,#8ac4ff,#c4a2ff,#ff9ae6)}
+.hx-sheet:hover .hx-iri{opacity:.75}
+/* pliage */
+.hx-fold{position:fixed;z-index:6;perspective:1400px;pointer-events:none}
+.hx-fold .card{position:absolute;inset:0;transform-style:preserve-3d}
+.hx-pn{position:absolute;left:0;width:100%;transform-style:preserve-3d}
+.hx-pn>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:1px solid rgba(255,255,255,.9);
+  background:linear-gradient(150deg,rgba(255,255,255,.78),rgba(236,230,255,.55) 50%,rgba(255,255,255,.7));box-shadow:inset 0 1px 0 #fff}
+.hx-pn>.bk{transform:rotateX(180deg);background:linear-gradient(160deg,#f6f4ff,#d9d3f3 45%,#fbfaff 55%,#c9c2ea)}
+.hx-pn .ct{position:absolute;left:0;width:100%;padding:20px 24px 16px;color:var(--ink,#2a1f5c)}
+.hx-pn .ct .tx{white-space:pre-wrap;margin-top:12px;font:400 19px/1.5 'Archivo';text-transform:none}
+.hx-sweep{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.95) 48%,rgba(190,170,255,.6) 52%,transparent 65%);background-size:300% 100%;background-position:150% 0;mix-blend-mode:screen}
+.hx-chute{position:fixed;left:0;right:0;top:0;overflow:hidden;z-index:6;pointer-events:none}
+
 /* l'appareil (Teenage Engineering) */
-.hx-dev{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:14px 16px;border-radius:22px;background:linear-gradient(#f7f7f4,#e6e6e1);
-  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(0,0,0,.06),0 18px 40px rgba(40,30,90,.22),0 2px 4px rgba(0,0,0,.08)}
+.hx-dev{position:relative;width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:20px 16px 14px;border-radius:22px;background:linear-gradient(160deg,rgba(214,200,255,.62),rgba(160,138,240,.42) 55%,rgba(196,182,255,.55)),repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,transparent 1px 22px);border:1px solid rgba(255,255,255,.8);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(80,50,180,.15),0 18px 40px rgba(60,40,140,.28)}
+.hx-slot{position:absolute;left:22%;right:22%;top:6px;height:7px;border-radius:4px;background:linear-gradient(#1b1430,#3a2d6a);box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.7)}
+.hx-slot::after{content:'';position:absolute;inset:-3px -6px;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.5);}
+.hx-dev.busy .hx-slot{box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 0 14px #b49bff}
+.hx-bar{height:3px;background:rgba(255,255,255,.15);margin-top:2px}.hx-bar i{display:block;height:100%;width:0;background:#ff5a1f;box-shadow:0 0 8px #ff5a1f}
 .hx-knobs{display:flex;gap:12px;align-items:center}
-.hx-k{position:relative;width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(#fbfbf8,#e2e2dc);box-shadow:0 3px 0 #c9c9c2,0 5px 10px rgba(0,0,0,.15),inset 0 1px 0 #fff;display:grid;place-items:center;transition:transform .08s,box-shadow .08s}
+.hx-k{position:relative;width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(rgba(255,255,255,.85),rgba(228,220,255,.6));border:1px solid rgba(255,255,255,.9);box-shadow:0 3px 0 rgba(120,95,210,.55),0 5px 10px rgba(0,0,0,.15),inset 0 1px 0 #fff;display:grid;place-items:center;transition:transform .08s,box-shadow .08s}
 .hx-k i{width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:inset 0 -3px 5px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.35)}
 .hx-k.on::after{content:'';position:absolute;bottom:-9px;width:5px;height:5px;border-radius:50%;background:#ff5a1f;box-shadow:0 0 6px #ff5a1f}
 .hx-k small{position:absolute;top:-15px;font-size:8px;opacity:.55;letter-spacing:.08em}
@@ -68,7 +98,7 @@ const CSS = `
 .hx-lcd .r{display:flex;justify-content:space-between;opacity:.6}
 .hx-lcd .dot{color:#ff5a1f}
 .hx-keys{display:flex;gap:10px;align-items:center}
-.hx-key{position:relative;height:46px;min-width:46px;padding:0 12px;border-radius:23px;border:0;background:linear-gradient(#fbfbf8,#e2e2dc);box-shadow:0 3px 0 #c9c9c2,0 5px 10px rgba(0,0,0,.15),inset 0 1px 0 #fff;font-weight:700;font-size:11px;transition:transform .08s,box-shadow .08s}
+.hx-key{position:relative;height:46px;min-width:46px;padding:0 12px;border-radius:23px;border:0;background:linear-gradient(rgba(255,255,255,.85),rgba(228,220,255,.6));border:1px solid rgba(255,255,255,.9);box-shadow:0 3px 0 rgba(120,95,210,.55),0 5px 10px rgba(0,0,0,.15),inset 0 1px 0 #fff;font-weight:700;font-size:11px;transition:transform .08s,box-shadow .08s}
 .hx .hx-send{height:52px;padding:0 22px;border-radius:26px;border:0;background:linear-gradient(#ff7a3d,#ff5a1f);color:#fff;font-weight:700;letter-spacing:.06em;box-shadow:0 4px 0 #c63d0c,0 8px 16px rgba(255,90,31,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,box-shadow .08s}
 .hx .hx-send:disabled{filter:grayscale(1) brightness(1.15);opacity:.55;cursor:default}
 /* capsule et trajet */
@@ -99,16 +129,15 @@ function build() {
   <div class="hx-bg"></div><div class="hx-blob a"></div><div class="hx-blob b"></div><div class="hx-blob c"></div><div class="hx-grain"></div>
   <div class="hx-top"><div class="hx-steps"><span data-i="0">01 ÉCRIRE</span><span data-i="1">02 SCELLER</span><span data-i="2">03 ENVOYER</span></div><button class="hx-x" type="button">FERMER ×</button></div>
   <div class="hx-stage">
-    <div class="hx-sheet"><div class="hx-meta"><span class="m1"></span><span class="m2"></span></div>
+    <div class="hx-wrap"><div class="hx-glow"></div><div class="hx-sheet"><div class="hx-iri"></div><div class="hx-meta"><span class="m1"></span><span class="m2"></span></div>
       <textarea class="hx-txt" maxlength="6000" spellcheck="true" aria-label="Ma lettre"></textarea>
-      <div class="hx-ph"></div><div class="hx-sign"></div></div>
-    <div class="hx-dev">
+      <div class="hx-ph"></div><div class="hx-sign"></div></div><div class="hx-rim"></div></div>
+    <div class="hx-dev"><div class="hx-slot"></div>
       <div class="hx-knobs" role="group" aria-label="Encre">${INKS.map(([c, n], i) => `<button class="hx-k" type="button" data-ink="${i}" aria-label="Encre ${n.toLowerCase()}" style="--c:${c}"><small>${n}</small><i></i></button>`).join('')}</div>
-      <div class="hx-lcd" aria-live="polite"><div class="r"><span class="l1"></span><span class="dot">●</span></div><b class="l2"></b><div class="r"><span class="l3"></span><span class="l4"></span></div></div>
+      <div class="hx-lcd" aria-live="polite"><div class="r"><span class="l1"></span><span class="dot">●</span></div><b class="l2"></b><div class="hx-bar"><i></i></div><div class="r"><span class="l3"></span><span class="l4"></span></div></div>
       <div class="hx-keys"><button class="hx-key" type="button" id="hxPh" aria-label="Ajouter une photo">+ PHOTO</button><input type="file" accept="image/*" hidden id="hxFi"><button class="hx-send" type="button" id="hxGo">ENVOYER</button></div>
     </div>
   </div>
-  <div class="hx-cap"></div>
   <div class="hx-route"><h2 class="ttl"></h2><div class="hx-line"><i></i><b class="p"></b><b class="t"></b><span class="p"></span><span class="t"></span></div><p class="t2"></p>
     <div class="row"><button class="hx-key again" type="button">ÉCRIRE UNE AUTRE LETTRE</button><a class="hx-key" href="journal.html" style="display:inline-flex;align-items:center">VOIR LE JOURNAL</a><button class="hx-key close" type="button">FERMER</button></div></div>`
   document.body.appendChild(root)
@@ -116,7 +145,8 @@ function build() {
   root.querySelectorAll('.hx-k').forEach(b => b.onclick = () => { ink = +b.dataset.ink; try { localStorage.setItem('nj-holo-ink', ink) } catch (e) { } key(1400 + ink * 300); paint() })
   $('#hxPh').onclick = () => { key(); if (PH.length < 2) $('#hxFi').click() }
   $('#hxFi').onchange = async () => { const f = $('#hxFi').files[0]; $('#hxFi').value = ''; if (!f || PH.length >= 2) return; try { PH.push(await shrink(f)); photos() } catch (e) { } }
-  $('.hx-txt').oninput = lcd
+  let tt; $('.hx-txt').oninput = () => { lcd(); const w = $('.hx-wrap'); w.classList.add('typing'); clearTimeout(tt); tt = setTimeout(() => w.classList.remove('typing'), 700) }
+  $('.hx-sheet').onpointermove = e => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', (e.clientX - r.left) + 'px'); e.currentTarget.style.setProperty('--my', (e.clientY - r.top) + 'px') }
   $('#hxGo').onclick = () => { key(900, .08, .25); send() }
   addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('on') && !posting) close() })
 }
@@ -152,28 +182,61 @@ function reset() {
   $('.m2').textContent = `POUR ${NAME[other()].toUpperCase()}`
   $('.hx-sign').textContent = NAME[me()].toUpperCase()
   const t = $('.hx-txt'); t.value = ''; t.placeholder = `Mon ${other() === 'evan' ? 'Evan' : 'cœur'},\n\n…`
-  G.set(['.hx-stage', '.hx-sheet', '.hx-dev'].map(s => $(s)), { clearProps: 'all' }); $('.hx-cap').style.display = 'none'; $('.hx-route').style.display = 'none'
+  G.set(['.hx-stage', '.hx-sheet', '.hx-dev', '.hx-bar i'].map(s => $(s)), { clearProps: 'all' }); $('.hx-wrap').style.visibility = ''; $('.hx-dev').classList.remove('busy'); root.querySelectorAll('.hx-fold,.hx-chute').forEach(e => e.remove()); $('.hx-route').style.display = 'none'
   paint(); lcd(); steps(0); setTimeout(() => t.focus(), 350)
 }
 
+const wait = ms => new Promise(r => setTimeout(r, ms))
 async function send() {
   const text = $('.hx-txt').value.trim(); if (!text || posting) return; posting = true; $('#hxGo').disabled = true
-  const sheet = $('.hx-sheet'), dev = $('.hx-dev'), cap = $('.hx-cap'), r = sheet.getBoundingClientRect()
-  // 02 SCELLER : la feuille se referme en capsule chromée
-  steps(1); $('.l2').textContent = 'SCELLEMENT…'
+  const wrap = $('.hx-wrap'), sheet = $('.hx-sheet'), dev = $('.hx-dev'), r = sheet.getBoundingClientRect(), W = r.width, H = r.height, h3 = H / 3
+  // 02 SCELLER : la feuille de verre se plie en trois
+  steps(1); $('.l2').textContent = 'PLIAGE…'
+  const fold = document.createElement('div'); fold.className = 'hx-fold'; Object.assign(fold.style, { left: r.left + 'px', top: r.top + 'px', width: W + 'px', height: H + 'px' })
+  const card = document.createElement('div'); card.className = 'card'; fold.appendChild(card)
+  const ct = `<div class="hx-meta"><span>${$('.m1').textContent}</span><span>${$('.m2').textContent}</span></div><div class="tx"></div>`
+  const P = [0, 1, 2].map(i => {
+    const pn = document.createElement('div'); pn.className = 'hx-pn'; Object.assign(pn.style, { top: i * h3 + 'px', height: h3 + 'px', transformOrigin: i === 0 ? '50% 100%' : '50% 0%', borderRadius: i === 0 ? '26px 26px 0 0' : i === 2 ? '0 0 26px 26px' : '0' })
+    pn.innerHTML = `<div class="fr" style="border-radius:inherit"><div class="ct" style="top:${-i * h3}px;height:${H}px">${ct}</div></div><div class="bk" style="border-radius:inherit"></div>`
+    pn.querySelector('.tx').textContent = text; card.appendChild(pn); return pn
+  })
+  P[1].style.top = h3 + 'px'; P[0].style.zIndex = 3; P[2].style.zIndex = 2
+  const sweep = document.createElement('div'); sweep.className = 'hx-sweep'; sweep.style.top = h3 + 'px'; sweep.style.height = h3 + 'px'; sweep.style.borderRadius = '10px'; card.appendChild(sweep)
+  root.appendChild(fold); wrap.style.visibility = 'hidden'
+  key(500, .12, .2)
   await G.timeline()
-    .to(dev, { y: 40, opacity: 0, duration: .45, ease: 'power2.in' })
-    .to(sheet, { scaleY: .1, scaleX: .2, borderRadius: 200, opacity: 0, duration: .75, ease: 'power3.inOut' }, '-=.1')
-    .add(() => { cap.style.display = 'block'; G.set(cap, { x: 0, y: (r.top + r.height / 2) - innerHeight * .46, scale: .4, opacity: 0 }) }, '-=.35')
-    .to(cap, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2)' }, '-=.3')
-  // 03 ENVOYER : la capsule part
-  steps(2); whoosh()
-  await G.timeline().to(cap, { y: '-=14', duration: .25, ease: 'power1.out' }).to(cap, { y: -innerHeight, scaleX: .55, scaleY: 1.5, opacity: .2, duration: .7, ease: 'power3.in' })
-  cap.style.display = 'none'
+    .to(P[2], { rotateX: 180, z: 1, duration: .8, ease: 'power3.inOut' })
+    .add(() => key(420, .1, .18))
+    .to(P[0], { rotateX: -180, z: 2, duration: .8, ease: 'power3.inOut' }, '-=.25')
+  // la lettre pliée devient une carte de verre qui se retourne (Milkinside)
+  $('.l2').textContent = 'SCELLÉE'
+  const dr = dev.getBoundingClientRect(), slot = $('.hx-slot').getBoundingClientRect()
+  const cw = Math.min(260, W * .5), k = cw / W
+  await G.timeline()
+    .to(card, { scale: k, rotateY: 360, rotateZ: -4, y: -h3 * .2, duration: 1.3, ease: 'power3.inOut' })
+    .to(sweep, { backgroundPosition: '-150% 0', duration: 1, ease: 'power2.inOut' }, '-=1.1')
+  // 03 ENVOYER : la carte glisse dans la fente de l'appareil translucide
+  steps(2); dev.classList.add('busy'); $('.l2').textContent = 'INSERTION…'
+  const chute = document.createElement('div'); chute.className = 'hx-chute'; chute.style.height = (slot.top + slot.height / 2) + 'px'; root.appendChild(chute)
+  const fr = fold.getBoundingClientRect(); chute.appendChild(fold); fold.style.position = 'absolute'; fold.style.left = r.left + 'px'; fold.style.top = r.top + 'px'
+  const cardMidX = r.left + W / 2, cardBottom = r.top + H / 2 + (h3 / 2) * k  // bas de la carte pliée, après réduction
+  const dx = (slot.left + slot.width / 2) - cardMidX, toSlot = (slot.top - 6) - (cardBottom - h3 * .2 * 1)
+  await G.timeline()
+    .to(card, { x: dx, y: `+=${toSlot}`, rotateZ: 0, duration: .7, ease: 'power2.inOut' })
+    .add(whoosh)
+    .to(card, { y: `+=${h3 * k + 30}`, duration: .9, ease: 'power2.in' })
+  fold.remove(); chute.remove()
+  // l'appareil envoie
+  const bar = $('.hx-bar i'); $('.l2').textContent = 'ENVOI → ' + cityOf(other()).toUpperCase()
   let L
-  try { L = await store_(text) } catch (e) {
-    posting = false; G.set([sheet, dev], { clearProps: 'all' }); steps(0); lcd(); $('.l2').textContent = 'ÉCHEC — RÉESSAYER'; return
+  const save = store_(text)
+  await G.to(bar, { width: '100%', duration: 1.6, ease: 'power1.inOut', onUpdate() { $('.l4').textContent = Math.round(parseFloat(bar.style.width)) + '%' } })
+  try { L = await save } catch (e) {
+    posting = false; dev.classList.remove('busy'); wrap.style.visibility = ''; G.set(bar, { width: 0 }); steps(0); lcd(); $('.l2').textContent = 'ÉCHEC — RÉESSAYER'; return
   }
+  key(2200, .05, .2); await wait(120); key(2600, .05, .2)
+  $('.l2').textContent = 'ENVOYÉE'
+  await G.to($('.hx-stage'), { y: 30, opacity: 0, duration: .6, delay: .5, ease: 'power2.in' })
   route(L)
 }
 
