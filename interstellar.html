@@ -63,7 +63,7 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 #sph .pl button.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);color:#fff}
 #sph .pl small{color:var(--dim)}
 #sph .x{position:absolute;right:0;top:-44px;background:none;border:1px solid rgba(236,232,255,.3);border-radius:18px;padding:7px 11px}
-@media(max-width:760px){.hint{display:none}.now{bottom:110px}.radio{top:auto;bottom:250px}#sph .box{grid-template-columns:1fr}}
+@media(max-width:760px){.hint{display:none}.now{bottom:110px}.radio{top:auto;bottom:96px;left:12px;right:auto;width:min(250px,calc(100vw - 24px));padding:9px 11px}.radio .a,.radio .nx{display:none}.radio b{font-size:13px;margin:5px 0 2px}.radio .btn{margin-top:6px;padding:7px 10px;font-size:10px}#sph .box{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-page="musique">
@@ -98,7 +98,7 @@ const S = new THREE.Scene(); S.background = new THREE.Color('#05030c'); S.fog = 
 const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture
 const cam = new THREE.PerspectiveCamera(38, 1, .05, 80), CAM = new THREE.Vector3(0, 2.75, 7.6), LOOK = new THREE.Vector3(0, 1.35, -1.2)
 cam.position.copy(CAM); cam.lookAt(LOOK)
-const size = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < 760 ? 52 : 38; cam.updateProjectionMatrix() }
+const size = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth / innerHeight < .8 ? 70 : innerWidth < 760 ? 52 : 38; cam.updateProjectionMatrix() }
 size(); addEventListener('resize', size)
 const ctex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t }
 
