@@ -46,7 +46,7 @@ body::after{content:'';position:fixed;z-index:-1;width:60vw;height:60vw;left:-15
 .o-cap .lcd{position:absolute;left:28%;right:28%;bottom:21%;height:13%;border-radius:4px;background:#0d0e10;color:#b49bff;font:700 10px/1 'IBM Plex Mono';display:grid;place-items:center;box-shadow:0 0 8px rgba(180,155,255,.6)}
 @keyframes hoLid{0%,60%,100%{transform:translateY(0)}75%,90%{transform:translateY(-22%) rotate(-4deg)}}
 /* 02 distributeur */
-#jar{width:200px!important;height:auto!important;background:none!important;border:0!important;box-shadow:none!important;transform-origin:50% 90%}
+#jar{display:block!important;margin:6px 0 10px;width:200px!important;height:auto!important;background:none!important;border:0!important;box-shadow:none!important;transform-origin:50% 90%}
 #jar .lid{position:relative;width:120px;height:14px;margin:0 auto -2px;border-radius:8px 8px 0 0;background:linear-gradient(#fff,#d8d2ee);border:1px solid #fff}
 #jar .glass{position:relative!important;width:200px!important;height:190px!important;border-radius:50% 50% 18px 18px/60% 60% 18px 18px!important;overflow:hidden;
   background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.95) 0 6%,transparent 24%),linear-gradient(150deg,rgba(255,255,255,.55),rgba(220,210,255,.25))!important;border:2px solid rgba(255,255,255,.95)!important;box-shadow:inset 0 -10px 30px rgba(107,77,255,.25),0 20px 40px rgba(60,40,140,.25)!important;backdrop-filter:blur(6px)}
@@ -166,6 +166,7 @@ $('#capGo') && $('#capGo').addEventListener('click', () => { const c = $('.o-cap
 /* 02 : le bocal devient un distributeur de capsules */
 const jarEl = $('#jar')
 if (jarEl) {
+  const bh = $('#bocal .hd'); bh && bh.insertBefore(jarEl, bh.querySelector('h3') || bh.firstChild)
   jarEl.insertAdjacentHTML('beforeend', '<div class="gacha-base"><div class="gacha-crank"></div><div class="gacha-out"></div></div>')
   const turn = () => {
     if ($('#jarShake').disabled) return
