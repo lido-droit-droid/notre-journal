@@ -139,6 +139,7 @@ body.rec-on .o-rec .reel{animation-duration:.8s}body.rec-on .o-rec .dot{box-shad
 .tstamp b{font-family:'Archivo'!important;font-weight:900!important}
 .top{color:var(--ink)!important}.top .clk b,.brand{color:var(--ink)!important}
 .tbody .t{background:rgba(255,255,255,.6)!important}
+.tbody,.tbody p,.tbody b,.tbody span:not(.k):not(.media-note),.tbody textarea,.tbody input,.tbody div:not(.k):not(.media-note):not(.empty),#moonN{font-family:'Archivo',sans-serif!important}
 .tpage .obj{width:clamp(170px,15vw,230px);margin:4px 0 14px}
 .empty{font:500 12px 'IBM Plex Mono'!important;text-transform:uppercase;color:var(--mute)!important}
 `
