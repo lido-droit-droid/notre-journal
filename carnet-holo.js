@@ -243,6 +243,8 @@ body.orb #orb{display:block}
 /* astronomie : ciel profond, étoiles, planète centrale, traînées d'orbite */
 body.orb::before{background:radial-gradient(ellipse 60% 50% at 70% 30%,rgba(120,70,255,.35),transparent 70%),radial-gradient(ellipse 50% 45% at 20% 80%,rgba(255,90,200,.18),transparent 70%),radial-gradient(ellipse at 50% 50%,#120a2e 0%,#07041a 60%,#030210 100%)!important;animation:none!important}
 body.orb::after{display:none}
+body.orb .top{background:none!important}
+body.orb .top{background:none!important}
 body.orb .top,body.orb .top a,body.orb .top .clk b,body.orb .brand{color:#ece8ff!important}
 #orb .stars{position:absolute;inset:0;width:100%;height:100%}
 #orb .core{background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.9) 0 3%,transparent 18%),radial-gradient(circle at 38% 36%,#b49bff 0%,#6b4dff 38%,#2a1670 70%,#0c0628 100%)!important;animation:none!important;
