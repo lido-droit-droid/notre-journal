@@ -71,7 +71,7 @@ $('#cDay').textContent = `JOUR ${dayN} SUR ${days}`
 const pv = Math.max(0, Math.min(1, (now - DEPART) / total))
 $('#cBig').textContent = Math.round(pv * 100) + ' % du voyage'
 $('#cBar').style.width = (pv * 100).toFixed(1) + '%'
-$('#cLeft').textContent = now < RETOUR ? `TU RENTRES DANS ${Math.ceil((RETOUR - now) / 864e5)} JOURS — FIN JUILLET 2027` : 'TU ES RENTRÉ'
+$('#cLeft').textContent = now < RETOUR ? `RETROUVAILLES DANS ${Math.ceil((RETOUR - now) / 864e5)} JOURS — FIN JUILLET 2027` : 'RÉUNIS'
 const lunar = () => { const d = (Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5, p = ((d % 29.530588) + 29.530588) % 29.530588; return Math.round((1 - Math.cos(p / 29.530588 * 2 * Math.PI)) / 2 * 100) }
 $('#side').innerHTML = `<b>LA TERRE</b> AUJOURD'HUI<br>${fmtD(now)}<br><b>9 712 KM</b> ENTRE NOUS<br>LUNE ÉCLAIRÉE À ${lunar()} %`
 
@@ -174,9 +174,9 @@ function frame(t) {
 
   // départ et retour
   const pd = P(angOf(0)), pr = P(angOf(fRet))
-  label(pd.x - 14, pd.y + 22, `TON DÉPART · 23 SEPT.`, .75, '255,42,58', 'right')
-  glow(pr.x, pr.y, 14, 'rgba(255,255,255,.6)'); g.fillStyle = '#fff'; g.beginPath(); g.arc(pr.x, pr.y, 3.5, 0, 6.283); g.fill(); label(pr.x, pr.y - 14, 'TON RETOUR · FIN JUILLET', .9, '255,255,255')
-  hot.push({ x: pr.x, y: pr.y, r: 14, t: 'Ton retour', s: ' · fin juillet 2027' })
+  label(pd.x - 14, pd.y + 22, `LE DÉPART · 23 SEPT.`, .75, '255,42,58', 'right')
+  glow(pr.x, pr.y, 14, 'rgba(255,255,255,.6)'); g.fillStyle = '#fff'; g.beginPath(); g.arc(pr.x, pr.y, 3.5, 0, 6.283); g.fill(); label(pr.x, pr.y - 14, 'LES RETROUVAILLES · FIN JUILLET', .9, '255,255,255')
+  hot.push({ x: pr.x, y: pr.y, r: 14, t: 'Les retrouvailles', s: ' · fin juillet 2027' })
   g.fillStyle = '#ff2a3a'; g.beginPath(); g.arc(pd.x, pd.y, 3, 0, 6.283); g.fill()
 
   // la Terre aujourd'hui (+ la Lune autour d'elle)
@@ -185,7 +185,7 @@ function frame(t) {
   sphere(pe.x, pe.y, er, '#cfe6ff', '#3a6fd8', '#0b1640', (cx - pe.x) / RX * .5, (cy - pe.y) / RY * .3)
   g.strokeStyle = 'rgba(255,42,58,.9)'; g.lineWidth = 1.4; g.beginPath(); g.arc(pe.x, pe.y, er * .62, -2.5, -.9); g.stroke()  // le fil rouge
   label(pe.x, pe.y - er - 14, "LA TERRE · AUJOURD'HUI", .95, '255,255,255')
-  hot.push({ x: pe.x, y: pe.y, r: er * 1.8, t: 'La Terre', s: ' · toi à Tokyo, moi à Paris, et le fil rouge', href: 'journal.html' })
+  hot.push({ x: pe.x, y: pe.y, r: er * 1.8, t: 'La Terre', s: ' · Paris, Tokyo, et le fil rouge entre les deux', href: 'journal.html' })
   const ma = T * .35, mx = pe.x + Math.cos(ma) * er * 3.1, my = pe.y + Math.sin(ma) * er * 1.2, mr = er * .36
   sphere(mx, my, mr, '#ffffff', '#c9c4d8', '#3a3550')
   label(mx, my + mr + 13, 'LA LUNE · LA SALLE', .7)
@@ -210,6 +210,6 @@ const easeOut = x => 1 - Math.pow(1 - x, 3)
 requestAnimationFrame(frame)
 setTimeout(() => $('#veil').classList.add('off'), 100)
 </script>
-<script type="module" src="cosmos.js?v=4"></script>
+<script type="module" src="cosmos.js?v=5"></script>
 </body>
 </html>

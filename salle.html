@@ -77,6 +77,8 @@ a{color:inherit}
 import { store, watch, add, who, NAME, notify } from './lib.js'
 import { search, details, IMG } from './tmdb.js'
 import { SEEN_FILMS, WATCHLIST, lbLink } from './evan-films.js'
+const E = who() === 'evan', TA = E ? 'TA NOTE ' : 'SA NOTE '
+if (!E) document.getElementById('bEvan').innerHTML = 'LES FILMS QU’EVAN A VUS — <b>600 FILMS</b>'
 const $ = s => document.querySelector(s)
 const F = new URLSearchParams(location.search).get('fond'); if (['noir', 'bleu', 'creme', 'gris'].includes(F)) document.body.dataset.fond = F
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600) }
@@ -132,11 +134,11 @@ let cur = null
 async function openSheet(f) {
   if (!f) return; cur = f; paused = true; $('#sheet').classList.add('on'); $('#bars').style.opacity = 0
   $('#sp').style.backgroundImage = f.poster ? `url(${IMG(f.poster, 'w500')})` : ''
-  $('#sk').textContent = f.src === 'ours' ? (f.status === 'avoir' ? 'NOTRE LISTE · À VOIR ENSEMBLE' : 'NOTRE LISTE · VU ENSEMBLE') : f.src === 'avoir' ? 'DANS TA LISTE À VOIR' : 'TON COUP DE CŒUR'
-  $('#st').textContent = f.title; $('#sm').textContent = [f.year, f.rating ? 'TA NOTE ' + (f.rating / 2).toString().replace('.', ',') + '/5' : '', f.liked ? '♥' : ''].filter(Boolean).join(' — '); $('#so').textContent = ''
+  $('#sk').textContent = f.src === 'ours' ? (f.status === 'avoir' ? 'NOTRE LISTE · À VOIR ENSEMBLE' : 'NOTRE LISTE · VU ENSEMBLE') : f.src === 'avoir' ? (E ? 'DANS TA LISTE À VOIR' : 'DANS LA LISTE À VOIR D’EVAN') : (E ? 'TON COUP DE CŒUR' : 'COUP DE CŒUR D’EVAN')
+  $('#st').textContent = f.title; $('#sm').textContent = [f.year, f.rating ? TA + (f.rating / 2).toString().replace('.', ',') + '/5' : '', f.liked ? '♥' : ''].filter(Boolean).join(' — '); $('#so').textContent = ''
   $('#sLb').href = lbLink(f); $('#sTr').style.display = 'none'
   const id = f.tmdbId || (PC[f.title + '|' + (f.year || '')] || {}).id
-  if (id) try { const d = await details(id); if (cur !== f) return; $('#st').textContent = d.title || f.title; $('#sm').textContent = [d.year || f.year, d.director, d.runtime ? d.runtime + ' MIN' : '', f.rating ? 'TA NOTE ' + (f.rating / 2).toString().replace('.', ',') + '/5' : ''].filter(Boolean).join(' — '); $('#so').textContent = d.overview || ''; if (d.trailer) { $('#sTr').href = d.trailer; $('#sTr').style.display = '' } if (!f.poster && d.poster) $('#sp').style.backgroundImage = `url(${IMG(d.poster, 'w500')})` } catch (e) { }
+  if (id) try { const d = await details(id); if (cur !== f) return; $('#st').textContent = d.title || f.title; $('#sm').textContent = [d.year || f.year, d.director, d.runtime ? d.runtime + ' MIN' : '', f.rating ? TA + (f.rating / 2).toString().replace('.', ',') + '/5' : ''].filter(Boolean).join(' — '); $('#so').textContent = d.overview || ''; if (d.trailer) { $('#sTr').href = d.trailer; $('#sTr').style.display = '' } if (!f.poster && d.poster) $('#sp').style.backgroundImage = `url(${IMG(d.poster, 'w500')})` } catch (e) { }
 }
 function closeSheet() { $('#sheet').classList.remove('on'); $('#bars').style.opacity = 1; paused = false; cur = null }
 $('#sx').onclick = closeSheet; addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet() })
@@ -144,7 +146,7 @@ $('#sAdd').onclick = async () => {
   if (!cur) return
   try { await add('films', { title: cur.title.slice(0, 80), year: cur.year ? String(cur.year) : '', poster: cur.poster || '', tmdbId: cur.tmdbId || 0, status: 'avoir', note: '', trailer: $('#sTr').style.display === 'none' ? '' : $('#sTr').href, session: 0, ratings: {}, wants: { [who()]: true }, by: store.me, byWho: who(), at: Date.now() }); toast('AJOUTÉ À NOTRE LISTE'); notify({ title: '🍿 ' + NAME[who()] + ' a ajouté un film', message: '« ' + cur.title.slice(0, 80) + ' » rejoint notre liste à voir ensemble.', tags: ['movie_camera'], page: 'salle.html' }) } catch (e) { toast('IMPOSSIBLE POUR L’INSTANT') }
 }
-import('./evan.js').then(m => { m.initEvan({}); $('#bEvan').onclick = () => document.querySelector('.ev-btn')?.click() })
+import('./evan.js?v=2').then(m => { m.initEvan({}); $('#bEvan').onclick = () => document.querySelector('.ev-btn')?.click() })
 $('#bRandom').onclick = () => { const a = ours.filter(f => f.status === 'avoir'); const l = a.length ? a : evanWant; openSheet(l[Math.floor(Math.random() * l.length)]) }
 
 /* nos films (même liste que la salle actuelle) */
@@ -153,10 +155,10 @@ store.ready.then(() => watch('films', list => {
   const n = ours.filter(f => f.status === 'avoir').length
   $('#bNext').innerHTML = n ? `NOTRE LISTE — <b>${n} FILM${n > 1 ? 'S' : ''} À VOIR ENSEMBLE</b>` : `NOTRE LISTE EST VIDE — <b>CHOISIS DANS LE NUAGE</b>`
   $('#bNext').onclick = () => { const a = ours.filter(f => f.status === 'avoir'); if (a.length) openSheet(a[0]) }
-  $('#count').textContent = `${ours.length} À NOUS — ${SEEN_FILMS.length} VUS PAR TOI — ${WATCHLIST.length} À VOIR`
+  $('#count').textContent = `${ours.length} À NOUS — ${SEEN_FILMS.length} VUS PAR ${E ? 'TOI' : 'EVAN'} — ${WATCHLIST.length} À VOIR`
   buildPool(); if (!items.length) { build(); requestAnimationFrame(frame) }
 }))
 </script>
-<script type="module" src="cosmos.js?v=4"></script>
+<script type="module" src="cosmos.js?v=5"></script>
 </body>
 </html>

@@ -46,7 +46,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 </head>
 <body data-page="journal">
 <canvas id="sky"></canvas>
-<div class="head"><b>LE FIL ROUGE · 赤い糸</b><p>Nos lettres voyagent sur ce fil, de moi à Paris jusqu’à toi à Tokyo. Chacune met <b>8 heures</b> à arriver : en route, elle avance sur le fil ; arrivée, elle s’y accroche. Écris-moi.</p></div>
+<div class="head"><b>LE FIL ROUGE · 赤い糸</b><p>Nos lettres voyagent sur ce fil, entre Paris et Tokyo, dans les deux sens. Chacune met <b>8 heures</b> à arriver : en route, elle avance sur le fil ; arrivée, elle s’y accroche.</p></div>
 <button class="write" id="bWrite" type="button">ÉCRIRE · L’ÉMETTEUR</button>
 <div class="list" id="list" aria-label="Nos lettres"></div>
 <div class="mark">LE FIL ROUGE</div>
@@ -131,7 +131,7 @@ $('#rd').onclick = e => { if (e.target.id === 'rd') $('#rd').classList.remove('o
 addEventListener('keydown', e => { if (e.key === 'Escape') $('#rd').classList.remove('on') })
 
 /* ---------- écrire : le bloc-notes ---------- */
-$('#bWrite').onclick = () => import('./lettre-holo.js?v=4').then(m => m.openLetter(() => { }))
+$('#bWrite').onclick = () => import('./lettre-holo.js?v=5').then(m => m.openLetter(() => { }))
 addEventListener('nj-letter-sent', () => { if (!store.db) load() })
 
 /* ---------- données ---------- */
@@ -143,6 +143,6 @@ store.ready.then(() => {
 })
 requestAnimationFrame(draw)
 </script>
-<script type="module" src="cosmos.js?v=4"></script>
+<script type="module" src="cosmos.js?v=5"></script>
 </body>
 </html>

@@ -202,7 +202,7 @@ function reset() {
   $('.m1').textContent = `${c.toUpperCase()} — ${fmtD(now, tzOf(c))} ${fmtH(now, tzOf(c))}`
   $('.m2').textContent = `POUR ${NAME[other()].toUpperCase()}`
   $('.hx-sign').textContent = NAME[me()].toUpperCase()
-  const t = $('.hx-txt'); t.value = ''; t.placeholder = `Mon ${other() === 'evan' ? 'Evan' : 'cœur'},\n\n…`
+  const t = $('.hx-txt'); t.value = ''; t.placeholder = 'Écris ici…'
   G.set(['.hx-stage', '.hx-sheet', '.hx-dev', '.hx-bar i'].map(s => $(s)), { clearProps: 'all' }); $('.hx-wrap').style.visibility = ''; $('.hx-dev').classList.remove('busy'); root.querySelectorAll('.hx-fold,.hx-chute,.hx-beam,.hx-spark').forEach(e => e.remove()); $('.hx-route').style.display = 'none'
   paint(); lcd(); steps(0); setTimeout(() => t.focus(), 350)
 }

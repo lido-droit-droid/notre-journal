@@ -269,7 +269,7 @@ body.orb .top,body.orb .top a,body.orb .top .clk b,body.orb .brand{color:#ece8ff
 .oit:hover .ic{box-shadow:inset -10px -12px 20px rgba(0,0,0,.55),0 0 0 2px #fff,0 0 30px #b49bff!important}
 `
 const ost = document.createElement('style'); ost.textContent = ocss; document.head.appendChild(ost)
-const SECS = [...document.querySelectorAll('section.rub')]
+const SECS = [...document.querySelectorAll('section.rub:not(#retour)')]
 const KJ = { calendrier: '暦', pense: '想', bonnenuit: '夜', meteo: '天', sons: '音' }
 let orbBuilt = false, items = [], spin = 0, hover = false, drag = null, cur = -1
 function buildOrbit() {
@@ -288,7 +288,7 @@ function buildOrbit() {
     g.globalAlpha = 1 }
   const hudR = o.querySelector('#hudR'), hm2 = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
   const lunar = () => { const d = (Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5, p = ((d % 29.530588) + 29.530588) % 29.530588; return Math.round((1 - Math.cos(p / 29.530588 * 2 * Math.PI)) / 2 * 100) }
-  const hud = () => { hudR.innerHTML = `<b>15 ÉTOILES</b> DANS NOTRE CIEL<br>PARIS ${hm2('Europe/Paris')} · TOKYO ${hm2('Asia/Tokyo')}<br>LUNE ÉCLAIRÉE À ${lunar()} %` }
+  const hud = () => { hudR.innerHTML = `<b>14 ÉTOILES</b> DANS NOTRE CIEL<br>PARIS ${hm2('Europe/Paris')} · TOKYO ${hm2('Asia/Tokyo')}<br>LUNE ÉCLAIRÉE À ${lunar()} %` }
   hud(); setInterval(hud, 30000)
   const pn = document.createElement('div'); pn.id = 'opanel'; pn.innerHTML = '<div class="box"><div class="nav"><button type="button" class="pv">← PRÉCÉDENT</button><button type="button" class="cl">FERMER ×</button><button type="button" class="nx">SUIVANT →</button></div><div class="slot"></div></div>'
   document.body.appendChild(pn)
@@ -309,9 +309,9 @@ function buildOrbit() {
   addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; spin = drag.s + dx * .006 })
   addEventListener('pointerup', () => setTimeout(() => drag = null, 0))
   let last = performance.now()
-  // les 15 rubriques forment une constellation qui va de Paris (à gauche) à Tokyo (à droite)
-  const STAR = [[.1,.62],[.17,.48],[.24,.56],[.3,.4],[.37,.47],[.43,.33],[.48,.52],[.55,.42],[.6,.6],[.66,.47],[.72,.33],[.78,.45],[.83,.62],[.88,.5],[.93,.38]]
-  const LINKS = [[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[6,7],[7,8],[7,9],[9,10],[9,11],[11,12],[11,13],[13,14]]
+  // les 14 rubriques forment une constellation qui va de Paris (à gauche) à Tokyo (à droite)
+  const STAR = [[.1,.62],[.17,.48],[.24,.56],[.3,.4],[.37,.47],[.43,.33],[.5,.5],[.6,.6],[.66,.47],[.72,.33],[.78,.45],[.83,.62],[.88,.5],[.93,.38]]
+  const LINKS = [[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[6,7],[6,8],[8,9],[8,10],[10,11],[10,12],[12,13]]
   let mx = 0, my = 0; addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5 }, { passive: true })
   const frame = t => {
     drawStars(t)
@@ -319,7 +319,7 @@ function buildOrbit() {
     const pos = STAR.map(([x, y], i) => { const d = .6 + (i % 3) * .2; return [x * W - mx * 30 * d + Math.sin(t / 2400 + i) * 3, (y * .85 + .1) * H - my * 20 * d + Math.cos(t / 2900 + i * 1.7) * 3] })
     let svg = ''
     for (const [a, b] of LINKS) svg += `<path d="M${pos[a][0].toFixed(1)} ${pos[a][1].toFixed(1)}L${pos[b][0].toFixed(1)} ${pos[b][1].toFixed(1)}" stroke="rgba(200,180,255,.32)" stroke-width="1"/>`
-    svg += `<text x="${pos[0][0]}" y="${pos[0][1] + 64}" fill="rgba(255,42,58,.85)" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">PARIS</text><text x="${pos[14][0]}" y="${pos[14][1] - 52}" fill="rgba(255,42,58,.85)" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">TOKYO</text>`
+    svg += `<text x="${pos[0][0]}" y="${pos[0][1] + 64}" fill="rgba(255,42,58,.85)" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">PARIS</text><text x="${pos[13][0]}" y="${pos[13][1] - 52}" fill="rgba(255,42,58,.85)" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">TOKYO</text>`
     o.querySelector('.rings').innerHTML = svg
     items.forEach((it, i) => { const p = pos[i]; if (!p) return; const tw = .9 + .1 * Math.sin(t / 700 + i * 2.3); it.style.transform = `translate(${p[0]}px,${p[1]}px) scale(${tw.toFixed(3)})`; it.style.zIndex = 60; it.style.opacity = 1 })
     requestAnimationFrame(frame)

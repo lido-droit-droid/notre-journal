@@ -64,9 +64,9 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 <a class="old" id="enter" href="interstellar.html">ENTRER DANS SATURNE · LE KISSA →</a>
 <div class="card" id="card" aria-live="polite"><div class="c" id="cC"></div><div><div class="m" id="cK"></div><h2 id="cT"></h2><div class="m" id="cA"></div><div class="row"><button class="btn red" id="cPlay" type="button">▶ ÉCOUTER</button><button class="btn" id="cNext" type="button">SUIVANT →</button></div><div class="bar"><i id="cBar"></i></div></div></div>
 <button class="add" id="bAdd" type="button">+ AJOUTER UN SON</button>
-<div id="pa" role="dialog" aria-label="Ajouter un son"><div class="box"><h2>AJOUTER UN SON</h2><p>Tape le titre ou l’artiste, choisis le bon morceau : il rejoint nos anneaux, avec sa pochette et son extrait. Laisse-moi un mot si tu veux.</p>
+<div id="pa" role="dialog" aria-label="Ajouter un son"><div class="box"><h2>AJOUTER UN SON</h2><p>Tape le titre ou l’artiste, choisis le bon morceau : il rejoint nos anneaux, avec sa pochette et son extrait. Tu peux y laisser un mot.</p>
   <input id="paQ" placeholder="ex. Naima John Coltrane" autocomplete="off" aria-label="Titre ou artiste"><div class="res" id="paR"></div>
-  <textarea id="paN" rows="2" maxlength="200" placeholder="Un mot pour moi (facultatif)" aria-label="Un mot"></textarea>
+  <textarea id="paN" rows="2" maxlength="200" placeholder="Un mot (facultatif)" aria-label="Un mot"></textarea>
   <div class="row"><button class="btn" id="paX" type="button">ANNULER</button><button class="btn red" id="paOk" type="button" disabled>DANS LES ANNEAUX</button></div></div></div>
 <div class="mark">SATURNE</div>
 <div class="kanji">土星</div>
@@ -159,6 +159,6 @@ $('#paOk').onclick = async () => {
 $('#enter').onclick = e => { e.preventDefault(); if (audio) audio.pause(); const p = $('#planet'); p.style.transition = 'transform 1.2s cubic-bezier(.6,0,.3,1)'; p.style.transform = 'scale(9)'; p.style.zIndex = 50; document.querySelectorAll('.cov').forEach(c => { c.style.transition = 'opacity .6s'; c.style.opacity = 0 }); setTimeout(() => location.href = 'interstellar.html', 1100) }
 $('#cNext').onclick = () => pick((cur + 1) % SONGS.length)
 </script>
-<script type="module" src="cosmos.js?v=4"></script>
+<script type="module" src="cosmos.js?v=5"></script>
 </body>
 </html>

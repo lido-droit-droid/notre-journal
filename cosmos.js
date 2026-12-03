@@ -1,7 +1,9 @@
 // Notre système : une seule barre de navigation et un seul style pour tout le site.
 // Histoire : son année au Japon = un tour de la Terre autour du Soleil.
-//   Notre année (le Soleil, l'accueil) · La Terre (Paris, Tokyo) · Le fil rouge (nos lettres)
+//   Notre année (le Soleil, l'accueil) · Le fil rouge (nos lettres)
 //   La Lune (la salle de cinéma) · Saturne (la musique) · Les constellations (le carnet) · Nos adresses (la carte)
+// qui est devant l'écran : demandé une seule fois par appareil, pour que le site marche dans les deux sens
+const WHO = (() => { try { return localStorage.getItem('nj-who') } catch (e) { return null } })()
 const PAGES = [
   ['index.html', 'NOTRE ANNÉE', '年'],
   ['journal.html', 'LE FIL ROUGE', '赤い糸'],
@@ -26,6 +28,16 @@ const css = `
 .cx-bar nav a:hover{opacity:1;color:var(--cx-vio2)}
 .cx-bar nav a[aria-current=page]{opacity:1;border-bottom-color:var(--cx-red)}
 .cx-bar .cx-clk{white-space:nowrap;opacity:.85}
+.cx-who{background:none;border:1px solid rgba(236,232,255,.3);color:inherit;font:inherit;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.cx-who:hover{border-color:var(--cx-vio2);color:var(--cx-vio2)}
+#cx-ask{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;background:rgba(4,3,12,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--cx-moon);font-family:'IBM Plex Mono',monospace}
+#cx-ask .bx{text-align:center;padding:30px}
+#cx-ask h2{margin:0 0 10px;font:900 clamp(30px,5vw,56px)/1 'Archivo',sans-serif;font-stretch:125%;text-transform:uppercase;letter-spacing:-.03em}
+#cx-ask p{margin:0 0 26px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+#cx-ask .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+#cx-ask button{min-width:200px;padding:18px 22px;background:rgba(107,77,255,.12);border:1px solid rgba(180,155,255,.5);color:inherit;font:700 13px 'IBM Plex Mono',monospace;letter-spacing:.06em;cursor:pointer}
+#cx-ask button:hover{background:var(--cx-vio);border-color:var(--cx-vio)}
+#cx-ask button i{display:block;font-style:normal;font-weight:400;font-size:11px;opacity:.7;margin-top:6px}
 .cx-burger{display:none;background:none;border:1px solid rgba(236,232,255,.35);color:inherit;font:inherit;padding:6px 10px;cursor:pointer}
 @media(max-width:900px){.cx-bar nav{display:none;position:fixed;left:12px;right:12px;top:52px;flex-direction:column;gap:0;padding:8px;background:rgba(8,6,20,.94);border:1px solid rgba(180,155,255,.3)}
   .cx-bar nav.on{display:flex}.cx-bar nav a{padding:12px 8px}.cx-burger{display:block}.cx-bar .cx-clk{display:none}}
@@ -42,9 +54,19 @@ const st = document.createElement('style'); st.textContent = css; document.head.
 const bar = document.createElement('div'); bar.className = 'cx-bar'
 bar.innerHTML = `<a class="cx-brand" href="index.html"><i></i>PARIS ⇄ TOKYO</a>
 <nav aria-label="Notre système">${PAGES.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
-<span class="cx-clk"></span><button class="cx-burger" type="button" aria-label="Menu">MENU</button>`
+<span class="cx-clk"></span><button class="cx-who" type="button" title="Changer">${WHO === 'evan' ? 'EVAN · TOKYO' : WHO === 'lina' ? 'LINA · PARIS' : 'QUI ES-TU ?'}</button><button class="cx-burger" type="button" aria-label="Menu">MENU</button>`
 document.body.appendChild(bar)
 bar.querySelector('.cx-burger').onclick = () => bar.querySelector('nav').classList.toggle('on')
 const hm = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
 const tick = () => { bar.querySelector('.cx-clk').textContent = `PARIS ${hm('Europe/Paris')} — TOKYO ${hm('Asia/Tokyo')}` }
 tick(); setInterval(tick, 20000)
+function askWho() {
+  if (document.getElementById('cx-ask')) return
+  const o = document.createElement('div'); o.id = 'cx-ask'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Qui es-tu ?')
+  o.innerHTML = '<div class="bx"><h2>Qui es-tu ?</h2><p>Une seule fois sur cet appareil : les lettres et les capsules partent ainsi vers l’autre.</p><div class="row"><button data-w="lina" type="button">LINA<i>PARIS</i></button><button data-w="evan" type="button">EVAN<i>TOKYO</i></button></div></div>'
+  o.querySelectorAll('button').forEach(b => b.onclick = () => { try { localStorage.setItem('nj-who', b.dataset.w) } catch (e) { } location.reload() })
+  if (WHO) o.onclick = e => { if (e.target === o) o.remove() }
+  document.body.appendChild(o)
+}
+bar.querySelector('.cx-who').onclick = askWho
+if (WHO !== 'lina' && WHO !== 'evan') askWho()

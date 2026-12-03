@@ -55,7 +55,7 @@ const seg = (box, items, val, on) => { box.textContent = ''; for (const [k, n] o
 const guard = fn => async (...a) => { try { await fn(...a) } catch (e) { console.warn(e); toast(errMsg(e)) } }
 
 /* ===== 01 capsule temporelle ===== */
-const MOMENTS = [['date', 'À une date'], ['doute', 'Quand tu doutes'], ['triste', 'Quand tu es triste'], ['insomnie', 'Quand tu n’arrives pas à dormir'], ['rire', 'Quand tu as besoin de rire'], ['retour', 'Le jour de ton retour']]
+const MOMENTS = [['date', 'À une date'], ['doute', 'Quand tu doutes'], ['triste', 'Quand tu es triste'], ['insomnie', 'Quand tu n’arrives pas à dormir'], ['rire', 'Quand tu as besoin de rire'], ['retour', 'Le jour des retrouvailles']]
 let capKind = 'date', retourDay = ''
 seg($('#capKind'), MOMENTS, 'date', k => { capKind = k; $('#capDateW').hidden = k !== 'date' })
 $('#capDate').min = dayKey(Date.now() + 86400e3)
