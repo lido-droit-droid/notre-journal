@@ -174,7 +174,7 @@ function build() {
   $('.lx-txt').addEventListener('input', () => { const t = $('.lx-txt'); while (t.scrollHeight > t.clientHeight + 2 && t.value.length) t.value = t.value.slice(0, -1); $('.lx-go').disabled = step === 0 && !t.value.trim() })
   addEventListener('resize', fit); addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('on')) close() })
 }
-function fit() { const n = innerWidth <= 900, s = n ? Math.min(innerWidth / 760, innerHeight * .62 / 760) : Math.min(innerWidth / 1300, (innerHeight - 40) / 860, 1.15); $('.lx-stage').style.transform = n ? `translate(-50%,-50%) translate(0,-${innerHeight * .17}px) scale(${s})` : `translate(-50%,-50%) scale(${s})` }
+function fit() { const n = innerWidth <= 900, s = n ? Math.min(innerWidth / 1060, innerHeight * .62 / 700) : Math.min(innerWidth / 1300, (innerHeight - 40) / 860, 1.15); $('.lx-stage').style.transform = n ? `translate(-50%,-50%) translate(0,-${innerHeight * .17}px) scale(${s})` : `translate(-50%,-50%) scale(${s})` }
 
 /* ---------- options ---------- */
 function side(keys) {
