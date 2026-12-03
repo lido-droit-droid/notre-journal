@@ -105,10 +105,11 @@ body.embed .bay,body.embed .back,body.embed .mark{display:none!important}
 body.embed{background:transparent}
 body.embed .bar{margin-top:0;padding-top:16px}
 body.embed .shelf{padding-bottom:30px}
+body.one .bar{display:block}body.one .zone{display:none}body.one .zone.only{display:block}body.one .shelf>.zone:not(.only){display:none}
 </style>
 </head>
 <body data-page="musique">
-<script>if (/[?&]embed/.test(location.search) || window.top !== window) document.body.classList.add('embed')
+<script>if (/[?&]embed/.test(location.search) || window.top !== window) document.body.classList.add('embed'); { const m = location.search.match(/[?&]only=(\w+)/); if (m) addEventListener('DOMContentLoaded', () => { const z = document.getElementById(m[1]); if (z) { document.body.classList.add('one'); z.classList.add('only') } }) }
 addEventListener('DOMContentLoaded', () => { const k = new URLSearchParams(location.search).get('only'); if (!k) return
   const Z = document.querySelectorAll('.bar>.zone'), M = { cartes: Z[0], soir: Z[1], rdv: Z[2] }
   Z.forEach(z => { if (z !== M[k]) z.style.display = 'none' }); document.querySelector('.bar').style.gridTemplateColumns = '1fr'
@@ -119,25 +120,25 @@ addEventListener('DOMContentLoaded', () => { const k = new URLSearchParams(locat
 <a class="back" href="musique.html">← LES ANNEAUX</a>
 
 <div class="bar">
-  <section class="zone" aria-label="Les cartes de demande"><span class="k">リクエスト · LES CARTES DE DEMANDE</span><h2>UN DISQUE, S’IL TE PLAÎT</h2>
+  <section class="zone" id="cartes" aria-label="Les cartes de demande"><span class="k">リクエスト · LES CARTES DE DEMANDE</span><h2>UN DISQUE, S’IL TE PLAÎT</h2>
     <p class="t">Comme dans les kissa de Tokyo : écris sur une carte le morceau que tu veux entendre. Je la trouverai sur le comptoir et je la jouerai.</p>
     <div class="row" style="margin-bottom:12px"><input class="in" id="cardT" maxlength="120" placeholder="mets-moi Naima, de Coltrane" aria-label="Ma demande"><button class="btn vio" id="cardGo" type="button">POSER LA CARTE</button></div>
     <div id="cards"></div></section>
 
-  <section class="zone" aria-label="Le disque du soir"><span class="k">今夜の一枚 · LE DISQUE DU SOIR</span>
+  <section class="zone" id="soir" aria-label="Le disque du soir"><span class="k">今夜の一枚 · LE DISQUE DU SOIR</span>
     <div class="deck"><div class="deckwrap" id="deckw"><div class="vinyl" id="vinyl"><div class="lab" id="lab"></div></div><div class="arm"></div></div>
       <div><span id="dsK" style="color:var(--dim)"></span><h3 id="dsT">LA PLATINE ATTEND</h3><div id="dsA" style="color:var(--dim)"></div><p class="note" id="dsN"></p>
         <div class="row"><button class="btn red" id="dsPlay" type="button">▶ ÉCOUTER</button><button class="btn" id="dsPick" type="button">CHOISIR CELUI DE CE SOIR</button></div></div></div>
     <div style="margin-top:14px;color:var(--dim)">DÉJÀ ÉCOUTÉS</div><div class="pile" id="pile"></div></section>
 
-  <section class="zone" aria-label="Le rendez-vous d’écoute"><span class="k">待ち合わせ · LE RENDEZ-VOUS D’ÉCOUTE</span><h2>ON ÉCOUTE ENSEMBLE</h2>
+  <section class="zone" id="rdv" aria-label="Le rendez-vous d’écoute"><span class="k">待ち合わせ · LE RENDEZ-VOUS D’ÉCOUTE</span><h2>ON ÉCOUTE ENSEMBLE</h2>
     <div id="rdv"></div>
     <div class="row" style="margin-top:10px"><input class="in" id="rdvA" maxlength="80" placeholder="l’album : A Love Supreme" aria-label="L’album" style="flex:1 1 100%"><input class="in" id="rdvD" type="datetime-local" aria-label="Le moment (heure de ma ville)" style="flex:1"><button class="btn vio" id="rdvGo" type="button">FIXER</button></div></section>
 </div>
 
-<div class="shelf"><section class="zone" style="margin-bottom:18px"><span class="k">レコード箱 · LE BAC</span><h2>NOS MORCEAUX</h2><p class="t">Toute notre playlist et les sons qu’on ajoute. Attrape un disque et pose-le sur la platine pour l’écouter.</p>
+<div class="shelf"><section class="zone" id="bac" style="margin-bottom:18px"><span class="k">レコード箱 · LE BAC</span><h2>NOS MORCEAUX</h2><p class="t">Toute notre playlist et les sons qu’on ajoute. Attrape un disque et pose-le sur la platine pour l’écouter.</p>
   <div class="crate" id="crate"></div></section>
-  <section class="zone"><span class="k">エヴァンの棚 · TON ÉTAGÈRE</span><h2>TES DISQUES DE JAZZ</h2><p class="t">Les albums que tu aimes, à commencer par celui qui donne son nom au kissa. Clique sur une pochette pour en écouter un extrait.</p>
+  <section class="zone" id="etagere"><span class="k">エヴァンの棚 · TON ÉTAGÈRE</span><h2>TES DISQUES DE JAZZ</h2><p class="t">Les albums que tu aimes, à commencer par celui qui donne son nom au kissa. Clique sur une pochette pour en écouter un extrait.</p>
   <div class="sh" id="shelf"></div><div class="plank"></div></section></div>
 <div class="mark">LE KISSA</div>
 <div id="search" role="dialog" aria-label="Choisir un disque"><div class="box"><h2>CHOISIR LE DISQUE DU SOIR</h2>
