@@ -73,8 +73,8 @@ const stars = r => r ? '★'.repeat(Math.floor(r / 2)) + (r % 2 ? '½' : '') : '
 const esc = t => { const d = document.createElement('div'); d.textContent = t; return d.innerHTML }
 
 /* affiches : TMDB, chargées quand elles arrivent à l’écran, gardées en mémoire du navigateur */
-let PC = {}; try { PC = JSON.parse(localStorage.getItem('nj-evposters') || '{}') } catch (e) { }
-let saveT = 0; const savePC = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('nj-evposters', JSON.stringify(PC)) } catch (e) { } }, 800) }
+let PC = {}; try { PC = JSON.parse(localStorage.getItem('nj-evposters2') || '{}') } catch (e) { }
+let saveT = 0; const savePC = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('nj-evposters2', JSON.stringify(PC)) } catch (e) { } }, 800) }
 const queue = []; let running = 0
 async function poster(f) {
   const k = f.title + '|' + (f.year || ''); if (k in PC) return PC[k]
@@ -82,7 +82,7 @@ async function poster(f) {
 }
 async function pump() {
   if (running >= 3 || !queue.length) return; running++; const [f, k, res] = queue.shift()
-  try { const r = await search(f.title); const best = (r || []).find(x => +x.year === f.year) || (r || [])[0]; PC[k] = best ? { p: best.poster, t: best.title, id: best.id } : null } catch (e) { PC[k] = null }
+  try { const r = await search(f.title); const best = f.year ? (r || []).find(x => Math.abs(+x.year - f.year) <= 1) : (r || [])[0]; PC[k] = best ? { p: best.poster, t: best.title, id: best.id } : null } catch (e) { PC[k] = null }
   savePC(); res(PC[k]); running--; pump()
 }
 const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); const f = e.target._f; poster(f).then(x => { if (!x) return; if (x.p) { const im = e.target.querySelector('img'); im.onload = () => im.classList.add('ok'); im.src = IMG(x.p, 'w342'); im.alt = 'Affiche de ' + f.title } if (x.t && x.t !== f.title) e.target.querySelector('b').textContent = x.t }) }), { rootMargin: '400px' })
