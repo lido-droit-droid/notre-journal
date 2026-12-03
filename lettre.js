@@ -4,6 +4,9 @@
 import { store, who, NAME, notify, wrap } from './lib.js'
 import { drawStampOn } from './stamps.js'
 import { STICKERS } from './stickers.js'
+import { draw as illDraw, drawSVG as illSVG, toImg as illImg } from './illus.js'
+// petits dessins à la main dans les marges de la feuille (ils restent sur la lettre)
+const DOODLES = [['avion', 4, 6, 58, -8], ['coeur', 2, 520, 46, 6], ['etoile', 420, 300, 34, 0], ['plume', 404, 470, 56, 4]]
 
 const G = window.gsap
 const H8 = 8 * 3600 * 1000
@@ -83,6 +86,7 @@ const CSS = `
 .lx-sign{text-align:right;font-size:28px;line-height:34px}
 .lx-stub{position:absolute;left:0;right:0;top:26px;height:16px;z-index:2;display:none}
 .lx-deco{position:absolute;inset:26px 0 0 0;z-index:3;pointer-events:none}
+.lx-dood{position:absolute;inset:26px 0 0 0;z-index:2;pointer-events:none}.lx-dood>div{position:absolute}.lx-dood .il{width:100%;height:100%}
 .lx-deco>*{position:absolute;pointer-events:auto;cursor:grab;touch-action:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
 .lx-deco svg{width:100%;height:100%;display:block;pointer-events:none}
 .lx-deco .pola{background:#fff;padding:7px 7px 26px;width:150px}
@@ -157,7 +161,7 @@ function build() {
   <div class="lx-top"><div class="lx-steps">${STEPS.map((s, i) => `<span data-i="${i}">${i + 1} · ${s}</span>`).join('')}</div><button class="lx-x" type="button">Retour à la chambre</button></div>
   <div class="lx-stage">
     <div class="lx-pad"><div class="lx-stack"></div><div class="lx-bind"></div><svg class="lx-stub" viewBox="0 0 470 16" preserveAspectRatio="none"><path fill="#f6f1e6"/></svg>
-      <div class="lx-sheet"><div class="lx-head"></div><textarea class="lx-txt" maxlength="2400" spellcheck="false"></textarea><div class="lx-sign"></div></div><div class="lx-deco"></div></div>
+      <div class="lx-sheet"><div class="lx-head"></div><textarea class="lx-txt" maxlength="2400" spellcheck="false"></textarea><div class="lx-sign"></div></div><div class="lx-dood"></div><div class="lx-deco"></div></div>
     <div class="lx-fold"></div>
     <div class="lx-env"><div class="card">
       <div class="backface"><div class="inner"></div><div class="flap"><div class="out"></div><div class="in"></div></div><div class="slip"></div><div class="pocket"></div><div class="lx-wax"></div></div>
@@ -169,6 +173,7 @@ function build() {
   <div class="lx-dock"><p class="lx-hint"></p><button class="lx-back" type="button">Étape précédente</button><button class="lx-go" type="button"></button></div>
   <div class="lx-done"><h3>Ma lettre est partie</h3><p class="t"></p><div class="row"><button class="lx-go again" type="button">Écrire une autre lettre</button><a class="lx-back" href="journal.html" style="display:inline-flex;align-items:center;text-decoration:none">Voir le journal</a><button class="lx-back close" type="button">Retour à la chambre</button></div></div>`
   document.body.appendChild(root)
+  $('.lx-dood').innerHTML = DOODLES.map(([k, x, y, w, r]) => `<div style="left:${x}px;top:${y}px;width:${w}px;height:${w}px;transform:rotate(${r}deg)">${illDraw(k)}</div>`).join('')
   $('.lx-x').onclick = close; $('.lx-done .close').onclick = close; $('.lx-done .again').onclick = () => { $('.lx-done').style.display = 'none'; reset(); go(0) }
   $('.lx-go').onclick = next; $('.lx-back').onclick = () => { if (step > 0 && step < 3) go(0, true) }
   $('.lx-txt').addEventListener('input', () => { const t = $('.lx-txt'); while (t.scrollHeight > t.clientHeight + 2 && t.value.length) t.value = t.value.slice(0, -1); $('.lx-go').disabled = step === 0 && !t.value.trim() })
@@ -263,6 +268,7 @@ async function renderSheet() {
   for (const para of $('.lx-txt').value.split('\n')) { const lines = para ? wrap(g, para, W - 128 - 80) : ['']; for (const l of lines) { if (y > H - 100) break; g.fillText(l, 128, y); y += 68 } }
   g.textAlign = 'right'; g.fillText($('.lx-sign').textContent, W - 80, Math.min(y + 20, H - 40))
   const S2 = 2, OY = 0
+  for (const [k, x, y, w, r] of DOODLES) { const im = await illImg(illSVG(k)); if (!im) continue; g.save(); g.translate((x + w / 2) * S2, (y + w / 2) * S2); g.rotate(r * Math.PI / 180); g.drawImage(im, -w, -w, w * 2, w * 2); g.restore() }
   for (const p of PH) { const im = await loadImg(p.src); if (!im) continue; g.save(); g.translate((p.x + 75) * S2, (p.y + OY + 95) * S2); g.rotate(p.r * Math.PI / 180); g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 16; g.fillStyle = '#fff'; g.fillRect(-150, -190, 300, 380); g.shadowBlur = 0; const sq = Math.min(im.width, im.height); g.drawImage(im, (im.width - sq) / 2, (im.height - sq) / 2, sq, sq, -136, -176, 272, 272); g.restore() }
   for (const t of STK) { const im = await loadImg(svgURL(STICKERS[t.k]())); if (!im) continue; g.save(); g.translate((t.x + 32) * S2, (t.y + OY + 32) * S2); g.rotate(t.r * Math.PI / 180); g.drawImage(im, -64, -64, 128, 128); g.restore() }
   return c
@@ -272,7 +278,7 @@ async function renderSheet() {
 let stamped = false
 function reset() {
   stamped = false; sheetCanvas = null; $('.lx-txt').value = ''; PH = []; STK = []; $('.lx-deco').innerHTML = ''
-  const pad = $('.lx-pad'), sh = $('.lx-sheet'); G.set([pad, sh, '.lx-deco'], { clearProps: 'all' }); sh.style.background = ''; [...sh.children].forEach(c => c.style.visibility = ''); pad.style.display = ''; $('.lx-stub').style.display = 'none'
+  const pad = $('.lx-pad'), sh = $('.lx-sheet'); G.set([pad, sh, '.lx-deco', '.lx-dood'], { clearProps: 'all' }); sh.style.background = ''; [...sh.children].forEach(c => c.style.visibility = ''); pad.style.display = ''; $('.lx-stub').style.display = 'none'
   $('.lx-fold').style.display = 'none'; $('.lx-fold').innerHTML = ''
   const env = $('.lx-env'); env.style.display = 'none'; G.set(env, { clearProps: 'all' }); env.querySelector('.card').style.transform = ''; env.querySelector('.slip').innerHTML = ''; G.set(env.querySelector('.slip'), { clearProps: 'all' })
   G.set(env.querySelector('.flap'), { rotateX: 178, zIndex: 2 }); $('.lx-wax').style.display = 'none'; $('.lx-stampslot').innerHTML = ''; $('.lx-pm').style.display = 'none'
@@ -307,7 +313,7 @@ async function next() {
 const tl = () => new Promise(r => G.timeline({ onComplete: r }))
 
 async function tear() {
-  const sh = $('.lx-sheet'), pad = $('.lx-pad'); G.to('.lx-deco', { opacity: 0, duration: .2 })
+  const sh = $('.lx-sheet'), pad = $('.lx-pad'); G.to(['.lx-deco', '.lx-dood'], { opacity: 0, duration: .2 })
   // bord déchiré (zigzag aléatoire)
   let p = 'polygon(0 14px,'; for (let x = 0; x <= 100; x += 2.5) p += `${x}% ${4 + Math.random() * 12}px,`; p += '100% 100%,0 100%)'
   SND.rip()

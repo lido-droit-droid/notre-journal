@@ -1,3 +1,4 @@
+import { ART, boil } from './illus.js'
 // Notre Hobonichi : le carnet s'affiche en doubles pages qu'on tourne, avec des pop-ups en papier découpé
 const G = window.gsap
 const $ = s => document.querySelector(s)
@@ -22,6 +23,7 @@ const POPS = {
 function loops(s) {
   const id = s.dataset.id, ly = [...s.querySelectorAll('.tlayer')]
   ly.forEach((x, k) => G.to(x, { y: -3 - k * 2, rotateZ: (k % 2 ? 1 : -1) * 1.2, duration: 2.2 + k * .5, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: k * .3 }))
+  if (s.querySelector('.tlayer.ill')) return
   if (id === 'avion' && ly[0]) { G.to([ly[0], ly[1]], { x: 26, y: -14, rotateZ: -4, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut' }); G.to(ly[2].querySelector('path'), { strokeDashoffset: -60, duration: 2, repeat: -1, ease: 'none' }) }
   if (id === 'ciel' && ly[2]) G.to(ly[2], { y: -18, x: -10, duration: 6, yoyo: true, repeat: -1, ease: 'sine.inOut' })
   if (id === 'bocal' && ly[1]) G.to(ly[1], { y: -10, rotateZ: 3, duration: 1.4, yoyo: true, repeat: -1, ease: 'sine.inOut' })
@@ -52,7 +54,9 @@ export function buildBook() {
     hd.querySelector('.seal')?.remove(); const num = hd.querySelector('.n'); num && num.remove()
     L.innerHTML = `<div class="thead"><span>No.${String(i + 1).padStart(2, '0')} · ${CHAP[i]}</span><span>${moonSVG(moonPhase())} ${new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' }).format(new Date())}</span></div><div class="tkanji">${KANJI[r.id] || ''}</div>`
     L.appendChild(hd); hd.classList.remove('rv'); hd.classList.add('in')
-    if (POPS[r.id]) { const pop = el('div', 'tpop'); POPS[r.id].forEach((svg, k) => { const ly = el('div', 'tlayer'); ly.innerHTML = svg; ly.style.setProperty('--z', k); pop.appendChild(ly) }); const base = el('div', 'tfold'); pop.appendChild(base); L.appendChild(pop) }
+    hd.querySelector('.rub-ill')?.remove()
+    if (ART[r.id]) { const pop = el('div', 'tpop'), a = ART[r.id]; [`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g transform="translate(5,4)">${a[0]}</g></svg>`, boil('', a[1])].forEach((h, k) => { const ly = el('div', 'tlayer ill'); ly.innerHTML = h; ly.style.setProperty('--z', k); pop.appendChild(ly) }); pop.appendChild(el('div', 'tfold')); L.appendChild(pop) }
+    else if (POPS[r.id]) { const pop = el('div', 'tpop'); POPS[r.id].forEach((svg, k) => { const ly = el('div', 'tlayer'); ly.innerHTML = svg; ly.style.setProperty('--z', k); pop.appendChild(ly) }); const base = el('div', 'tfold'); pop.appendChild(base); L.appendChild(pop) }
     else { const st = el('div', 'tstamp'); st.innerHTML = `<b>${KANJI[r.id] || ''}</b><span>Paris ⇄ Tokyo</span>`; L.appendChild(st) }
     { const q = el('div', 'tquote'); q.setAttribute('data-quote', ''); L.appendChild(q) }
     R.innerHTML = `<div class="thead"><span>${hd.querySelector('h3')?.textContent || ''}</span><span>${KANJI[r.id] || ''}</span></div>`

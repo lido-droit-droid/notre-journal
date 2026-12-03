@@ -202,6 +202,7 @@ body.booked{overflow:hidden}
 .tlayer{position:absolute;left:8%;right:8%;bottom:14px;height:180px;transform-origin:50% 100%;transform:rotateX(0);transform-style:preserve-3d;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18))}
 .tlayer svg{width:100%;height:100%}
 .tlayer:nth-child(2){left:14%;right:14%;bottom:8px;height:170px}.tlayer:nth-child(3){bottom:22px;height:186px}
+.tpop:has(.ill){height:270px}.tlayer.ill{left:12%!important;right:12%!important;bottom:10px!important;height:255px!important;filter:none}.tlayer.ill .il{width:100%;height:100%}.tlayer.ill:nth-child(2){filter:drop-shadow(0 4px 3px rgba(0,0,0,.15))}
 .tfold{position:absolute;left:4%;right:4%;bottom:6px;height:1px;background:rgba(0,0,0,.25)}
 .tstamp{margin-top:36px;width:150px;height:180px;border:2px solid var(--red);color:var(--red);display:grid;place-items:center;align-content:center;gap:10px;transform:rotate(-4deg);outline:6px solid var(--paper);box-shadow:0 0 0 8px rgba(184,53,42,.25);background:repeating-radial-gradient(circle at 50% 50%,transparent 0 6px,rgba(184,53,42,.05) 6px 7px)}
 .tstamp b{font:400 76px/1 'Zen Old Mincho',serif}.tstamp span{font:500 8px 'Zen Kaku Gothic New',sans-serif;letter-spacing:.24em;text-transform:uppercase}
@@ -370,6 +371,7 @@ addEventListener('carnet-open', () => { buildBook(); room.classList.remove('on')
 back.onclick = () => { back.hidden = true; document.body.classList.add('inroom'); room.classList.add('on'); setTimeout(closeBook, 400) }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="carnet-ill.js"></script>
 <script type="module" src="carnet.js"></script>
 <script type="module">if (!/[?&]nofx/.test(location.search)) import('./fx.js')</script>
 </body>
