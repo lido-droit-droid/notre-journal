@@ -6,7 +6,7 @@
 <title>INTERSTELLAR SPACE — LE KISSA DE SATURNE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;500;700;900&family=Zen+Kaku+Gothic+New:wght@300;400;500;700;900&family=Yomogi&family=Reenie+Beanie&family=Gochi+Hand&family=Permanent+Marker&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&family=Zen+Old+Mincho:wght@400;500;700;900&family=Zen+Kaku+Gothic+New:wght@300;400;500;700;900&family=Yomogi&family=Reenie+Beanie&family=Gochi+Hand&family=Permanent+Marker&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css">
 <style>
 /* VOICE: intime, joueur, musical
@@ -63,18 +63,27 @@ body.grabbing,body.grabbing canvas{cursor:grabbing!important}
 <style>
 .kx-btn{position:fixed;z-index:60;padding:12px 18px;border-radius:24px;border:1px solid rgba(255,176,112,.55);background:rgba(20,10,30,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#ffb070;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;text-decoration:none}
 .kx-btn:hover{background:rgba(255,176,112,.15)}
-#kxOpen{right:22px;top:104px}#kxBack{left:22px;top:62px}
-#kxDrawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100vw);z-index:70;transform:translateX(102%);transition:transform .6s cubic-bezier(.2,.8,.2,1);background:rgba(10,6,20,.9);border-left:1px solid rgba(255,176,112,.25);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-#kxDrawer.on{transform:none}
-#kxDrawer iframe{width:100%;height:100%;border:0}
-#kxClose{position:absolute;left:-1px;top:62px;transform:translateX(-100%);border-radius:24px 0 0 24px}
+#kxBack{left:22px;top:62px}
+.hs{position:fixed;left:0;top:0;z-index:55;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:20px;border:1px solid rgba(196,162,255,.55);background:rgba(14,8,28,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#efe6ff;font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:background .2s}
+.hs::before{content:'';width:9px;height:9px;border-radius:50%;background:#8a6dff;box-shadow:0 0 10px #8a6dff;animation:hsP 2s ease-in-out infinite}
+.hs:hover{background:rgba(107,77,255,.35)}
+@keyframes hsP{50%{box-shadow:0 0 18px #c4a2ff}}
+#kxM{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(6,3,14,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#kxM.on{display:flex}
+#kxM .box{position:relative;width:min(640px,94vw);height:min(560px,86vh);border-radius:26px;overflow:hidden;border:1px solid rgba(196,162,255,.45);background:rgba(12,7,24,.85);box-shadow:0 40px 90px rgba(0,0,0,.6)}
+#kxM iframe{width:100%;height:100%;border:0;background:transparent}
+#kxM .x{position:absolute;right:12px;top:10px;z-index:2}
 </style>
 <a class="kx-btn" id="kxBack" href="musique.html">← LES ANNEAUX</a>
-<button class="kx-btn" id="kxOpen" type="button">LE COMPTOIR →</button>
-<aside id="kxDrawer" aria-label="Le comptoir"><button class="kx-btn" id="kxClose" type="button">FERMER ×</button><iframe title="Le comptoir" loading="lazy" data-src="comptoir.html?embed"></iframe></aside>
+<button class="hs" data-k="soir" type="button">LE DISQUE DU SOIR</button>
+<button class="hs" data-k="cartes" type="button">LES CARTES DE DEMANDE</button>
+<button class="hs" data-k="rdv" type="button">LE RENDEZ-VOUS D’ÉCOUTE</button>
+<button class="hs" data-k="etagere" type="button">TON ÉTAGÈRE</button>
+<div id="kxM" role="dialog" aria-label="Au comptoir"><div class="box"><button class="kx-btn x" type="button" id="kxX">FERMER ×</button><iframe title="Au comptoir"></iframe></div></div>
 <script>
-document.getElementById('kxOpen').onclick = () => { const d = document.getElementById('kxDrawer'), f = d.querySelector('iframe'); if (!f.src) f.src = f.dataset.src; d.classList.add('on') }
-document.getElementById('kxClose').onclick = () => document.getElementById('kxDrawer').classList.remove('on')
+document.querySelectorAll('.hs').forEach(b => b.onclick = () => { const m = document.getElementById('kxM'); m.querySelector('iframe').src = 'comptoir.html?embed&only=' + b.dataset.k; m.classList.add('on') })
+document.getElementById('kxX').onclick = () => document.getElementById('kxM').classList.remove('on')
+document.getElementById('kxM').onclick = e => { if (e.target.id === 'kxM') e.currentTarget.classList.remove('on') }
 </script>
 <canvas id="gl"></canvas><div class="grain"></div>
 <header class="top">
@@ -147,12 +156,12 @@ const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMa
 function ctex(w, h, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t }
 
 /* turntable */
-const walnut = ctex(1024, 512, (g, w, h) => { g.fillStyle = '#5a3a22'; g.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { const y = Math.random() * h; g.strokeStyle = `rgba(${Math.random() < .5 ? '30,16,8' : '140,96,60'},${.08 + Math.random() * .18})`; g.lineWidth = .6 + Math.random() * 2.4; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 32) g.lineTo(x, y + Math.sin(x * .01 + i) * 6 + Math.sin(x * .003 + i * .3) * 14); g.stroke() } grain(g, w, h, .08) })
+const walnut = ctex(1024, 512, (g, w, h) => { g.fillStyle = '#1c1328'; g.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { const y = Math.random() * h; g.strokeStyle = `rgba(${Math.random() < .5 ? '8,4,14' : '90,70,140'},${.08 + Math.random() * .18})`; g.lineWidth = .6 + Math.random() * 2.4; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 32) g.lineTo(x, y + Math.sin(x * .01 + i) * 6 + Math.sin(x * .003 + i * .3) * 14); g.stroke() } grain(g, w, h, .08) })
 const alu = new THREE.MeshStandardMaterial({ color: '#d9dbde', metalness: 1, roughness: .28 })
 const dark = new THREE.MeshStandardMaterial({ color: '#1d1d20', roughness: .7 })
 const tt = new THREE.Group(); S.add(tt); tt.position.set(1.85, 0, .05); tt.rotation.y = -.2
 {
-  const plinth = new THREE.Mesh(new RoundedBoxGeometry(1.75, .16, 1.28, 5, .035), new THREE.MeshPhysicalMaterial({ map: walnut, roughness: .45, clearcoat: .6, clearcoatRoughness: .3 })); plinth.position.y = .1; plinth.castShadow = plinth.receiveShadow = true; tt.add(plinth)
+  const plinth = new THREE.Mesh(new RoundedBoxGeometry(1.75, .16, 1.28, 5, .035), new THREE.MeshPhysicalMaterial({ color: '#d8ceff', transmission: .85, thickness: .25, ior: 1.45, roughness: .08, metalness: 0, clearcoat: 1, clearcoatRoughness: .05, attenuationColor: new THREE.Color('#8a6dff'), attenuationDistance: .8 })); plinth.position.y = .1; plinth.castShadow = plinth.receiveShadow = true; tt.add(plinth)
   for (const [x, z] of [[-.75, -.52], [.75, -.52], [-.75, .52], [.75, .52]]) { const f = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, .03, 32), dark); f.position.set(x, .015, z); f.castShadow = true; tt.add(f) }
   const platter = new THREE.Mesh(new THREE.CylinderGeometry(.56, .56, .045, 128), alu); platter.position.set(-.2, .2, 0); platter.castShadow = true; tt.add(platter)
   const mat = new THREE.Mesh(new THREE.CylinderGeometry(.54, .54, .006, 128), new THREE.MeshStandardMaterial({ color: '#2a2a2d', roughness: .95 })); mat.position.set(-.2, .225, 0); tt.add(mat)
@@ -169,20 +178,21 @@ const arm = new THREE.Group(); arm.position.set(.58, .26, -.4); tt.add(arm)
 }
 /* the crate (bac à vinyles) */
 const crate = new THREE.Group(); crate.position.set(-.25, 0, .35); crate.rotation.y = .14; S.add(crate)
-{ const pine = new THREE.MeshPhysicalMaterial({ map: walnut, color: '#f0c98f', roughness: .6, clearcoat: .2 })
+{ const pine = new THREE.MeshPhysicalMaterial({ map: walnut, color: '#ffffff', roughness: .25, clearcoat: .8 })
   const part = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, .015), pine); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; crate.add(m) }
   part(1.3, .06, 1.45, 0, .03, 0); for (const sx of [-.65, .65]) part(.06, .62, 1.45, sx, .31, 0); part(1.3, .62, .06, 0, .31, -.72); part(1.3, .34, .06, 0, .17, .72)
-  const lab = ctex(512, 128, (g, w, h) => { g.fillStyle = '#f0c98f'; g.fillRect(0, 0, w, h); g.fillStyle = '#5a3a22'; g.font = "800 54px 'Zen Old Mincho'"; g.textAlign = 'center'; g.fillText('NOS SONS', w / 2, 84) })
+  const lab = ctex(512, 128, (g, w, h) => { g.fillStyle = '#120a1c'; g.fillRect(0, 0, w, h); g.fillStyle = '#c4a2ff'; g.shadowColor = '#8a6dff'; g.shadowBlur = 18; g.font = "900 54px 'Archivo'"; g.textAlign = 'center'; g.fillText('NOS SONS', w / 2, 84) })
   const lm = new THREE.Mesh(new THREE.PlaneGeometry(.7, .17), new THREE.MeshStandardMaterial({ map: lab, roughness: .8 })); lm.position.set(0, .2, .754); crate.add(lm) }
 /* neon on the back wall */
 const neonTex = ctex(1024, 256, () => { })
 function drawNeon(col) { const c = neonTex.image, g = c.getContext('2d'), w = 1024, h = 256; g.clearRect(0, 0, w, h)
   // caisson lumineux de kissa : papier crème éclairé par derrière, lettres à l'encre
-  const gr = g.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * .6); gr.addColorStop(0, '#fff3dc'); gr.addColorStop(1, '#e9c993'); g.fillStyle = gr; g.fillRect(0, 0, w, h)
-  g.fillStyle = '#1c120b'; g.textBaseline = 'middle'; g.font = "700 132px 'Zen Old Mincho', serif"; g.textAlign = 'left'; g.fillText('ジャズ喫茶', 64, h / 2 + 6)
-  g.fillStyle = col; g.fillRect(720, 70, 2, h - 140)
-  g.fillStyle = '#1c120b'; g.font = "700 96px 'Zen Old Mincho', serif"; g.fillText('土星', 760, h / 2 - 10)
-  g.font = "500 22px 'Zen Kaku Gothic New', sans-serif"; g.fillText('INTERSTELLAR SPACE', 760, h / 2 + 70)
+  // enseigne au néon : lettres violettes qui brillent, sur verre sombre
+  g.fillStyle = 'rgba(10,6,20,.55)'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(196,162,255,.6)'; g.lineWidth = 3; g.strokeRect(6, 6, w - 12, h - 12)
+  g.textBaseline = 'middle'; g.textAlign = 'left'; g.shadowColor = '#8a6dff'; g.shadowBlur = 30; g.fillStyle = '#efe6ff'; g.font = "900 122px 'Archivo', sans-serif"; g.fillText('ジャズ喫茶', 54, h / 2 + 4)
+  g.shadowColor = '#ff2a3a'; g.fillStyle = '#ff6b75'; g.fillRect(712, 66, 3, h - 132)
+  g.shadowColor = '#8a6dff'; g.fillStyle = '#efe6ff'; g.font = "900 92px 'Archivo', sans-serif"; g.fillText('土星', 750, h / 2 - 14)
+  g.shadowBlur = 12; g.fillStyle = '#c4a2ff'; g.font = "700 22px 'IBM Plex Mono', monospace"; g.fillText('INTERSTELLAR SPACE', 752, h / 2 + 66); g.shadowBlur = 0
   neonTex.needsUpdate = true }
 /* la baie : on est à l'intérieur de Saturne, les anneaux passent derrière la vitre */
 const winTex = ctex(1024, 512, () => { })
@@ -194,13 +204,13 @@ function drawWin(T = 0) { const c = winTex.image, g = c.getContext('2d'), w = 10
   for (let i = 0; i < 60; i++) { const k = i % 30, r = h * (1.35 + k * .03), a = Math.PI * 1.05 + ((i * .173 + T * .01 * (1 + k * .03)) % 1) * Math.PI * .9; g.fillStyle = i % 4 ? 'rgba(236,232,255,.85)' : 'rgba(255,176,112,.95)'; g.beginPath(); g.arc(cx + Math.cos(a) * r * 1.7, cy + Math.sin(a) * r, i % 4 ? 2 : 3.5, 0, 6.3); g.fill() }
   winTex.needsUpdate = true }
 drawWin()
-const baie = new THREE.Group(); baie.position.set(1.3, .78, -2.95); baie.scale.set(1.15, 1.05, 1); S.add(baie)
+const baie = new THREE.Group(); baie.visible = false; S.add(baie)
 baie.add(new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.05), new THREE.MeshBasicMaterial({ map: winTex, toneMapped: false })))
 { const fm = new THREE.MeshStandardMaterial({ color: '#1a1020', roughness: .6, metalness: .2 })
   for (const [w, h, x, y] of [[2.42, .07, 0, .56], [2.42, .07, 0, -.56], [.07, 1.18, -1.18, 0], [.07, 1.18, 1.18, 0], [.05, 1.05, -.39, 0], [.05, 1.05, .39, 0]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .06), fm); m.position.set(x, y, .03); baie.add(m) }
   const glowL = new THREE.PointLight('#8a6dff', 1.2, 3, 2); glowL.position.set(0, 0, .6); baie.add(glowL) }
-setInterval(() => drawWin(performance.now() / 1000), 120)
-const neon = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.05), new THREE.MeshBasicMaterial({ map: neonTex, toneMapped: false })); neon.position.set(1.3, 1.5, -2.92); neon.scale.setScalar(.42); S.add(neon)
+
+const neon = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.05), new THREE.MeshBasicMaterial({ map: neonTex, toneMapped: false })); neon.position.set(1.3, 1.08, -2.92); neon.scale.setScalar(.6); S.add(neon)
 const neonBoard = new THREE.Mesh(new RoundedBoxGeometry(4.6, 1.3, .08, 4, .05), new THREE.MeshStandardMaterial({ color: '#160c08', roughness: .5 })); neonBoard.position.set(1.3, .95, -3); neonBoard.scale.setScalar(.62); neonBoard.castShadow = true; S.add(neonBoard)
 for (const x of [-1.4, 2.6]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, 1.4, 6), new THREE.MeshBasicMaterial({ color: '#17132b' })); w.position.set(1.3 + (x - .6) * .62, 2.05, -3); S.add(w) }
 const mood = new THREE.PointLight('#ff9ec4', 0, 7, 1.4); mood.position.set(.3, 1.6, 1.2); S.add(mood)
@@ -453,7 +463,19 @@ function onSongs(list) {
 function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
 addEventListener('resize', size); size()
 const clock = new THREE.Clock()
+/* objets du comptoir : une pile de cartes de demande, deux orbes Paris/Tokyo pour le rendez-vous d'écoute */
+const HS = {}
+{ const paper = new THREE.MeshStandardMaterial({ color: '#f1eadf', roughness: .9 })
+  for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(.32, .006, .2), paper); c.position.set(-1.35 + Math.sin(i) * .02, .006 + i * .007, 1.15 + Math.cos(i * 2) * .02); c.rotation.y = .3 + i * .09; c.castShadow = c.receiveShadow = true; S.add(c) }
+  HS.cartes = new THREE.Vector3(-1.35, .2, 1.15)
+  for (const [x, col] of [[.72, '#efe6ff'], [1.0, '#ff6b75']]) { const o = new THREE.Mesh(new THREE.SphereGeometry(.07, 32, 24), new THREE.MeshPhysicalMaterial({ color: col, emissive: col, emissiveIntensity: .35, transmission: .6, roughness: .1, thickness: .1 })); o.position.set(x, .07, 1.5); S.add(o); const l = new THREE.PointLight(col, .6, .8, 2); l.position.set(x, .15, 1.5); S.add(l) }
+  HS.rdv = new THREE.Vector3(.86, .3, 1.5)
+  HS.soir = new THREE.Vector3(1.75, .5, .05)
+  HS.etagere = new THREE.Vector3(-1.9, 1.25, -2.6) }
+const _hv = new THREE.Vector3()
+function placeHS() { const r = canvas.getBoundingClientRect(); document.querySelectorAll('.hs').forEach(b => { const p = HS[b.dataset.k]; if (!p) return; _hv.copy(p).project(cam); b.style.left = (r.left + (_hv.x + 1) / 2 * r.width) + 'px'; b.style.top = (r.top + (1 - _hv.y) / 2 * r.height) + 'px'; b.style.display = _hv.z < 1 ? '' : 'none' }) }
 function frame() {
+  placeHS()
   const dt = Math.min(clock.getDelta(), .05), k = 1 - Math.pow(.0008, dt)
   cur += (sel - cur) * k
   sleeves.forEach((m, i) => { const md = m.userData.mode; if (md === 'drag' || md === 'table') { const kk = md === 'drag' ? 1 - Math.pow(.00002, dt) : 1 - Math.pow(.002, dt); m.position.lerp(m.userData.tp, kk); const q = new THREE.Quaternion().setFromEuler(m.userData.tr); m.quaternion.slerp(q, kk); return } const d = i - cur, p = slot(i, d); m.position.x += (0 - m.position.x) * k; m.position.y += (p.y - m.position.y) * k; m.position.z += (p.z - m.position.z) * k; m.rotation.x += (p.rx - m.rotation.x) * k; m.rotation.z += (0 - m.rotation.z) * k; m.rotation.y = m.userData.spin || 0 })
@@ -469,7 +491,7 @@ async function boot() {
   try { await Promise.race([Promise.all(['150px "Zen Old Mincho"', '600 30px "Zen Kaku Gothic New"', '700 132px "Zen Old Mincho"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
   try { KS = window.njKissa = buildKissa(S, { cam, canvas, onSound: k => sfx[k] && sfx[k](), onAdd: async a => { try { await add('songs', { title: a.title.slice(0, 80), artist: a.artist.slice(0, 80), link: safeLink(a.link), note: '', by: store.me, byWho: who(), at: Date.now() }); pendingSel = 'last'; toast('« ' + a.title + ' » rejoint nos sons.'); sfx.thump() } catch (err) { toast(errMsg(err)) } } }) } catch (e) { console.warn('kissa', e) }
   await store.ready; watch('songs', onSongs); if (window.claude && window.claude.use) { try { assets = await window.claude.use('assets') } catch (e) { } } if (!assets) $('#ownWrap').hidden = true
-  drawNeon('#a3201a'); setMood(items[sel], false); cam.position.copy(CAM).add(new THREE.Vector3(0, 1.2, 2)); cam.lookAt(LOOK); requestAnimationFrame(frame)
+  drawNeon('#a3201a'); document.fonts && document.fonts.ready.then(() => drawNeon('#a3201a')); setMood(items[sel], false); cam.position.copy(CAM).add(new THREE.Vector3(0, 1.2, 2)); cam.lookAt(LOOK); requestAnimationFrame(frame)
   setTimeout(() => { $('#loader').classList.add('out'); G.from(tt.position, { y: -.5, duration: 1.6, ease: 'expo.out' }); G.from(tt.rotation, { y: -.8, duration: 1.8, ease: 'expo.out' }) }, 300)
 }
 boot()

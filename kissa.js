@@ -9,7 +9,9 @@ const NANA_A = NANA.map(n => [n.album, n.artist, n.year, n.art, n.id, n.title])
 
 const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t }
 const noise = (g, w, h, a) => { const d = g.getImageData(0, 0, w, h), p = d.data; for (let i = 0; i < p.length; i += 4) { const n = (Math.random() - .5) * a * 255; p[i] += n; p[i + 1] += n; p[i + 2] += n } g.putImageData(d, 0, 0) }
-const wood = (base, dark, light, w = 1024, h = 512, lines = 240) => tex(w, h, (g) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < lines; i++) { const y = Math.random() * h; g.strokeStyle = Math.random() < .5 ? dark : light; g.globalAlpha = .08 + Math.random() * .18; g.lineWidth = .6 + Math.random() * 2.2; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 32) g.lineTo(x, y + Math.sin(x * .01 + i) * 5 + Math.sin(x * .003 + i * .3) * 12); g.stroke() } g.globalAlpha = 1; noise(g, w, h, .06) })
+// kissa de l'espace : tous les bois deviennent une laque presque noire aux reflets violets
+const LAQUE = ['#1c1328', '#0a0612', '#3a2a58']
+const wood = (base, dark, light, w = 1024, h = 512, lines = 240) => (([base, dark, light] = LAQUE), tex(w, h, (g) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < lines; i++) { const y = Math.random() * h; g.strokeStyle = Math.random() < .5 ? dark : light; g.globalAlpha = .08 + Math.random() * .18; g.lineWidth = .6 + Math.random() * 2.2; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 32) g.lineTo(x, y + Math.sin(x * .01 + i) * 5 + Math.sin(x * .003 + i * .3) * 12); g.stroke() } g.globalAlpha = 1; noise(g, w, h, .06) }))
 const M = (geo, mat, x, y, z, parent) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m }
 
 
@@ -52,7 +54,7 @@ export function buildKissa(S, opt = {}) {
   // matières
   const noyer = new THREE.MeshPhysicalMaterial({ map: wood('#3b2113', '#1a0c05', '#6b4022'), roughness: .32, clearcoat: .7, clearcoatRoughness: .18 })
   const noyerMat = new THREE.MeshStandardMaterial({ map: wood('#4a2a17', '#1d0d05', '#7a4a28'), roughness: .6 })
-  const laiton = new THREE.MeshStandardMaterial({ color: '#c99a55', metalness: 1, roughness: .28 })
+  const laiton = new THREE.MeshStandardMaterial({ color: '#b9a8ff', emissive: '#6b4dff', emissiveIntensity: .6, metalness: 1, roughness: .2 })
   const noir = new THREE.MeshStandardMaterial({ color: '#141110', roughness: .55 })
   const alu = new THREE.MeshStandardMaterial({ color: '#c9c6c0', metalness: 1, roughness: .32 })
   const verre = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .05, metalness: .1, transparent: true, opacity: .22, depthWrite: false })
@@ -64,7 +66,19 @@ export function buildKissa(S, opt = {}) {
   /* mur lambrissé */
   const lambris = tex(1024, 512, (g, w, h) => { g.fillStyle = '#24130b'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 64) { const gr = g.createLinearGradient(x, 0, x + 64, 0); gr.addColorStop(0, '#2e190e'); gr.addColorStop(.5, '#3a2112'); gr.addColorStop(1, '#1c0e07'); g.fillStyle = gr; g.fillRect(x + 2, 0, 60, h); g.fillStyle = '#0c0603'; g.fillRect(x, 0, 2, h) } noise(g, w, h, .05) })
   lambris.wrapS = THREE.RepeatWrapping; lambris.repeat.set(6, 1)
-  M(new THREE.PlaneGeometry(16, 6), new THREE.MeshStandardMaterial({ map: lambris, roughness: .7 }), .6, 2.4, -3.3, K)
+  const space = tex(2048, 768, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#03020a'); bg.addColorStop(.6, '#0d0726'); bg.addColorStop(1, '#2a1660'); g.fillStyle = bg; g.fillRect(0, 0, w, h)
+    for (let i = 0; i < 900; i++) { g.globalAlpha = .3 + Math.random() * .7; g.fillStyle = '#fff'; const r = Math.random() ** 3 * 2.4 + .5; g.beginPath(); g.arc(Math.random() * w, Math.random() * h * .8, r, 0, 6.3); g.fill() } g.globalAlpha = 1
+    const cx = w * .5, cy = h * 2.2
+    for (let k = 0; k < 46; k++) { const r = h * (1.65 + k * .022); g.strokeStyle = `rgba(214,200,255,${k % 7 ? .09 : .32})`; g.lineWidth = k % 7 ? 3 : 7; g.beginPath(); g.ellipse(cx, cy, r * 1.9, r, 0, Math.PI * 1.04, Math.PI * 1.96); g.stroke() }
+    const gl = g.createRadialGradient(cx, h * 1.15, 0, cx, h * 1.15, w * .5); gl.addColorStop(0, 'rgba(140,110,255,.35)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gl; g.fillRect(0, 0, w, h)
+  })
+  M(new THREE.PlaneGeometry(16, 6), new THREE.MeshBasicMaterial({ map: space, toneMapped: false }), .6, 2.4, -3.3, K)
+  { const fm = new THREE.MeshStandardMaterial({ color: '#120a1c', roughness: .5, metalness: .4 })
+    for (let x = -6.6; x <= 7.8; x += 2.4) M(new THREE.BoxGeometry(.08, 6, .1), fm, x, 2.4, -3.24, K)
+    const neonV = new THREE.MeshBasicMaterial({ color: '#8a6dff', toneMapped: false })
+    for (const y of [.62, 3.9]) M(new THREE.BoxGeometry(16, .025, .03), neonV, .6, y, -3.2, K)
+    const vl = new THREE.PointLight('#7a5cff', 3, 7, 2); vl.position.set(.6, 1.6, -2.4); K.add(vl) }
   // comptoir arrière
   M(new RoundedBoxGeometry(10.5, .7, .9, 3, .02), noyerMat, .6, .2, -2.75, K)
 
@@ -140,7 +154,7 @@ export function buildKissa(S, opt = {}) {
     const pts = []; for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push(new THREE.Vector2(.05 + Math.pow(t, 1.6) * .3, -t * .26)) }
     M(new THREE.LatheGeometry(pts, 48), new THREE.MeshStandardMaterial({ color: '#1f3b2d', metalness: .3, roughness: .4, side: THREE.DoubleSide }), 0, .05, 0, g)
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(.06, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffd9a0', toneMapped: false })); bulb.position.y = -.12; g.add(bulb)
-    const L = new THREE.SpotLight('#ffb366', 9, 5, .75, .65, 1.6); L.position.set(0, -.1, 0); L.target.position.set(0, -2, 0); g.add(L, L.target); lamps.push(L)
+    const L = new THREE.SpotLight('#ffb890', 8, 5, .75, .65, 1.6); L.position.set(0, -.1, 0); L.target.position.set(0, -2, 0); g.add(L, L.target); lamps.push(L)
   }
 
   /* sur le comptoir */

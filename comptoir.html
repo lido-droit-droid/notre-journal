@@ -108,7 +108,11 @@ body.embed .shelf{padding-bottom:30px}
 </style>
 </head>
 <body data-page="musique">
-<script>if (/[?&]embed/.test(location.search) || window.top !== window) document.body.classList.add('embed')</script>
+<script>if (/[?&]embed/.test(location.search) || window.top !== window) document.body.classList.add('embed')
+addEventListener('DOMContentLoaded', () => { const k = new URLSearchParams(location.search).get('only'); if (!k) return
+  const Z = document.querySelectorAll('.bar>.zone'), M = { cartes: Z[0], soir: Z[1], rdv: Z[2] }
+  Z.forEach(z => { if (z !== M[k]) z.style.display = 'none' }); document.querySelector('.bar').style.gridTemplateColumns = '1fr'
+  const sh = document.querySelector('.shelf'); if (k === 'etagere') { document.querySelector('.bar').style.display = 'none'; sh.querySelectorAll('.zone')[0].style.display = 'none' } else sh.style.display = 'none' })</script>
 <section class="bay"><canvas id="win"></canvas><div class="mullion" style="left:33%"></div><div class="mullion" style="left:66%"></div>
   <div class="lamp" style="left:18%"></div><div class="lamp" style="left:50%"></div><div class="lamp" style="left:82%"></div>
   <div class="sign"><b>INTERSTELLAR SPACE</b><span>LE KISSA DE SATURNE · ジャズ喫茶</span></div></section>
