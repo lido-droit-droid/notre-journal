@@ -7,7 +7,7 @@ const $ = s => document.querySelector(s)
 const css = `
 @import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap');
 :root{--paper:#ece8f7;--paper2:#ddd6f2;--ink:#1a1530;--red:#6b4dff;--blue:#2a1f5c;--mute:#6d6788;--vio:#6b4dff;--vio2:#b49bff;--chrome:linear-gradient(100deg,#4d4870 0%,#fff 18%,#8d88b0 32%,#f4f1ff 46%,#5f5a80 60%,#fff 76%,#6d6a86 100%)}
-html,body{background:#e6e1f5}
+html,body{background:#e6e1f5!important}
 body{font:15px/1.55 'Archivo',sans-serif;font-stretch:100%}
 body::before{content:'';position:fixed;inset:-10%;z-index:-2;background:linear-gradient(125deg,#d9d5ee 0%,#efeaf9 25%,#c9c3ec 45%,#f6f3fc 60%,#d0cbe9 78%,#e3d9f6 100%);background-size:200% 200%;animation:hoBg 22s ease-in-out infinite alternate}
 body::after{content:'';position:fixed;z-index:-1;width:60vw;height:60vw;left:-15vw;top:-10vw;border-radius:50%;background:radial-gradient(circle,rgba(155,140,255,.45),transparent 65%);filter:blur(40px);animation:hoBlob 18s ease-in-out infinite alternate;pointer-events:none}
@@ -108,8 +108,39 @@ body.rec-on .o-rec .reel{animation-duration:.8s}body.rec-on .o-rec .dot{box-shad
 .o-acc i:nth-child(even){transform:skewY(-12deg)}
 @keyframes hoAcc{50%{width:4%}}
 .strip{background:linear-gradient(90deg,rgba(255,255,255,.75),rgba(220,210,255,.45))!important;border:1px solid #fff!important;border-radius:10px!important;box-shadow:0 8px 18px -10px rgba(60,40,140,.4)}
+
+/* le carnet-livre (pages doubles) en verre */
+:root{--grid:rgba(107,77,255,.08)!important}
+.tpage,.tflip .f{background-color:rgba(248,246,255,.72)!important;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+.tpage.left{border-radius:22px 0 0 22px!important;box-shadow:inset -30px 0 40px -30px rgba(60,40,140,.25),inset 0 1px 0 #fff!important}
+.tpage.right{border-radius:0 22px 22px 0!important;box-shadow:inset 30px 0 40px -30px rgba(60,40,140,.25),inset 0 1px 0 #fff!important}
+.tpage::after{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,rgba(196,180,255,.25) 50%,transparent 62%)!important;background-size:250% 100%!important;animation:hoShine 9s ease-in-out infinite}
+@keyframes hoShine{0%,100%{background-position:120% 0}50%{background-position:-20% 0}}
+.tspread{filter:drop-shadow(0 40px 50px rgba(60,40,140,.35))!important}
+.tedge{background:repeating-linear-gradient(90deg,#f3f0ff 0 1px,#d9d2f3 1px 2px)!important}
+.tspine{background:rgba(107,77,255,.2)!important}
+.thead{font:500 9.5px 'IBM Plex Mono'!important;color:var(--mute)!important}
+.tkanji{color:rgba(107,77,255,.1)!important;font-family:'Archivo'!important;font-weight:900!important}
+.tpage .hd h3{font:900 clamp(26px,2.6vw,40px)/.95 'Archivo'!important;font-stretch:125%!important;text-transform:uppercase;letter-spacing:-.035em!important}
+.tpage .hd p{font:400 16px/1.5 'Archivo'!important;color:#4a4570!important}
+.tquote{font:500 11px 'IBM Plex Mono'!important;text-transform:uppercase;color:var(--vio)!important;border-color:rgba(107,77,255,.2)!important}
+.tpop{display:none!important}
+.tcover b{font-family:'Archivo'!important;font-weight:900!important;background:var(--chrome);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hoChrome 6s linear infinite}
+.tcover i{font:900 26px 'Archivo'!important;font-stretch:125%;text-transform:uppercase;color:var(--vio)!important;letter-spacing:-.02em}
+.tcover p{font-family:'Archivo'!important}
+.tlist a{font:600 16px 'Archivo'!important;border-color:rgba(107,77,255,.18)!important}
+.tlist a:hover{color:var(--vio)!important}.tlist b{font-family:'IBM Plex Mono'!important;color:var(--vio)!important}.tlist i{color:var(--vio2)!important}
+.ttab{background:linear-gradient(180deg,hsl(calc(250 + var(--k,0)*6),80%,72%),hsl(calc(262 + var(--k,0)*6),75%,58%))!important;font:700 14px 'Archivo'!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.tcorner{background:linear-gradient(135deg,transparent 50%,rgba(220,210,255,.9) 50%)!important;font-family:'Archivo'!important}
+.tcorner.prev{background:linear-gradient(225deg,transparent 50%,rgba(220,210,255,.9) 50%)!important}
+.tpageno{font-family:'IBM Plex Mono'!important;color:rgba(26,21,48,.5)!important}
+.tstamp{border-color:var(--vio)!important;color:var(--vio)!important;outline-color:rgba(248,246,255,.8)!important;box-shadow:0 0 0 8px rgba(107,77,255,.2)!important}
+.tstamp b{font-family:'Archivo'!important;font-weight:900!important}
+.top{color:var(--ink)!important}.top .clk b,.brand{color:var(--ink)!important}
+.tbody .t{background:rgba(255,255,255,.6)!important}
 `
 const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st)
+const numberTabs = () => document.querySelectorAll('.ttab').forEach((t, i) => t.style.setProperty('--k', i)); numberTabs(); setTimeout(numberTabs, 1500); addEventListener('carnet-open', () => setTimeout(numberTabs, 800))
 
 const OBJ = {
   capsule: '<div class="obj o-cap"><div class="base"></div><div class="lid"></div><div class="lcd" id="capLcd">00:00</div></div>',
