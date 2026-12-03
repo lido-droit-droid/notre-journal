@@ -272,7 +272,7 @@ let orbBuilt = false, items = [], spin = 0, hover = false, drag = null, cur = -1
 function buildOrbit() {
   if (orbBuilt) return; orbBuilt = true
   const o = document.createElement('div'); o.id = 'orb'
-  o.innerHTML = '<canvas class="stars"></canvas><div class="hud" style="left:24px;top:70px"><b>PARIS</b> 48°51′N 2°21′E<br><b>TOKYO</b> 35°41′N 139°41′E<br>9 712 KM</div><div class="hud" id="hudR" style="right:24px;top:70px;text-align:right"></div><svg class="rings"></svg><div class="core"></div><div class="title">CARNET</div><div class="hint">Clique sur un objet · fais glisser pour tourner</div>'
+  o.innerHTML = '<canvas class="stars"></canvas><div class="hud" style="left:24px;top:70px"><b>PARIS</b> 48°51′N 2°21′E<br><b>TOKYO</b> 35°41′N 139°41′E<br>9 712 KM</div><div class="hud" id="hudR" style="right:54px;top:96px;text-align:right"></div><svg class="rings"></svg><div class="core"></div><div class="title">CARNET</div><div class="hint">Clique sur un objet · fais glisser pour tourner</div>'
   document.body.appendChild(o)
   // champ d'étoiles qui scintillent, et une étoile filante de temps en temps
   const cv = o.querySelector('.stars'), g = cv.getContext('2d'); let ST = []
