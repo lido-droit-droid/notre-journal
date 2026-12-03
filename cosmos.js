@@ -11,7 +11,7 @@ const PAGES = [
   ['carnet.html', 'LES CONSTELLATIONS', '星座'],
   ['carte.html', 'NOS COORDONNÉES', '地図']
 ]
-const here = ({ 'interstellar.html': 'musique.html', 'musique-kissa.html': 'musique.html', 'ecrire.html': 'journal.html' })[location.pathname.split('/').pop()] || (location.pathname.split('/').pop() || 'index.html')
+const here = ({ 'interstellar.html': 'musique.html', 'comptoir.html': 'musique.html', 'musique-kissa.html': 'musique.html', 'ecrire.html': 'journal.html' })[location.pathname.split('/').pop()] || (location.pathname.split('/').pop() || 'index.html')
 const css = `
 @import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap');
 :root{--cx-bg:#04030c;--cx-vio:#6b4dff;--cx-vio2:#b49bff;--cx-red:#ff2a3a;--cx-moon:#ece8ff}
@@ -38,6 +38,7 @@ body[data-page=monde] .note{font:500 11px/1.4 'IBM Plex Mono',monospace!importan
 body[data-page=monde] .tick b{font-family:'Archivo'!important;font-weight:900!important}
 header.top,nav.pill,body>.top,.brand,#backRoom,body[data-page=monde] nav.nav{display:none!important}
 `
+if (window.top !== window) throw new Error('cosmos: page intégrée, pas de barre')
 const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st)
 const bar = document.createElement('div'); bar.className = 'cx-bar'
 bar.innerHTML = `<a class="cx-brand" href="index.html"><i></i>PARIS ⇄ TOKYO</a>
