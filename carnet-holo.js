@@ -220,7 +220,7 @@ body.orb #orb{display:block}
 #orb .core{position:absolute;left:50%;top:52%;width:var(--R);height:var(--R);margin:calc(var(--R)/-2) 0 0 calc(var(--R)/-2);border-radius:50%;z-index:50;pointer-events:none;
   background:radial-gradient(circle at 32% 28%,#fff 0 5%,transparent 22%),conic-gradient(from var(--hga,0deg),#c4a2ff,#8ac4ff,#8affd6,#ffe28a,#ff9ae6,#c4a2ff);animation:hoGlobe 18s linear infinite;
   box-shadow:inset -30px -40px 70px rgba(40,20,120,.5),inset 20px 20px 50px rgba(255,255,255,.6),0 40px 90px rgba(60,40,140,.35)}
-#orb .title{position:absolute;left:24px;bottom:18px;z-index:60;font:900 clamp(44px,9vw,150px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.4px rgba(26,21,48,.75);pointer-events:none}
+#orb .title{position:absolute;left:24px;bottom:18px;z-index:60;font:900 clamp(38px,7.2vw,130px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.4px rgba(26,21,48,.75);pointer-events:none}
 #orb .hint{position:absolute;right:24px;bottom:22px;z-index:60;font:500 11px 'IBM Plex Mono';text-transform:uppercase;color:var(--mute)}
 .oit{position:absolute;left:0;top:0;width:96px;margin:-48px 0 0 -48px;text-align:center;cursor:pointer;border:0;background:none;padding:0;color:var(--ink)}
 .oit .ic{position:relative;width:76px;height:76px;margin:0 auto;border-radius:50%;display:grid;place-items:center;overflow:hidden;
