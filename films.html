@@ -322,11 +322,13 @@ for (const x of [-6.45, -5.1, 5.1, 6.45]) {
   mesh(new THREE.BoxGeometry(.5, .04, .08), gold, [0, .86, .1], g)
   pm.userData = { c, t, i: -1 }; wallSlots.push(pm)
 }
+// en attendant nos films : les films préférés d’Evan, en affiches dessinées
+const EVFAV = [{ title: 'Paris, Texas', year: 1984, director: 'Wim Wenders', label: 'le préféré d’Evan' }, { title: 'Lost in Translation', year: 2003, director: 'Sofia Coppola', label: 'le préféré d’Evan' }, { title: 'Mulholland Drive', year: 2001, director: 'David Lynch', label: 'le préféré d’Evan' }, { title: 'Tampopo', year: 1985, director: 'Jūzō Itami', label: 'à voir ensemble' }]
 function wallPosters() {
   const real = items.filter(x => !x.placeholder)
   wallSlots.forEach((pm, k) => { const it = real[k], g = pm.userData.c.getContext('2d'); pm.userData.i = it ? items.indexOf(it) : -1
     if (it) { poster(g, 400, 560, it); const t = pm.userData.t; posterTo(g, 400, 560, it).then(() => { t.needsUpdate = true }) }
-    else { g.fillStyle = '#2a0b12'; g.fillRect(0, 0, 400, 560); g.strokeStyle = 'rgba(201,163,91,.6)'; g.lineWidth = 2; g.strokeRect(26, 26, 348, 508); g.fillStyle = '#c9a35b'; g.textAlign = 'center'; g.font = "400 30px 'Zen Old Mincho'"; g.fillText('Prochainement', 200, 270); g.font = "500 15px 'Zen Kaku Gothic New'"; g.fillText('AJOUTER UN FILM', 200, 310) }
+    else { const f = EVFAV[(k - real.length + EVFAV.length) % EVFAV.length], t = pm.userData.t; posterTo(g, 400, 560, f).then(() => { t.needsUpdate = true }) }
     pm.userData.t.needsUpdate = true })
 }
 { const ray = new THREE.Raycaster(), v = new THREE.Vector2()
