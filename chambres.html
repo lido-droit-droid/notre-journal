@@ -236,8 +236,8 @@ function buildRoom(w) {
   // le mur d'appareils intégrés : téléviseur, magnétophone à bandes, radio
   const ux = o * (W / 2 - .2), unit = rbox(.34, 1.9, 1.9, .08, std('#ddd6f0', { roughness: .45 })); unit.position.set(ux, 1.45, .55); unit.castShadow = true; g.add(unit)
   const face = -o, fx = ux + face * .175
-  const tv = new THREE.Mesh(new THREE.PlaneGeometry(.62, .46), new THREE.MeshBasicMaterial({ color: warm ? '#3a1f5a' : '#1f2a5a', toneMapped: false })); tv.rotation.y = face * Math.PI / 2; tv.position.set(fx + face * .005, 1.95, .2); g.add(tv)
-  const tvF = new THREE.Mesh(new THREE.BoxGeometry(.04, .54, .7), std('#2a2440', { roughness: .4 })); tvF.position.set(fx - face * .01, 1.95, .2); g.add(tvF)
+  const tv = new THREE.Mesh(new THREE.PlaneGeometry(.88, .495), new THREE.MeshBasicMaterial({ color: warm ? '#3a1f5a' : '#1f2a5a', toneMapped: false })); tv.rotation.y = face * Math.PI / 2; tv.position.set(fx + face * .012, 1.95, .2); tv.userData.kind = 'tv'; tv.userData.w = w; g.add(tv)
+  const tvF = new THREE.Mesh(new THREE.BoxGeometry(.05, .57, .96), std('#2a2440', { roughness: .4 })); tvF.position.set(fx, 1.95, .2); g.add(tvF)
   const deck = new THREE.Mesh(new THREE.BoxGeometry(.04, .5, .72), std('#b9b2d4', { metalness: .6, roughness: .3 })); deck.position.set(fx, 1.25, .2); g.add(deck)
   const reels = []
   for (const dz of [-.17, .17]) { const r = new THREE.Group(); const disc = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .02, 40), std('#2a2440', { metalness: .4, roughness: .4 })); disc.rotation.z = Math.PI / 2; r.add(disc); for (let k = 0; k < 3; k++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(.025, .2, .03), std('#e8e2ff', { metalness: .8, roughness: .2 })); sp.rotation.x = k * Math.PI / 3; sp.position.x = face * .012; r.add(sp) } r.position.set(fx + face * .03, 1.3, .2 + dz); g.add(r); reels.push(r) }
@@ -327,7 +327,7 @@ const SEED = [
   { id: 's-jazzlife', by: 'evan', title: 'Jazzlife', author: 'William Claxton, Joachim E. Berendt', year: '1961', cover: 'https://covers.openlibrary.org/b/id/7873882-L.jpg', at: 2 },
   { id: 's-joints', by: 'evan', title: 'Tokyo Jazz Joints', author: 'Philip Arneill, James Catchpole', year: '2022', cover: 'https://wsrv.nl/?url=i.pinimg.com/736x/5a/db/d9/5adbd9f3e6f7f73b5b37642f4a151712.jpg&w=600', at: 3 }
 ].map(b => ({ ...b, seed: true, note: '', passage: '' }))
-const D_ = { livres: [], marques: [], soulignes: [], ensemble: [], ensemble_pos: [], ensemble_mots: [], lecture: [] }
+const D_ = { clips: [], livres: [], marques: [], soulignes: [], ensemble: [], ensemble_pos: [], ensemble_mots: [], lecture: [] }
 const roomBooks = w => { const hidden = new Set(D_.livres.filter(b => b.hideSeed).map(b => b.hideSeed)); return [...SEED.filter(b => !hidden.has(b.id)), ...D_.livres.filter(b => !b.hideSeed && !b.removed)].filter(b => b.by === w).sort((a, b) => a.at - b.at) }
 const markOf = (bid, w) => last(D_.marques, x => x.book === bid && x.by === w)
 const reading = w => { const l = last(D_.lecture, x => x.by === w); return !!(l && l.on && Date.now() - l.at < 3 * 3600e3) }
@@ -384,6 +384,7 @@ function overview(anim = true) {
   $('#inbar').classList.remove('on'); $('#who').classList.remove('on'); $('#head').classList.remove('off')
   $('#hint').innerHTML = 'CLIQUE SUR UNE CHAMBRE POUR Y ENTRER.<br>LA LAMPE ALLUMÉE : L’AUTRE EST EN TRAIN DE LIRE.'
   history.replaceState(null, '', location.pathname); labels(); emptyMsg()
+  tvStop('lina'); tvStop('evan')
 }
 function enter(w) {
   inside = w; yaw = 0; pitch = 0; closeBook(true)
@@ -392,8 +393,9 @@ function enter(w) {
   $('#bAdd').style.display = $('#bLamp').style.display = w === me ? '' : 'none'
   $('#bOther').textContent = w === me ? 'CHEZ ' + NAME[them].toUpperCase() + ' →' : '← TA CHAMBRE'
   $('#who').classList.add('on')
-  $('#hint').innerHTML = 'ATTRAPE UN LIVRE QUI FLOTTE POUR L’OUVRIR.<br>LES PHRASES QUI DÉRIVENT ONT ÉTÉ SOULIGNÉES.<br>FAIS GLISSER POUR REGARDER AUTOUR DE TOI.'
+  $('#hint').innerHTML = 'ATTRAPE UN LIVRE QUI FLOTTE POUR L’OUVRIR.<br>CLIQUE SUR LA TÉLÉ POUR LE SON ET LES CLIPS.<br>FAIS GLISSER POUR REGARDER AUTOUR DE TOI.'
   history.replaceState(null, '', '#' + w); labels(); emptyMsg()
+  for (const k of ['lina', 'evan']) k === w ? tvStart(k) : tvStop(k)
 }
 function whoLine() { if (!inside) return; const x = rooms[inside].weather; $('#who b').textContent = roomName(inside); $('#who span').textContent = [CITY[inside].toUpperCase(), hm(TZ[inside]), x ? x.name + ' · ' + x.temp + '°' : ''].filter(Boolean).join(' · '); $('#who em').textContent = inside !== me && reading(inside) ? NAME[inside].toUpperCase() + ' LIT EN CE MOMENT' : '' }
 $('#bBack').onclick = () => overview()
@@ -418,8 +420,8 @@ let drag = null, hover = null
 function hit(e) {
   ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, cam)
   if (inside) {
-    const r = rooms[inside], objs = [...r.books.children, ...r.phrases.children, ...r.shared.children.filter(m => !m.userData.glow), r.lampObj]
-    const h = ray.intersectObjects(objs, false)[0]; if (h) return h.object === r.lampObj ? { lamp: true } : { obj: h.object }
+    const r = rooms[inside], objs = [...r.books.children, ...r.phrases.children, ...r.shared.children.filter(m => !m.userData.glow), r.lampObj, r.tv]
+    const h = ray.intersectObjects(objs, false)[0]; if (h) return h.object === r.lampObj ? { lamp: true } : h.object === r.tv ? { tv: true } : { obj: h.object }
     return null
   }
   const rr = ray.intersectObjects([rooms.lina.g, rooms.evan.g], true)[0]
@@ -433,6 +435,7 @@ addEventListener('pointermove', e => {
   cv.style.cursor = h ? 'pointer' : drag && inside ? 'grabbing' : inside ? 'grab' : 'default'
   let t = ''
   if (h && h.obj && h.obj !== picked) { const u = h.obj.userData; t = u.kind === 'phrase' ? '<b>UNE PHRASE SOULIGNÉE</b>' + esc(u.p.title || '') : u.kind === 'shared' ? '<b>LU ENSEMBLE</b>' + esc(u.e.title) : `<b>${esc(u.b.title)}</b>${esc(u.b.author || '')}` }
+  else if (h && h.tv) t = '<b>LA TÉLÉ</b>' + (TVS[inside] && TVS[inside].cur ? esc(TVS[inside].cur.title + ' · ' + TVS[inside].cur.artist) : 'METS UN CLIP')
   else if (h && h.lamp) t = inside === me ? '<b>LA LAMPE DE CHEVET</b>ALLUME-LA QUAND TU LIS' : '<b>LA LAMPE DE CHEVET</b>' + (reading(inside) ? 'ALLUMÉE : ' + NAME[inside].toUpperCase() + ' LIT' : 'ÉTEINTE')
   if (t) { tip.innerHTML = t; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 14 + 'px'; tip.classList.add('on') } else tip.classList.remove('on')
 })
@@ -441,6 +444,7 @@ addEventListener('pointerup', e => {
   const h = hit(e)
   if (h && h.obj) return openObj(h.obj)
   if (h && h.lamp) { if (inside === me) toggleLamp(); return }
+  if (h && h.tv) return openTV(inside)
   if (h && h.room && !inside) return enter(h.room)
   if (picked) closeBook()
 })
@@ -460,7 +464,7 @@ function openObj(m) {
   bringToCam(m); refreshPanel(); $('#bk').classList.add('on'); $('#who').style.opacity = 0
 }
 function closeBook(instant) {
-  const m = picked; picked = null; $('#bk').classList.remove('on'); $('#who').style.opacity = ''; if (!m) return
+  tvOpen = null; const m = picked; picked = null; $('#bk').classList.remove('on'); $('#who').style.opacity = ''; if (!m) return
   const u = m.userData
   G.killTweensOf(m.position); G.killTweensOf(m.scale)
   if (u.kind === 'shared') { if (instant) { m.position.copy(u.flat.p); m.rotation.copy(u.flat.r); m.scale.set(1, 1, 1) } else { G.to(m.position, { x: u.flat.p.x, y: u.flat.p.y, z: u.flat.p.z, duration: 1, ease: 'power2.inOut' }); G.to(m.rotation, { x: u.flat.r.x, y: u.flat.r.y, z: u.flat.r.z, duration: 1 }); G.to(m.scale, { x: 1, y: 1, z: 1, duration: 1 }) } return }
@@ -543,6 +547,54 @@ async function lend(m) {
   setTimeout(() => enter(them), 600)
 }
 
+
+/* ======================= la télé : des clips (extraits de 30 s d'Apple Music) ======================= */
+const CLIP_TERMS = [['What\'s Going On', 'Marvin Gaye'], ['Kokoroko', 'Kokoroko'], ['Celebration', 'Kool & The Gang'], ['September', 'Earth, Wind & Fire'], ['Rockit', 'Herbie Hancock'], ['Tyrone', 'Erykah Badu'], ['Come Down', 'Anderson .Paak'], ['Mas Que Nada', 'Sergio Mendes'], ['Golden', 'Jill Scott'], ['Cranes in the Sky', 'Solange']]
+let SEEDCLIPS = []
+async function clipSearch(q, n = 10) { try { const j = await (await fetch('https://itunes.apple.com/search?media=musicVideo&country=fr&limit=' + n + '&term=' + encodeURIComponent(q))).json(); return (j.results || []).filter(d => d.previewUrl).map(d => ({ title: d.trackName, artist: d.artistName, preview: d.previewUrl, art: (d.artworkUrl100 || '').replace('100x100', '200x200') })) } catch (e) { return [] } }
+async function loadSeedClips() {
+  try { const c = JSON.parse(localStorage.getItem('nj-clipseed2') || 'null'); if (c && Date.now() - c.at < 5 * 864e5) { SEEDCLIPS = c.list; return } } catch (e) { }
+  const out = []; for (const [t, a] of CLIP_TERMS) { const r = await clipSearch(t + ' ' + a, 5); const x = r.find(d => d.artist.toLowerCase().includes(a.toLowerCase().split(' ')[0])); if (x) out.push({ ...x, id: 'seed-' + out.length, tv: 'evan', seed: true }) }
+  SEEDCLIPS = out; try { localStorage.setItem('nj-clipseed2', JSON.stringify({ at: Date.now(), list: out })) } catch (e) { }
+}
+const clipsOf = w => [...D_.clips.filter(c => c.tv === w && !c.removed).sort((a, b) => b.at - a.at), ...SEEDCLIPS.filter(c => c.tv === w)]
+const TVS = {}
+let tvOpen = null
+function tvStart(w) {
+  const list = clipsOf(w), r = rooms[w]; if (!list.length) return
+  let T = TVS[w]
+  if (!T) {
+    const v = document.createElement('video'); v.crossOrigin = 'anonymous'; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'
+    const tex = new THREE.VideoTexture(v); tex.colorSpace = THREE.SRGBColorSpace
+    T = TVS[w] = { v, tex, i: 0, cur: null }
+    v.onended = () => tvPlay(w, T.i + 1); v.onerror = () => setTimeout(() => tvPlay(w, T.i + 1), 400)
+    v.onloadedmetadata = () => { const k = (v.videoWidth / v.videoHeight) / (.88 / .495); tex.repeat.set(k > 1 ? 1 / k : 1, k > 1 ? 1 : k); tex.offset.set((1 - tex.repeat.x) / 2, (1 - tex.repeat.y) / 2) }
+  }
+  r.tv.material.map = T.tex; r.tv.material.color.set('#ffffff'); r.tv.material.needsUpdate = true
+  if (!T.cur) tvPlay(w, 0); else T.v.play().catch(() => { })
+}
+function tvPlay(w, i) { const list = clipsOf(w), T = TVS[w]; if (!T || !list.length) return; T.i = (i + list.length) % list.length; T.cur = list[T.i]; T.v.src = T.cur.preview; T.v.play().catch(() => { }); if (tvOpen === w) tvPanel(w) }
+function tvStop(w) { const T = TVS[w]; if (T) { T.v.pause(); T.v.muted = true } }
+function openTV(w) { closeBook(true); tvOpen = w; tvPanel(w); $('#bk').classList.add('on'); $('#who').style.opacity = 0; if (!TVS[w]) tvStart(w) }
+function tvPanel(w) {
+  const P = $('#bk'), T = TVS[w], list = clipsOf(w), mine = w === me
+  P.innerHTML = `<div class="k">${mine ? 'TA TÉLÉ' : 'LA TÉLÉ ' + DE(w)}</div><h2>${T && T.cur ? esc(T.cur.title) : 'Pas encore de clip'}</h2><div class="a">${T && T.cur ? esc(T.cur.artist) + (T.cur.by ? ' · MIS PAR ' + esc(NAME[T.cur.by].toUpperCase()) : '') : ''}</div>
+  <div class="row" id="tvR"></div>
+  <div class="sec"><span class="k">${mine ? 'METTRE UN CLIP SUR TA TÉLÉ' : 'METTRE UN CLIP SUR LA TÉLÉ ' + DE(w)}</span><input id="tvQ" placeholder="Titre ou artiste" autocomplete="off" style="width:100%;padding:10px;background:rgba(255,255,255,.05);border:1px solid rgba(236,232,255,.25);text-transform:none;font:400 14px Archivo"><div id="tvS" style="display:grid;gap:6px;margin-top:8px"></div></div>
+  <div class="sec"><span class="k">À L’ANTENNE</span><div id="tvL" style="display:grid;gap:4px"></div></div>`
+  const row = $('#tvR')
+  if (T) { btn(row, T.v.muted ? 'METTRE LE SON' : 'COUPER LE SON', 'red', () => { T.v.muted = !T.v.muted; T.v.play().catch(() => { }); tvPanel(w) }); btn(row, 'CLIP SUIVANT →', '', () => tvPlay(w, T.i + 1)) }
+  btn(row, 'FERMER', '', () => closeBook())
+  const item = (c, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.cssText = 'display:flex;gap:10px;align-items:center;padding:6px;background:' + (T && T.i === i ? 'rgba(255,42,58,.15)' : 'rgba(255,255,255,.03)') + ';border:1px solid rgba(236,232,255,.15);text-align:left;text-transform:none;font:400 13px Archivo;letter-spacing:0'; b.innerHTML = (c.art ? `<img alt="" src="${esc(c.art)}" style="width:54px;height:30px;object-fit:cover">` : '') + `<span>${esc(c.title)}<br><small style="color:var(--dim)">${esc(c.artist)}</small></span>`; return b }
+  list.forEach((c, i) => { const b = item(c, i); b.onclick = () => { if (!TVS[w]) tvStart(w); tvPlay(w, i) }; $('#tvL').appendChild(b) })
+  let qt = 0; $('#tvQ').oninput = () => { clearTimeout(qt); qt = setTimeout(async () => { const q = $('#tvQ').value.trim(), box = $('#tvS'); if (q.length < 2) { box.innerHTML = ''; return } box.textContent = 'RECHERCHE…'; const r = await clipSearch(q); if ($('#tvQ')?.value.trim() !== q) return; box.innerHTML = r.length ? '' : '<span style="color:var(--dim)">AUCUN CLIP TROUVÉ</span>'
+    for (const c of r.slice(0, 6)) { const b = item(c, -1); b.onclick = async () => {
+      try { await add('clips', { tv: w, by: me, title: c.title, artist: c.artist, preview: c.preview, art: c.art, at: Date.now() }) } catch (e) { return toast('Ça n’a pas marché, réessaie.') }
+      toast('Le clip passe sur la télé.'); if (!TVS[w]) tvStart(w); tvPlay(w, 0)
+      if (w !== me) notify({ title: '📺 ' + NAME[me] + ' a mis un clip sur ta télé', message: c.title + ' · ' + c.artist, tags: ['tv'], page: 'chambres.html#' + w })
+    }; box.appendChild(b) } }, 350) }
+}
+
 /* ---------- la lampe ---------- */
 async function toggleLamp() { const on = !reading(me); try { await add('lecture', { by: me, on, at: Date.now() }) } catch (e) { } toast(on ? 'Ta lampe est allumée, chez l’autre aussi.' : 'Lampe éteinte.') }
 $('#bLamp').onclick = toggleLamp
@@ -599,7 +651,7 @@ function loop() {
       const u = m.userData; if (m !== picked && !G.isTweening(m.position)) { m.position.set(u.home.x + Math.sin(t * .12 + u.ph) * .5, u.home.y + Math.sin(t * .2 + u.ph) * .08, u.home.z + Math.cos(t * .1 + u.ph) * .3); m.lookAt(cam.position) }
       m.material.opacity += ((inside === w ? .9 : .35) - m.material.opacity) * Math.min(1, dt * 2)
     }
-    r.reels.forEach((rl, k) => rl.rotation.x += dt * (reading(w) ? 1.6 : .25) * (k ? 1 : 1.3)); r.tv.material.color.setHSL(w === 'lina' ? .78 : .66, .5, .16 + .03 * Math.sin(t * 3 + (w === 'lina' ? 0 : 2)))
+    r.reels.forEach((rl, k) => rl.rotation.x += dt * (reading(w) ? 1.6 : .25) * (k ? 1 : 1.3)); if (!r.tv.material.map) r.tv.material.color.setHSL(w === 'lina' ? .78 : .66, .5, .16 + .03 * Math.sin(t * 3 + (w === 'lina' ? 0 : 2)))
     for (const m of r.shared.children) if (m.userData.glow) m.material.opacity = .35 + .3 * Math.sin(t * 2.5)
     if (r.wx.visible) { const p = r.wxP, wi = r.win, snow = r.wx.userData.k === 'snow'; for (let i = 0; i < p.length; i += 3) { p[i + 1] -= dt * (snow ? .18 : 1.6) * (1 + (i % 7) * .08); if (snow) p[i] += Math.sin(t + i) * dt * .05; if (Math.hypot(p[i] - wi.x, p[i + 1] - wi.y) > wi.r) { const xx = (Math.random() - .5) * 2 * wi.r; p[i] = wi.x + xx; p[i + 1] = wi.y + Math.sqrt(wi.r * wi.r - xx * xx) } } r.wx.geometry.attributes.position.needsUpdate = true }
   }
@@ -616,7 +668,7 @@ function loop() {
 const startHash = location.hash.slice(1)
 await store.ready
 for (const col of Object.keys(D_)) watch(col, a => { D_[col] = a; drawBooks() })
-overview(false); loop(); ready = true; weather()
+overview(false); loop(); ready = true; weather(); loadSeedClips().then(() => { if (inside) tvStart(inside) })
 if (startHash === 'lina' || startHash === 'evan') setTimeout(() => enter(startHash), 900)
 setTimeout(() => $('#load').classList.add('out'), 600)
 </script>
