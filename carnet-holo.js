@@ -47,7 +47,8 @@ body::after{content:'';position:fixed;z-index:-1;width:60vw;height:60vw;left:-15
 @keyframes hoLid{0%,60%,100%{transform:translateY(0)}75%,90%{transform:translateY(-22%) rotate(-4deg)}}
 /* 02 distributeur */
 #jar{display:block!important;margin:6px 0 10px;width:200px!important;height:auto!important;background:none!important;border:0!important;box-shadow:none!important;transform-origin:50% 90%}
-#jar .lid{position:relative;width:120px;height:14px;margin:0 auto -2px;border-radius:8px 8px 0 0;background:linear-gradient(#fff,#d8d2ee);border:1px solid #fff}
+#jar .lid{display:none!important}
+#jar .glass:empty{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.95) 0 6%,transparent 24%),radial-gradient(circle at 28% 82%,rgba(255,154,230,.55) 0 19px,transparent 20px),radial-gradient(circle at 52% 86%,rgba(138,196,255,.55) 0 19px,transparent 20px),radial-gradient(circle at 74% 80%,rgba(180,155,255,.55) 0 19px,transparent 20px),radial-gradient(circle at 40% 66%,rgba(138,255,214,.5) 0 19px,transparent 20px),radial-gradient(circle at 63% 64%,rgba(255,226,138,.55) 0 19px,transparent 20px),linear-gradient(150deg,rgba(255,255,255,.55),rgba(220,210,255,.25))!important}
 #jar .glass{position:relative!important;width:200px!important;height:190px!important;border-radius:50% 50% 18px 18px/60% 60% 18px 18px!important;overflow:hidden;
   background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.95) 0 6%,transparent 24%),linear-gradient(150deg,rgba(255,255,255,.55),rgba(220,210,255,.25))!important;border:2px solid rgba(255,255,255,.95)!important;box-shadow:inset 0 -10px 30px rgba(107,77,255,.25),0 20px 40px rgba(60,40,140,.25)!important;backdrop-filter:blur(6px)}
 #jar .glass .p{width:40px!important;height:40px!important;border-radius:50%!important;border:1px solid rgba(255,255,255,.9);box-shadow:inset -6px -8px 12px rgba(0,0,0,.18),inset 6px 6px 10px rgba(255,255,255,.7)}
