@@ -19,7 +19,35 @@ store.ready = (async () => {
     try { store.db = await window.claude.use('db') } catch (e) { }
   }
   if (store.user) { try { store.me = (await store.user.id()) || 'moi' } catch (e) { } try { store.owner = (await store.user.isOwner()) ?? true } catch (e) { } }
+  if (!store.db) { try { store.db = await firebaseDB() } catch (e) { console.warn('base partagée indisponible', e) } }
 })()
+/* la base partagée (Firebase) : nos données vivent dans un « espace » dont la clé n'est écrite nulle part dans le code.
+   Elle arrive avec le lien envoyé (…/#k=CLÉ), puis reste sur l'appareil. Sans clé, le site garde tout sur l'appareil. */
+const FB = { apiKey: 'AIzaSyC7mbPmjkl-O18s6mxRa2IRovY9UwbLiYM', authDomain: 'notre-journal-4ead7.firebaseapp.com', projectId: 'notre-journal-4ead7', storageBucket: 'notre-journal-4ead7.firebasestorage.app', messagingSenderId: '148745888574', appId: '1:148745888574:web:2fc9ab6856ddac69f2826f' }
+function spaceKey() {
+  try {
+    const m = location.hash.match(/(?:^#|&)k=([A-Za-z0-9_-]{20,})/)
+    if (m) { localStorage.setItem('nj-espace', m[1]); history.replaceState(null, '', location.pathname + location.search + location.hash.replace(/(^#|&)k=[A-Za-z0-9_-]+/, '').replace(/^#&?$/, '')) }
+    return localStorage.getItem('nj-espace')
+  } catch (e) { return null }
+}
+async function firebaseDB() {
+  const key = spaceKey(); if (!FB || !key) return null
+  const V = 'https://www.gstatic.com/firebasejs/10.12.2/'
+  const { initializeApp } = await import(V + 'firebase-app.js')
+  const F = await import(V + 'firebase-firestore.js')
+  const db = F.initializeFirestore(initializeApp(FB), { localCache: F.persistentLocalCache() })
+  const clean = o => JSON.parse(JSON.stringify(o))
+  return {
+    collection(col) {
+      const ref = F.collection(db, 'espaces', key, col)
+      return {
+        onSnapshot: (cb, err) => F.onSnapshot(ref, s => cb({ docs: s.docs.map(d => ({ id: d.id, data: () => d.data() })) }), err),
+        doc: id => { const r = id ? F.doc(ref, id) : F.doc(ref); return { set: o => F.setDoc(r, clean(o)), update: p => F.updateDoc(r, clean(p)) } }
+      }
+    }
+  }
+}
 /* who is on this device: Lina (Paris) or Evan (Tokyo). The shared version knows from the account; elsewhere it is chosen once in the bell panel */
 export const NAME = { lina: 'Lina', evan: 'Evan' }
 const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch (e) { return null } }
