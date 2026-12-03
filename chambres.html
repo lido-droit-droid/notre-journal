@@ -32,7 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 .head.off{opacity:0;pointer-events:none}
 .inbar{left:22px;top:64px;display:none;gap:8px;flex-wrap:wrap}
 .inbar.on{display:flex}
-.who{left:50%;top:70px;transform:translateX(-50%);text-align:center;display:none;pointer-events:none}
+.who{left:50%;top:132px;transform:translateX(-50%);text-align:center;display:none;pointer-events:none}
 .who.on{display:block}
 .who b{display:block;font:900 clamp(20px,2.4vw,34px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
 .who span{color:var(--vio2)}
@@ -180,7 +180,7 @@ buildRoom('lina'); buildRoom('evan')
 // le mur entre les deux, et le fil rouge qui le traverse
 { const wall = new THREE.Mesh(new THREE.BoxGeometry(GAP, H + .02, D), new THREE.MeshStandardMaterial({ color: '#0a0716', roughness: 1 })); wall.position.set(0, H / 2, 0); S.add(wall)
   const a = new THREE.Vector3(CX.lina + 1.2, H * .48, -D / 2 + .02), b = new THREE.Vector3(CX.evan - 1.2, H * .48, -D / 2 + .02)
-  const curve = new THREE.CatmullRomCurve3([a, new THREE.Vector3(-1.6, H * .3, -D / 2 + .25), new THREE.Vector3(0, H * .36, -D / 2 + .3), new THREE.Vector3(1.6, H * .3, -D / 2 + .25), b])
+  const curve = new THREE.CatmullRomCurve3([a, new THREE.Vector3(-1.4, H * .4, -D / 2 + .05), new THREE.Vector3(0, H * .44, -D / 2 + .05), new THREE.Vector3(1.4, H * .4, -D / 2 + .05), b])
   S.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 120, .012, 8), new THREE.MeshBasicMaterial({ color: '#ff2a3a', toneMapped: false })))
   S.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 120, .04, 8), new THREE.MeshBasicMaterial({ color: '#ff2a3a', transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false }))) }
 
@@ -245,7 +245,7 @@ function overview(anim = true) {
 function enter(w) {
   inside = w; yaw = 0; pitch = 0; closeBook(true)
   const x = CX[w]
-  G.to(camPos, { x, y: 1.65, z: D / 2 + .35, duration: 1.8, ease: 'power3.inOut' }); G.to(camLook, { x, y: 1.75, z: -D / 2, duration: 1.8, ease: 'power3.inOut' })
+  G.to(camPos, { x, y: 1.7, z: D / 2 + 1.25, duration: 1.8, ease: 'power3.inOut' }); G.to(camLook, { x, y: 1.6, z: -D / 2, duration: 1.8, ease: 'power3.inOut' })
   $('#head').classList.add('off'); $('#inbar').classList.add('on'); $('#bAdd').style.display = w === me ? '' : 'none'
   $('#bOther').textContent = w === me ? 'CHEZ ' + NAME[them].toUpperCase() + ' →' : '← TA CHAMBRE'
   $('#who').classList.add('on'); $('#who b').textContent = roomName(w); $('#who span').textContent = CITY[w].toUpperCase() + ' · ' + hm(TZ[w])
@@ -367,7 +367,7 @@ $('#aOk').onclick = async () => {
 }
 
 /* ---------- boucle ---------- */
-function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < 760 ? 58 : 42; cam.updateProjectionMatrix() }
+function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
 addEventListener('resize', size); size()
 const clock = new THREE.Clock(), tmp = new THREE.Vector3(), lookV = new THREE.Vector3()
 function proj(v) { tmp.copy(v).project(cam); return [(tmp.x + 1) / 2 * innerWidth, (1 - tmp.y) / 2 * innerHeight] }
@@ -380,6 +380,7 @@ function loop() {
     m.rotation.x += u.spin.x * dt * (m === hover ? .2 : 1); m.rotation.y += u.spin.y * dt * (m === hover ? .2 : 1); m.rotation.z += u.spin.z * dt * (m === hover ? .2 : 1)
   }
   if (picked) picked.position.y += Math.sin(t * 1.4) * .0006
+  const fovT = inside ? (cam.aspect < 1.1 ? 74 : 60) : (cam.aspect < 1.1 ? 56 : 42); if (Math.abs(cam.fov - fovT) > .01) { cam.fov += (fovT - cam.fov) * Math.min(1, dt * 2.2); cam.updateProjectionMatrix() }
   cam.position.copy(camPos)
   lookV.copy(camLook)
   if (inside) { const dx = camLook.x - camPos.x, dz = camLook.z - camPos.z, r = Math.hypot(dx, dz), a = Math.atan2(dx, dz) + yaw; lookV.set(camPos.x + Math.sin(a) * r, camLook.y + pitch * r * .6, camPos.z + Math.cos(a) * r) }
