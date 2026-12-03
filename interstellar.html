@@ -466,10 +466,10 @@ const clock = new THREE.Clock()
 /* objets du comptoir : une pile de cartes de demande, deux orbes Paris/Tokyo pour le rendez-vous d'écoute */
 const HS = {}
 { const paper = new THREE.MeshStandardMaterial({ color: '#f1eadf', roughness: .9 })
-  for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(.32, .006, .2), paper); c.position.set(-1.35 + Math.sin(i) * .02, .006 + i * .007, 1.15 + Math.cos(i * 2) * .02); c.rotation.y = .3 + i * .09; c.castShadow = c.receiveShadow = true; S.add(c) }
-  HS.cartes = new THREE.Vector3(-1.35, .2, 1.15)
-  for (const [x, col] of [[.72, '#efe6ff'], [1.0, '#ff6b75']]) { const o = new THREE.Mesh(new THREE.SphereGeometry(.07, 32, 24), new THREE.MeshPhysicalMaterial({ color: col, emissive: col, emissiveIntensity: .35, transmission: .6, roughness: .1, thickness: .1 })); o.position.set(x, .07, 1.5); S.add(o); const l = new THREE.PointLight(col, .6, .8, 2); l.position.set(x, .15, 1.5); S.add(l) }
-  HS.rdv = new THREE.Vector3(.86, .3, 1.5)
+  for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(.32, .006, .2), paper); c.position.set(2.05 + Math.sin(i) * .02, .006 + i * .007, 1.2 + Math.cos(i * 2) * .02); c.rotation.y = .3 + i * .09; c.castShadow = c.receiveShadow = true; S.add(c) }
+  HS.cartes = new THREE.Vector3(2.05, .25, 1.2)
+  for (const [x, col] of [[.72, '#efe6ff'], [1.0, '#ff6b75']]) { const o = new THREE.Mesh(new THREE.SphereGeometry(.07, 32, 24), new THREE.MeshPhysicalMaterial({ color: col, emissive: col, emissiveIntensity: .35, transmission: .6, roughness: .1, thickness: .1 })); o.position.set(x, .07, 1.0); S.add(o); const l = new THREE.PointLight(col, .6, .8, 2); l.position.set(x, .15, 1.0); S.add(l) }
+  HS.rdv = new THREE.Vector3(.86, .32, 1.0)
   HS.soir = new THREE.Vector3(1.75, .5, .05)
   HS.etagere = new THREE.Vector3(-1.9, 1.25, -2.6) }
 const _hv = new THREE.Vector3()
