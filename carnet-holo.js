@@ -317,7 +317,7 @@ function buildOrbit() {
     drawStars(t)
     const W = innerWidth, H = innerHeight
     const port = W < H * .9
-    const pos = STAR.map(([x, y], i) => { const d = .6 + (i % 3) * .2, bx = port ? (.12 + .76 * (y - .33) / .29) * W : x * W, by = port ? (.2 + .68 * (1 - (x - .1) / .83)) * H : (y * .85 + .1) * H; return [bx - mx * 30 * d + Math.sin(t / 2400 + i) * 3, by - my * 20 * d + Math.cos(t / 2900 + i * 1.7) * 3] })
+    const pos = STAR.map(([x, y], i) => { const d = .6 + (i % 3) * .2, bx = port ? (.18 + .62 * (y - .33) / .29) * W : x * W, by = port ? (.27 + .6 * (1 - (x - .1) / .83)) * H : (y * .85 + .1) * H; return [bx - mx * 30 * d + Math.sin(t / 2400 + i) * 3, by - my * 20 * d + Math.cos(t / 2900 + i * 1.7) * 3] })
     let svg = ''
     for (const [a, b] of LINKS) svg += `<path d="M${pos[a][0].toFixed(1)} ${pos[a][1].toFixed(1)}L${pos[b][0].toFixed(1)} ${pos[b][1].toFixed(1)}" stroke="rgba(200,180,255,.32)" stroke-width="1"/>`
     svg += `<text x="${pos[0][0]}" y="${pos[0][1] + 64}" fill="rgba(255,42,58,.85)" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">PARIS</text><text x="${pos[13][0]}" y="${pos[13][1] - 52}" fill="rgba(255,42,58,.85)" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">TOKYO</text>`
