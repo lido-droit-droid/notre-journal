@@ -311,7 +311,7 @@ function buildOrbit() {
     const dt = Math.min(50, t - last); last = t
     if (!hover && !drag && !document.getElementById('opanel').classList.contains('on')) spin += dt * .00012
     const W = innerWidth, H = innerHeight, cx = W / 2, cy = H * .52, R = Math.min(W * .5, H * .62)
-    o.style.setProperty('--R', R * .42 + 'px')
+    o.style.setProperty('--R', R * (document.querySelector('#orb .core.earth') ? .5 : .42) + 'px')
     drawStars(t)
     let svg = ''
     let idx = 0
@@ -391,7 +391,7 @@ async function earthCore() {
   earth.add(new THREE.Mesh(new THREE.SphereGeometry(1, 160, 110), mat))
   const atmoMat = new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { sun: { value: new THREE.Vector3(1, 0, 0) } },
     vertexShader: 'varying vec3 vN; varying vec3 vW; void main(){ vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
-    fragmentShader: 'uniform vec3 sun; varying vec3 vN; varying vec3 vW; void main(){ vec3 v=normalize(cameraPosition-vW); float f=pow(max(0.,.74+dot(vN,v)),5.); float l=.25+.75*smoothstep(-.5,.4,dot(vN,sun)); vec3 c=vec3(.5,.5,1.)*f*l; gl_FragColor=vec4(c,1.); }' })
+    fragmentShader: 'uniform vec3 sun; varying vec3 vN; varying vec3 vW; void main(){ vec3 v=normalize(cameraPosition-vW); float f=pow(max(0.,.74+dot(vN,v)),5.); float l=.25+.75*smoothstep(-.5,.4,dot(vN,sun)); vec3 c=vec3(.5,.5,1.)*f*l; gl_FragColor=vec4(c,clamp(max(c.r,c.b),0.,1.)); }' })
   earth.add(new THREE.Mesh(new THREE.SphereGeometry(1.08, 96, 64), atmoMat))
   // fil rouge et nos deux villes
   const P = ll(48.8566, 2.3522), T = ll(35.6762, 139.6503)
