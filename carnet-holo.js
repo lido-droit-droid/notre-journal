@@ -362,6 +362,8 @@ const ecss = `
 #orb .core.earth::before,#orb .core.earth::after{display:none!important}
 #orb .core canvas{position:absolute;left:-25%;top:-25%;width:150%!important;height:150%!important}
 #orb .core{transform-origin:50% 50%}
+#orb .oit,#orb .rings{transition:opacity 1.2s}
+#orb.intro .oit,#orb.intro .rings{opacity:0!important}
 `
 { const e = document.createElement('style'); e.textContent = ecss; document.head.appendChild(e) }
 async function earthCore() {
@@ -414,6 +416,7 @@ async function earthCore() {
   }
   loop()
   // on arrive de l'accueil : la Terre remplit l'écran, puis la caméra recule dans l'espace
+  const ob = document.getElementById('orb'); ob.classList.add('intro'); setTimeout(() => ob.classList.remove('intro'), 1900)
   G.fromTo(core, { scale: 5.5 }, { scale: 1, duration: 2.6, ease: 'power3.inOut' })
   G.fromTo('#orb .rings,#orb .oit,#orb .hud,#orb .title', { opacity: 0 }, { opacity: 1, duration: 1.2, delay: 1.6, stagger: .02 })
 }
