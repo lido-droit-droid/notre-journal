@@ -94,7 +94,7 @@ const c = $('#c'), g = c.getContext('2d')
 let W, H, DPR, cx, cy, RX, RY, stars = []
 const resize = () => {
   DPR = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; c.width = W * DPR; c.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0)
-  cx = W * .5; cy = H * .5; RX = Math.min(W * .4, H * .78); RY = RX * .36
+  cx = W * .5; cy = H * .5; RX = Math.min(W * (W < 600 ? .36 : .4), H * .78); RY = RX * (W < 600 ? .62 : .36)
   stars = Array.from({ length: Math.round(W * H / 2200) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() ** 3 * 1.6 + .25, p: Math.random() * 6.28, v: .4 + Math.random() * 1.8 }))
 }
 resize(); addEventListener('resize', resize)
@@ -128,7 +128,7 @@ function sphere(x, y, r, c1, c2, c3, lightX = -.35, lightY = -.35) {
   g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill()
 }
 function glow(x, y, r, col, a = 1) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); g.globalAlpha = 1 }
-function label(x, y, t, a = .8, col = '236,232,255', align = 'center', size = 10) { g.font = `500 ${size}px "IBM Plex Mono"`; g.textAlign = align; g.fillStyle = `rgba(${col},${a})`; g.fillText(t, x, y) }
+function label(x, y, t, a = .8, col = '236,232,255', align = 'center', size = 10) { if (W < 600) size = Math.min(size, 8.5); g.font = `500 ${size}px "IBM Plex Mono"`; const w = g.measureText(t).width, left = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x; const dx = Math.max(8 - left, Math.min(0, W - 8 - (left + w))); g.textAlign = align; g.fillStyle = `rgba(${col},${a})`; g.fillText(t, x + dx, y) }
 
 let t0 = performance.now(), intro = 0
 function frame(t) {
