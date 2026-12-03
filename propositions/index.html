@@ -139,7 +139,7 @@ const maps = []
 addEventListener('resize', fit)
 let posters = []
 async function loadPosters() { const out = []; for (const f of FILMS) { const [t, y] = f.split('|'); try { const r = await search(t); const b = r.find(x => +x.year === +y) || r[0]; out.push({ t: b ? b.title : t, y, src: b && b.poster ? IMG(b.poster, 'w342') : '' }) } catch (e) { out.push({ t, y, src: '' }) } } return out }
-const loadImg = src => new Promise(r => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => r(i); i.onerror = () => r(null); i.src = src })
+const loadImg = src => new Promise(r => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => r(i); i.onerror = () => r(null); i.src = src + (src.includes('?') ? '&' : '?') + 'cors=1' })
 // bichromie riso : trame de points bleue + aplat rose décalé
 async function riso(cv, src) {
   const w = cv.width = 300, h = cv.height = 444, g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h)
@@ -153,6 +153,36 @@ async function riso(cv, src) {
   g.globalCompositeOperation = 'source-over'
 }
 const rough = (cx, cy, rx, ry, k = 0) => { let d = ''; for (let i = 0; i <= 44; i++) { const a = i / 40 * Math.PI * 2 + k, j = 1 + Math.sin(i * 1.7 + k) * .05; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rx * j).toFixed(1) + ' ' + (cy + Math.sin(a) * ry * j).toFixed(1) } return d }
+/* carte dessinée à partir des vraies rues d’OpenStreetMap (Overpass), dans le style de chaque direction */
+const C0 = [48.8645, 2.3455], HL = .019, HW = HL * (1200 / 720) / Math.cos(C0[0] * Math.PI / 180)
+const BB = [C0[0] - HL, C0[1] - HW, C0[0] + HL, C0[1] + HW]
+let OSM = null
+async function osm() {
+  if (OSM) return OSM
+  try { const c = localStorage.getItem('prop-osm'); if (c) return OSM = JSON.parse(c) } catch (e) { }
+  const b = BB.join(','), q = `[out:json][timeout:40];(way["highway"~"^(primary|secondary|tertiary|residential|pedestrian|living_street|unclassified|trunk)$"](${b});way["natural"="water"](${b});relation["natural"="water"](${b});way["leisure"="park"](${b});way["waterway"="river"](${b}););out geom;`
+  const j = await (await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q) })).json()
+  const P = g => g.map(p => [+(p.lon).toFixed(5), +(p.lat).toFixed(5)])
+  const out = { roads: [], water: [], parks: [] }
+  for (const e of j.elements) {
+    const t = e.tags || {}
+    if (e.type === 'way' && t.highway && e.geometry) out.roads.push([({ trunk: 3, primary: 3, secondary: 2, tertiary: 2 })[t.highway] || 1, P(e.geometry)])
+    else if (e.type === 'way' && t.natural === 'water' && e.geometry) out.water.push(P(e.geometry))
+    else if (e.type === 'relation' && t.natural === 'water') for (const m of e.members || []) if (m.role === 'outer' && m.geometry) out.water.push(P(m.geometry))
+    else if (e.type === 'way' && t.leisure === 'park' && e.geometry) out.parks.push(P(e.geometry))
+  }
+  try { localStorage.setItem('prop-osm', JSON.stringify(out)) } catch (e) { }
+  return OSM = out
+}
+const X = lo => (lo - BB[1]) / (BB[3] - BB[1]) * 1200, Y = la => (BB[2] - la) / (BB[2] - BB[0]) * 720
+function path(g, pts, close) { g.beginPath(); pts.forEach(([lo, la], i) => i ? g.lineTo(X(lo), Y(la)) : g.moveTo(X(lo), Y(la))); if (close) g.closePath() }
+async function vmap(el, style) {
+  const cv = document.createElement('canvas'); cv.width = 2400; cv.height = 1440; cv.style.cssText = 'position:absolute;inset:0;width:1200px;height:720px'; el.prepend(cv)
+  const g = cv.getContext('2d'); g.scale(2, 2); g.lineCap = g.lineJoin = 'round'
+  let d; try { d = await osm() } catch (e) { g.fillStyle = '#888'; g.font = '20px monospace'; g.fillText('carte en chargement…', 500, 360); return }
+  style(g, d)
+}
+const pinXY = (la, lo) => [X(lo), Y(la)]
 function tiles(m) { L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap', crossOrigin: true }).addTo(m) }
 
 /* ---------- 1 RISO ---------- */
@@ -165,9 +195,15 @@ async function buildR() {
   posters.slice(0, 6).forEach((p, i) => { const d = document.createElement('div'); d.className = 'rp'; d.style.left = pos[i][0] + 'px'; d.style.top = pos[i][1] + 'px'; d.style.transform = `rotate(${[-2, 1.5, -1, 2, -1.5, 1][i]}deg)`; const cv = document.createElement('canvas'); d.appendChild(cv); d.insertAdjacentHTML('beforeend', `<div class="d">${['SAM 06.12', 'SAM 13.12', 'SAM 20.12', 'SAM 27.12', 'À VOIR', 'À VOIR'][i]} · <b>21H PARIS</b><br>${p.t.toUpperCase().slice(0, 22)}</div>`); c.appendChild(d); riso(cv, p.src) })
   c.insertAdjacentHTML('beforeend', `<div class="rstamp" style="left:880px;top:420px;transform:rotate(10deg);border-color:#1d3fbf;color:#1d3fbf">COMPLET ♥</div><div style="position:absolute;left:870px;top:520px;font:400 44px/1 'Reenie Beanie';color:#ff4fa3;transform:rotate(-4deg)">on choisit lequel<br>samedi ?</div>`)
   // carte
-  const mp = $('#r-map'); mp.innerHTML = '<div class="rmap" id="rm"></div>'
-  const m = L.map('rm', { zoomControl: false, attributionControl: true }).setView([48.8645, 2.3455], 14); tiles(m); maps.push(m)
-  PLACES.forEach(([n, la, lo], i) => L.marker([la, lo], { icon: L.divIcon({ className: '', iconSize: [40, 40], html: `<div class="rpin"><i></i><b>${i + 1}</b></div>` }) }).addTo(m))
+  const mp = $('#r-map'); mp.innerHTML = ''
+  vmap(mp, (g, d) => {
+    const dot = document.createElement('canvas'); dot.width = dot.height = 8; const dg = dot.getContext('2d'); dg.fillStyle = '#1d3fbf'; dg.beginPath(); dg.arc(4, 4, 1.8, 0, 7); dg.fill()
+    g.globalCompositeOperation = 'multiply'
+    g.save(); g.translate(4, 3); g.fillStyle = '#ff4fa3'; d.parks.forEach(p => { path(g, p, 1); g.fill() }); d.roads.filter(r => r[0] === 3).forEach(([k, p]) => { path(g, p); g.strokeStyle = '#ff4fa3'; g.lineWidth = 6; g.stroke() }); g.restore()
+    g.fillStyle = g.createPattern(dot, 'repeat'); d.water.forEach(p => { path(g, p, 1); g.fill() })
+    g.strokeStyle = '#1d3fbf'; for (const k of [1, 2, 3]) { g.lineWidth = [0, 1.1, 2.4, 4][k]; d.roads.filter(r => r[0] === k).forEach(([, p]) => { path(g, p); g.stroke() }) }
+  })
+  PLACES.forEach(([n, la, lo], i) => { const [x, y] = pinXY(la, lo); mp.insertAdjacentHTML('beforeend', `<div class="rpin" style="position:absolute;left:${x - 20}px;top:${y - 20}px;z-index:3"><i></i><b>${i + 1}</b></div>`) })
   mp.insertAdjacentHTML('beforeend', `<div class="rleg"><h3>Nos<br><span>adresses</span></h3><ol>${PLACES.map(([n], i) => `<li><span>${String(i + 1).padStart(2, '0')}</span><span>${n.toUpperCase()}</span><em>${'♥'.repeat(5 - (i % 3))}</em></li>`).join('')}</ol><div class="note">Kodawari : reprendre<br>le ramen au yuzu !!</div></div>`)
   // bloc-notes
   const nt = $('#r-note')
@@ -190,11 +226,14 @@ function buildA() {
   posters.slice(0, 6).forEach((p, i) => { const d = document.createElement('div'); d.className = 'af'; d.style.left = (60 + i * 182) + 'px'; d.style.top = '160px'; d.innerHTML = `<span class="n">${12 + i}A</span>` + (p.src ? `<img src="${p.src}" alt="" crossorigin="anonymous">` : ''); c.appendChild(d) })
   c.insertAdjacentHTML('beforeend', `<svg class="grease" style="left:0;top:0;width:1200px;height:720px" viewBox="0 0 1200 720"><path d="${rough(145, 285, 118, 160, .3)}"/><path d="${rough(691, 285, 120, 158, 1.1)}"/><path d="M780 470 L860 520 M840 506 L862 522 L848 498"/><path d="M120 470 L250 476"/></svg>
   <div class="gtxt" style="left:96px;top:478px">celui-là ♥</div><div class="gtxt" style="left:860px;top:500px;font-size:26px">après, Tampopo ?</div>`)
-  const mp = $('#a-map'); mp.innerHTML = '<div class="amap" id="am"></div>'
-  const m = L.map('am', { zoomControl: false }).setView([48.8655, 2.344], 15); tiles(m); maps.push(m)
-  PLACES.forEach(([n, la, lo], i) => L.marker([la, lo], { icon: L.divIcon({ className: '', iconSize: [60, 60], iconAnchor: [30, 30], html: `<div class="apin"><svg viewBox="0 0 60 60"><path d="${rough(30, 30, 24, 20, i)}" fill="none" stroke="#e3262b" stroke-width="4" stroke-linecap="round"/></svg></div>` }) }).bindTooltip(n, { permanent: true, direction: 'right', className: 'atip' }).addTo(m))
-  mp.insertAdjacentHTML('beforeend', `<style>.atip{background:none!important;border:0!important;box-shadow:none!important;font:400 22px 'Permanent Marker'!important;color:#e3262b!important}.atip::before{display:none}</style>
-  <div class="apol" style="left:40px;top:40px;transform:rotate(-5deg)"><div style="background-image:url(${posters[3] && posters[3].src || ''})"></div>Kodawari, 12 sept.</div>
+  const mp = $('#a-map'); mp.innerHTML = ''; mp.style.background = '#d8d4cb'
+  vmap(mp, (g, d) => {
+    g.fillStyle = '#b9b4aa'; d.parks.forEach(p => { path(g, p, 1); g.fill() }); g.fillStyle = '#3c3a36'; d.water.forEach(p => { path(g, p, 1); g.fill() })
+    g.strokeStyle = '#151412'; for (const k of [1, 2, 3]) { g.lineWidth = [0, 1, 2, 3.4][k]; d.roads.filter(r => r[0] === k).forEach(([, p]) => { path(g, p); g.stroke() }) }
+    for (let i = 0; i < 9000; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.18)'; g.fillRect(Math.random() * 1200, Math.random() * 720, 1.2, 1.2) }
+  })
+  PLACES.forEach(([n, la, lo], i) => { const [x, y] = pinXY(la, lo); mp.insertAdjacentHTML('beforeend', `<svg class="grease" style="left:${x - 30}px;top:${y - 30}px;width:60px;height:60px;z-index:3" viewBox="0 0 60 60"><path d="${rough(30, 30, 24, 20, i)}"/></svg><div class="gtxt" style="left:${x + 26}px;top:${y - 22}px;font-size:22px;z-index:3">${n}</div>`) })
+  mp.insertAdjacentHTML('beforeend', `<div class="apol" style="left:40px;top:40px;transform:rotate(-5deg)"><div style="background-image:url(${posters[3] && posters[3].src || ''})"></div>Kodawari, 12 sept.</div>
   <div class="apol" style="left:950px;top:420px;transform:rotate(6deg)"><div style="background-image:url(${posters[1] && posters[1].src || ''})"></div>notre 1er date</div>`)
   const nt = $('#a-note')
   nt.innerHTML = `<div class="lamp" style="left:520px;top:-200px;width:800px;height:800px;opacity:.5"></div>
@@ -217,9 +256,14 @@ function buildT() {
   c.innerHTML = `<div style="position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 30%,#1a1f3a,#05060c)"></div>${facade}<div class="wet"></div><div class="refl" style="left:0;top:540px;width:1200px;height:450px;transform-origin:0 0;transform:translateY(0) scaleY(-.45)">${facade}</div><canvas class="rain"></canvas>
   <div class="neon" style="position:absolute;left:40px;top:120px;font-size:34px;writing-mode:vertical-rl">喫茶 夜</div><div class="neon c" style="position:absolute;right:40px;top:90px;font-size:30px;writing-mode:vertical-rl">深夜上映</div>`
   rain(c.querySelector('canvas'))
-  const mp = $('#t-map'); mp.innerHTML = '<div class="tmap" id="tm"></div>'
-  const m = L.map('tm', { zoomControl: false }).setView([48.8645, 2.3455], 14); tiles(m); maps.push(m)
-  PLACES.forEach(([n, la, lo], i) => L.marker([la, lo], { icon: L.divIcon({ className: '', iconSize: [200, 30], iconAnchor: [11, 11], html: `<div style="display:flex;gap:10px;align-items:center"><div class="tpin ${i % 2 ? 'c' : ''}"></div><span class="tlab">${n}</span></div>` }) }).addTo(m))
+  const mp = $('#t-map'); mp.innerHTML = ''; mp.style.background = '#05060c'
+  vmap(mp, (g, d) => {
+    g.fillStyle = '#081a12'; d.parks.forEach(p => { path(g, p, 1); g.fill() }); g.fillStyle = '#0b1638'; d.water.forEach(p => { path(g, p, 1); g.fill() })
+    g.strokeStyle = '#1a2452'; g.lineWidth = .8; d.roads.filter(r => r[0] === 1).forEach(([, p]) => { path(g, p); g.stroke() })
+    g.strokeStyle = '#3456c4'; g.lineWidth = 1.5; d.roads.filter(r => r[0] === 2).forEach(([, p]) => { path(g, p); g.stroke() })
+    g.shadowColor = '#31e8ff'; g.shadowBlur = 10; g.strokeStyle = '#7ff3ff'; g.lineWidth = 1.8; d.roads.filter(r => r[0] === 3).forEach(([, p]) => { path(g, p); g.stroke() }); g.shadowBlur = 0
+  })
+  PLACES.forEach(([n, la, lo], i) => { const [x, y] = pinXY(la, lo); mp.insertAdjacentHTML('beforeend', `<div style="position:absolute;left:${x - 11}px;top:${y - 11}px;z-index:3;display:flex;gap:10px;align-items:center"><div class="tpin ${i % 2 ? 'c' : ''}"></div><span class="tlab">${n}</span></div>`) })
   mp.insertAdjacentHTML('beforeend', `<div class="tcard"><h3>Kodawari Ramen</h3><div class="s">♥♥♥♥♥ Lina · ♥♥♥♥ Evan</div><p style="margin:12px 0 0;color:#c9d4ef">« Le soir où il pleuvait et qu’on a fait la queue 40 minutes. Ça valait le coup. »</p></div><div class="neon c" style="position:absolute;z-index:500;left:40px;bottom:30px;font-size:46px">夜の地図</div>`)
   const nt = $('#t-note')
   nt.innerHTML = `<div style="position:absolute;inset:0;background:#0b0a0e"></div><div class="lamp" style="left:220px;top:-160px;width:900px;height:900px"></div>
@@ -230,7 +274,7 @@ function buildT() {
 
 document.querySelectorAll('.bar button').forEach(b => b.onclick = () => { document.querySelectorAll('.bar button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.dir').forEach(d => d.classList.toggle('on', d.id === 'd-' + b.dataset.d)); scrollTo(0, 0); setTimeout(fit, 30) })
 posters = await loadPosters()
-buildR(); buildA(); buildT(); fit(); setTimeout(fit, 400)
+osm().catch(() => { }); buildR(); buildA(); buildT(); fit(); setTimeout(fit, 400)
 </script>
 </body>
 </html>
