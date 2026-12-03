@@ -150,4 +150,4 @@ function build() {
 }
 function open() { root.classList.add('on'); root.scrollTop = 0; G.fromTo(root, { opacity: 0 }, { opacity: 1, duration: .5 }) }
 function close() { G.to(root, { opacity: 0, duration: .35, onComplete: () => root.classList.remove('on') }) }
-export function initEvan(o = {}) { opts = o; build() }
+export function initEvan(o = {}) { opts = o; build(); if (location.hash === '#evan') setTimeout(open, 300) }

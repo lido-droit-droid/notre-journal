@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SALLE — PARIS / TOKYO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Référence : ØUTLIER (studio-outlier.com, fait avec Framer) — nuage d’images en profondeur, brouillard gris, barres en verre dépoli,
+   IBM Plex Mono en capitales, titre très large (Druk Wide chez eux, Archivo Expanded ici), une couleur d’accent bleu électrique. */
+:root{--blue:#0d00ff;--glass:rgba(255,255,255,.28)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#6f6f6f;color:#fff;font:14px/1.35 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:-.01em}
+button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
+a{color:inherit}
+.fog{position:fixed;inset:0;background:radial-gradient(60% 55% at 50% 48%,#d9d9d9 0%,#a9a9a9 38%,#7b7b7b 72%,#5d5d5d 100%)}
+#cloud{position:fixed;inset:0;perspective:900px;perspective-origin:50% 48%;overflow:hidden}
+.it{position:absolute;left:50%;top:48%;width:170px;aspect-ratio:2/3;margin:-127px 0 0 -85px;transform-style:preserve-3d;will-change:transform;cursor:pointer;background:#888}
+.it img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .8s}
+.it img.ok{opacity:1}
+.it .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:8px;font:700 11px/1.1 'IBM Plex Mono';background:#7d7d7d;color:#eee}
+/* barres */
+.bars{position:fixed;left:50%;top:47%;transform:translate(-50%,-50%);width:min(780px,92vw);display:flex;flex-direction:column;gap:8px;z-index:5;transition:opacity .5s}
+.bar{display:block;width:100%;padding:12px 14px;text-align:center;background:var(--glass);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px);color:#141414;font:500 14px 'IBM Plex Mono';text-decoration:none;transition:background .25s,color .25s}
+.bar:hover{background:rgba(255,255,255,.75)}
+.bar b{color:var(--blue);font-weight:500}
+.mark{position:fixed;left:0;right:0;bottom:-2vw;z-index:4;text-align:center;font:900 clamp(56px,13.5vw,230px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.04em;color:#fff;mix-blend-mode:normal;pointer-events:none;white-space:nowrap}
+.top{position:fixed;left:18px;right:18px;top:16px;z-index:6;display:flex;justify-content:space-between;gap:12px;font:500 13px 'IBM Plex Mono'}
+.top a{text-decoration:none}
+.top .c{color:#141414}
+.count{position:fixed;left:18px;bottom:18px;z-index:6;font:500 12px 'IBM Plex Mono';color:#141414}
+/* fiche */
+.sheet{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;gap:4vw;padding:6vw;background:rgba(110,110,110,.25);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.sheet.on{display:flex}
+.sheet .p{width:min(330px,40vw);aspect-ratio:2/3;background:#888 center/cover;box-shadow:0 40px 80px rgba(0,0,0,.35)}
+.sheet .i{width:min(440px,46vw);color:#141414}
+.sheet .k{font:500 12px 'IBM Plex Mono';color:var(--blue)}
+.sheet h1{margin:10px 0 14px;font:900 clamp(30px,4.4vw,64px)/.9 'Archivo';font-stretch:125%;letter-spacing:-.03em;text-transform:uppercase;color:#fff}
+.sheet .m{font:400 13px/1.6 'IBM Plex Mono';margin-bottom:18px}
+.sheet .o{text-transform:none;font:400 15px/1.5 'Archivo';font-stretch:100%;margin-bottom:20px;max-height:7.5em;overflow:hidden}
+.sheet .bar{margin-bottom:8px;text-align:left}
+.x{position:absolute;right:18px;top:16px;background:none;border:0;font:500 13px 'IBM Plex Mono';color:#141414}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;padding:10px 16px;background:rgba(255,255,255,.8);color:#141414;font:500 12px 'IBM Plex Mono';opacity:0;transition:opacity .4s}
+#toast.on{opacity:1}
+@media(max-width:700px){.it{width:110px;margin:-82px 0 0 -55px}.sheet{flex-direction:column;justify-content:flex-start;padding-top:70px;overflow:auto}.sheet .p{width:52vw}.sheet .i{width:100%}.bar{font-size:12px;padding:11px 10px}}
+</style>
+</head>
+<body data-page="films">
+<div class="fog"></div>
+<div id="cloud" aria-hidden="true"></div>
+<header class="top"><a href="journal.html">← JOURNAL</a><span class="c" id="clk"></span><a href="films.html">ANCIENNE SALLE</a></header>
+<nav class="bars" id="bars" aria-label="Salle">
+  <button class="bar" id="bNext" type="button"></button>
+  <button class="bar" id="bEvan" type="button">LE CINÉMA D’EVAN — <b>600 FILMS VUS</b></button>
+  <button class="bar" id="bRandom" type="button">TIRER UN FILM AU SORT POUR CE SOIR</button>
+</nav>
+<div class="mark">PARIS/TOKYO</div>
+<div class="count" id="count"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Film"><button class="x" id="sx" type="button">FERMER ✕</button><div class="p" id="sp"></div><div class="i"><div class="k" id="sk"></div><h1 id="st"></h1><div class="m" id="sm"></div><div class="o" id="so"></div>
+  <button class="bar" id="sAdd" type="button">+ À VOIR ENSEMBLE</button><a class="bar" id="sTr" target="_blank" rel="noopener">BANDE-ANNONCE ↗</a><a class="bar" id="sLb" target="_blank" rel="noopener">LETTERBOXD D’EVAN ↗</a></div></section>
+<div id="toast" role="status"></div>
+<script type="module">
+import { store, watch, add, who, NAME, notify } from './lib.js'
+import { search, details, IMG } from './tmdb.js'
+import { SEEN_FILMS, WATCHLIST, lbLink } from './evan-films.js'
+const $ = s => document.querySelector(s)
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600) }
+const hm = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
+const tick = () => { $('#clk').textContent = `PARIS ${hm('Europe/Paris')} — TOKYO ${hm('Asia/Tokyo')}` }; tick(); setInterval(tick, 20000)
+
+/* affiches (TMDB, cache partagé avec le cinéma d’Evan) */
+let PC = {}; try { PC = JSON.parse(localStorage.getItem('nj-evposters2') || '{}') } catch (e) { }
+const save = () => { try { localStorage.setItem('nj-evposters2', JSON.stringify(PC)) } catch (e) { } }
+async function poster(f) { const k = f.title + '|' + (f.year || ''); if (k in PC) return PC[k]; try { const r = await search(f.title); const b = f.year ? r.find(x => Math.abs(+x.year - f.year) <= 1) : r[0]; PC[k] = b ? { p: b.poster, t: b.title, id: b.id } : null } catch (e) { PC[k] = null } save(); return PC[k] }
+
+/* le nuage : nos films, puis les coups de cœur d’Evan, puis sa liste à voir */
+let ours = [], pool = []
+const evanTop = SEEN_FILMS.filter(f => f.rating >= 9 || (f.liked && f.rating >= 7)).map(f => ({ ...f, src: 'evan' }))
+const evanWant = WATCHLIST.slice(0, 40).map(f => ({ ...f, src: 'avoir' }))
+const N = innerWidth < 700 ? 26 : 44, items = []
+function buildPool() { const seen = new Set(); pool = []; for (const f of [...ours, ...evanTop.sort(() => Math.random() - .5), ...evanWant.sort(() => Math.random() - .5)]) { const k = (f.title + f.year).toLowerCase(); if (seen.has(k)) continue; seen.add(k); pool.push(f) } }
+let pi = 0
+const nextFilm = () => pool[(pi++) % Math.max(1, pool.length)]
+function mount(el, f) {
+  el._f = f; el.innerHTML = `<div class="ph">${(f.title || '').replace(/</g, '&lt;')}</div><img alt="">`
+  const im = el.querySelector('img'); im.onload = () => im.classList.add('ok')
+  if (f.poster) im.src = IMG(f.poster, 'w342'); else poster(f).then(x => { if (x && x.p && el._f === f) { f.poster = x.p; f.tmdbId = x.id; im.src = IMG(x.p, 'w342') } })
+}
+function spawn(it, z) {
+  const a = Math.random() * Math.PI * 2, r = 120 + Math.random() * 520
+  it.x = Math.cos(a) * r * (innerWidth / 900); it.y = Math.sin(a) * r * .62 * (innerHeight / 760); it.z = z; it.rot = (Math.random() - .5) * 4
+  mount(it.el, nextFilm())
+}
+function build() {
+  const c = $('#cloud'); c.innerHTML = ''; items.length = 0
+  for (let i = 0; i < N; i++) { const el = document.createElement('div'); el.className = 'it'; c.appendChild(el); const it = { el }; spawn(it, -2600 + (i / N) * 3100); items.push(it); el.onclick = () => openSheet(el._f) }
+}
+let mx = 0, my = 0, tmx = 0, tmy = 0, paused = false, last = performance.now()
+addEventListener('pointermove', e => { tmx = e.clientX / innerWidth - .5; tmy = e.clientY / innerHeight - .5 }, { passive: true })
+function frame(t) {
+  const dt = Math.min(50, t - last); last = t; mx += (tmx - mx) * .05; my += (tmy - my) * .05
+  if (!paused) for (const it of items) {
+    it.z += dt * .045
+    if (it.z > 520) spawn(it, -2600)
+    const d = Math.max(0, Math.min(1, (it.z + 2600) / 3100)), near = it.z > 260 ? (it.z - 260) / 260 : 0
+    const blur = (1 - d) * 5 + near * 6, op = Math.min(1, d * 1.6) * (1 - near * .9)
+    it.el.style.transform = `translate3d(${it.x - mx * 160 * d}px,${it.y - my * 110 * d}px,${it.z}px) rotate(${it.rot}deg)`
+    const bq = Math.round(blur * 2) / 2; if (bq !== it.b) { it.b = bq; it.el.style.filter = bq > .4 ? `blur(${bq}px)` : 'none' }
+    const oq = Math.round(op * 20) / 20; if (oq !== it.o) { it.o = oq; it.el.style.opacity = oq }
+    const zq = Math.round(it.z / 20); if (zq !== it.zi) { it.zi = zq; it.el.style.zIndex = zq + 200 }
+  }
+  requestAnimationFrame(frame)
+}
+
+/* fiche d’un film */
+let cur = null
+async function openSheet(f) {
+  if (!f) return; cur = f; paused = true; $('#sheet').classList.add('on'); $('#bars').style.opacity = 0
+  $('#sp').style.backgroundImage = f.poster ? `url(${IMG(f.poster, 'w500')})` : ''
+  $('#sk').textContent = f.src === 'ours' ? (f.status === 'avoir' ? 'NOTRE LISTE · À VOIR ENSEMBLE' : 'NOTRE LISTE · VU ENSEMBLE') : f.src === 'avoir' ? 'DANS LA LISTE À VOIR D’EVAN' : 'COUP DE CŒUR D’EVAN'
+  $('#st').textContent = f.title; $('#sm').textContent = [f.year, f.rating ? 'EVAN ' + (f.rating / 2).toString().replace('.', ',') + '/5' : '', f.liked ? '♥' : ''].filter(Boolean).join(' — '); $('#so').textContent = ''
+  $('#sLb').href = lbLink(f); $('#sTr').style.display = 'none'
+  const id = f.tmdbId || (PC[f.title + '|' + (f.year || '')] || {}).id
+  if (id) try { const d = await details(id); if (cur !== f) return; $('#st').textContent = d.title || f.title; $('#sm').textContent = [d.year || f.year, d.director, d.runtime ? d.runtime + ' MIN' : '', f.rating ? 'EVAN ' + (f.rating / 2).toString().replace('.', ',') + '/5' : ''].filter(Boolean).join(' — '); $('#so').textContent = d.overview || ''; if (d.trailer) { $('#sTr').href = d.trailer; $('#sTr').style.display = '' } if (!f.poster && d.poster) $('#sp').style.backgroundImage = `url(${IMG(d.poster, 'w500')})` } catch (e) { }
+}
+function closeSheet() { $('#sheet').classList.remove('on'); $('#bars').style.opacity = 1; paused = false; cur = null }
+$('#sx').onclick = closeSheet; addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet() })
+$('#sAdd').onclick = async () => {
+  if (!cur) return
+  try { await add('films', { title: cur.title.slice(0, 80), year: cur.year ? String(cur.year) : '', poster: cur.poster || '', tmdbId: cur.tmdbId || 0, status: 'avoir', note: '', trailer: $('#sTr').style.display === 'none' ? '' : $('#sTr').href, session: 0, ratings: {}, wants: { [who()]: true }, by: store.me, byWho: who(), at: Date.now() }); toast('AJOUTÉ À NOTRE LISTE'); notify({ title: '🍿 ' + NAME[who()] + ' a ajouté un film', message: '« ' + cur.title.slice(0, 80) + ' » rejoint notre liste à voir ensemble.', tags: ['movie_camera'], page: 'salle.html' }) } catch (e) { toast('IMPOSSIBLE POUR L’INSTANT') }
+}
+$('#bEvan').onclick = () => location.href = 'films.html#evan'
+$('#bRandom').onclick = () => { const a = ours.filter(f => f.status === 'avoir'); const l = a.length ? a : evanWant; openSheet(l[Math.floor(Math.random() * l.length)]) }
+
+/* nos films (même liste que la salle actuelle) */
+store.ready.then(() => watch('films', list => {
+  ours = list.filter(f => f && f.title).map(f => ({ title: f.title, year: +f.year || null, poster: f.poster || '', tmdbId: f.tmdbId || 0, status: f.status, src: 'ours' }))
+  const n = ours.filter(f => f.status === 'avoir').length
+  $('#bNext').innerHTML = n ? `NOTRE LISTE — <b>${n} FILM${n > 1 ? 'S' : ''} À VOIR ENSEMBLE</b>` : `NOTRE LISTE EST VIDE — <b>CHOISIS DANS LE NUAGE</b>`
+  $('#bNext').onclick = () => { const a = ours.filter(f => f.status === 'avoir'); if (a.length) openSheet(a[0]) }
+  $('#count').textContent = `${ours.length} À NOUS — ${SEEN_FILMS.length} VUS PAR EVAN — ${WATCHLIST.length} À VOIR`
+  buildPool(); if (!items.length) { build(); requestAnimationFrame(frame) }
+}))
+</script>
+</body>
+</html>
