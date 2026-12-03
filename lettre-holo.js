@@ -25,6 +25,7 @@ const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap');
 .hx{position:fixed;inset:0;z-index:90;display:none;overflow:hidden;color:#1a1530;font:12px/1.3 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.02em}
 .hx.on{display:block}
+.hx *,.hx *::before,.hx *::after{box-sizing:border-box}
 .hx a{color:inherit;font-weight:700;font-size:11px}
 .hx button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 /* fond holographique */
