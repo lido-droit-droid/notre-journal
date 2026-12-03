@@ -1,4 +1,4 @@
-// Le cinéma d’Evan : tout ce qu’il a vu (Letterboxd), sa liste à voir, ses goûts, et nos idées de séance.
+// Les films d’Evan : tout ce qu’il a vu (Letterboxd), sa liste à voir, ses goûts, et nos idées de séance.
 import { SEEN_FILMS, WATCHLIST, LETTERBOXD, lbLink } from './evan-films.js'
 import { search, IMG } from './tmdb.js'
 const G = window.gsap
@@ -124,10 +124,10 @@ function pop(f, why) {
 }
 function build() {
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st)
-  const btn = document.createElement('button'); btn.className = 'ev-btn'; btn.type = 'button'; btn.innerHTML = '<em>🎞</em>Le cinéma d’Evan'; btn.onclick = open; document.body.appendChild(btn)
+  const btn = document.createElement('button'); btn.className = 'ev-btn'; btn.type = 'button'; btn.innerHTML = '<em>🎞</em>Les films d’Evan'; btn.onclick = open; document.body.appendChild(btn)
   const liked = SEEN_FILMS.filter(f => f.liked).length, rated = SEEN_FILMS.filter(f => f.rating), avg = rated.reduce((s, f) => s + f.rating, 0) / rated.length / 2
-  root = document.createElement('div'); root.className = 'ev'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Le cinéma d’Evan')
-  root.innerHTML = `<div class="ev-in"><div class="ev-hd"><div><h2>Le cinéma <i>d’Evan</i></h2><p>Tout ce qu’il a vu et noté sur Letterboxd, ce qu’il veut voir, et ce que ça dit de lui. On peut ajouter n’importe quel film à notre liste à voir ensemble.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="ev-x" href="${LETTERBOXD}" target="_blank" rel="noopener">Son Letterboxd ↗</a><button class="ev-x close" type="button">Retour à la salle</button></div></div>
+  root = document.createElement('div'); root.className = 'ev'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Les films d’Evan')
+  root.innerHTML = `<div class="ev-in"><div class="ev-hd"><div><h2>Les films <i>d’Evan</i></h2><p>Tout ce qu’il a vu et noté sur Letterboxd, ce qu’il veut voir, et ce que ça dit de lui. On peut ajouter n’importe quel film à notre liste à voir ensemble.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="ev-x" href="${LETTERBOXD}" target="_blank" rel="noopener">Son Letterboxd ↗</a><button class="ev-x close" type="button">Retour à la salle</button></div></div>
   <div class="ev-stats"><div><b>${SEEN_FILMS.length}</b><span>films vus</span></div><div><b>${liked}</b><span>coups de cœur</span></div><div><b>${avg.toFixed(1).replace('.', ',')}★</b><span>note moyenne</span></div><div><b>${WATCHLIST.length}</b><span>à voir</span></div></div>
   <div class="ev-port"><div class="ev-card"><h3>Ses quatre films préférés</h3><div class="ev-fav"></div></div>
   <div class="ev-card"><h3>Ce qu’il aime</h3><div class="ev-chips">${PORTRAIT.directors.map(d => `<span>${esc(d)}</span>`).join('')}</div><ul style="margin-top:14px">${PORTRAIT.worlds.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>
