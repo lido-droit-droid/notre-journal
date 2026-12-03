@@ -48,7 +48,7 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 <body data-page="musique">
 <canvas id="c" aria-label="Le kissa de Saturne : attrape un disque sur un mur et pose-le sur la platine"></canvas>
 <a class="ui back" href="musique.html">← LES ANNEAUX</a>
-<div class="ui hint" id="hint"><b>ATTRAPE UN DISQUE</b> SUR UN DES MURS ET POSE-LE SUR LA PLATINE.<br>LES CARTES SUR LE COMPTOIR : TES DEMANDES.<br>LES TABOURETS : NOTRE RENDEZ-VOUS D’ÉCOUTE.</div>
+<div class="ui hint" id="hint"><b>ATTRAPE UN DISQUE</b> QUI PASSE DANS L’ANNEAU ET POSE-LE SUR LA PLATINE.<br>LES CARTES SUR LE COMPTOIR : TES DEMANDES.<br>LES TABOURETS : NOTRE RENDEZ-VOUS D’ÉCOUTE.</div>
 <div class="ui now" id="now"><span class="k" id="nK">SUR LA PLATINE</span><h2 id="nT"></h2><div class="a" id="nA"></div><div class="row"><button class="btn red" id="nP" type="button">❚❚ PAUSE</button><button class="btn" id="nS" type="button">EN FAIRE LE DISQUE DU SOIR</button></div></div>
 <div class="bar"><i id="bar"></i></div>
 <div class="tip" id="tip"></div>
@@ -155,22 +155,20 @@ const ttLight = new THREE.PointLight('#8a6dff', 2, 1.5, 2); ttLight.position.set
 const covers = [], loader = new THREE.TextureLoader(); loader.setCrossOrigin('anonymous')
 const recs = NANA.map(n => ({ trackId: n.id, title: n.title, artist: n.artist, album: n.album, art: n.art }))
 const shelfGlass = new THREE.MeshPhysicalMaterial({ color: '#c9bcff', roughness: .05, transmission: .9, thickness: .05, transparent: true, opacity: .55 })
-function wall(side, list) {
-  const grp = new THREE.Group(); grp.position.set(side * 3.9, 0, -1.2); grp.rotation.y = -side * .5; S.add(grp)
-  const cols = 4, rows = Math.ceil(list.length / cols)
-  for (let r = 0; r < rows; r++) { const sh = new THREE.Mesh(new THREE.BoxGeometry(2.3, .025, .3), shelfGlass); sh.position.set(0, .6 + r * .62 - .3, 0); grp.add(sh); const ln = new THREE.Mesh(new THREE.BoxGeometry(2.3, .006, .006), neonM('#7b5cff')); ln.position.set(0, .6 + r * .62 - .286, .15); grp.add(ln) }
-  list.forEach((rec, i) => {
-    const c = i % cols, r = Math.floor(i / cols)
-    const m = new THREE.Mesh(new THREE.BoxGeometry(.48, .48, .012), [frameM, frameM, frameM, frameM, new THREE.MeshStandardMaterial({ color: '#2a1f3f', roughness: .5 }), frameM])
-    m.position.set(-.85 + c * .57, .6 + r * .62, .02); m.rotation.x = -.06; m.castShadow = true; grp.add(m)
-    loader.load(rec.art, t => { t.colorSpace = THREE.SRGBColorSpace; m.material[4].map = t; m.material[4].color.set('#ffffff'); m.material[4].needsUpdate = true })
-    m.userData = { rec, home: { parent: grp, pos: m.position.clone(), rot: m.rotation.clone() } }; covers.push(m)
-  })
+// les pochettes tournent en anneau derrière le comptoir, comme les anneaux de Saturne ; on les attrape au passage
+const ring = []  // { m, base, busy }
+const RX = 5.0, RZ = 2.3, RC = new THREE.Vector3(0, 2.05, -2.4)
+let spin = 0
+function addCover(rec) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(.5, .5, .012), [frameM, frameM, frameM, frameM, new THREE.MeshStandardMaterial({ color: '#2a1f3f', roughness: .45, emissive: '#ffffff', emissiveIntensity: .0 }), frameM])
+  m.castShadow = true; S.add(m)
+  loader.load(rec.art, t => { t.colorSpace = THREE.SRGBColorSpace; const mt = m.material[4]; mt.map = t; mt.emissiveMap = t; mt.emissiveIntensity = .35; mt.color.set('#ffffff'); mt.needsUpdate = true })
+  const it = { m, base: 0, busy: false }; m.userData = { rec, it }; ring.push(it); covers.push(m)
+  ring.forEach((r, i) => r.base = i / ring.length * Math.PI * 2)
 }
-wall(-1, recs.slice(0, 16))
-wall(1, recs.slice(16))
-// les sons qu'on ajoute rejoignent le mur de droite
-store.ready.then(() => watch('songs', a => { const extra = a.filter(x => x && x.title && x.art && !covers.some(c => c.userData.rec.title === x.title)).slice(0, 8); if (!extra.length) return; const grp = covers.find(c => c.userData.home.parent.position.x > 0)?.userData.home.parent; if (!grp) return; extra.forEach((x, k) => { const i = recs.length - 16 + k, c = i % 4, r = Math.floor(i / 4); const m = new THREE.Mesh(new THREE.BoxGeometry(.48, .48, .012), [frameM, frameM, frameM, frameM, new THREE.MeshStandardMaterial({ color: '#2a1f3f' }), frameM]); m.position.set(-.85 + c * .57, .6 + r * .62, .02); grp.add(m); loader.load(x.art, t => { t.colorSpace = THREE.SRGBColorSpace; m.material[4].map = t; m.material[4].color.set('#fff'); m.material[4].needsUpdate = true }); m.userData = { rec: { trackId: x.trackId, title: x.title, artist: x.artist, album: x.album, art: x.art }, home: { parent: grp, pos: m.position.clone(), rot: m.rotation.clone() } }; covers.push(m) }) }))
+const ringPos = (it, out = new THREE.Vector3()) => { const a = it.base + spin; return out.set(RC.x + Math.sin(a) * RX, RC.y + Math.cos(a) * .45, RC.z + Math.cos(a) * RZ) }
+recs.forEach(addCover)
+store.ready.then(() => watch('songs', a => { a.filter(x => x && x.title && x.art && !covers.some(c => c.userData.rec.title === x.title)).forEach(x => addCover({ trackId: x.trackId, title: x.title, artist: x.artist || '', album: x.album || '', art: x.art })) }))
 
 /* ---------- les cartes de demande sur le comptoir, les tabourets ---------- */
 const cardT = ctex(256, 160, (g, w, h) => { g.fillStyle = '#f4efe6'; g.fillRect(0, 0, w, h); g.fillStyle = '#6b4dff'; g.font = "700 20px 'IBM Plex Mono'"; g.fillText('リクエスト', 16, 34); g.fillStyle = '#1a1530'; g.font = "500 15px 'IBM Plex Mono'"; g.fillText('CARTE DE DEMANDE', 16, 62); g.strokeStyle = 'rgba(26,21,48,.2)'; for (let y = 84; y < h; y += 22) { g.beginPath(); g.moveTo(16, y); g.lineTo(w - 16, y); g.stroke() } })
@@ -206,7 +204,7 @@ addEventListener('pointermove', e => {
 addEventListener('pointerdown', e => {
   if (e.target.id !== 'c') return; pick(e); const h = ray.intersectObjects(targets(), false)[0]; if (!h) return
   const o = h.object
-  if (o.userData.rec) { const wp = new THREE.Vector3(); o.getWorldPosition(wp); S.attach(o); drag = { m: o, x: e.clientX, y: e.clientY, moved: false }; dragPlane.constant = -wp.z * 0 - .9; G.to(o.rotation, { x: -.25, y: 0, z: 0, duration: .3 }); G.to(o.scale, { x: 1.25, y: 1.25, z: 1.25, duration: .3 }); tip.classList.remove('on') }
+  if (o.userData.rec) { o.userData.it.busy = true; drag = { m: o, x: e.clientX, y: e.clientY, moved: false }; dragPlane.constant = -wp.z * 0 - .9; G.to(o.scale, { x: 1.3, y: 1.3, z: 1.3, duration: .3 }); tip.classList.remove('on') }
   else if (cards.children.includes(o)) openModal('cartes')
   else if (stools.some(x => x.seat === o)) openModal('rdv')
   else openModal('soir')
@@ -217,7 +215,7 @@ addEventListener('pointerup', e => {
   if (overDeck() || !moved) placeOnDeck(d.m)
   else sendHome(d.m)
 })
-function sendHome(m) { const H = m.userData.home; H.parent.attach(m); G.to(m.position, { x: H.pos.x, y: H.pos.y, z: H.pos.z, duration: .7, ease: 'power3.inOut' }); G.to(m.rotation, { x: H.rot.x, y: H.rot.y, z: H.rot.z, duration: .7 }); G.to(m.scale, { x: 1, y: 1, z: 1, duration: .7 }) }
+function sendHome(m) { const it = m.userData.it, p = ringPos(it, new THREE.Vector3()); G.to(m.scale, { x: 1, y: 1, z: 1, duration: .7 }); G.to(m.position, { x: p.x, y: p.y, z: p.z, duration: .8, ease: 'power3.inOut', onComplete: () => { it.busy = false } }) }
 let onDeckCover = null, current = null, audio = null
 async function placeOnDeck(m) {
   if (onDeckCover && onDeckCover !== m) sendHome(onDeckCover)
@@ -250,6 +248,9 @@ function frame(t) {
   const T = (t - t0) / 1000
   if (audio && !audio.paused) { vinyl.rotation.y -= .055; $('#bar').style.width = (audio.currentTime / (audio.duration || 30) * 100) + '%' }
   sky.rotation.y = Math.sin(T * .02) * .03
+  if (!drag) spin += .0018 * (audio && !audio.paused ? 1.6 : 1)
+  const tmp = new THREE.Vector3()
+  for (const it of ring) { if (it.busy) { it.m.lookAt(cam.position); continue } ringPos(it, it.m.position); it.m.lookAt(cam.position); const front = Math.cos(it.base + spin); it.m.scale.setScalar(.85 + (front + 1) * .18) }
   arch.material.color.setHSL(.71, .9, .7 + Math.sin(T * 1.3) * .04)
   if (!drag) { cam.position.x += (CAM.x + par.x * .5 - cam.position.x) * .04; cam.position.y += (CAM.y - par.y * .25 - cam.position.y) * .04; cam.lookAt(LOOK) }
   R.render(S, cam); requestAnimationFrame(frame)
