@@ -239,6 +239,29 @@ body.orb #orb{display:block}
 #opanel .nav{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;padding:14px 18px;background:linear-gradient(rgba(248,246,255,.95),rgba(248,246,255,0));font:500 11px 'IBM Plex Mono';text-transform:uppercase}
 #opanel .nav button{background:none;border:0;font:inherit;cursor:pointer;color:var(--ink)}
 @media(max-width:860px){#opanel .rub{grid-template-columns:1fr!important}.oit{width:70px;margin:-35px 0 0 -35px}.oit .ic{width:56px;height:56px}.oit .ic .obj,.oit .ic #jar{transform:scale(.3)}}
+
+/* astronomie : ciel profond, étoiles, planète centrale, traînées d'orbite */
+body.orb::before{background:radial-gradient(ellipse 60% 50% at 70% 30%,rgba(120,70,255,.35),transparent 70%),radial-gradient(ellipse 50% 45% at 20% 80%,rgba(255,90,200,.18),transparent 70%),radial-gradient(ellipse at 50% 50%,#120a2e 0%,#07041a 60%,#030210 100%)!important;animation:none!important}
+body.orb::after{display:none}
+body.orb .top,body.orb .top a,body.orb .top .clk b,body.orb .brand{color:#ece8ff!important}
+#orb .stars{position:absolute;inset:0;width:100%;height:100%}
+#orb .core{background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.9) 0 3%,transparent 18%),radial-gradient(circle at 38% 36%,#b49bff 0%,#6b4dff 38%,#2a1670 70%,#0c0628 100%)!important;animation:none!important;
+  box-shadow:inset -40px -50px 80px rgba(0,0,0,.75),0 0 60px 6px rgba(140,110,255,.55),0 0 160px 30px rgba(107,77,255,.25)!important}
+#orb .core::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from var(--hga,0deg),transparent,rgba(196,162,255,.35),transparent 30%,rgba(138,196,255,.3),transparent 60%);mix-blend-mode:screen;animation:hoGlobe 40s linear infinite}
+#orb .core::after{content:'';position:absolute;left:-38%;right:-38%;top:44%;height:12%;border-radius:50%;border:2px solid rgba(220,210,255,.45);border-top-color:transparent;transform:rotate(-14deg);box-shadow:0 0 20px rgba(180,155,255,.35)}
+#orb .rings ellipse{stroke:rgba(220,210,255,.22)!important;stroke-dasharray:2 6}
+#orb .rings path{fill:none;stroke-linecap:round}
+#orb .title{-webkit-text-stroke:1.2px rgba(236,232,255,.7)!important}
+#orb .hint,#orb .hud{color:rgba(236,232,255,.6)!important}
+#orb .hud{position:absolute;z-index:60;font:500 10px/1.6 'IBM Plex Mono';text-transform:uppercase;letter-spacing:.06em;pointer-events:none}
+#orb .hud b{color:#fff;font-weight:500}
+.oit{color:#ece8ff!important}
+.oit .ic{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85),rgba(200,185,255,.35) 40%,rgba(40,20,110,.75) 100%)!important;border:1px solid rgba(255,255,255,.35)!important;
+  box-shadow:inset -10px -12px 20px rgba(0,0,0,.55),0 0 18px rgba(160,130,255,.45)!important}
+.oit .ic b{color:#fff!important;text-shadow:0 0 10px #b49bff}
+.oit span{opacity:.75!important;font-size:9px!important}
+.oit:hover span{opacity:1!important}
+.oit:hover .ic{box-shadow:inset -10px -12px 20px rgba(0,0,0,.55),0 0 0 2px #fff,0 0 30px #b49bff!important}
 `
 const ost = document.createElement('style'); ost.textContent = ocss; document.head.appendChild(ost)
 const SECS = [...document.querySelectorAll('section.rub')]
@@ -247,8 +270,21 @@ let orbBuilt = false, items = [], spin = 0, hover = false, drag = null, cur = -1
 function buildOrbit() {
   if (orbBuilt) return; orbBuilt = true
   const o = document.createElement('div'); o.id = 'orb'
-  o.innerHTML = '<svg class="rings"></svg><div class="core"></div><div class="title">CARNET</div><div class="hint">Clique sur un objet · fais glisser pour tourner</div>'
+  o.innerHTML = '<canvas class="stars"></canvas><div class="hud" style="left:24px;top:70px"><b>PARIS</b> 48°51′N 2°21′E<br><b>TOKYO</b> 35°41′N 139°41′E<br>9 712 KM</div><div class="hud" id="hudR" style="right:24px;top:70px;text-align:right"></div><svg class="rings"></svg><div class="core"></div><div class="title">CARNET</div><div class="hint">Clique sur un objet · fais glisser pour tourner</div>'
   document.body.appendChild(o)
+  // champ d'étoiles qui scintillent, et une étoile filante de temps en temps
+  const cv = o.querySelector('.stars'), g = cv.getContext('2d'); let ST = []
+  const sizeStars = () => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; ST = Array.from({ length: Math.round(innerWidth * innerHeight / 2600) }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: Math.random() ** 3 * 1.8 + .3, p: Math.random() * 6.28, v: .5 + Math.random() * 2 })) }
+  sizeStars(); addEventListener('resize', sizeStars)
+  let shoot = null
+  const drawStars = t => { g.clearRect(0, 0, cv.width, cv.height); for (const s of ST) { g.globalAlpha = .35 + .65 * (.5 + .5 * Math.sin(t / 1000 * s.v + s.p)); g.fillStyle = '#fff'; g.beginPath(); g.arc(s.x, s.y, s.r * devicePixelRatio, 0, 6.28); g.fill() }
+    if (!shoot && Math.random() < .003) shoot = { x: Math.random() * cv.width * .7, y: Math.random() * cv.height * .4, t: 0 }
+    if (shoot) { shoot.t += .02; const L = 160 * devicePixelRatio, x = shoot.x + shoot.t * 600 * devicePixelRatio, y = shoot.y + shoot.t * 260 * devicePixelRatio, gr = g.createLinearGradient(x - L, y - L * .43, x, y); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,.9)'); g.globalAlpha = 1 - shoot.t; g.strokeStyle = gr; g.lineWidth = 1.5 * devicePixelRatio; g.beginPath(); g.moveTo(x - L, y - L * .43); g.lineTo(x, y); g.stroke(); if (shoot.t >= 1) shoot = null }
+    g.globalAlpha = 1 }
+  const hudR = o.querySelector('#hudR'), hm2 = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
+  const lunar = () => { const d = (Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5, p = ((d % 29.530588) + 29.530588) % 29.530588; return Math.round((1 - Math.cos(p / 29.530588 * 2 * Math.PI)) / 2 * 100) }
+  const hud = () => { hudR.innerHTML = `<b>15 OBJETS</b> EN ORBITE<br>PARIS ${hm2('Europe/Paris')} · TOKYO ${hm2('Asia/Tokyo')}<br>LUNE ÉCLAIRÉE À ${lunar()} %` }
+  hud(); setInterval(hud, 30000)
   const pn = document.createElement('div'); pn.id = 'opanel'; pn.innerHTML = '<div class="box"><div class="nav"><button type="button" class="pv">← PRÉCÉDENT</button><button type="button" class="cl">FERMER ×</button><button type="button" class="nx">SUIVANT →</button></div><div class="slot"></div></div>'
   document.body.appendChild(pn)
   pn.querySelector('.cl').onclick = closePanel; pn.querySelector('.pv').onclick = () => openPanel((cur + SECS.length - 1) % SECS.length); pn.querySelector('.nx').onclick = () => openPanel((cur + 1) % SECS.length)
@@ -274,6 +310,7 @@ function buildOrbit() {
     if (!hover && !drag && !document.getElementById('opanel').classList.contains('on')) spin += dt * .00012
     const W = innerWidth, H = innerHeight, cx = W / 2, cy = H * .52, R = Math.min(W * .5, H * .62)
     o.style.setProperty('--R', R * .42 + 'px')
+    drawStars(t)
     let svg = ''
     let idx = 0
     RINGS.forEach((rg, ri) => {
@@ -288,6 +325,10 @@ function buildOrbit() {
         it.style.transform = `translate(${x}px,${y}px) scale(${s.toFixed(3)})`
         it.style.zIndex = z > 0 ? 60 + Math.round(z * 20) : 10 + Math.round((z + 1) * 20)
         it.style.opacity = (.55 + (z + 1) * .225).toFixed(2)
+        // traînée lumineuse derrière chaque objet, le long de son orbite
+        const dir = ri % 2 ? 1 : -1, pts = []
+        for (let q = 0; q <= 8; q++) { const b = a + dir * q * .05, xx = Math.cos(b) * rx, yy = Math.sin(b) * ry; pts.push([cx + xx * Math.cos(rr) - yy * Math.sin(rr), cy + xx * Math.sin(rr) + yy * Math.cos(rr)]) }
+        for (let q = 0; q < 8; q++) svg += `<path d="M${pts[q][0].toFixed(1)} ${pts[q][1].toFixed(1)}L${pts[q + 1][0].toFixed(1)} ${pts[q + 1][1].toFixed(1)}" stroke="rgba(200,180,255,${(.55 * (1 - q / 8)).toFixed(2)})" stroke-width="${(2.6 * (1 - q / 8) + .4).toFixed(2)}"/>`
       }
     })
     o.querySelector('.rings').innerHTML = svg
