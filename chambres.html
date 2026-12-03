@@ -128,7 +128,7 @@ const rnd = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(
 
 /* ======================= la scène ======================= */
 const cv = $('#c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true })
-R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.15
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap
 const S = new THREE.Scene(); S.background = new THREE.Color('#04030c'); S.fog = new THREE.Fog('#04030c', 18, 38)
 S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .25
@@ -157,7 +157,7 @@ const wallTex = w => canvasTex(1024, 640, (g, cw, ch) => {
   }
 })
 const rugTex = w => canvasTex(512, 512, (g) => {
-  const cols = w === 'lina' ? ['#7a1f3a', '#c8364a', '#3a1f6a', '#e8c9a0', '#5a2a8a'] : ['#1f2a6a', '#6b4dff', '#2a1a4a', '#ff2a3a', '#b49bff']
+  const cols = w === 'lina' ? ['#4a1a30', '#7a2a44', '#2a1a4a', '#8a6a70', '#3a1f5a'] : ['#1a1f4a', '#3a2a8a', '#221838', '#7a2034', '#4a3a8a']
   for (let r = 250, i = 0; r > 10; r -= 22, i++) { g.fillStyle = cols[i % cols.length]; g.beginPath(); g.arc(256, 256, r, 0, 6.283); g.fill() }
   for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .12})`; g.fillRect(Math.random() * 512, Math.random() * 512, 1.5, 1.5) }
 })
@@ -253,17 +253,17 @@ function buildRoom(w) {
     const z = -1.1 + i * .85, sz = warm ? [.42, .58] : [.5, .5]
     const f = new THREE.Mesh(new THREE.BoxGeometry(.03, sz[1] + .06, sz[0] + .06), frameMat); f.position.set(o * (W / 2 - .02), 2.05 + (i % 2) * .12, z); g.add(f)
     const pm = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .5, emissive: '#ffffff', emissiveIntensity: .35 })
-    if (warm) { pm.map = posterTex(i); pm.emissiveMap = pm.map } else { const n = NANA[[0, 3, 7][i] % NANA.length]; if (n && n.art) TL.load(n.art, t => { t.colorSpace = THREE.SRGBColorSpace; pm.map = t; pm.emissiveMap = t; pm.needsUpdate = true }) }
+    if (warm) { pm.map = posterTex(i); pm.emissiveMap = pm.map } else { const n = NANA[[NANA.length - 1, NANA.length - 2, 3][i]]; if (n && n.art) TL.load(n.art, t => { t.colorSpace = THREE.SRGBColorSpace; pm.map = t; pm.emissiveMap = t; pm.needsUpdate = true }) }
     const p = new THREE.Mesh(new THREE.PlaneGeometry(sz[0], sz[1]), pm); p.rotation.y = -o * Math.PI / 2; p.position.set(o * (W / 2 - .04), f.position.y, z); g.add(p)
   }
   // tapis, plante, guirlande
-  const rug = new THREE.Mesh(new THREE.CircleGeometry(1.05, 64), std('#ffffff', { map: rugTex(w), roughness: 1 })); rug.rotation.x = -Math.PI / 2; rug.position.set(-o * .5, .006, .5); rug.receiveShadow = true; g.add(rug)
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(.9, 64), std('#ffffff', { map: rugTex(w), roughness: 1 })); rug.rotation.x = -Math.PI / 2; rug.position.set(-o * .5, .006, .5); rug.receiveShadow = true; g.add(rug)
   const pot = new THREE.Mesh(new THREE.CylinderGeometry(.16, .12, .3, 24), std('#e8dcff', { roughness: .4 })); pot.position.set(-o * (W / 2 - .35), .15, D / 2 - .55); g.add(pot)
   const leafM = std('#3c6a4a', { roughness: .7 })
   for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 8), leafM); l.scale.set(.5, 1.9, .2); const a = i / 9 * 6.283; l.position.set(pot.position.x + Math.cos(a) * .12, .55 + rnd(i) * .3, pot.position.z + Math.sin(a) * .12); l.rotation.set(Math.sin(a) * .6, a, Math.cos(a) * .6); g.add(l) }
   for (let i = 0; i < 16; i++) { const t = i / 15, b = new THREE.Mesh(new THREE.SphereGeometry(.025, 10, 8), new THREE.MeshBasicMaterial({ color: warm ? '#ffd28a' : '#ffb3d9', toneMapped: false })); b.position.set(-W / 2 + .2 + t * (W - .4), H - .18 - Math.sin(t * Math.PI * 3) ** 2 * .12, -D / 2 + .05); g.add(b) }
   const fill = new THREE.PointLight(warm ? '#ffcf9a' : '#ffb8d8', 2.4, 7, 1.6); fill.position.set(0, H - .3, -D / 2 + .5); g.add(fill)
-  const top = new THREE.PointLight('#8a6dff', 4, 8, 1.4); top.position.set(0, H - .4, .6); g.add(top)
+  const top = new THREE.PointLight('#8a6dff', 2.6, 8, 1.4); top.position.set(0, H - .4, .6); g.add(top)
   const books = new THREE.Group(), phrases = new THREE.Group(), shared = new THREE.Group(); g.add(books, phrases, shared)
   rooms[w] = { g, books, phrases, shared, sky, wx, wxP, win: { x: winX, y: winY, w: WW, h: WH }, lamp: { L: lampL, shadeM }, list: [], weather: null, ns: { x: nsX, z: -D / 2 + .3 }, lampObj: shade }
 }
@@ -395,7 +395,7 @@ function labels() {
   for (const [id, w] of [['#labL', 'lina'], ['#labR', 'evan']]) {
     const e = $(id), n = rooms[w].list.length, x = rooms[w].weather; e.classList.toggle('off', !!inside)
     e.querySelector('b').textContent = roomName(w)
-    e.querySelector('span').textContent = [CITY[w].toUpperCase(), hm(TZ[w]), x ? x.name + ' · ' + x.temp + '°' : '', n ? n + (n > 1 ? ' LIVRES' : ' LIVRE') : 'PAS ENCORE DE LIVRE'].filter(Boolean).join(' · ')
+    e.querySelector('span').innerHTML = esc(CITY[w].toUpperCase() + ' · ' + hm(TZ[w])) + (x ? '<br>' + esc(x.name + ' · ' + x.temp + '°') : '') + '<br>' + (n ? n + (n > 1 ? ' LIVRES' : ' LIVRE') : 'PAS ENCORE DE LIVRE')
     e.querySelector('em').textContent = reading(w) ? (w === me ? 'TA LAMPE EST ALLUMÉE' : NAME[w].toUpperCase() + ' LIT EN CE MOMENT') : ''
     e.querySelector('.btn').textContent = w === me ? 'ENTRER DANS TA CHAMBRE' : 'ENTRER CHEZ ' + NAME[w].toUpperCase()
   }
