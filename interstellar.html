@@ -46,6 +46,17 @@ button{cursor:pointer;text-transform:inherit}
 .vinyl .lab{position:absolute;inset:31%;border-radius:50%;background:#2a1f3f center/cover;box-shadow:0 0 0 3px #000}
 .vinyl .lab::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#000}
 .vinyl.spin{animation:sp 1.8s linear infinite}
+.vinyl.over{box-shadow:0 0 0 4px #ffb070,0 0 50px rgba(255,176,112,.6),0 20px 40px rgba(0,0,0,.6)}
+.arm{position:absolute;right:-18px;top:-10px;width:12px;height:150px;border-radius:6px;background:linear-gradient(90deg,#c9c4d8,#fff,#8d88b0);transform-origin:50% 8px;transform:rotate(-28deg);transition:transform .8s cubic-bezier(.5,0,.2,1);box-shadow:0 6px 12px rgba(0,0,0,.5);z-index:2}
+.arm::after{content:'';position:absolute;left:-4px;bottom:-6px;width:20px;height:22px;border-radius:4px;background:#2a1f3f}
+.deckwrap{position:relative}
+.deckwrap.playing .arm{transform:rotate(4deg)}
+.ghost{position:fixed;z-index:80;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:3px;background:#222 center/cover;box-shadow:0 30px 60px rgba(0,0,0,.7);pointer-events:none;transform:rotate(-6deg) scale(1.05)}
+.crate{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;max-height:330px;overflow:auto;padding:4px 2px 10px;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.rec{aspect-ratio:1;border:0;padding:0;border-radius:3px;background:#1a1328 center/cover;box-shadow:0 8px 16px rgba(0,0,0,.45);cursor:grab;transition:transform .2s;touch-action:none}
+.rec:hover{transform:translateY(-4px)}
+.alb{touch-action:none;cursor:grab}
+.hint{color:var(--warm);margin:0 0 12px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .vinyl::before{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(130deg,transparent 40%,rgba(255,255,255,.08) 50%,transparent 60%)}
 .deck h3{margin:6px 0;font:900 26px/1 'Archivo';font-stretch:125%;letter-spacing:-.02em;color:#fff}
@@ -100,12 +111,12 @@ button{cursor:pointer;text-transform:inherit}
 
 <div class="bar">
   <section class="zone" aria-label="Les cartes de demande"><span class="k">リクエスト · LES CARTES DE DEMANDE</span><h2>UN DISQUE, S’IL TE PLAÎT</h2>
-    <p class="t">Comme dans les kissa de Tokyo : on écrit sur une carte le morceau qu’on aimerait entendre. L’autre la trouve sur le comptoir et la joue.</p>
+    <p class="t">Comme dans les kissa de Tokyo : écris sur une carte le morceau que tu veux entendre. Je la trouverai sur le comptoir et je la jouerai.</p>
     <div class="row" style="margin-bottom:12px"><input class="in" id="cardT" maxlength="120" placeholder="mets-moi Naima, de Coltrane" aria-label="Ma demande"><button class="btn vio" id="cardGo" type="button">POSER LA CARTE</button></div>
     <div id="cards"></div></section>
 
   <section class="zone" aria-label="Le disque du soir"><span class="k">今夜の一枚 · LE DISQUE DU SOIR</span>
-    <div class="deck"><div class="vinyl" id="vinyl"><div class="lab" id="lab"></div></div>
+    <div class="deck"><div class="deckwrap" id="deckw"><div class="vinyl" id="vinyl"><div class="lab" id="lab"></div></div><div class="arm"></div></div>
       <div><span id="dsK" style="color:var(--dim)"></span><h3 id="dsT">LA PLATINE ATTEND</h3><div id="dsA" style="color:var(--dim)"></div><p class="note" id="dsN"></p>
         <div class="row"><button class="btn red" id="dsPlay" type="button">▶ ÉCOUTER</button><button class="btn" id="dsPick" type="button">CHOISIR CELUI DE CE SOIR</button></div></div></div>
     <div style="margin-top:14px;color:var(--dim)">DÉJÀ ÉCOUTÉS</div><div class="pile" id="pile"></div></section>
@@ -115,7 +126,9 @@ button{cursor:pointer;text-transform:inherit}
     <div class="row" style="margin-top:10px"><input class="in" id="rdvA" maxlength="80" placeholder="l’album : A Love Supreme" aria-label="L’album" style="flex:1 1 100%"><input class="in" id="rdvD" type="datetime-local" aria-label="Le moment (heure de ma ville)" style="flex:1"><button class="btn vio" id="rdvGo" type="button">FIXER</button></div></section>
 </div>
 
-<div class="shelf"><section class="zone"><span class="k">エヴァンの棚 · L’ÉTAGÈRE D’EVAN</span><h2>SES DISQUES DE JAZZ</h2><p class="t">Les albums qu’il aime, à commencer par celui qui donne son nom au kissa. Clique sur une pochette pour en écouter un extrait.</p>
+<div class="shelf"><section class="zone" style="margin-bottom:18px"><span class="k">レコード箱 · LE BAC</span><h2>NOS MORCEAUX</h2><p class="t">Toute notre playlist et les sons qu’on ajoute. Attrape un disque et pose-le sur la platine pour l’écouter.</p>
+  <div class="crate" id="crate"></div></section>
+  <section class="zone"><span class="k">エヴァンの棚 · TON ÉTAGÈRE</span><h2>TES DISQUES DE JAZZ</h2><p class="t">Les albums que tu aimes, à commencer par celui qui donne son nom au kissa. Clique sur une pochette pour en écouter un extrait.</p>
   <div class="sh" id="shelf"></div><div class="plank"></div></section></div>
 <div class="mark">LE KISSA</div>
 <div id="search" role="dialog" aria-label="Choisir un disque"><div class="box"><h2>CHOISIR LE DISQUE DU SOIR</h2>
@@ -125,6 +138,7 @@ button{cursor:pointer;text-transform:inherit}
 <div id="toast" role="status"></div>
 <script type="module">
 import { store, watch, add, update, who, otherWho, NAME, notify } from './lib.js'
+import { NANA, preview as nanaPreview } from './nana.js'
 const $ = s => document.querySelector(s)
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600) }
 const me = who(), them = otherWho(), TZ = w => w === 'evan' ? 'Asia/Tokyo' : 'Europe/Paris'
@@ -158,14 +172,14 @@ let soirs = [], cur = null
 function drawSoir() {
   const today = soirs.filter(s => s.day === day()).sort((a, b) => b.at - a.at)[0]
   cur = today || null
-  if (cur) { $('#lab').style.backgroundImage = `url("${cur.art}")`; $('#dsK').textContent = 'CE SOIR · POSÉ PAR ' + (NAME[cur.byWho] || '').toUpperCase(); $('#dsT').textContent = cur.title; $('#dsA').textContent = cur.artist + (cur.album ? ' · ' + cur.album : ''); $('#dsN').textContent = cur.note ? '« ' + cur.note + ' »' : ''; $('#dsPick').textContent = 'CHANGER DE DISQUE' }
-  else { $('#lab').style.backgroundImage = ''; $('#dsK').textContent = 'PERSONNE N’A ENCORE CHOISI'; $('#dsT').textContent = 'LA PLATINE ATTEND'; $('#dsA').textContent = ''; $('#dsN').textContent = 'Un seul disque par soir : celui qui le choisit dit pourquoi.'; $('#dsPick').textContent = 'CHOISIR CELUI DE CE SOIR' }
+  if (onDeck) {} else if (cur) { $('#lab').style.backgroundImage = `url("${cur.art}")`; $('#dsK').textContent = 'CE SOIR · POSÉ PAR ' + (NAME[cur.byWho] || '').toUpperCase(); $('#dsT').textContent = cur.title; $('#dsA').textContent = cur.artist + (cur.album ? ' · ' + cur.album : ''); $('#dsN').textContent = cur.note ? '« ' + cur.note + ' »' : ''; $('#dsPick').textContent = 'CHANGER DE DISQUE' }
+  else { $('#lab').style.backgroundImage = ''; $('#dsK').textContent = 'PERSONNE N’A ENCORE CHOISI'; $('#dsT').textContent = 'LA PLATINE ATTEND'; $('#dsA').textContent = ''; $('#dsN').textContent = 'Un seul disque par soir : choisis-le et dis-moi pourquoi.'; $('#dsPick').textContent = 'CHOISIR CELUI DE CE SOIR' }
   const P = $('#pile'); P.innerHTML = ''
   const past = soirs.filter(s => s.day !== day()).sort((a, b) => b.at - a.at); const seen = new Set()
   for (const s of past) { if (seen.has(s.day)) continue; seen.add(s.day); const b = document.createElement('button'); b.type = 'button'; b.style.backgroundImage = `url("${s.art}")`; b.title = s.day + ' · ' + s.title + ' · ' + s.artist; b.setAttribute('aria-label', b.title); b.onclick = () => { toast(s.day.split('-').reverse().join('/') + ' · ' + s.title); playPreview(s.preview, null) }; P.appendChild(b); if (seen.size >= 14) break }
   if (!past.length) P.innerHTML = '<span style="color:var(--dim);text-transform:none;font:400 13px Archivo">La pile se remplira soir après soir.</span>'
 }
-$('#dsPlay').onclick = async () => { if (!cur) return toast('Choisis d’abord le disque de ce soir.'); if (audio && !audio.paused) { audio.pause(); $('#vinyl').classList.remove('spin'); $('#dsPlay').textContent = '▶ ÉCOUTER'; return } let u = cur.preview; if (!u && cur.trackId) { const r = await itunes(cur.artist + ' ' + cur.title, 1); u = r[0] && r[0].preview } await playPreview(u, $('#vinyl')); $('#dsPlay').textContent = '❚❚ PAUSE' }
+$('#dsPlay').onclick = async () => { if (onDeck && audio) { if (audio.paused) { audio.play(); $('#vinyl').classList.add('spin'); $('#deckw').classList.add('playing'); $('#dsPlay').textContent = '❚❚ PAUSE' } else { audio.pause(); $('#vinyl').classList.remove('spin'); $('#deckw').classList.remove('playing'); $('#dsPlay').textContent = '▶ ÉCOUTER' } return } if (!cur) return toast('Choisis d’abord le disque de ce soir, ou pose un disque du bac sur la platine.'); if (audio && !audio.paused) { audio.pause(); $('#vinyl').classList.remove('spin'); $('#dsPlay').textContent = '▶ ÉCOUTER'; return } let u = cur.preview; if (!u && cur.trackId) { const r = await itunes(cur.artist + ' ' + cur.title, 1); u = r[0] && r[0].preview } await playPreview(u, $('#vinyl')); $('#dsPlay').textContent = '❚❚ PAUSE' }
 let found = null, qt
 $('#dsPick').onclick = () => { found = null; $('#sQ').value = ''; $('#sN').value = ''; $('#sR').innerHTML = ''; $('#sOk').disabled = true; $('#search').classList.add('on'); setTimeout(() => $('#sQ').focus(), 50) }
 $('#sX').onclick = () => $('#search').classList.remove('on')
@@ -191,11 +205,11 @@ $('#cardGo').onclick = async () => { const t = $('#cardT').value.trim(); if (!t)
 let rdvs = []
 function drawRdv() {
   const now = Date.now(), next = rdvs.filter(r => r.at > now - 3 * 3600e3).sort((a, b) => a.at - b.at)[0], box = $('#rdv')
-  if (!next) { box.innerHTML = '<p class="t">Pas de rendez-vous prévu. Choisis un album et un moment : chacun l’écoute de son côté, en même temps.</p><div class="stools"><div class="stool"><i></i>LINA · PARIS</div><div class="stool"><i></i>EVAN · TOKYO</div></div>'; return }
+  if (!next) { box.innerHTML = '<p class="t">Pas de rendez-vous prévu. Choisis un album et un moment : on l’écoute chacun de notre côté, en même temps.</p><div class="stools"><div class="stool"><i></i>MOI · PARIS</div><div class="stool"><i></i>TOI · TOKYO</div></div>'; return }
   const here = next.here || {}, live = now >= next.at - 15 * 60e3 && now <= next.at + 3 * 3600e3
   const st = w => here[w] && now - here[w] < 4 * 3600e3 ? ' on' : ''
   box.innerHTML = `<div class="cd">${now < next.at ? cdTxt(next.at - now) : 'C’EST MAINTENANT'}</div><div class="tz">${esc(next.album || 'un album')}<br>PARIS ${hm(next.at, 'Europe/Paris')} · TOKYO ${hm(next.at, 'Asia/Tokyo')}</div>
-    <div class="stools"><div class="stool${st('lina')}"><i></i>LINA · PARIS</div><div class="stool${st('evan')}"><i></i>EVAN · TOKYO</div></div>`
+    <div class="stools"><div class="stool${st('lina')}"><i></i>MOI · PARIS</div><div class="stool${st('evan')}"><i></i>TOI · TOKYO</div></div>`
   if (live && !st(me)) { const b = document.createElement('button'); b.className = 'btn red'; b.type = 'button'; b.textContent = 'JE SUIS LÀ'; b.style.display = 'block'; b.style.margin = '0 auto'; b.onclick = async () => { try { await update('kissa_rdv', next.id, { here: { ...here, [me]: Date.now() } }) } catch (e) { } notify({ title: '🎷 ' + NAME[me] + ' est au rendez-vous', message: next.album || '', tags: ['notes'], page: 'interstellar.html' }) }; box.appendChild(b) }
 }
 const cdTxt = ms => { const s = Math.round(ms / 1000), d = Math.floor(s / 86400); return (d ? d + ' J ' : '') + `${String(Math.floor(s / 3600) % 24).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` }
@@ -213,10 +227,46 @@ async function drawShelf() {
     const key = artist + '|' + album; let r = shelfCache[key]
     if (!r) { r = (await itunes(artist + ' ' + track + ' ' + album, 1))[0] || null; if (r) { shelfCache[key] = r; try { localStorage.setItem(SKEY, JSON.stringify(shelfCache)) } catch (e) { } } }
     if (r) b.querySelector('.c').style.backgroundImage = `url("${r.art}")`
-    b.onclick = () => { document.querySelectorAll('.alb').forEach(x => x.classList.remove('on')); b.classList.add('on'); if (r) { toast(r.title + ' · ' + r.artist); playPreview(r.preview, null) } }
+    draggable(b, () => r && { ...r })
+    b.onclick = () => { if (b._dragged) return; document.querySelectorAll('.alb').forEach(x => x.classList.remove('on')); b.classList.add('on'); if (r) { toast(r.title + ' · ' + r.artist); playPreview(r.preview, null) } }
   }
 }
 drawShelf()
+
+/* ---------- attraper un disque et le poser sur la platine ---------- */
+function draggable(el, getRec) {
+  let st = null, ghost = null
+  el.addEventListener('pointerdown', e => { st = { x: e.clientX, y: e.clientY }; el._dragged = false; el.setPointerCapture(e.pointerId) })
+  el.addEventListener('pointermove', e => {
+    if (!st) return
+    if (!ghost && Math.hypot(e.clientX - st.x, e.clientY - st.y) > 8) { const r = getRec(); if (!r) return; el._dragged = true; ghost = document.createElement('div'); ghost.className = 'ghost'; ghost.style.backgroundImage = `url("${r.art}")`; document.body.appendChild(ghost) }
+    if (ghost) { ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; $('#vinyl').classList.toggle('over', overDeck(e)) }
+  })
+  el.addEventListener('pointerup', e => {
+    if (ghost) { const r = getRec(); const ok = overDeck(e); $('#vinyl').classList.remove('over')
+      if (ok) { ghost.remove(); putOnDeck(r) } else { const g = ghost, b = el.getBoundingClientRect(); g.style.transition = 'left .35s,top .35s,opacity .35s'; g.style.left = b.left + b.width / 2 + 'px'; g.style.top = b.top + b.height / 2 + 'px'; g.style.opacity = 0; setTimeout(() => g.remove(), 360) } }
+    ghost = null; st = null; setTimeout(() => el._dragged = false, 50)
+  })
+}
+const overDeck = e => { const b = $('#vinyl').getBoundingClientRect(); return e.clientX > b.left - 30 && e.clientX < b.right + 30 && e.clientY > b.top - 30 && e.clientY < b.bottom + 30 }
+let onDeck = null
+async function putOnDeck(r) {
+  onDeck = r; if (audio) { audio.pause(); audio = null }
+  $('#lab').style.backgroundImage = `url("${r.art}")`; $('#dsK').textContent = 'SUR LA PLATINE · MAINTENANT'; $('#dsT').textContent = r.title; $('#dsA').textContent = r.artist + (r.album ? ' · ' + r.album : ''); $('#dsN').textContent = cur ? 'Le disque du soir reste « ' + cur.title + ' ».' : ''
+  $('#deckw').classList.add('playing')
+  let u = r.preview; if (!u && r.trackId) u = await nanaPreview(r.trackId); if (!u && r.id) u = await nanaPreview(r.id); if (!u) { const x = await itunes(r.artist + ' ' + r.title, 1); u = x[0] && x[0].preview }
+  await playPreview(u, $('#vinyl')); $('#dsPlay').textContent = '❚❚ PAUSE'
+  if (audio) audio.addEventListener('ended', () => { $('#deckw').classList.remove('playing'); $('#dsPlay').textContent = '▶ ÉCOUTER' })
+}
+
+/* ---------- le bac : notre playlist et les sons ajoutés ---------- */
+let crate = NANA.map(n => ({ trackId: n.id, title: n.title, artist: n.artist, album: n.album, year: n.year, art: n.art }))
+function drawCrate() {
+  const box = $('#crate'); box.innerHTML = ''
+  crate.forEach(r => { const b = document.createElement('button'); b.type = 'button'; b.className = 'rec'; b.style.backgroundImage = `url("${r.art}")`; b.title = r.title + ' · ' + r.artist; b.setAttribute('aria-label', 'Poser ' + r.title + ' sur la platine'); draggable(b, () => r); b.onclick = () => { if (!b._dragged) putOnDeck(r) }; box.appendChild(b) })
+}
+drawCrate()
+store.ready.then(() => watch('songs', a => { const extra = a.filter(x => x && x.title && x.art).map(x => ({ trackId: x.trackId, title: x.title, artist: x.artist || '', album: x.album || '', art: x.art })); crate = NANA.map(n => ({ trackId: n.id, title: n.title, artist: n.artist, album: n.album, year: n.year, art: n.art })).concat(extra); drawCrate() }))
 
 /* ---------- données ---------- */
 store.ready.then(() => {

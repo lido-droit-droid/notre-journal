@@ -53,15 +53,19 @@ a{color:inherit}
   background:radial-gradient(circle at 36% 32%,#f4f1ff 0%,#cfcadf 30%,#7d7896 62%,#26223a 100%);box-shadow:inset -50px -60px 100px rgba(0,0,0,.7),0 0 120px rgba(220,210,255,.25);opacity:.55}
 .moonbg::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 62% 40%,rgba(0,0,0,.18) 0 6%,transparent 7%),radial-gradient(circle at 40% 62%,rgba(0,0,0,.15) 0 9%,transparent 10%),radial-gradient(circle at 70% 70%,rgba(0,0,0,.12) 0 4%,transparent 5%),radial-gradient(circle at 28% 40%,rgba(0,0,0,.1) 0 5%,transparent 6%)}
 #cloud{z-index:1}
+.ev-btn{display:none!important}
+.ev{background:radial-gradient(ellipse 60% 50% at 70% 20%,rgba(107,77,255,.35),transparent 70%),radial-gradient(ellipse at 50% 50%,#120a2e 0%,#06041a 60%,#030210 100%)!important;font-family:'Archivo',sans-serif!important;color:#ece8ff!important;padding-top:56px}
+.ev h2,.ev h2 i{font-family:'Archivo'!important;font-weight:900!important;font-stretch:125%;font-style:normal!important;text-transform:uppercase;letter-spacing:-.03em}
+.ev p{font-family:'Archivo'!important}
 </style>
 </head>
 <body data-page="films" data-fond="noir">
 <div class="fog"></div>
 <div id="cloud" aria-hidden="true"></div>
-<header class="top"><a href="journal.html">← JOURNAL</a><span class="c" id="clk"></span><a href="films.html">ANCIENNE SALLE</a></header>
+<header class="top"><a href="journal.html">← JOURNAL</a><span class="c" id="clk"></span></header>
 <nav class="bars" id="bars" aria-label="Salle">
   <button class="bar" id="bNext" type="button"></button>
-  <button class="bar" id="bEvan" type="button">LES FILMS QU’EVAN A VUS — <b>600 FILMS</b></button>
+  <button class="bar" id="bEvan" type="button">LES FILMS QUE TU AS VUS — <b>600 FILMS</b></button>
   <button class="bar" id="bRandom" type="button">TIRER UN FILM AU SORT POUR CE SOIR</button>
 </nav>
 <div class="mark">LA LUNE</div><div class="moonbg" aria-hidden="true"></div>
@@ -128,11 +132,11 @@ let cur = null
 async function openSheet(f) {
   if (!f) return; cur = f; paused = true; $('#sheet').classList.add('on'); $('#bars').style.opacity = 0
   $('#sp').style.backgroundImage = f.poster ? `url(${IMG(f.poster, 'w500')})` : ''
-  $('#sk').textContent = f.src === 'ours' ? (f.status === 'avoir' ? 'NOTRE LISTE · À VOIR ENSEMBLE' : 'NOTRE LISTE · VU ENSEMBLE') : f.src === 'avoir' ? 'DANS LA LISTE À VOIR D’EVAN' : 'COUP DE CŒUR D’EVAN'
-  $('#st').textContent = f.title; $('#sm').textContent = [f.year, f.rating ? 'EVAN ' + (f.rating / 2).toString().replace('.', ',') + '/5' : '', f.liked ? '♥' : ''].filter(Boolean).join(' — '); $('#so').textContent = ''
+  $('#sk').textContent = f.src === 'ours' ? (f.status === 'avoir' ? 'NOTRE LISTE · À VOIR ENSEMBLE' : 'NOTRE LISTE · VU ENSEMBLE') : f.src === 'avoir' ? 'DANS TA LISTE À VOIR' : 'TON COUP DE CŒUR'
+  $('#st').textContent = f.title; $('#sm').textContent = [f.year, f.rating ? 'TA NOTE ' + (f.rating / 2).toString().replace('.', ',') + '/5' : '', f.liked ? '♥' : ''].filter(Boolean).join(' — '); $('#so').textContent = ''
   $('#sLb').href = lbLink(f); $('#sTr').style.display = 'none'
   const id = f.tmdbId || (PC[f.title + '|' + (f.year || '')] || {}).id
-  if (id) try { const d = await details(id); if (cur !== f) return; $('#st').textContent = d.title || f.title; $('#sm').textContent = [d.year || f.year, d.director, d.runtime ? d.runtime + ' MIN' : '', f.rating ? 'EVAN ' + (f.rating / 2).toString().replace('.', ',') + '/5' : ''].filter(Boolean).join(' — '); $('#so').textContent = d.overview || ''; if (d.trailer) { $('#sTr').href = d.trailer; $('#sTr').style.display = '' } if (!f.poster && d.poster) $('#sp').style.backgroundImage = `url(${IMG(d.poster, 'w500')})` } catch (e) { }
+  if (id) try { const d = await details(id); if (cur !== f) return; $('#st').textContent = d.title || f.title; $('#sm').textContent = [d.year || f.year, d.director, d.runtime ? d.runtime + ' MIN' : '', f.rating ? 'TA NOTE ' + (f.rating / 2).toString().replace('.', ',') + '/5' : ''].filter(Boolean).join(' — '); $('#so').textContent = d.overview || ''; if (d.trailer) { $('#sTr').href = d.trailer; $('#sTr').style.display = '' } if (!f.poster && d.poster) $('#sp').style.backgroundImage = `url(${IMG(d.poster, 'w500')})` } catch (e) { }
 }
 function closeSheet() { $('#sheet').classList.remove('on'); $('#bars').style.opacity = 1; paused = false; cur = null }
 $('#sx').onclick = closeSheet; addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet() })
@@ -140,7 +144,7 @@ $('#sAdd').onclick = async () => {
   if (!cur) return
   try { await add('films', { title: cur.title.slice(0, 80), year: cur.year ? String(cur.year) : '', poster: cur.poster || '', tmdbId: cur.tmdbId || 0, status: 'avoir', note: '', trailer: $('#sTr').style.display === 'none' ? '' : $('#sTr').href, session: 0, ratings: {}, wants: { [who()]: true }, by: store.me, byWho: who(), at: Date.now() }); toast('AJOUTÉ À NOTRE LISTE'); notify({ title: '🍿 ' + NAME[who()] + ' a ajouté un film', message: '« ' + cur.title.slice(0, 80) + ' » rejoint notre liste à voir ensemble.', tags: ['movie_camera'], page: 'salle.html' }) } catch (e) { toast('IMPOSSIBLE POUR L’INSTANT') }
 }
-$('#bEvan').onclick = () => location.href = 'films.html#evan'
+import('./evan.js').then(m => { m.initEvan({}); $('#bEvan').onclick = () => document.querySelector('.ev-btn')?.click() })
 $('#bRandom').onclick = () => { const a = ours.filter(f => f.status === 'avoir'); const l = a.length ? a : evanWant; openSheet(l[Math.floor(Math.random() * l.length)]) }
 
 /* nos films (même liste que la salle actuelle) */
@@ -149,7 +153,7 @@ store.ready.then(() => watch('films', list => {
   const n = ours.filter(f => f.status === 'avoir').length
   $('#bNext').innerHTML = n ? `NOTRE LISTE — <b>${n} FILM${n > 1 ? 'S' : ''} À VOIR ENSEMBLE</b>` : `NOTRE LISTE EST VIDE — <b>CHOISIS DANS LE NUAGE</b>`
   $('#bNext').onclick = () => { const a = ours.filter(f => f.status === 'avoir'); if (a.length) openSheet(a[0]) }
-  $('#count').textContent = `${ours.length} À NOUS — ${SEEN_FILMS.length} VUS PAR EVAN — ${WATCHLIST.length} À VOIR`
+  $('#count').textContent = `${ours.length} À NOUS — ${SEEN_FILMS.length} VUS PAR TOI — ${WATCHLIST.length} À VOIR`
   buildPool(); if (!items.length) { build(); requestAnimationFrame(frame) }
 }))
 </script>

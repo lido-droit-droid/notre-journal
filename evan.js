@@ -8,16 +8,16 @@ export const PORTRAIT = {
   directors: ['David Lynch', 'Martin Scorsese', 'Quentin Tarantino', 'Wim Wenders', 'Wes Anderson', 'Paul Thomas Anderson', 'Hayao Miyazaki', 'Pedro Almodóvar', 'Park Chan-wook', 'Takeshi Kitano', 'Francis Ford Coppola'],
   worlds: ['cinéma brésilien (Central Station, City of God, Je suis toujours là)', 'cinéma japonais (Tokyo Story, Cure, Paprika, Perfect Days)', 'cinéma africain et de la diaspora (Touki Bouki, My Father\'s Shadow, L\'Histoire de Souleymane)', 'documentaires sur la musique (Soundtrack to a Coup d\'Etat, jeen-yuhs)'],
   music: ['jazz spirituel et modal (Alice Coltrane, John Coltrane, Ahmad Jamal)', 'soul et funk 70–80 (Marvin Gaye, The Jones Girls, Kool & the Gang)', 'house de Detroit (Theo Parrish, Moodymann)', 'nouvelle scène jazz de Londres (Kokoroko, Venna)', 'city pop japonaise (Miki Matsubara)', 'rap new-yorkais (MF DOOM, Westside Gunn) et rap français underground'],
-  eye: 'Il photographie à l’argentique, souvent en noir et blanc : Tokyo, Shibuya, Harajuku, les concerts, le skate. Son tableau Pinterest « Take Five… Or Down You Fall » rêve de clubs de jazz, de gris-bleu rétro, de mer et de désert.'
+  eye: 'Tu photographies à l’argentique, souvent en noir et blanc : Tokyo, Shibuya, Harajuku, les concerts, le skate. Ton tableau Pinterest « Take Five… Or Down You Fall » rêve de clubs de jazz, de gris-bleu rétro, de mer et de désert.'
 }
 // idées choisies dans sa liste à voir, en fonction de ce qu’il aime
 const IDEAS = [
   ['Past Lives', 2023, 'Deux personnes qui s’aiment d’un pays à l’autre. Forcément pour nous.'],
   ['Before Sunrise', 1995, 'Une nuit à marcher et parler. À enchaîner avec Before Sunset.'],
   ['Tampopo', 1985, 'Comédie japonaise culte sur les ramen : à regarder avec un bol à côté.'],
-  ['Fallen Angels', 1995, 'Wong Kar-wai, comme Chungking Express et In the Mood for Love qu’il a aimés.'],
-  ['Black Orpheus', 1959, 'Rio, la bossa nova et le carnaval : il adore le cinéma brésilien.'],
-  ['Wild at Heart', 1990, 'Du David Lynch, son réalisateur préféré (Mulholland Drive et Twin Peaks à 5 étoiles).'],
+  ['Fallen Angels', 1995, 'Wong Kar-wai, comme Chungking Express et In the Mood for Love que tu as aimés.'],
+  ['Black Orpheus', 1959, 'Rio, la bossa nova et le carnaval : tu adores le cinéma brésilien.'],
+  ['Wild at Heart', 1990, 'Du David Lynch, ton réalisateur préféré (Mulholland Drive et Twin Peaks à 5 étoiles).'],
   ['High and Low', 1963, 'Kurosawa, un polar à Yokohama : du Japon et du suspense.'],
   ['Her', 2013, 'Une histoire d’amour faite de voix et de messages, un peu comme la nôtre.']
 ]
@@ -116,27 +116,27 @@ function pop(f, why) {
   const p = $('.ev-pop'), x = PC[f.title + '|' + (f.year || '')]
   p.querySelector('.p').style.backgroundImage = x && x.p ? `url(${IMG(x.p, 'w342')})` : ''
   p.querySelector('h4').textContent = (x && x.t) || f.title
-  p.querySelector('.y').textContent = [f.year, f.rating ? 'Evan : ' + stars(f.rating) : '', f.liked ? '♥ coup de cœur' : ''].filter(Boolean).join(' · ') || (WATCHLIST.includes(f) ? 'Dans sa liste à voir' : '')
-  p.querySelector('.w').textContent = why || (SEEN_FILMS.includes(f) ? 'Evan l’a vu.' : 'Evan ne l’a pas encore vu.')
+  p.querySelector('.y').textContent = [f.year, f.rating ? 'Ta note : ' + stars(f.rating) : '', f.liked ? '♥ coup de cœur' : ''].filter(Boolean).join(' · ') || (WATCHLIST.includes(f) ? 'Dans ta liste à voir' : '')
+  p.querySelector('.w').textContent = why || (SEEN_FILMS.includes(f) ? 'Tu l’as vu.' : 'Tu ne l’as pas encore vu.')
   p.querySelector('.lb').href = lbLink(f)
   p.querySelector('.add').onclick = async () => { if (opts.onAdd) { await opts.onAdd({ title: (x && x.t) || f.title, year: f.year ? String(f.year) : '', poster: x && x.p || '', tmdbId: x && x.id || 0 }); p.classList.remove('on') } }
   p.classList.add('on')
 }
 function build() {
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st)
-  const btn = document.createElement('button'); btn.className = 'ev-btn'; btn.type = 'button'; btn.innerHTML = '<em>🎞</em>Les films d’Evan'; btn.onclick = open; document.body.appendChild(btn)
+  const btn = document.createElement('button'); btn.className = 'ev-btn'; btn.type = 'button'; btn.innerHTML = '<em>🎞</em>Tes films'; btn.onclick = open; document.body.appendChild(btn)
   const liked = SEEN_FILMS.filter(f => f.liked).length, rated = SEEN_FILMS.filter(f => f.rating), avg = rated.reduce((s, f) => s + f.rating, 0) / rated.length / 2
-  root = document.createElement('div'); root.className = 'ev'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Les films d’Evan')
-  root.innerHTML = `<div class="ev-in"><div class="ev-hd"><div><h2>Les films <i>d’Evan</i></h2><p>Tout ce qu’il a vu et noté sur Letterboxd, ce qu’il veut voir, et ce que ça dit de lui. On peut ajouter n’importe quel film à notre liste à voir ensemble.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="ev-x" href="${LETTERBOXD}" target="_blank" rel="noopener">Son Letterboxd ↗</a><button class="ev-x close" type="button">Retour à la salle</button></div></div>
+  root = document.createElement('div'); root.className = 'ev'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Tes films')
+  root.innerHTML = `<div class="ev-in"><div class="ev-hd"><div><h2>Tes <i>films</i></h2><p>Tout ce que tu as vu et noté sur Letterboxd, ce que tu veux voir, et ce que ça dit de toi. Tu peux ajouter n’importe quel film à notre liste à voir ensemble.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="ev-x" href="${LETTERBOXD}" target="_blank" rel="noopener">Son Letterboxd ↗</a><button class="ev-x close" type="button">Retour à la salle</button></div></div>
   <div class="ev-stats"><div><b>${SEEN_FILMS.length}</b><span>films vus</span></div><div><b>${liked}</b><span>coups de cœur</span></div><div><b>${avg.toFixed(1).replace('.', ',')}★</b><span>note moyenne</span></div><div><b>${WATCHLIST.length}</b><span>à voir</span></div></div>
   <div class="ev-port"><div class="ev-card"><h3>Ses quatre films préférés</h3><div class="ev-fav"></div></div>
-  <div class="ev-card"><h3>Ce qu’il aime</h3><div class="ev-chips">${PORTRAIT.directors.map(d => `<span>${esc(d)}</span>`).join('')}</div><ul style="margin-top:14px">${PORTRAIT.worlds.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>
-  <div class="ev-card"><h3>Ce qu’il écoute</h3><ul>${PORTRAIT.music.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>
+  <div class="ev-card"><h3>Ce que tu aimes</h3><div class="ev-chips">${PORTRAIT.directors.map(d => `<span>${esc(d)}</span>`).join('')}</div><ul style="margin-top:14px">${PORTRAIT.worlds.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>
+  <div class="ev-card"><h3>Ce que tu écoutes</h3><ul>${PORTRAIT.music.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>
   <div class="ev-card"><h3>Son regard</h3><p style="margin:0;line-height:1.65;color:#eadbdd">${esc(PORTRAIT.eye)}</p></div></div>
-  <div class="ev-tabs" role="tablist"><button data-t="coeur" class="on">Ses coups de cœur</button><button data-t="vus">Tout ce qu’il a vu</button><button data-t="avoir">Sa liste à voir</button><button data-t="soir">Idées pour nous deux</button>
+  <div class="ev-tabs" role="tablist"><button data-t="coeur" class="on">Tes coups de cœur</button><button data-t="vus">Tout ce que tu as vu</button><button data-t="avoir">Ta liste à voir</button><button data-t="soir">Idées pour nous deux</button>
   <input type="search" placeholder="Chercher un film ou une année…" aria-label="Chercher un film"><select aria-label="Trier"><option value="recent">Les plus récents</option><option value="note">Les mieux notés</option><option value="ancien">Les plus anciens</option><option value="alpha">A → Z</option></select><span class="ev-count" style="font-size:12px;color:#d8c3c8"></span></div>
   <div class="ev-grid"></div><button class="ev-more" type="button">Voir plus</button>
-  <p style="margin-top:40px;font-size:12px;color:#a88f98">Films relevés sur le Letterboxd d’Evan le 3 décembre 2026. Affiches : TMDB.</p></div>
+  <p style="margin-top:40px;font-size:12px;color:#a88f98">Films relevés sur ton Letterboxd le 3 décembre 2026. Affiches : TMDB.</p></div>
   <div class="ev-pop" role="dialog" aria-label="Fiche du film"><div class="c"><div class="p"></div><div><h4></h4><p class="y"></p><p class="w"></p><div class="row"><button class="add red" type="button">+ Notre liste à voir</button><a class="lb" target="_blank" rel="noopener">Letterboxd ↗</a><button class="cl" type="button">Fermer</button></div></div></div></div>`
   document.body.appendChild(root)
   const fv = $('.ev-fav'); PORTRAIT.fav.forEach(t => { const f = SEEN_FILMS.find(x => x.title === t); if (f) fv.appendChild(card(f)) })
