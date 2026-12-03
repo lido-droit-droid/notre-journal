@@ -449,10 +449,10 @@ function bringToCam(m) {
 function openObj(m) {
   if (picked === m) return; closeBook(true); picked = m
   if (m.userData.kind === 'shared') m.userData.flat = { p: m.position.clone(), r: m.rotation.clone() }
-  bringToCam(m); refreshPanel(); $('#bk').classList.add('on')
+  bringToCam(m); refreshPanel(); $('#bk').classList.add('on'); $('#who').style.opacity = 0
 }
 function closeBook(instant) {
-  const m = picked; picked = null; $('#bk').classList.remove('on'); if (!m) return
+  const m = picked; picked = null; $('#bk').classList.remove('on'); $('#who').style.opacity = ''; if (!m) return
   const u = m.userData
   G.killTweensOf(m.position); G.killTweensOf(m.scale)
   if (u.kind === 'shared') { if (instant) { m.position.copy(u.flat.p); m.rotation.copy(u.flat.r); m.scale.set(1, 1, 1) } else { G.to(m.position, { x: u.flat.p.x, y: u.flat.p.y, z: u.flat.p.z, duration: 1, ease: 'power2.inOut' }); G.to(m.rotation, { x: u.flat.r.x, y: u.flat.r.y, z: u.flat.r.z, duration: 1 }); G.to(m.scale, { x: 1, y: 1, z: 1, duration: 1 }) } return }
