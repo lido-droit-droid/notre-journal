@@ -194,13 +194,13 @@ function drawWin(T = 0) { const c = winTex.image, g = c.getContext('2d'), w = 10
   for (let i = 0; i < 60; i++) { const k = i % 30, r = h * (1.35 + k * .03), a = Math.PI * 1.05 + ((i * .173 + T * .01 * (1 + k * .03)) % 1) * Math.PI * .9; g.fillStyle = i % 4 ? 'rgba(236,232,255,.85)' : 'rgba(255,176,112,.95)'; g.beginPath(); g.arc(cx + Math.cos(a) * r * 1.7, cy + Math.sin(a) * r, i % 4 ? 2 : 3.5, 0, 6.3); g.fill() }
   winTex.needsUpdate = true }
 drawWin()
-const baie = new THREE.Group(); baie.position.set(-1.45, 1.12, -3.27); S.add(baie)
+const baie = new THREE.Group(); baie.position.set(1.3, .78, -2.95); baie.scale.set(1.15, 1.05, 1); S.add(baie)
 baie.add(new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.05), new THREE.MeshBasicMaterial({ map: winTex, toneMapped: false })))
 { const fm = new THREE.MeshStandardMaterial({ color: '#1a1020', roughness: .6, metalness: .2 })
   for (const [w, h, x, y] of [[2.42, .07, 0, .56], [2.42, .07, 0, -.56], [.07, 1.18, -1.18, 0], [.07, 1.18, 1.18, 0], [.05, 1.05, -.39, 0], [.05, 1.05, .39, 0]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .06), fm); m.position.set(x, y, .03); baie.add(m) }
   const glowL = new THREE.PointLight('#8a6dff', 1.2, 3, 2); glowL.position.set(0, 0, .6); baie.add(glowL) }
 setInterval(() => drawWin(performance.now() / 1000), 120)
-const neon = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.05), new THREE.MeshBasicMaterial({ map: neonTex, toneMapped: false })); neon.position.set(1.3, 1.0, -2.92); neon.scale.setScalar(.62); S.add(neon)
+const neon = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.05), new THREE.MeshBasicMaterial({ map: neonTex, toneMapped: false })); neon.position.set(1.3, 1.5, -2.92); neon.scale.setScalar(.42); S.add(neon)
 const neonBoard = new THREE.Mesh(new RoundedBoxGeometry(4.6, 1.3, .08, 4, .05), new THREE.MeshStandardMaterial({ color: '#160c08', roughness: .5 })); neonBoard.position.set(1.3, .95, -3); neonBoard.scale.setScalar(.62); neonBoard.castShadow = true; S.add(neonBoard)
 for (const x of [-1.4, 2.6]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, 1.4, 6), new THREE.MeshBasicMaterial({ color: '#17132b' })); w.position.set(1.3 + (x - .6) * .62, 2.05, -3); S.add(w) }
 const mood = new THREE.PointLight('#ff9ec4', 0, 7, 1.4); mood.position.set(.3, 1.6, 1.2); S.add(mood)
