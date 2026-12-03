@@ -236,7 +236,7 @@ function buildRoom(w) {
   // le mur d'appareils intégrés : téléviseur, magnétophone à bandes, radio
   const ux = o * (W / 2 - .2), unit = rbox(.34, 1.9, 1.9, .08, std('#ddd6f0', { roughness: .45 })); unit.position.set(ux, 1.45, .55); unit.castShadow = true; g.add(unit)
   const face = -o, fx = ux + face * .175
-  const tv = new THREE.Mesh(new THREE.PlaneGeometry(.88, .495), new THREE.MeshBasicMaterial({ color: warm ? '#3a1f5a' : '#1f2a5a', toneMapped: false })); tv.rotation.y = face * Math.PI / 2; tv.position.set(fx + face * .012, 1.95, .2); tv.userData.kind = 'tv'; tv.userData.w = w; g.add(tv)
+  const tv = new THREE.Mesh(new THREE.PlaneGeometry(.88, .495), new THREE.MeshBasicMaterial({ color: warm ? '#3a1f5a' : '#1f2a5a', toneMapped: false })); tv.rotation.y = face * Math.PI / 2; tv.position.set(fx + face * .03, 1.95, .2); tv.userData.kind = 'tv'; tv.userData.w = w; g.add(tv)
   const tvF = new THREE.Mesh(new THREE.BoxGeometry(.05, .57, .96), std('#2a2440', { roughness: .4 })); tvF.position.set(fx, 1.95, .2); g.add(tvF)
   const deck = new THREE.Mesh(new THREE.BoxGeometry(.04, .5, .72), std('#b9b2d4', { metalness: .6, roughness: .3 })); deck.position.set(fx, 1.25, .2); g.add(deck)
   const reels = []
