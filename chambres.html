@@ -5,53 +5,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NOS CHAMBRES — PARIS ⇄ TOKYO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* NOS CHAMBRES : les deux chambres côte à côte, vues en coupe, séparées par un mur que traverse le fil rouge.
-   Chacune a sa fenêtre, à l'heure de sa ville. On entre dans une chambre : les livres y flottent en apesanteur.
-   On en attrape un, il vient vers nous et s'ouvre. Chacun pose ses livres dans sa chambre. */
-:root{--bg:#04030c;--vio:#6b4dff;--vio2:#b49bff;--red:#ff2a3a;--moon:#ece8ff;--dim:rgba(236,232,255,.58)}
+   Paris : moulures haussmanniennes, parquet, affiches. Tokyo : cloisons shōji, disques au mur.
+   Chaque fenêtre est à l'heure de sa ville, avec la vraie météo. Dedans, les livres flottent en apesanteur,
+   avec leur marque-page ; les phrases soulignées dérivent dans l'air ; la lampe de chevet s'allume quand l'autre lit ;
+   un livre lu ensemble est posé sur les deux tables de nuit ; un livre prêté passe par le fil rouge. */
+:root{--bg:#04030c;--vio:#6b4dff;--vio2:#b49bff;--red:#ff2a3a;--moon:#ece8ff;--dim:rgba(236,232,255,.6)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--moon);font:12px/1.4 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.03em}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;text-transform:inherit}
 .ui{position:fixed;z-index:10}
-.btn{padding:10px 14px;border-radius:22px;border:1px solid rgba(236,232,255,.35);background:rgba(10,6,20,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-weight:700;font-size:11px;color:var(--moon);text-decoration:none}
+.btn{padding:10px 14px;border-radius:22px;border:1px solid rgba(236,232,255,.35);background:rgba(10,6,20,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-weight:700;font-size:11px;color:var(--moon);text-decoration:none}
 .btn:hover{border-color:var(--vio2);color:#fff}
 .btn.red{background:linear-gradient(#ff4d5b,#ff2a3a);border-color:#ff4d5b;color:#fff;box-shadow:0 3px 0 #b3121f}
 .btn.vio{background:var(--vio);border-color:var(--vio);color:#fff}
+.btn.on{background:#ffcf7a;border-color:#ffcf7a;color:#1a1030;box-shadow:0 0 18px rgba(255,207,122,.6)}
 .btn[disabled]{opacity:.45;cursor:default}
 .lab{position:fixed;z-index:9;transform:translate(-50%,0);text-align:center;pointer-events:none;transition:opacity .5s}
 .lab b{display:block;font:900 clamp(18px,2.2vw,30px)/.95 'Archivo';font-stretch:125%;letter-spacing:-.02em;color:#fff}
 .lab span{display:block;margin-top:6px;color:var(--vio2)}
+.lab em{display:block;margin-top:4px;font-style:normal;color:#ffcf7a}
 .lab .btn{pointer-events:auto;display:inline-block;margin-top:10px}
 .lab.off{opacity:0}.lab.off .btn{pointer-events:none}
 .head{left:22px;top:64px;max-width:min(460px,calc(100vw - 44px));transition:opacity .5s}
 .head b{display:block;font:900 clamp(22px,2.6vw,36px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
 .head p{margin:8px 0 0;text-transform:none;font:400 14px/1.5 'Archivo';color:var(--dim);letter-spacing:0}
 .head.off{opacity:0;pointer-events:none}
-.inbar{left:22px;top:64px;display:none;gap:8px;flex-wrap:wrap}
+.inbar{left:22px;top:64px;display:none;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 44px)}
 .inbar.on{display:flex}
-.who{left:50%;top:132px;transform:translateX(-50%);text-align:center;display:none;pointer-events:none}
+.who{left:50%;top:126px;transform:translateX(-50%);text-align:center;display:none;pointer-events:none}
 .who.on{display:block}
 .who b{display:block;font:900 clamp(20px,2.4vw,34px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
-.who span{color:var(--vio2)}
-.empty{left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--dim);display:none;pointer-events:none;max-width:420px;line-height:1.7}
+.who span{color:var(--vio2)}.who em{display:block;font-style:normal;color:#ffcf7a;margin-top:4px}
+.empty{left:50%;top:56%;transform:translate(-50%,-50%);text-align:center;color:#fff;display:none;pointer-events:none;max-width:420px;line-height:1.7;text-shadow:0 2px 12px #000}
 .empty.on{display:block}
-.hint{right:22px;bottom:22px;max-width:300px;text-align:right;color:var(--dim);line-height:1.7}
+.hint{right:22px;bottom:22px;max-width:320px;text-align:right;color:var(--dim);line-height:1.7}
 .tip{position:fixed;z-index:12;pointer-events:none;padding:7px 10px;background:rgba(8,6,20,.85);border:1px solid rgba(180,155,255,.35);opacity:0;transition:opacity .15s;max-width:260px}
 .tip.on{opacity:1}.tip b{display:block;color:#fff;font-weight:500}
-.mark{position:fixed;left:18px;bottom:-1vw;z-index:5;font:900 clamp(40px,8vw,150px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.2px rgba(236,232,255,.5);pointer-events:none;white-space:nowrap}
-/* le livre ouvert */
-#bk{position:fixed;z-index:20;right:max(22px,4vw);top:50%;transform:translate(30px,-50%);width:min(380px,calc(100vw - 44px));max-height:80vh;overflow:auto;padding:20px;background:rgba(14,10,34,.72);border:1px solid rgba(180,155,255,.35);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+.mark{position:fixed;left:18px;bottom:-1vw;z-index:5;font:900 clamp(40px,8vw,150px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.2px rgba(236,232,255,.45);pointer-events:none;white-space:nowrap}
+#bk{position:fixed;z-index:20;right:max(22px,4vw);top:50%;transform:translate(30px,-50%);width:min(390px,calc(100vw - 44px));max-height:82vh;overflow:auto;padding:20px;background:rgba(14,10,34,.8);border:1px solid rgba(180,155,255,.35);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
 #bk.on{opacity:1;transform:translate(0,-50%);pointer-events:auto}
 #bk .k{color:var(--vio2)}
-#bk h2{margin:8px 0 4px;font:900 26px/1 'Archivo';font-stretch:125%;letter-spacing:-.02em;color:#fff;text-transform:none}
+#bk h2{margin:8px 0 4px;font:900 25px/1 'Archivo';font-stretch:125%;letter-spacing:-.02em;color:#fff;text-transform:none}
 #bk .a{color:var(--dim)}
-#bk .note,#bk .q{margin:16px 0 0;text-transform:none;font:400 15px/1.55 'Archivo';letter-spacing:0;color:#fff;white-space:pre-wrap}
+#bk .note,#bk .q{margin:14px 0 0;text-transform:none;font:400 15px/1.55 'Archivo';letter-spacing:0;color:#fff;white-space:pre-wrap}
 #bk .q{font-style:italic;color:#e6dcff;border-left:2px solid var(--red);padding-left:12px}
-#bk .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-/* poser un livre */
+#bk .sec{margin-top:16px;padding-top:14px;border-top:1px solid rgba(180,155,255,.2)}
+#bk .sec .k{display:block;margin-bottom:8px}
+#bk .prog{height:4px;background:rgba(236,232,255,.15);margin:6px 0 2px}#bk .prog i{display:block;height:100%;background:var(--red);box-shadow:0 0 8px var(--red)}
+#bk .line{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#bk input[type=number]{width:74px;padding:8px;background:rgba(255,255,255,.05);border:1px solid rgba(236,232,255,.25);text-align:center}
+#bk textarea{width:100%;padding:10px;background:rgba(255,255,255,.05);border:1px solid rgba(236,232,255,.25);font:400 14px/1.45 'Archivo';text-transform:none;letter-spacing:0;resize:vertical}
+#bk .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#bk .mot{margin:8px 0 0;padding:10px 12px;background:rgba(255,255,255,.04);text-transform:none;font:400 14px/1.5 'Archivo';letter-spacing:0}
+#bk .mot small{display:block;font:500 10px 'IBM Plex Mono';color:var(--vio2);text-transform:uppercase;margin-bottom:4px}
+#bk .mot.lock{color:var(--dim);font-style:italic}
 #add{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,3,12,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #add.on{display:flex}
 #add .box{width:min(560px,94vw);max-height:88vh;overflow:auto;padding:22px;background:#0b0718;border:1px solid rgba(180,155,255,.4)}
@@ -71,25 +83,25 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 .load.out{opacity:0;pointer-events:none}
 .load b{font:900 clamp(30px,5vw,70px)/.9 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.03em;text-align:center}
 .load span{display:block;margin-top:12px;font:500 11px 'IBM Plex Mono';color:var(--vio2);letter-spacing:.2em}
-@media(max-width:760px){.hint{display:none}#bk{top:auto;bottom:16px;transform:translate(0,30px)}#bk.on{transform:none}.head p{display:none}}
+@media(max-width:760px){.hint{display:none}#bk{top:auto;bottom:12px;transform:translate(0,30px);max-height:58vh}#bk.on{transform:none}.head p{display:none}.who{top:170px}}
 </style>
 </head>
 <body data-page="chambres">
 <canvas id="c" aria-label="Nos deux chambres côte à côte"></canvas>
 <div class="load" id="load"><b>NOS CHAMBRES<span>部屋 · PARIS ⇄ TOKYO</span></b></div>
-<div class="ui head" id="head"><b>NOS CHAMBRES · 部屋</b><p>Deux chambres côte à côte, chacune à l’heure de sa ville. Entre dans celle de l’autre : ses livres flottent dans la pièce. Attrapes-en un pour l’ouvrir.</p></div>
-<div class="lab" id="labL"><b></b><span></span><button class="btn" type="button">ENTRER</button></div>
-<div class="lab" id="labR"><b></b><span></span><button class="btn" type="button">ENTRER</button></div>
-<div class="ui inbar" id="inbar"><button class="btn" id="bBack" type="button">← LES DEUX CHAMBRES</button><button class="btn" id="bOther" type="button"></button><button class="btn red" id="bAdd" type="button">+ POSER UN LIVRE</button></div>
-<div class="ui who" id="who"><b></b><span></span></div>
+<div class="ui head" id="head"><b>NOS CHAMBRES · 部屋</b><p>Deux chambres côte à côte, chacune à l’heure et à la météo de sa ville. Entre dans celle de l’autre : ses livres flottent dans la pièce. Attrapes-en un pour l’ouvrir.</p></div>
+<div class="lab" id="labL"><b></b><span></span><em></em><button class="btn" type="button">ENTRER</button></div>
+<div class="lab" id="labR"><b></b><span></span><em></em><button class="btn" type="button">ENTRER</button></div>
+<div class="ui inbar" id="inbar"><button class="btn" id="bBack" type="button">← LES DEUX CHAMBRES</button><button class="btn" id="bOther" type="button"></button><button class="btn red" id="bAdd" type="button">+ POSER UN LIVRE</button><button class="btn" id="bLamp" type="button">LAMPE · JE LIS</button></div>
+<div class="ui who" id="who"><b></b><span></span><em></em></div>
 <div class="ui empty" id="empty"></div>
-<div class="ui hint" id="hint">CLIQUE SUR UNE CHAMBRE POUR Y ENTRER.<br>DEDANS, FAIS GLISSER POUR REGARDER AUTOUR DE TOI.</div>
+<div class="ui hint" id="hint"></div>
 <div class="tip" id="tip"></div>
-<div id="bk" role="dialog" aria-label="Le livre"><div class="k" id="bkK"></div><h2 id="bkT"></h2><div class="a" id="bkA"></div><p class="note" id="bkN"></p><p class="q" id="bkQ"></p><div class="row" id="bkRow"></div></div>
-<div id="add" role="dialog" aria-label="Poser un livre"><div class="box"><h2>POSER UN LIVRE</h2><p>Tape un titre ou un auteur : les livres s’affichent avec leur couverture. Choisis le bon, il ira flotter dans ta chambre avec sa couverture.</p>
+<div id="bk" role="dialog" aria-label="Le livre"></div>
+<div id="add" role="dialog" aria-label="Poser un livre"><div class="box"><h2>POSER UN LIVRE</h2><p>Tape un titre ou un auteur : les livres s’affichent avec leur couverture. Choisis le bon, il ira flotter dans ta chambre.</p>
   <input id="aQ" placeholder="Titre ou auteur" autocomplete="off" aria-label="Titre ou auteur"><div class="res" id="aR"></div>
   <textarea id="aN" rows="3" maxlength="600" placeholder="Pourquoi ce livre (facultatif)" aria-label="Pourquoi ce livre"></textarea>
-  <textarea id="aP" rows="2" maxlength="400" placeholder="Une phrase que tu as aimée (facultatif)" aria-label="Une phrase"></textarea>
+  <textarea id="aP" rows="2" maxlength="300" placeholder="Une phrase que tu as soulignée (facultatif) : elle flottera dans ta chambre" aria-label="Une phrase"></textarea>
   <div class="row"><button class="btn" id="aX" type="button">ANNULER</button><button class="btn red" id="aOk" type="button" disabled>DANS MA CHAMBRE</button></div></div></div>
 <div class="toast" id="toast"></div>
 <div class="mark">NOS CHAMBRES</div>
@@ -98,326 +110,506 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 <script type="module">
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { store, watch, add, update, who, otherWho, NAME, notify } from './lib.js'
+import { NANA } from './nana.js'
 const G = window.gsap
 const $ = s => document.querySelector(s)
 const me = who(), them = otherWho()
-const CITY = { lina: 'Paris', evan: 'Tokyo' }, TZ = { lina: 'Europe/Paris', evan: 'Asia/Tokyo' }
-const hourIn = tz => { const p = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: 'numeric', hour12: false, timeZone: tz }).formatToParts(new Date()); const h = +p.find(x => x.type === 'hour').value % 24, m = +p.find(x => x.type === 'minute').value; return h + m / 60 }
+const CITY = { lina: 'Paris', evan: 'Tokyo' }, TZ = { lina: 'Europe/Paris', evan: 'Asia/Tokyo' }, GEO = { lina: [48.86, 2.35], evan: [35.68, 139.69] }
+const hourIn = tz => { const p = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: 'numeric', hour12: false, timeZone: tz }).formatToParts(new Date()); return +p.find(x => x.type === 'hour').value % 24 + +p.find(x => x.type === 'minute').value / 60 }
 const hm = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
-const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 3000) }
-const esc = t => { const d = document.createElement('div'); d.textContent = t || ''; return d.innerHTML }
-const roomName = w => w === me ? 'TA CHAMBRE' : 'LA CHAMBRE ' + (w === 'evan' ? 'D’EVAN' : 'DE LINA')
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 3200) }
+const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
+const DE = w => w === 'evan' ? 'D’EVAN' : 'DE LINA'
+const roomName = w => w === me ? 'TA CHAMBRE' : 'LA CHAMBRE ' + DE(w)
+const last = (a, f) => a.filter(f).sort((x, y) => (x.at || 0) - (y.at || 0)).pop()
+const rnd = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 10000) / 10000 }
 
-/* ---------- scène ---------- */
+/* ======================= la scène ======================= */
 const cv = $('#c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true })
-R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1
-const S = new THREE.Scene(); S.background = new THREE.Color('#04030c'); S.fog = new THREE.Fog('#04030c', 16, 34)
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.15
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap
+const S = new THREE.Scene(); S.background = new THREE.Color('#04030c'); S.fog = new THREE.Fog('#04030c', 18, 38)
+S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .25
 const cam = new THREE.PerspectiveCamera(42, 1, .05, 100)
 const W = 5.4, H = 3.4, D = 4.2, GAP = .24, CX = { lina: -(W / 2 + GAP / 2), evan: W / 2 + GAP / 2 }
-S.add(new THREE.HemisphereLight('#b9a8ff', '#120a24', .55))
-
-// étoiles autour
+S.add(new THREE.HemisphereLight('#b9a8ff', '#120a24', .35))
 { const n = 900, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const r = 22 + Math.random() * 20, t = Math.random() * 6.283, u = Math.random() * 2 - 1; p.set([r * Math.sqrt(1 - u * u) * Math.cos(t), r * u, r * Math.sqrt(1 - u * u) * Math.sin(t) - 6], i * 3) }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); S.add(new THREE.Points(g, new THREE.PointsMaterial({ color: '#d8ccff', size: .06, transparent: true, opacity: .8 }))) }
 
-// le ciel de la fenêtre, à l'heure de la ville
-function skyTex(city, h) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 384; const g = c.getContext('2d')
-  const night = h < 6 || h >= 20, dusk = (h >= 6 && h < 8) || (h >= 17 && h < 20)
-  const gr = g.createLinearGradient(0, 0, 0, 384)
-  if (night) { gr.addColorStop(0, '#05041a'); gr.addColorStop(.7, '#1b0f45'); gr.addColorStop(1, '#3a1f6a') }
-  else if (dusk) { gr.addColorStop(0, '#2a1a6a'); gr.addColorStop(.6, '#a24a9a'); gr.addColorStop(1, '#ff8a5c') }
-  else { gr.addColorStop(0, '#6f7fe0'); gr.addColorStop(.7, '#b8b2f2'); gr.addColorStop(1, '#e8dcff') }
-  g.fillStyle = gr; g.fillRect(0, 0, 512, 384)
-  if (night) { for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .8})`; g.fillRect(Math.random() * 512, Math.random() * 220, 1.5, 1.5) } g.fillStyle = '#f4efff'; g.beginPath(); g.arc(400, 70, 18, 0, 6.283); g.fill() }
-  else { g.fillStyle = dusk ? 'rgba(255,200,150,.9)' : 'rgba(255,255,240,.9)'; g.beginPath(); g.arc(120, dusk ? 250 : 80, 24, 0, 6.283); g.fill() }
-  // la ville
-  const base = night ? '#0a0718' : dusk ? '#2b1640' : '#4a3f86'
-  let seed = city === 'Paris' ? 3 : 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280
-  for (let x = 0; x < 512;) {
-    const w = 24 + rnd() * 40, hh = city === 'Paris' ? 70 + rnd() * 40 : 60 + rnd() * 150
-    g.fillStyle = base; g.fillRect(x, 384 - hh, w, hh)
-    if (city === 'Paris') { g.beginPath(); g.moveTo(x - 2, 384 - hh); g.lineTo(x + w / 2, 384 - hh - 16); g.lineTo(x + w + 2, 384 - hh); g.fill() }
-    for (let yy = 384 - hh + 10; yy < 380; yy += 12) for (let xx = x + 5; xx < x + w - 5; xx += 9) if (rnd() < (night ? .35 : .08)) { g.fillStyle = night ? (rnd() < .5 ? '#ffd38a' : '#ffefc7') : 'rgba(255,255,255,.35)'; g.fillRect(xx, yy, 4, 6) }
-    x += w + 2
+/* ---------- textures dessinées ---------- */
+const canvasTex = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep) } return t }
+const woodTex = tone => canvasTex(1024, 1024, (g, w, h) => {
+  g.fillStyle = tone; g.fillRect(0, 0, w, h)
+  for (let y = 0; y < h; y += 64) { let x = (y / 64 % 2) * 180 - 180; while (x < w) { const L = 260 + Math.random() * 220, l = Math.random() * 18 - 9; g.fillStyle = `hsl(268,${22 + l}%,${15 + l * .5}%)`; g.fillRect(x + 2, y + 2, L - 4, 60); for (let k = 0; k < 7; k++) { g.strokeStyle = `rgba(0,0,0,${.06 + Math.random() * .08})`; g.beginPath(); const yy = y + 8 + Math.random() * 46; g.moveTo(x + 4, yy); g.bezierCurveTo(x + L * .3, yy + 4, x + L * .6, yy - 4, x + L - 4, yy + 1); g.stroke() } x += L } }
+}, [2, 1.6])
+const wallTex = w => canvasTex(1024, 640, (g, cw, ch) => {
+  const gr = g.createLinearGradient(0, 0, 0, ch); gr.addColorStop(0, w === 'lina' ? '#2a1f5e' : '#251c5c'); gr.addColorStop(1, w === 'lina' ? '#3a2a72' : '#2f246c'); g.fillStyle = gr; g.fillRect(0, 0, cw, ch)
+  for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .025})`; g.fillRect(Math.random() * cw, Math.random() * ch, 2, 2) }
+  if (w === 'lina') {
+    g.strokeStyle = 'rgba(220,205,255,.22)'; g.lineWidth = 3
+    for (const [x, y, ww, hh] of [[60, 250, 400, 330], [564, 250, 400, 330], [60, 60, 904, 150]]) { g.strokeRect(x, y, ww, hh); g.strokeRect(x + 14, y + 14, ww - 28, hh - 28) }
+  } else {
+    g.strokeStyle = 'rgba(230,220,255,.16)'; g.lineWidth = 4
+    for (let x = 0; x <= cw; x += 128) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, ch); g.stroke() }
+    g.lineWidth = 2; for (let y = 0; y <= ch; y += 80) { g.beginPath(); g.moveTo(0, y); g.lineTo(cw, y); g.stroke() }
   }
-  // un repère de la ville
-  g.fillStyle = base
-  if (city === 'Paris') { g.beginPath(); g.moveTo(300, 384); g.lineTo(326, 150); g.lineTo(330, 150); g.lineTo(356, 384); g.fill(); g.fillRect(326, 135, 4, 18) ; if (night) { g.fillStyle = '#ffd38a'; for (let i = 0; i < 14; i++) g.fillRect(310 + Math.random() * 36, 190 + Math.random() * 190, 2, 2) } }
-  else { g.fillStyle = night ? '#ff4a3a' : '#e0503e'; g.beginPath(); g.moveTo(296, 384); g.lineTo(326, 120); g.lineTo(356, 384); g.fill(); g.fillStyle = base; g.fillRect(312, 250, 28, 6); g.fillRect(318, 190, 16, 5) }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
+})
+const rugTex = w => canvasTex(512, 512, (g) => {
+  const cols = w === 'lina' ? ['#7a1f3a', '#c8364a', '#3a1f6a', '#e8c9a0', '#5a2a8a'] : ['#1f2a6a', '#6b4dff', '#2a1a4a', '#ff2a3a', '#b49bff']
+  for (let r = 250, i = 0; r > 10; r -= 22, i++) { g.fillStyle = cols[i % cols.length]; g.beginPath(); g.arc(256, 256, r, 0, 6.283); g.fill() }
+  for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .12})`; g.fillRect(Math.random() * 512, Math.random() * 512, 1.5, 1.5) }
+})
+const posterTex = i => canvasTex(300, 420, (g, w, h) => {
+  const P = [['#ff2a3a', '#140c2c', 'PARIS'], ['#ece8ff', '#6b4dff', 'LUNE'], ['#ffcf7a', '#1d1540', 'NUIT']][i % 3]
+  g.fillStyle = P[1]; g.fillRect(0, 0, w, h)
+  if (i % 3 === 0) { for (let k = 0; k < 9; k++) { g.strokeStyle = P[0]; g.lineWidth = 3; g.beginPath(); g.arc(150, 170, 20 + k * 13, 0, 6.283); g.stroke() } }
+  if (i % 3 === 1) { g.fillStyle = P[0]; g.beginPath(); g.arc(150, 160, 90, 0, 6.283); g.fill(); g.fillStyle = P[1]; g.beginPath(); g.arc(185, 140, 80, 0, 6.283); g.fill() }
+  if (i % 3 === 2) { for (let k = 0; k < 40; k++) { g.fillStyle = P[0]; g.fillRect(30 + Math.random() * 240, 40 + Math.random() * 250, 3, 3) } g.fillRect(40, 300, 220, 4) }
+  g.fillStyle = P[0]; g.font = '900 54px Archivo, sans-serif'; g.fillText(P[2], 26, 390)
+})
+function skyTex(city, h, wx) {
+  return canvasTex(512, 384, g => {
+    const night = h < 6 || h >= 20, dusk = (h >= 6 && h < 8) || (h >= 17 && h < 20), grey = wx && wx.cloud > 75
+    const gr = g.createLinearGradient(0, 0, 0, 384)
+    if (night) { gr.addColorStop(0, '#05041a'); gr.addColorStop(.7, '#1b0f45'); gr.addColorStop(1, '#3a1f6a') }
+    else if (dusk) { gr.addColorStop(0, '#2a1a6a'); gr.addColorStop(.6, '#a24a9a'); gr.addColorStop(1, '#ff8a5c') }
+    else if (grey) { gr.addColorStop(0, '#6a6890'); gr.addColorStop(1, '#a9a5c4') }
+    else { gr.addColorStop(0, '#6f7fe0'); gr.addColorStop(.7, '#b8b2f2'); gr.addColorStop(1, '#e8dcff') }
+    g.fillStyle = gr; g.fillRect(0, 0, 512, 384)
+    if (night && !grey) { for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .8})`; g.fillRect(Math.random() * 512, Math.random() * 220, 1.5, 1.5) } g.fillStyle = '#f4efff'; g.beginPath(); g.arc(400, 70, 18, 0, 6.283); g.fill() }
+    else if (!night && !grey) { g.fillStyle = dusk ? 'rgba(255,200,150,.9)' : 'rgba(255,255,240,.9)'; g.beginPath(); g.arc(120, dusk ? 250 : 80, 24, 0, 6.283); g.fill() }
+    if (wx && wx.cloud > 40) for (let i = 0; i < 7; i++) { g.fillStyle = night ? 'rgba(60,50,110,.55)' : 'rgba(255,255,255,.45)'; g.beginPath(); g.ellipse(Math.random() * 512, 40 + Math.random() * 120, 70 + Math.random() * 60, 18 + Math.random() * 10, 0, 0, 6.283); g.fill() }
+    const base = night ? '#0a0718' : dusk ? '#2b1640' : '#4a3f86'
+    let seed = city === 'Paris' ? 3 : 11; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280
+    for (let x = 0; x < 512;) {
+      const w = 24 + r() * 40, hh = city === 'Paris' ? 70 + r() * 40 : 60 + r() * 150
+      g.fillStyle = base; g.fillRect(x, 384 - hh, w, hh)
+      if (city === 'Paris') { g.beginPath(); g.moveTo(x - 2, 384 - hh); g.lineTo(x + w / 2, 384 - hh - 16); g.lineTo(x + w + 2, 384 - hh); g.fill() }
+      for (let yy = 384 - hh + 10; yy < 380; yy += 12) for (let xx = x + 5; xx < x + w - 5; xx += 9) if (r() < (night ? .35 : .08)) { g.fillStyle = night ? (r() < .5 ? '#ffd38a' : '#ffefc7') : 'rgba(255,255,255,.35)'; g.fillRect(xx, yy, 4, 6) }
+      x += w + 2
+    }
+    if (city === 'Paris') { g.fillStyle = base; g.beginPath(); g.moveTo(300, 384); g.lineTo(326, 150); g.lineTo(330, 150); g.lineTo(356, 384); g.fill(); g.fillRect(326, 135, 4, 18); if (night) { g.fillStyle = '#ffd38a'; for (let i = 0; i < 18; i++) g.fillRect(310 + Math.random() * 36, 190 + Math.random() * 190, 2, 2) } }
+    else { g.fillStyle = night ? '#ff4a3a' : '#e0503e'; g.beginPath(); g.moveTo(296, 384); g.lineTo(326, 120); g.lineTo(356, 384); g.fill(); g.fillStyle = base; g.fillRect(312, 250, 28, 6); g.fillRect(318, 190, 16, 5) }
+  })
 }
+const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, ...o })
+const rbox = (w, h, d, r, mat) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), mat)
+const TL = new THREE.TextureLoader(); TL.setCrossOrigin('anonymous')
 
+/* ---------- les deux chambres ---------- */
 const rooms = {}
-const wallMat = (c, e = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: .9, metalness: 0, emissive: c, emissiveIntensity: e })
 function buildRoom(w) {
   const g = new THREE.Group(); g.position.x = CX[w]; S.add(g)
-  const warm = w === 'lina'
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), wallMat(warm ? '#2a1d55' : '#1f1a52', .12)); back.position.set(0, H / 2, -D / 2); g.add(back)
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), wallMat('#120c26')); floor.rotation.x = -Math.PI / 2; floor.position.z = 0; g.add(floor)
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), wallMat('#0d0920')); ceil.rotation.x = Math.PI / 2; ceil.position.y = H; g.add(ceil)
-  const side = new THREE.Mesh(new THREE.PlaneGeometry(D, H), wallMat('#1a1340', .08)); side.rotation.y = w === 'lina' ? Math.PI / 2 : -Math.PI / 2; side.position.set(w === 'lina' ? -W / 2 : W / 2, H / 2, 0); g.add(side)
-  // le bord de la coupe : un liseré violet
-  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W, H, D)), new THREE.LineBasicMaterial({ color: '#8a6dff', transparent: true, opacity: .5 })); edge.position.set(0, H / 2, 0); g.add(edge)
-  // fenêtre
-  const city = CITY[w], sky = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.5), new THREE.MeshBasicMaterial({ map: skyTex(city, hourIn(TZ[w])), toneMapped: false })); sky.position.set(w === 'lina' ? -.6 : .6, H * .58, -D / 2 + .01); g.add(sky)
-  const fr = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(2.2, 1.5)), new THREE.LineBasicMaterial({ color: '#d8ccff' })); fr.position.copy(sky.position); fr.position.z += .005; g.add(fr)
-  const cross = new THREE.Mesh(new THREE.PlaneGeometry(.03, 1.5), new THREE.MeshBasicMaterial({ color: '#d8ccff' })); cross.position.copy(fr.position); g.add(cross)
-  // un lit bas, une lampe
-  const bedX = w === 'lina' ? -W / 2 + 1.1 : W / 2 - 1.1
-  const bed = new THREE.Mesh(new RoundedBoxGeometry(1.9, .42, 2.4, 4, .08), new THREE.MeshStandardMaterial({ color: warm ? '#3b2a7a' : '#2c2a70', roughness: .8 })); bed.position.set(bedX, .21, -D / 2 + 1.3); g.add(bed)
-  const pil = new THREE.Mesh(new RoundedBoxGeometry(.8, .16, .4, 4, .07), new THREE.MeshStandardMaterial({ color: '#ece8ff', roughness: .9 })); pil.position.set(bedX, .5, -D / 2 + .38); g.add(pil)
-  const lampX = w === 'lina' ? 1.6 : -1.6
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.14, 24, 16), new THREE.MeshBasicMaterial({ color: warm ? '#ffd9a8' : '#ffc9e0' })); lamp.position.set(lampX, .95, -D / 2 + .5); g.add(lamp)
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .8), new THREE.MeshStandardMaterial({ color: '#8b84b8', metalness: .6, roughness: .3 })); stem.position.set(lampX, .45, -D / 2 + .5); g.add(stem)
-  const L = new THREE.PointLight(warm ? '#ffcf9a' : '#ffb8d8', 7, 7, 1.6); L.position.set(lampX, 1.1, -D / 2 + .7); g.add(L)
-  const L2 = new THREE.PointLight('#8a6dff', 5, 8, 1.4); L2.position.set(0, H - .4, 0); g.add(L2)
-  const books = new THREE.Group(); g.add(books)
-  rooms[w] = { g, books, sky, list: [] }
+  const o = w === 'lina' ? -1 : 1, warm = w === 'lina'
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), std('#ffffff', { map: wallTex(w) })); back.position.set(0, H / 2, -D / 2); back.receiveShadow = true; g.add(back)
+  const side = new THREE.Mesh(new THREE.PlaneGeometry(D, H), std('#ffffff', { map: wallTex(w) })); side.rotation.y = -o * Math.PI / 2; side.position.set(o * W / 2, H / 2, 0); side.receiveShadow = true; g.add(side)
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), std('#ffffff', { map: woodTex(warm ? '#2a1d3a' : '#221a36'), roughness: .55 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; g.add(floor)
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), std('#0d0920')); ceil.rotation.x = Math.PI / 2; ceil.position.y = H; g.add(ceil)
+  const base = std('#160f2c', { roughness: .5 })
+  { const b1 = new THREE.Mesh(new THREE.BoxGeometry(W, .12, .03), base); b1.position.set(0, .06, -D / 2 + .015); g.add(b1); const b2 = new THREE.Mesh(new THREE.BoxGeometry(.03, .12, D), base); b2.position.set(o * (W / 2 - .015), .06, 0); g.add(b2) }
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W, H, D)), new THREE.LineBasicMaterial({ color: '#8a6dff', transparent: true, opacity: .45 })); edge.position.y = H / 2; g.add(edge)
+  // fenêtre au-dessus du lit, rebord, rideaux
+  const winX = o * 1.2, winY = 2.05, WW = 1.9, WH = 1.3
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(WW, WH), new THREE.MeshBasicMaterial({ map: skyTex(CITY[w], hourIn(TZ[w])), toneMapped: false })); sky.position.set(winX, winY, -D / 2 + .01); g.add(sky)
+  const frameM = std('#e9e3ff', { roughness: .4 })
+  for (const [x, y, ww, hh] of [[0, WH / 2, WW + .1, .06], [0, -WH / 2, WW + .1, .06], [-WW / 2, 0, .06, WH], [WW / 2, 0, .06, WH], [0, 0, .04, WH]]) { const f = new THREE.Mesh(new THREE.BoxGeometry(ww, hh, .06), frameM); f.position.set(winX + x, winY + y, -D / 2 + .03); g.add(f) }
+  const sill = new THREE.Mesh(new THREE.BoxGeometry(WW + .3, .05, .22), frameM); sill.position.set(winX, winY - WH / 2 - .05, -D / 2 + .11); sill.castShadow = true; g.add(sill)
+  const curtM = new THREE.MeshStandardMaterial({ color: warm ? '#8a2a4a' : '#4a3aa0', roughness: .95, side: THREE.DoubleSide, transparent: true, opacity: .92 })
+  for (const sx of [-1, 1]) { const geo = new THREE.PlaneGeometry(.5, WH + .5, 24, 1), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 40) * .035); geo.computeVertexNormals(); const c = new THREE.Mesh(geo, curtM); c.position.set(winX + sx * (WW / 2 + .2), winY - .15, -D / 2 + .12); g.add(c) }
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, WW + 1), std('#c9c2e8', { metalness: .8, roughness: .25 })); rod.rotation.z = Math.PI / 2; rod.position.set(winX, winY + WH / 2 + .2, -D / 2 + .12); g.add(rod)
+  // la météo derrière la vitre
+  const wxN = 260, wxP = new Float32Array(wxN * 3); for (let i = 0; i < wxN; i++) wxP.set([winX + (Math.random() - .5) * WW, winY + (Math.random() - .5) * WH, -D / 2 + .02], i * 3)
+  const wxG = new THREE.BufferGeometry(); wxG.setAttribute('position', new THREE.BufferAttribute(wxP, 3))
+  const wx = new THREE.Points(wxG, new THREE.PointsMaterial({ color: '#dfe6ff', size: .018, transparent: true, opacity: .8, depthWrite: false })); wx.visible = false; g.add(wx)
+  // le lit
+  const bedX = o * (W / 2 - 1.05), bedZ = -D / 2 + 1.2
+  const frame = rbox(1.7, .3, 2.25, .05, std('#1a1230', { roughness: .6 })); frame.position.set(bedX, .2, bedZ); frame.castShadow = frame.receiveShadow = true; g.add(frame)
+  const mat = rbox(1.6, .2, 2.1, .08, std('#ece8ff', { roughness: .95 })); mat.position.set(bedX, .44, bedZ); g.add(mat)
+  const duvet = rbox(1.66, .14, 1.4, .07, std(warm ? '#b0304e' : '#4b3ab8', { roughness: .95 })); duvet.position.set(bedX, .52, bedZ + .35); duvet.castShadow = true; g.add(duvet)
+  const fold = rbox(1.66, .06, .25, .03, std('#f2eeff', { roughness: .95 })); fold.position.set(bedX, .6, bedZ - .3); g.add(fold)
+  for (const dx of [-.38, .38]) { const p = rbox(.62, .14, .36, .07, std('#f6f3ff', { roughness: 1 })); p.position.set(bedX + dx, .6, -D / 2 + .32); p.rotation.x = -.25; g.add(p) }
+  const head = rbox(1.74, .9, .08, .03, std(warm ? '#3a2350' : '#241d4a', { roughness: .7 })); head.position.set(bedX, .65, -D / 2 + .06); g.add(head)
+  // table de nuit et lampe de chevet
+  const nsX = o * (W / 2 - 2.25)
+  const ns = rbox(.55, .55, .45, .03, std('#2a1d45', { roughness: .45 })); ns.position.set(nsX, .275, -D / 2 + .3); ns.castShadow = true; g.add(ns)
+  const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(.07, .09, .05, 24), std('#d8d0f0', { metalness: .7, roughness: .3 })); lampBase.position.set(nsX + .12, .575, -D / 2 + .22); g.add(lampBase)
+  const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .32), lampBase.material); lampStem.position.set(nsX + .12, .74, -D / 2 + .22); g.add(lampStem)
+  const shadeM = new THREE.MeshStandardMaterial({ color: '#fff1d6', emissive: '#ffcf8a', emissiveIntensity: .25, side: THREE.DoubleSide, roughness: .9 })
+  const shade = new THREE.Mesh(new THREE.CylinderGeometry(.11, .17, .2, 32, 1, true), shadeM); shade.position.set(nsX + .12, .95, -D / 2 + .22); g.add(shade)
+  const lampL = new THREE.PointLight('#ffc98a', 1.2, 6, 1.5); lampL.position.set(nsX + .12, .95, -D / 2 + .35); lampL.castShadow = true; lampL.shadow.mapSize.set(512, 512); g.add(lampL)
+  // l'étagère, avec des livres rangés
+  const shX = -o * 1.35, wood = std('#3a2858', { roughness: .5 })
+  for (const y of [1.3, 1.85]) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(1.7, .04, .26), wood); b.position.set(shX, y, -D / 2 + .13); b.castShadow = true; g.add(b)
+    let x = shX - .78; const cols = ['#c8362d', '#ece8ff', '#e2b35b', '#2f5d62', '#6b4dff', '#14233d', '#7a2630', '#d9d1c0', '#1a1715']
+    while (x < shX + .55) { const th = .03 + rnd(x + y + w) * .05, hh = .26 + rnd(y + x) * .14, sp = new THREE.Mesh(new THREE.BoxGeometry(th, hh, .2), std(cols[Math.floor(rnd(x * 7 + y + w) * cols.length)], { roughness: .6 })); sp.position.set(x + th / 2, y + .02 + hh / 2, -D / 2 + .14); g.add(sp); x += th + .004 }
+    const lean = new THREE.Mesh(new THREE.BoxGeometry(.04, .3, .2), std('#ff2a3a')); lean.position.set(shX + .62, y + .17, -D / 2 + .14); lean.rotation.z = -.35; g.add(lean)
+  }
+  // au mur : des pochettes de disques chez Evan, des affiches chez Lina
+  const frameMat = std('#0e0a1a', { roughness: .4 })
+  for (let i = 0; i < 3; i++) {
+    const z = -1.1 + i * .85, sz = warm ? [.42, .58] : [.5, .5]
+    const f = new THREE.Mesh(new THREE.BoxGeometry(.03, sz[1] + .06, sz[0] + .06), frameMat); f.position.set(o * (W / 2 - .02), 2.05 + (i % 2) * .12, z); g.add(f)
+    const pm = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .5, emissive: '#ffffff', emissiveIntensity: .35 })
+    if (warm) { pm.map = posterTex(i); pm.emissiveMap = pm.map } else { const n = NANA[[0, 3, 7][i] % NANA.length]; if (n && n.art) TL.load(n.art, t => { t.colorSpace = THREE.SRGBColorSpace; pm.map = t; pm.emissiveMap = t; pm.needsUpdate = true }) }
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(sz[0], sz[1]), pm); p.rotation.y = -o * Math.PI / 2; p.position.set(o * (W / 2 - .04), f.position.y, z); g.add(p)
+  }
+  // tapis, plante, guirlande
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(1.05, 64), std('#ffffff', { map: rugTex(w), roughness: 1 })); rug.rotation.x = -Math.PI / 2; rug.position.set(-o * .5, .006, .5); rug.receiveShadow = true; g.add(rug)
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(.16, .12, .3, 24), std('#e8dcff', { roughness: .4 })); pot.position.set(-o * (W / 2 - .35), .15, D / 2 - .55); g.add(pot)
+  const leafM = std('#3c6a4a', { roughness: .7 })
+  for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 8), leafM); l.scale.set(.5, 1.9, .2); const a = i / 9 * 6.283; l.position.set(pot.position.x + Math.cos(a) * .12, .55 + rnd(i) * .3, pot.position.z + Math.sin(a) * .12); l.rotation.set(Math.sin(a) * .6, a, Math.cos(a) * .6); g.add(l) }
+  for (let i = 0; i < 16; i++) { const t = i / 15, b = new THREE.Mesh(new THREE.SphereGeometry(.025, 10, 8), new THREE.MeshBasicMaterial({ color: warm ? '#ffd28a' : '#ffb3d9', toneMapped: false })); b.position.set(-W / 2 + .2 + t * (W - .4), H - .18 - Math.sin(t * Math.PI * 3) ** 2 * .12, -D / 2 + .05); g.add(b) }
+  const fill = new THREE.PointLight(warm ? '#ffcf9a' : '#ffb8d8', 2.4, 7, 1.6); fill.position.set(0, H - .3, -D / 2 + .5); g.add(fill)
+  const top = new THREE.PointLight('#8a6dff', 4, 8, 1.4); top.position.set(0, H - .4, .6); g.add(top)
+  const books = new THREE.Group(), phrases = new THREE.Group(), shared = new THREE.Group(); g.add(books, phrases, shared)
+  rooms[w] = { g, books, phrases, shared, sky, wx, wxP, win: { x: winX, y: winY, w: WW, h: WH }, lamp: { L: lampL, shadeM }, list: [], weather: null, ns: { x: nsX, z: -D / 2 + .3 }, lampObj: shade }
 }
 buildRoom('lina'); buildRoom('evan')
 // le mur entre les deux, et le fil rouge qui le traverse
-{ const wall = new THREE.Mesh(new THREE.BoxGeometry(GAP, H + .02, D), new THREE.MeshStandardMaterial({ color: '#0a0716', roughness: 1 })); wall.position.set(0, H / 2, 0); S.add(wall)
-  const a = new THREE.Vector3(CX.lina + 1.2, H * .48, -D / 2 + .02), b = new THREE.Vector3(CX.evan - 1.2, H * .48, -D / 2 + .02)
-  const curve = new THREE.CatmullRomCurve3([a, new THREE.Vector3(-1.4, H * .4, -D / 2 + .05), new THREE.Vector3(0, H * .44, -D / 2 + .05), new THREE.Vector3(1.4, H * .4, -D / 2 + .05), b])
-  S.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 120, .012, 8), new THREE.MeshBasicMaterial({ color: '#ff2a3a', toneMapped: false })))
-  S.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 120, .04, 8), new THREE.MeshBasicMaterial({ color: '#ff2a3a', transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false }))) }
+let THREAD
+{ const wall = new THREE.Mesh(new THREE.BoxGeometry(GAP, H + .02, D), std('#0a0716', { roughness: 1 })); wall.position.set(0, H / 2, 0); S.add(wall)
+  const y = H * .78, z = -D / 2 + .05
+  THREAD = new THREE.CatmullRomCurve3([new THREE.Vector3(CX.lina + 2.3, y, z), new THREE.Vector3(-.9, y - .12, z), new THREE.Vector3(0, y - .06, z), new THREE.Vector3(.9, y - .12, z), new THREE.Vector3(CX.evan - 2.3, y, z)])
+  S.add(new THREE.Mesh(new THREE.TubeGeometry(THREAD, 120, .012, 8), new THREE.MeshBasicMaterial({ color: '#ff2a3a', toneMapped: false })))
+  S.add(new THREE.Mesh(new THREE.TubeGeometry(THREAD, 120, .04, 8), new THREE.MeshBasicMaterial({ color: '#ff2a3a', transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false }))) }
 
-/* ---------- livres ---------- */
+/* ======================= les livres ======================= */
 const PAL = ['#c8362d', '#14233d', '#e2b35b', '#2f5d62', '#7a2630', '#d9d1c0', '#5c6a3a', '#6b4dff', '#ece8ff', '#1a1715']
-const hsh = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
+const lightCol = c => ['#e2b35b', '#d9d1c0', '#ece8ff'].includes(c)
 function wrap(g, text, x, y, maxW, lh, maxL) { const words = String(text).split(/\s+/); let line = '', n = 0; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; if (++n >= maxL - 1) break } else line = t } if (line) g.fillText(line, x, y) }
-function genCover(b) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 384; const g = c.getContext('2d'), bg = PAL[hsh(b.title) % PAL.length], light = ['#e2b35b', '#d9d1c0', '#ece8ff'].includes(bg)
-  g.fillStyle = bg; g.fillRect(0, 0, 256, 384); g.fillStyle = light ? '#1a1530' : '#f3ecff'
-  g.font = '900 30px Archivo, sans-serif'; wrap(g, b.title.toUpperCase(), 20, 60, 216, 32, 6)
-  g.font = '500 15px "IBM Plex Mono", monospace'; g.fillText((b.author || '').toUpperCase().slice(0, 24), 20, 350)
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
-}
-function spineTex(b, col) {
-  const c = document.createElement('canvas'); c.width = 64; c.height = 384; const g = c.getContext('2d'); g.fillStyle = col; g.fillRect(0, 0, 64, 384)
-  g.save(); g.translate(40, 20); g.rotate(Math.PI / 2); g.fillStyle = ['#e2b35b', '#d9d1c0', '#ece8ff'].includes(col) ? '#1a1530' : '#f3ecff'; g.font = '700 22px Archivo, sans-serif'; g.fillText(b.title.toUpperCase().slice(0, 26), 0, 0); g.restore()
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
-}
-const TL = new THREE.TextureLoader(); TL.setCrossOrigin('anonymous')
-const pagesMat = new THREE.MeshStandardMaterial({ color: '#efe8d8', roughness: .95 })
-function makeBook(b, i, n) {
-  const col = PAL[hsh(b.title) % PAL.length], th = .05 + (hsh(b.title + 'x') % 5) * .015
-  const cv0 = genCover(b), front = new THREE.MeshStandardMaterial({ map: cv0, roughness: .55, emissive: '#ffffff', emissiveMap: cv0, emissiveIntensity: .32 })
-  const back = new THREE.MeshStandardMaterial({ color: col, roughness: .6 }), spine = new THREE.MeshStandardMaterial({ map: spineTex(b, col), roughness: .6 })
-  const m = new THREE.Mesh(new THREE.BoxGeometry(.46, .68, th * 1.3), [pagesMat, spine, pagesMat, pagesMat, front, back])
-  if (b.cover) TL.load(b.cover, t => { const im = t.image; if (!im || im.width < 10) return; t.colorSpace = THREE.SRGBColorSpace; front.map = t; front.emissiveMap = t; front.needsUpdate = true; const k = im.width / im.height; if (Math.abs(k - .68) > .08) { const hh = Math.sqrt(.46 * .68 / k), ww = hh * k; m.geometry.dispose(); m.geometry = new THREE.BoxGeometry(ww, hh, th * 1.3) } })
-  // une place dans la pièce, répartie et un peu au hasard
-  const a = (i / Math.max(n, 1)) * Math.PI * 2 + (hsh(b.title) % 100) / 100, r = .9 + (hsh(b.title + 'r') % 100) / 100 * 1.2
-  m.userData = { b, home: new THREE.Vector3(Math.cos(a) * r, .9 + (hsh(b.title + 'y') % 100) / 100 * (H - 1.6), Math.sin(a) * r * .7 - .2), ph: Math.random() * 6.28, sp: .5 + Math.random() * .6, rot: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6), spin: new THREE.Vector3((Math.random() - .5) * .3, (Math.random() - .5) * .4, (Math.random() - .5) * .3) }
-  m.position.copy(m.userData.home); m.rotation.setFromVector3(m.userData.rot)
+const colOf = b => PAL[Math.floor(rnd(b.title) * PAL.length)]
+const genCover = b => canvasTex(320, 480, (g, w, h) => { const bg = colOf(b); g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = lightCol(bg) ? '#1a1530' : '#f3ecff'; g.fillRect(24, 24, w - 48, 3); g.font = '900 34px Archivo, sans-serif'; wrap(g, b.title.toUpperCase(), 24, 80, w - 48, 36, 6); g.font = '500 15px "IBM Plex Mono", monospace'; g.fillText((b.author || '').toUpperCase().slice(0, 26), 24, h - 32) })
+const spineTex = (b, col) => canvasTex(64, 480, g => { g.fillStyle = col; g.fillRect(0, 0, 64, 480); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, 10, 480); g.save(); g.translate(40, 24); g.rotate(Math.PI / 2); g.fillStyle = lightCol(col) ? '#1a1530' : '#f3ecff'; g.font = '700 22px Archivo, sans-serif'; g.fillText(b.title.toUpperCase().slice(0, 30), 0, 0); g.restore() })
+const backTex = (b, col) => canvasTex(320, 480, (g, w, h) => { g.fillStyle = col; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 0, w, h); g.fillStyle = lightCol(col) ? '#1a1530' : 'rgba(243,236,255,.8)'; for (let i = 0; i < 9; i++) g.fillRect(30, 70 + i * 18, (w - 60) * (.6 + rnd(b.title + i) * .4), 4); g.fillStyle = '#fff'; g.fillRect(w - 130, h - 80, 100, 50); g.fillStyle = '#000'; for (let x = 0; x < 90; x += 3) if (rnd(b.title + x) > .4) g.fillRect(w - 125 + x, h - 75, 2, 30) })
+const pagesTex = canvasTex(256, 64, (g, w, h) => { g.fillStyle = '#efe6d2'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(120,100,80,${.08 + Math.random() * .1})`; g.fillRect(0, y, w, 1) } })
+const pagesMat = new THREE.MeshStandardMaterial({ map: pagesTex, roughness: .95 })
+const ribbonMat = new THREE.MeshStandardMaterial({ color: '#ff2a3a', emissive: '#ff2a3a', emissiveIntensity: .35, side: THREE.DoubleSide, roughness: .6 })
+function bookMesh(b, scale = 1) {
+  const col = colOf(b), th = (.045 + rnd(b.title + 'x') * .05) * scale, W0 = .46 * scale, H0 = .68 * scale
+  const cvr = genCover(b)
+  const front = new THREE.MeshPhysicalMaterial({ map: cvr, roughness: .35, clearcoat: .6, clearcoatRoughness: .25, emissive: '#ffffff', emissiveMap: cvr, emissiveIntensity: .55 })
+  const back = new THREE.MeshStandardMaterial({ map: backTex(b, col), roughness: .5 }), spine = new THREE.MeshStandardMaterial({ map: spineTex(b, col), roughness: .45 })
+  const m = new THREE.Mesh(new THREE.BoxGeometry(W0, H0, th), [pagesMat, spine, pagesMat, pagesMat, front, back]); m.castShadow = true
+  m.userData.size = [W0, H0, th]
+  if (b.cover) TL.load(b.cover, t => { const im = t.image; if (!im || im.width < 10) return; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; front.map = t; front.emissiveMap = t; front.needsUpdate = true; const k = im.width / im.height; if (Math.abs(k - W0 / H0) > .06) { const hh = Math.sqrt(W0 * H0 / k), ww = hh * k; m.geometry.dispose(); m.geometry = new THREE.BoxGeometry(ww, hh, th); m.userData.size = [ww, hh, th]; placeRibbon(m) } })
   return m
 }
-// des feuilles qui flottent quand une chambre est vide
-function sheets(room) { for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.PlaneGeometry(.3, .42), new THREE.MeshStandardMaterial({ color: '#efe8d8', side: THREE.DoubleSide, roughness: 1, transparent: true, opacity: .75 })); s.userData = { sheet: true, home: new THREE.Vector3((Math.random() - .5) * 3.4, 1 + Math.random() * 1.8, (Math.random() - .5) * 2.4), ph: Math.random() * 6.28, sp: .4 + Math.random() * .4, rot: new THREE.Vector3(Math.random() * 6, Math.random() * 6, 0), spin: new THREE.Vector3(.1, .2, .05) }; s.position.copy(s.userData.home); room.books.add(s) } }
+function placeRibbon(m) { const r = m.userData.ribbon; if (!r) return; const [w, h] = m.userData.size, p = m.userData.prog || 0; r.visible = p > 0; r.position.set(-w / 2 + .05 + Math.min(.9, p) * (w - .1), h / 2 + .06, 0) }
+function homeOf(b, i, n) { const k = b.id || b.title, a = (i / Math.max(n, 1)) * Math.PI * 2 + rnd(k) * 1.3, r = .7 + rnd(k + 'r') * .9; return new THREE.Vector3(Math.cos(a) * r * 1.15, 1.0 + rnd(k + 'y') * 1.4, Math.sin(a) * r * .75 + .2) }
+function makeBook(b, i, n) {
+  const m = bookMesh(b)
+  const rib = new THREE.Mesh(new THREE.PlaneGeometry(.025, .18), ribbonMat); rib.visible = false; m.add(rib); m.userData.ribbon = rib
+  Object.assign(m.userData, { b, kind: 'book', home: homeOf(b, i, n), ph: Math.random() * 6.28, sp: .5 + Math.random() * .6, spin: new THREE.Vector3((Math.random() - .5) * .3, (Math.random() - .5) * .4, (Math.random() - .5) * .3) })
+  m.position.copy(m.userData.home); m.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6)
+  return m
+}
+function phraseMesh(p) {
+  const t = canvasTex(1024, 256, (g, w) => { g.fillStyle = 'rgba(255,255,255,.95)'; g.font = 'italic 500 40px Archivo, sans-serif'; g.textAlign = 'center'; const txt = '« ' + p.text + ' »'; wrap(g, txt.length > 120 ? txt.slice(0, 117) + '… »' : txt, w / 2, 70, w - 60, 48, 3); g.fillStyle = '#ff6b7a'; g.font = '500 22px "IBM Plex Mono", monospace'; g.fillText((p.title || '').toUpperCase().slice(0, 50), w / 2, 226) })
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .375), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }))
+  m.userData = { p, kind: 'phrase', home: new THREE.Vector3((rnd(p.text) - .5) * 3, 2.3 + rnd(p.text + 'y') * .7, (rnd(p.text + 'z') - .5) * 2), ph: Math.random() * 6.28 }
+  m.position.copy(m.userData.home); return m
+}
 
-// les livres déjà posés dans la chambre d'Evan
+/* ======================= données ======================= */
 const SEED = [
   { id: 's-coltrane', by: 'evan', title: 'Une prière pour John Coltrane', author: 'Jérôme Schmidt', year: '2026', cover: 'https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/56/27/38/5627389d-4bb3-6952-7d87-67c1c7a14be2/9782889832293.jpg/600x600bb.jpg', at: 1 },
   { id: 's-jazzlife', by: 'evan', title: 'Jazzlife', author: 'William Claxton, Joachim E. Berendt', year: '1961', cover: 'https://covers.openlibrary.org/b/id/7873882-L.jpg', at: 2 },
   { id: 's-joints', by: 'evan', title: 'Tokyo Jazz Joints', author: 'Philip Arneill, James Catchpole', year: '2022', cover: 'https://wsrv.nl/?url=i.pinimg.com/736x/5a/db/d9/5adbd9f3e6f7f73b5b37642f4a151712.jpg&w=600', at: 3 }
 ].map(b => ({ ...b, seed: true, note: '', passage: '' }))
-let BOOKS = []
+const D_ = { livres: [], marques: [], soulignes: [], ensemble: [], ensemble_pos: [], ensemble_mots: [], lecture: [] }
+const roomBooks = w => { const hidden = new Set(D_.livres.filter(b => b.hideSeed).map(b => b.hideSeed)); return [...SEED.filter(b => !hidden.has(b.id)), ...D_.livres.filter(b => !b.hideSeed && !b.removed)].filter(b => b.by === w).sort((a, b) => a.at - b.at) }
+const markOf = (bid, w) => last(D_.marques, x => x.book === bid && x.by === w)
+const reading = w => { const l = last(D_.lecture, x => x.by === w); return !!(l && l.on && Date.now() - l.at < 3 * 3600e3) }
+const activeTogether = () => { const e = last(D_.ensemble, () => true); return e && !e.ended ? e : null }
+const chapOf = (eid, w) => (last(D_.ensemble_pos, x => x.eid === eid && x.by === w) || {}).chap || 0
+
+let picked = null, ready = false, inside = null
 function drawBooks() {
   for (const w of ['lina', 'evan']) {
-    const hidden = new Set(BOOKS.filter(b => b.hideSeed).map(b => b.hideSeed)), r = rooms[w], list = [...SEED.filter(b => !hidden.has(b.id)), ...BOOKS.filter(b => !b.hideSeed && !b.removed)].filter(b => b.by === w).sort((a, b) => a.at - b.at)
-    if (picked && picked.parent === r.books && !list.find(b => b.id === picked.userData.b.id)) closeBook(true)
-    const keep = new Set(list.map(b => b.id))
-    for (const m of [...r.books.children]) if (m.userData.sheet || !keep.has(m.userData.b.id)) { if (m === picked) continue; r.books.remove(m) }
-    const have = new Set(r.books.children.filter(m => !m.userData.sheet).map(m => m.userData.b.id))
+    const r = rooms[w], list = roomBooks(w), keep = new Set(list.map(b => b.id))
+    if (picked && picked.userData.kind === 'book' && picked.parent === r.books && !keep.has(picked.userData.b.id)) closeBook(true)
+    for (const m of [...r.books.children]) if (!keep.has(m.userData.b.id) && m !== picked) r.books.remove(m)
+    const have = new Set(r.books.children.map(m => m.userData.b.id))
     list.forEach((b, i) => { if (!have.has(b.id)) { const m = makeBook(b, i, list.length); r.books.add(m); if (ready) G.from(m.scale, { x: .01, y: .01, z: .01, duration: .9, ease: 'back.out(2)' }) } })
-    if (!list.length) sheets(r)
+    for (const m of r.books.children) { const k = markOf(m.userData.b.id, w); m.userData.prog = k && k.total ? Math.min(1, k.page / k.total) : 0; placeRibbon(m) }
     r.list = list
+    const ph = [...list.filter(b => b.passage).map(b => ({ id: 'p-' + b.id, text: b.passage, title: b.title, by: w })), ...D_.soulignes.filter(x => x.by === w && !x.removed)].slice(-10)
+    const pk = new Set(ph.map(p => p.id))
+    for (const m of [...r.phrases.children]) if (!pk.has(m.userData.p.id) && m !== picked) r.phrases.remove(m)
+    const ph2 = new Set(r.phrases.children.map(m => m.userData.p.id)); for (const p of ph) if (!ph2.has(p.id)) r.phrases.add(phraseMesh(p))
+    const e = activeTogether()
+    if (!e) { if (!(picked && picked.parent === r.shared)) r.shared.clear() }
+    else if (!r.shared.children[0] || r.shared.children[0].userData.e.id !== e.id) {
+      r.shared.clear(); const m = bookMesh(e, .8); m.rotation.set(-Math.PI / 2, 0, (w === 'lina' ? .3 : -.3)); m.position.set(r.ns.x - .08, .57 + m.userData.size[2] / 2, r.ns.z + .02); m.userData.kind = 'shared'; m.userData.e = e
+      const glow = new THREE.Mesh(new THREE.RingGeometry(.3, .36, 48), new THREE.MeshBasicMaterial({ color: '#ff2a3a', transparent: true, opacity: .6, side: THREE.DoubleSide, toneMapped: false })); glow.rotation.x = -Math.PI / 2; glow.position.set(m.position.x, .556, m.position.z); glow.userData.glow = true
+      r.shared.add(m, glow)
+    }
   }
-  labels(); emptyMsg()
+  lamps(); labels(); emptyMsg(); if (picked && $('#bk').classList.contains('on') && !document.activeElement.closest('#bk')) refreshPanel()
 }
+function lamps() { for (const w of ['lina', 'evan']) { const on = reading(w), L = rooms[w].lamp; G.to(L.L, { intensity: on ? 9 : 1.2, duration: 1 }); G.to(L.shadeM, { emissiveIntensity: on ? 2.2 : .25, duration: 1 }) } $('#bLamp').classList.toggle('on', reading(me)); $('#bLamp').textContent = reading(me) ? 'LAMPE ALLUMÉE · JE LIS' : 'ALLUMER LA LAMPE · JE LIS' }
 
-/* ---------- caméra : vue d'ensemble, ou dans une chambre ---------- */
-let inside = null, yaw = 0, pitch = 0, ready = false
+/* ======================= la météo ======================= */
+const WXN = c => c >= 95 ? 'ORAGE' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'NEIGE' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'PLUIE' : c >= 45 && c <= 48 ? 'BROUILLARD' : c === 3 ? 'COUVERT' : c >= 1 ? 'QUELQUES NUAGES' : 'CIEL CLAIR'
+async function weather() {
+  for (const w of ['lina', 'evan']) {
+    const r = rooms[w]
+    try { const [la, lo] = GEO[w], j = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=weather_code,cloud_cover,temperature_2m`)).json(), c = j.current; r.weather = { code: c.weather_code, cloud: c.cloud_cover, temp: Math.round(c.temperature_2m), name: WXN(c.weather_code) } } catch (e) { r.weather = null }
+    const x = r.weather; r.sky.material.map.dispose(); r.sky.material.map = skyTex(CITY[w], hourIn(TZ[w]), x); r.sky.material.needsUpdate = true
+    const k = x ? (x.name === 'NEIGE' ? 'snow' : x.name === 'PLUIE' || x.name === 'ORAGE' ? 'rain' : '') : ''
+    r.wx.visible = !!k; r.wx.userData.k = k; r.wx.material.size = k === 'snow' ? .03 : .014; r.wx.material.color.set(k === 'snow' ? '#ffffff' : '#c9d4ff')
+  }
+  labels()
+}
+setInterval(weather, 20 * 60e3)
+
+/* ======================= caméra ======================= */
+let yaw = 0, pitch = 0
 const camPos = new THREE.Vector3(0, 2.2, 11.5), camLook = new THREE.Vector3(0, 1.6, 0)
 function overview(anim = true) {
   inside = null; closeBook(true)
-  const p = new THREE.Vector3(0, 2.1, innerWidth < 760 ? 17 : 11.8), l = new THREE.Vector3(0, 1.6, 0)
+  const p = new THREE.Vector3(0, 2.2, innerWidth < 760 ? 17 : 11.8), l = new THREE.Vector3(0, 1.6, 0)
   if (anim) { G.to(camPos, { x: p.x, y: p.y, z: p.z, duration: 1.6, ease: 'power3.inOut' }); G.to(camLook, { x: l.x, y: l.y, z: l.z, duration: 1.6, ease: 'power3.inOut' }) } else { camPos.copy(p); camLook.copy(l) }
-  $('#inbar').classList.remove('on'); $('#who').classList.remove('on'); $('#head').classList.remove('off'); $('#hint').innerHTML = 'CLIQUE SUR UNE CHAMBRE POUR Y ENTRER.<br>DEDANS, FAIS GLISSER POUR REGARDER AUTOUR DE TOI.'
+  $('#inbar').classList.remove('on'); $('#who').classList.remove('on'); $('#head').classList.remove('off')
+  $('#hint').innerHTML = 'CLIQUE SUR UNE CHAMBRE POUR Y ENTRER.<br>LA LAMPE ALLUMÉE : L’AUTRE EST EN TRAIN DE LIRE.'
   history.replaceState(null, '', location.pathname); labels(); emptyMsg()
 }
 function enter(w) {
   inside = w; yaw = 0; pitch = 0; closeBook(true)
-  const x = CX[w]
-  G.to(camPos, { x, y: 1.7, z: D / 2 + 1.25, duration: 1.8, ease: 'power3.inOut' }); G.to(camLook, { x, y: 1.6, z: -D / 2, duration: 1.8, ease: 'power3.inOut' })
-  $('#head').classList.add('off'); $('#inbar').classList.add('on'); $('#bAdd').style.display = w === me ? '' : 'none'
+  G.to(camPos, { x: CX[w], y: 1.7, z: D / 2 + 1.25, duration: 1.8, ease: 'power3.inOut' }); G.to(camLook, { x: CX[w], y: 1.55, z: -D / 2, duration: 1.8, ease: 'power3.inOut' })
+  $('#head').classList.add('off'); $('#inbar').classList.add('on')
+  $('#bAdd').style.display = $('#bLamp').style.display = w === me ? '' : 'none'
   $('#bOther').textContent = w === me ? 'CHEZ ' + NAME[them].toUpperCase() + ' →' : '← TA CHAMBRE'
-  $('#who').classList.add('on'); $('#who b').textContent = roomName(w); $('#who span').textContent = CITY[w].toUpperCase() + ' · ' + hm(TZ[w])
-  $('#hint').innerHTML = 'ATTRAPE UN LIVRE QUI FLOTTE POUR L’OUVRIR.<br>FAIS GLISSER POUR REGARDER AUTOUR DE TOI.'
+  $('#who').classList.add('on')
+  $('#hint').innerHTML = 'ATTRAPE UN LIVRE QUI FLOTTE POUR L’OUVRIR.<br>LES PHRASES QUI DÉRIVENT ONT ÉTÉ SOULIGNÉES.<br>FAIS GLISSER POUR REGARDER AUTOUR DE TOI.'
   history.replaceState(null, '', '#' + w); labels(); emptyMsg()
 }
+function whoLine() { if (!inside) return; const x = rooms[inside].weather; $('#who b').textContent = roomName(inside); $('#who span').textContent = [CITY[inside].toUpperCase(), hm(TZ[inside]), x ? x.name + ' · ' + x.temp + '°' : ''].filter(Boolean).join(' · '); $('#who em').textContent = inside !== me && reading(inside) ? NAME[inside].toUpperCase() + ' LIT EN CE MOMENT' : '' }
 $('#bBack').onclick = () => overview()
 $('#bOther').onclick = () => enter(inside === me ? them : me)
 for (const [id, w] of [['#labL', 'lina'], ['#labR', 'evan']]) $(id + ' .btn').onclick = () => enter(w)
 function labels() {
   for (const [id, w] of [['#labL', 'lina'], ['#labR', 'evan']]) {
-    const e = $(id); e.classList.toggle('off', !!inside)
-    const n = rooms[w].list.length
+    const e = $(id), n = rooms[w].list.length, x = rooms[w].weather; e.classList.toggle('off', !!inside)
     e.querySelector('b').textContent = roomName(w)
-    e.querySelector('span').textContent = CITY[w].toUpperCase() + ' · ' + hm(TZ[w]) + ' · ' + (n ? n + (n > 1 ? ' LIVRES' : ' LIVRE') : 'PAS ENCORE DE LIVRE')
+    e.querySelector('span').textContent = [CITY[w].toUpperCase(), hm(TZ[w]), x ? x.name + ' · ' + x.temp + '°' : '', n ? n + (n > 1 ? ' LIVRES' : ' LIVRE') : 'PAS ENCORE DE LIVRE'].filter(Boolean).join(' · ')
+    e.querySelector('em').textContent = reading(w) ? (w === me ? 'TA LAMPE EST ALLUMÉE' : NAME[w].toUpperCase() + ' LIT EN CE MOMENT') : ''
     e.querySelector('.btn').textContent = w === me ? 'ENTRER DANS TA CHAMBRE' : 'ENTRER CHEZ ' + NAME[w].toUpperCase()
   }
+  whoLine()
 }
-function emptyMsg() {
-  const e = $('#empty'), show = inside && !rooms[inside].list.length
-  e.classList.toggle('on', !!show)
-  if (show) e.textContent = inside === me ? 'TA CHAMBRE EST ENCORE VIDE. POSE UN PREMIER LIVRE : IL FLOTTERA ICI, ET L’AUTRE POURRA VENIR L’OUVRIR.' : NAME[inside].toUpperCase() + ' N’A PAS ENCORE POSÉ DE LIVRE ICI.'
-}
-setInterval(() => { labels(); if (inside) $('#who span').textContent = CITY[inside].toUpperCase() + ' · ' + hm(TZ[inside]) }, 30000)
+function emptyMsg() { const e = $('#empty'), show = inside && !rooms[inside].list.length; e.classList.toggle('on', !!show); if (show) e.textContent = inside === me ? 'TA CHAMBRE EST ENCORE VIDE. POSE UN PREMIER LIVRE : IL FLOTTERA ICI, ET L’AUTRE POURRA VENIR L’OUVRIR.' : NAME[inside].toUpperCase() + ' N’A PAS ENCORE POSÉ DE LIVRE ICI.' }
+setInterval(labels, 30000)
 
-/* ---------- attraper un livre ---------- */
+/* ======================= attraper ======================= */
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2()
-let picked = null, drag = null, hover = null
+let drag = null, hover = null
 function hit(e) {
   ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, cam)
-  const objs = inside ? rooms[inside].books.children.filter(m => !m.userData.sheet) : []
-  const h = ray.intersectObjects(objs, false)[0]; if (h) return { book: h.object }
-  if (!inside) { const rr = ray.intersectObjects([rooms.lina.g, rooms.evan.g], true)[0]; if (rr) { let o = rr.object; while (o.parent && !Object.values(rooms).find(r => r.g === o)) o = o.parent; const w = Object.keys(rooms).find(k => rooms[k].g === o); if (w) return { room: w } } }
+  if (inside) {
+    const r = rooms[inside], objs = [...r.books.children, ...r.phrases.children, ...r.shared.children.filter(m => !m.userData.glow), r.lampObj]
+    const h = ray.intersectObjects(objs, false)[0]; if (h) return h.object === r.lampObj ? { lamp: true } : { obj: h.object }
+    return null
+  }
+  const rr = ray.intersectObjects([rooms.lina.g, rooms.evan.g], true)[0]
+  if (rr) { let o = rr.object; while (o.parent && !Object.values(rooms).find(r => r.g === o)) o = o.parent; const w = Object.keys(rooms).find(k => rooms[k].g === o); if (w) return { room: w } }
   return null
 }
 cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw, pitch, moved: false } })
 addEventListener('pointermove', e => {
   if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true; if (inside && drag.moved && !picked) { yaw = Math.max(-1.1, Math.min(1.1, drag.yaw - dx * .004)); pitch = Math.max(-.5, Math.min(.6, drag.pitch + dy * .003)) } }
-  const h = e.target === cv ? hit(e) : null, tip = $('#tip')
-  hover = h && h.book ? h.book : null
+  const h = e.target === cv ? hit(e) : null, tip = $('#tip'); hover = h && h.obj ? h.obj : null
   cv.style.cursor = h ? 'pointer' : drag && inside ? 'grabbing' : inside ? 'grab' : 'default'
-  if (h && h.book && h.book !== picked) { tip.innerHTML = `<b>${esc(h.book.userData.b.title)}</b>${esc(h.book.userData.b.author || '')}`; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 14 + 'px'; tip.classList.add('on') } else tip.classList.remove('on')
+  let t = ''
+  if (h && h.obj && h.obj !== picked) { const u = h.obj.userData; t = u.kind === 'phrase' ? '<b>UNE PHRASE SOULIGNÉE</b>' + esc(u.p.title || '') : u.kind === 'shared' ? '<b>LU ENSEMBLE</b>' + esc(u.e.title) : `<b>${esc(u.b.title)}</b>${esc(u.b.author || '')}` }
+  else if (h && h.lamp) t = inside === me ? '<b>LA LAMPE DE CHEVET</b>ALLUME-LA QUAND TU LIS' : '<b>LA LAMPE DE CHEVET</b>' + (reading(inside) ? 'ALLUMÉE : ' + NAME[inside].toUpperCase() + ' LIT' : 'ÉTEINTE')
+  if (t) { tip.innerHTML = t; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 14 + 'px'; tip.classList.add('on') } else tip.classList.remove('on')
 })
 addEventListener('pointerup', e => {
   const d = drag; drag = null; if (!d || d.moved || e.target !== cv) return
   const h = hit(e)
-  if (h && h.book) return openBook(h.book)
+  if (h && h.obj) return openObj(h.obj)
+  if (h && h.lamp) { if (inside === me) toggleLamp(); return }
   if (h && h.room && !inside) return enter(h.room)
   if (picked) closeBook()
 })
-function openBook(m) {
-  if (picked === m) return; closeBook(true); picked = m
+function bringToCam(m) {
   const dir = new THREE.Vector3(); cam.getWorldDirection(dir)
-  const side = new THREE.Vector3().crossVectors(dir, cam.up).normalize()
-  const wp = cam.position.clone().add(dir.multiplyScalar(1.15)).add(side.multiplyScalar(innerWidth < 760 ? 0 : -.32)); if (innerWidth < 760) wp.y += .2
+  const side = new THREE.Vector3().crossVectors(dir, cam.up).normalize(), narrow = innerWidth < 760
+  const wp = cam.position.clone().add(dir.clone().multiplyScalar(m.userData.kind === 'phrase' ? 1.9 : 1.15)).add(side.multiplyScalar(narrow ? 0 : -.32)); if (narrow) wp.y += .25
   const lp = m.parent.worldToLocal(wp.clone())
   G.to(m.position, { x: lp.x, y: lp.y, z: lp.z, duration: .9, ease: 'power3.out' })
   const q0 = m.quaternion.clone(); m.lookAt(cam.position); const q1 = m.quaternion.clone(); m.quaternion.copy(q0)
   const o = { t: 0 }; G.to(o, { t: 1, duration: .9, ease: 'power3.out', onUpdate: () => m.quaternion.slerpQuaternions(q0, q1, o.t) })
-  G.to(m.scale, { x: 1.5, y: 1.5, z: 1.5, duration: .9, ease: 'power3.out' })
-  const b = m.userData.b, mine = b.by === me
-  $('#bkK').textContent = (mine ? 'DANS TA CHAMBRE' : 'DANS LA CHAMBRE ' + (b.by === 'evan' ? 'D’EVAN' : 'DE LINA')) + (b.from ? ' · ' + (b.from === me ? 'UN DE TES LIVRES' : 'VU CHEZ ' + NAME[b.from].toUpperCase()) : '')
-  $('#bkT').textContent = b.title; $('#bkA').textContent = [b.author, b.year].filter(Boolean).join(' · ')
-  $('#bkN').textContent = b.note || ''; $('#bkN').style.display = b.note ? '' : 'none'
-  $('#bkQ').textContent = b.passage ? '« ' + b.passage + ' »' : ''; $('#bkQ').style.display = b.passage ? '' : 'none'
-  const row = $('#bkRow'); row.innerHTML = ''
-  const btn = (t, cls, fn) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.textContent = t; x.onclick = fn; row.appendChild(x); return x }
-  if (!mine) {
-    const already = [...SEED, ...BOOKS].some(x => x.by === me && !x.removed && !x.hideSeed && x.title === b.title)
-    const k = btn(already ? 'DÉJÀ DANS TA CHAMBRE' : 'JE VEUX LE LIRE', 'red', async () => {
-      k.disabled = true
-      try { await add('livres', { by: me, title: b.title, author: b.author || '', year: b.year || '', cover: b.cover || '', note: '', passage: '', from: b.by, at: Date.now() }) } catch (e) { k.disabled = false; return toast('Ça n’a pas marché, réessaie.') }
-      k.textContent = 'IL FLOTTE AUSSI DANS TA CHAMBRE'; toast('Le livre est aussi dans ta chambre.')
-      notify({ title: '📚 ' + NAME[me] + ' veut lire un de tes livres', message: b.title, tags: ['books'], page: 'chambres.html#' + b.by })
-    }); if (already) k.disabled = true
-  } else {
-    btn('LE RETIRER DE MA CHAMBRE', '', async () => { if (!confirmDel()) return; try { if (b.seed) await add('livres', { by: me, hideSeed: b.id, at: Date.now() }); else await update('livres', b.id, { removed: true }) } catch (e) { return } closeBook(true) })
-  }
-  btn('LE REPOSER', '', () => closeBook())
-  $('#bk').classList.add('on')
+  if (m.userData.kind !== 'phrase') G.to(m.scale, { x: 1.45, y: 1.45, z: 1.45, duration: .9, ease: 'power3.out' })
 }
-let delArm = 0
-function confirmDel() { if (Date.now() - delArm < 4000) return true; delArm = Date.now(); toast('Appuie encore une fois pour le retirer.'); return false }
+function openObj(m) {
+  if (picked === m) return; closeBook(true); picked = m
+  if (m.userData.kind === 'shared') m.userData.flat = { p: m.position.clone(), r: m.rotation.clone() }
+  bringToCam(m); refreshPanel(); $('#bk').classList.add('on')
+}
 function closeBook(instant) {
   const m = picked; picked = null; $('#bk').classList.remove('on'); if (!m) return
-  const hmv = m.userData.home
-  if (instant) { G.killTweensOf(m.position); G.killTweensOf(m.scale); m.position.copy(hmv); m.scale.set(1, 1, 1); return }
-  G.to(m.position, { x: hmv.x, y: hmv.y, z: hmv.z, duration: 1.2, ease: 'power2.inOut' }); G.to(m.scale, { x: 1, y: 1, z: 1, duration: 1, ease: 'power2.inOut' })
+  const u = m.userData
+  G.killTweensOf(m.position); G.killTweensOf(m.scale)
+  if (u.kind === 'shared') { if (instant) { m.position.copy(u.flat.p); m.rotation.copy(u.flat.r); m.scale.set(1, 1, 1) } else { G.to(m.position, { x: u.flat.p.x, y: u.flat.p.y, z: u.flat.p.z, duration: 1, ease: 'power2.inOut' }); G.to(m.rotation, { x: u.flat.r.x, y: u.flat.r.y, z: u.flat.r.z, duration: 1 }); G.to(m.scale, { x: 1, y: 1, z: 1, duration: 1 }) } return }
+  if (instant) { m.position.copy(u.home); m.scale.set(1, 1, 1); return }
+  G.to(m.position, { x: u.home.x, y: u.home.y, z: u.home.z, duration: 1.2, ease: 'power2.inOut' }); G.to(m.scale, { x: 1, y: 1, z: 1, duration: 1, ease: 'power2.inOut' })
 }
 addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#add').classList.contains('on')) $('#add').classList.remove('on'); else if (picked) closeBook(); else if (inside) overview() })
 
-/* ---------- poser un livre (Open Library) ---------- */
+/* ---------- le panneau ---------- */
+const btn = (box, t, cls, fn) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.textContent = t; x.onclick = fn; box.appendChild(x); return x }
+function refreshPanel() {
+  const m = picked; if (!m) return; const u = m.userData, P = $('#bk'); P.innerHTML = ''
+  if (u.kind === 'phrase') {
+    const p = u.p; P.innerHTML = `<div class="k">UNE PHRASE SOULIGNÉE PAR ${esc(NAME[p.by].toUpperCase())}</div><p class="q">« ${esc(p.text)} »</p><div class="a" style="margin-top:10px">${esc(p.title || '')}</div><div class="row"></div>`
+    const row = P.querySelector('.row'); if (p.by === me && !String(p.id).startsWith('p-')) btn(row, 'L’EFFACER', '', async () => { try { await update('soulignes', p.id, { removed: true }) } catch (e) { } closeBook(true) }); btn(row, 'LA LAISSER FLOTTER', '', () => closeBook()); return
+  }
+  if (u.kind === 'shared') return sharedPanel(u.e, P)
+  const b = u.b, mine = b.by === me, owner = b.by
+  P.innerHTML = `<div class="k">${mine ? 'DANS TA CHAMBRE' : 'DANS LA CHAMBRE ' + DE(owner)}${b.from ? ' · ' + (b.lent ? 'PRÊTÉ PAR ' : 'VU CHEZ ') + esc(NAME[b.from].toUpperCase()) : ''}</div><h2>${esc(b.title)}</h2><div class="a">${esc([b.author, b.year].filter(Boolean).join(' · '))}</div>` + (b.note ? `<p class="note">${esc(b.note)}</p>` : '') + (b.passage ? `<p class="q">« ${esc(b.passage)} »</p>` : '')
+  const k = markOf(b.id, owner), sec = document.createElement('div'); sec.className = 'sec'; P.appendChild(sec)
+  if (mine) {
+    sec.innerHTML = `<span class="k">LE MARQUE-PAGE</span><div class="line">PAGE <input type="number" min="0" id="mkP" value="${k ? k.page : ''}"> SUR <input type="number" min="1" id="mkT" value="${k ? k.total : ''}"></div>${k && k.total ? `<div class="prog"><i style="width:${Math.min(100, k.page / k.total * 100)}%"></i></div>` : ''}<div class="row" style="margin-top:8px"></div>`
+    btn(sec.querySelector('.row'), 'POSER LE MARQUE-PAGE', 'vio', async () => { const page = +$('#mkP').value || 0, total = +$('#mkT').value || 0; if (!total) return toast('Indique aussi le nombre de pages.'); try { await add('marques', { book: b.id, by: me, page: Math.min(page, total), total, at: Date.now() }); toast('Marque-page posé.'); refreshPanel() } catch (e) { } })
+  } else sec.innerHTML = `<span class="k">LE MARQUE-PAGE ${DE(owner)}</span>` + (k && k.total ? `${esc(NAME[owner].toUpperCase())} EN EST À LA PAGE ${k.page} SUR ${k.total}<div class="prog"><i style="width:${Math.min(100, k.page / k.total * 100)}%"></i></div>` : `<span style="color:var(--dim)">PAS ENCORE DE MARQUE-PAGE</span>`)
+  if (mine) {
+    const s2 = document.createElement('div'); s2.className = 'sec'; s2.innerHTML = '<span class="k">SOULIGNER UNE PHRASE</span><textarea id="ulT" rows="2" maxlength="300" placeholder="Elle flottera dans ta chambre"></textarea><div class="row" style="margin-top:8px"></div>'; P.appendChild(s2)
+    btn(s2.querySelector('.row'), 'LA FAIRE FLOTTER', 'vio', async () => { const t = $('#ulT').value.trim(); if (!t) return; try { await add('soulignes', { by: me, text: t.slice(0, 300), title: b.title, book: b.id, at: Date.now() }); $('#ulT').value = ''; toast('La phrase flotte dans ta chambre.') } catch (e) { } })
+  }
+  const row = document.createElement('div'); row.className = 'row'; P.appendChild(row)
+  const e = activeTogether()
+  if (!e || e.title !== b.title) btn(row, 'LE LIRE ENSEMBLE', 'red', async () => {
+    try { await add('ensemble', { title: b.title, author: b.author || '', year: b.year || '', cover: b.cover || '', by: me, at: Date.now() }) } catch (x) { return }
+    toast('Il est posé sur vos deux tables de nuit.'); notify({ title: '📖 ' + NAME[me] + ' propose de lire un livre ensemble', message: b.title, tags: ['books'], page: 'chambres.html#' + them })
+  })
+  if (mine) {
+    btn(row, 'LE PRÊTER À ' + NAME[them].toUpperCase(), '', () => lend(m))
+    btn(row, 'LE RETIRER', '', async () => { if (!confirmDel()) return; try { if (b.seed) await add('livres', { by: me, hideSeed: b.id, at: Date.now() }); else await update('livres', b.id, { removed: true }) } catch (x) { return } closeBook(true) })
+  } else {
+    const already = [...SEED, ...D_.livres].some(x => x.by === me && !x.removed && !x.hideSeed && x.title === b.title)
+    const kb = btn(row, already ? 'DÉJÀ DANS TA CHAMBRE' : 'JE VEUX LE LIRE', 'vio', async () => {
+      kb.disabled = true
+      try { await add('livres', { by: me, title: b.title, author: b.author || '', year: b.year || '', cover: b.cover || '', note: '', passage: '', from: b.by, at: Date.now() }) } catch (x) { kb.disabled = false; return }
+      kb.textContent = 'IL FLOTTE AUSSI DANS TA CHAMBRE'; notify({ title: '📚 ' + NAME[me] + ' veut lire un de tes livres', message: b.title, tags: ['books'], page: 'chambres.html#' + b.by })
+    }); if (already) kb.disabled = true
+  }
+  btn(row, 'LE REPOSER', '', () => closeBook())
+}
+function sharedPanel(e, P) {
+  const mc = chapOf(e.id, me), oc = chapOf(e.id, them)
+  P.innerHTML = `<div class="k">LU ENSEMBLE · SUR VOS DEUX TABLES DE NUIT</div><h2>${esc(e.title)}</h2><div class="a">${esc([e.author, e.year].filter(Boolean).join(' · '))}</div>
+  <div class="sec"><span class="k">OÙ VOUS EN ÊTES</span>TOI : CHAPITRE ${mc || '—'}<br>${esc(NAME[them].toUpperCase())} : CHAPITRE ${oc || '—'}
+  <div class="line" style="margin-top:10px">JE SUIS AU CHAPITRE <input type="number" min="1" id="chN" value="${mc || ''}"></div><div class="row" id="chR" style="margin-top:8px"></div></div>
+  <div class="sec"><span class="k">UN MOT SUR UN CHAPITRE</span><span style="color:var(--dim);text-transform:none;font:400 13px Archivo">Les mots de l’autre restent cachés tant que tu n’as pas atteint son chapitre.</span>
+  <div class="line" style="margin:8px 0">CHAPITRE <input type="number" min="1" id="mtC" value="${mc || 1}"></div><textarea id="mtT" rows="2" maxlength="500" placeholder="Ce que tu as pensé de ce chapitre"></textarea><div class="row" id="mtR" style="margin-top:8px"></div><div id="mots"></div></div><div class="row" id="shR"></div>`
+  btn($('#chR'), 'ENREGISTRER', 'vio', async () => { const c = +$('#chN').value || 0; if (!c) return; try { await add('ensemble_pos', { eid: e.id, by: me, chap: c, at: Date.now() }); toast('C’est noté.'); refreshPanel() } catch (x) { } })
+  btn($('#mtR'), 'LAISSER LE MOT', 'vio', async () => { const t = $('#mtT').value.trim(), c = +$('#mtC').value || 1; if (!t) return; try { await add('ensemble_mots', { eid: e.id, by: me, chap: c, text: t.slice(0, 500), at: Date.now() }); $('#mtT').value = ''; refreshPanel(); notify({ title: '📖 ' + NAME[me] + ' a laissé un mot sur le chapitre ' + c, message: e.title, tags: ['books'], page: 'chambres.html#' + them }) } catch (x) { } })
+  const box = $('#mots'), mots = D_.ensemble_mots.filter(x => x.eid === e.id).sort((a, b) => a.chap - b.chap || a.at - b.at)
+  for (const x of mots) { const d = document.createElement('div'), locked = x.by !== me && x.chap > mc; d.className = 'mot' + (locked ? ' lock' : ''); d.innerHTML = `<small>CHAPITRE ${x.chap} · ${esc(NAME[x.by].toUpperCase())}</small>` + (locked ? 'Un mot t’attend au chapitre ' + x.chap + '.' : esc(x.text)); box.appendChild(d) }
+  btn($('#shR'), 'LE REPOSER', '', () => closeBook())
+  btn($('#shR'), 'NOUS L’AVONS FINI', '', async () => { if (!confirmDel()) return; try { await update('ensemble', e.id, { ended: true }) } catch (x) { } closeBook(true) })
+}
+let delArm = 0
+function confirmDel() { if (Date.now() - delArm < 4000) return true; delArm = Date.now(); toast('Appuie encore une fois pour confirmer.'); return false }
+
+/* ---------- prêter : le livre passe par le fil rouge ---------- */
+async function lend(m) {
+  const b = m.userData.b; closeBook(true)
+  const ghost = bookMesh(b); m.getWorldPosition(ghost.position); S.add(ghost); m.visible = false
+  const from = me === 'lina' ? 0 : 1, to = 1 - from, o = { t: 0 }, start = ghost.position.clone(), entry = THREAD.getPointAt(from)
+  G.to(camPos, { x: 0, y: 2.2, z: innerWidth < 760 ? 15 : 10.5, duration: 1.2, ease: 'power2.inOut' }); G.to(camLook, { x: 0, y: 2.1, z: -1, duration: 1.2, ease: 'power2.inOut' }); yaw = pitch = 0
+  await new Promise(res => G.to(o, { t: 1, duration: .9, ease: 'power2.inOut', onUpdate: () => ghost.position.lerpVectors(start, entry, o.t), onComplete: res }))
+  ghost.scale.set(.6, .6, .6)
+  await new Promise(res => { const p = { t: 0 }; G.to(p, { t: 1, duration: 2.2, ease: 'power1.inOut', onUpdate: () => { ghost.position.copy(THREAD.getPointAt(from + (to - from) * p.t)); ghost.rotation.y += .08 }, onComplete: res }) })
+  G.to(ghost.scale, { x: .01, y: .01, z: .01, duration: .5, onComplete: () => S.remove(ghost) })
+  try {
+    await add('livres', { by: them, title: b.title, author: b.author || '', year: b.year || '', cover: b.cover || '', note: b.note || '', passage: b.passage || '', from: me, lent: true, at: Date.now() })
+    if (b.seed) await add('livres', { by: me, hideSeed: b.id, at: Date.now() }); else await update('livres', b.id, { removed: true })
+  } catch (x) { m.visible = true; return toast('Ça n’a pas marché, réessaie.') }
+  toast('Le livre est arrivé chez ' + NAME[them] + '.'); notify({ title: '📚 ' + NAME[me] + ' t’a prêté un livre', message: b.title, tags: ['books'], page: 'chambres.html#' + them })
+  setTimeout(() => enter(them), 600)
+}
+
+/* ---------- la lampe ---------- */
+async function toggleLamp() { const on = !reading(me); try { await add('lecture', { by: me, on, at: Date.now() }) } catch (e) { } toast(on ? 'Ta lampe est allumée, chez l’autre aussi.' : 'Lampe éteinte.') }
+$('#bLamp').onclick = toggleLamp
+
+/* ======================= poser un livre ======================= */
 let found = null, qT = 0
 $('#bAdd').onclick = () => { found = null; $('#aQ').value = ''; $('#aR').innerHTML = ''; $('#aN').value = ''; $('#aP').value = ''; $('#aOk').disabled = true; $('#add').classList.add('on'); setTimeout(() => $('#aQ').focus(), 50); ideas() }
 $('#aX').onclick = () => $('#add').classList.remove('on')
 $('#add').onclick = e => { if (e.target === $('#add')) $('#add').classList.remove('on') }
 $('#aQ').oninput = () => { clearTimeout(qT); qT = setTimeout(search, 350) }
-// des idées quand la recherche est vide : jazz, Japon, Paris
 const IDEAS = ['Kafka sur le rivage Murakami', 'La ballade de l\'impossible Murakami', 'A Love Supreme Ashley Kahn', 'Free jazz Black power Carles', 'Ecrits sur le jazz Boris Vian', 'L\'Écume des jours Boris Vian', 'Le pont flottant des songes Tanizaki']
 const big = u => u ? u.replace(/\/\d+x\d+bb\./, '/600x600bb.') : ''
 async function itunesBooks(q, n = 8) { try { const j = await (await fetch('https://itunes.apple.com/search?media=ebook&country=fr&limit=' + n + '&term=' + encodeURIComponent(q))).json(); return (j.results || []).map(d => ({ title: d.trackName, author: d.artistName || '', year: (d.releaseDate || '').slice(0, 4), cover: big(d.artworkUrl100), thumb: d.artworkUrl100 })) } catch (e) { return [] } }
 async function olBooks(q) { try { const j = await (await fetch('https://openlibrary.org/search.json?limit=6&fields=title,author_name,first_publish_year,cover_i&q=' + encodeURIComponent(q))).json(); return (j.docs || []).map(d => ({ title: d.title, author: (d.author_name || []).join(', '), year: d.first_publish_year ? String(d.first_publish_year) : '', cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : '', thumb: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-S.jpg` : '' })) } catch (e) { return [] } }
-const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '')
-function showList(list, head) {
-  const box = $('#aR'); box.innerHTML = head ? `<div style="color:var(--vio2);margin:4px 0">${head}</div>` : ''
-  for (const b of list) {
-    const x = document.createElement('button'); x.type = 'button'
-    x.innerHTML = (b.thumb ? `<img alt="" src="${esc(b.thumb)}">` : '<i></i>') + `<span>${esc(b.manual ? '« ' + b.title + ' », sans couverture' : b.title)}<small>${esc([b.author, b.year].filter(Boolean).join(' · '))}</small></span>`
-    x.onclick = () => { found = b; box.querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); $('#aOk').disabled = false }
-    box.appendChild(x)
-  }
+const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '')
+function showList(list, headTxt) {
+  const box = $('#aR'); box.innerHTML = headTxt ? `<div style="color:var(--vio2);margin:4px 0">${headTxt}</div>` : ''
+  for (const b of list) { const x = document.createElement('button'); x.type = 'button'; x.innerHTML = (b.thumb ? `<img alt="" src="${esc(b.thumb)}">` : '<i></i>') + `<span>${esc(b.manual ? '« ' + b.title + ' », sans couverture' : b.title)}<small>${esc([b.author, b.year].filter(Boolean).join(' · '))}</small></span>`; x.onclick = () => { found = b; box.querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); $('#aOk').disabled = false }; box.appendChild(x) }
 }
 let ideasCache = null
-async function ideas() {
-  if (!ideasCache) { $('#aR').innerHTML = '<div style="color:var(--dim)">QUELQUES IDÉES…</div>'; ideasCache = (await Promise.all(IDEAS.map(q => itunesBooks(q, 1)))).map(r => r[0]).filter(Boolean) }
-  if (!$('#aQ').value.trim()) showList(ideasCache, 'DES IDÉES · JAZZ, JAPON, PARIS')
-}
+async function ideas() { if (!ideasCache) { $('#aR').innerHTML = '<div style="color:var(--dim)">QUELQUES IDÉES…</div>'; ideasCache = (await Promise.all(IDEAS.map(q => itunesBooks(q, 1)))).map(r => r[0]).filter(Boolean) } if (!$('#aQ').value.trim()) showList(ideasCache, 'DES IDÉES · JAZZ, JAPON, PARIS') }
 async function search() {
   const q = $('#aQ').value.trim(); if (q.length < 2) return ideas()
   $('#aR').innerHTML = '<div style="color:var(--dim)">RECHERCHE…</div>'
-  const [a, b] = await Promise.all([itunesBooks(q), olBooks(q)])
-  if ($('#aQ').value.trim() !== q) return
-  const seen = new Set(), list = []
-  for (const x of [...a, ...b]) { const k = norm(x.title) + '|' + norm(x.author).slice(0, 8); if (seen.has(k)) continue; seen.add(k); list.push(x) }
-  list.sort((x, y) => !!y.cover - !!x.cover)
-  list.push({ title: q, author: '', year: '', cover: '', manual: true })
-  showList(list.slice(0, 12))
+  const [a, b] = await Promise.all([itunesBooks(q), olBooks(q)]); if ($('#aQ').value.trim() !== q) return
+  const seen = new Set(), list = []; for (const x of [...a, ...b]) { const k = norm(x.title) + '|' + norm(x.author).slice(0, 8); if (seen.has(k)) continue; seen.add(k); list.push(x) }
+  list.sort((x, y) => !!y.cover - !!x.cover); list.push({ title: q, author: '', year: '', cover: '', manual: true }); showList(list.slice(0, 12))
 }
 $('#aOk').onclick = async () => {
   if (!found) return; $('#aOk').disabled = true
-  const b = { by: me, title: found.title.slice(0, 160), author: found.author, year: found.year, cover: found.cover, note: $('#aN').value.trim().slice(0, 600), passage: $('#aP').value.trim().slice(0, 400), at: Date.now() }
+  const b = { by: me, title: found.title.slice(0, 160), author: found.author, year: found.year, cover: found.cover, note: $('#aN').value.trim().slice(0, 600), passage: $('#aP').value.trim().slice(0, 300), at: Date.now() }
   try { await add('livres', b) } catch (e) { $('#aOk').disabled = false; return toast('Ça n’a pas marché, réessaie.') }
   $('#add').classList.remove('on'); toast('Il flotte maintenant dans ta chambre.')
   notify({ title: '📚 ' + NAME[me] + ' a posé un livre dans sa chambre', message: b.title + (b.author ? ' · ' + b.author : ''), tags: ['books'], page: 'chambres.html#' + me })
 }
 
-/* ---------- boucle ---------- */
+/* ======================= boucle ======================= */
 function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
 addEventListener('resize', size); size()
 const clock = new THREE.Clock(), tmp = new THREE.Vector3(), lookV = new THREE.Vector3()
-function proj(v) { tmp.copy(v).project(cam); return [(tmp.x + 1) / 2 * innerWidth, (1 - tmp.y) / 2 * innerHeight] }
+const proj = v => { tmp.copy(v).project(cam); return [(tmp.x + 1) / 2 * innerWidth, (1 - tmp.y) / 2 * innerHeight] }
 function loop() {
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime
-  for (const w in rooms) for (const m of rooms[w].books.children) {
-    if (m === picked) continue
-    const u = m.userData; if (G.isTweening(m.position)) continue
-    m.position.set(u.home.x + Math.sin(t * .3 * u.sp + u.ph) * .12, u.home.y + Math.sin(t * .5 * u.sp + u.ph * 2) * .14, u.home.z + Math.cos(t * .25 * u.sp + u.ph) * .1)
-    m.rotation.x += u.spin.x * dt * (m === hover ? .2 : 1); m.rotation.y += u.spin.y * dt * (m === hover ? .2 : 1); m.rotation.z += u.spin.z * dt * (m === hover ? .2 : 1)
+  for (const w in rooms) {
+    const r = rooms[w]
+    for (const m of r.books.children) {
+      if (m === picked || G.isTweening(m.position)) continue
+      const u = m.userData, s = m === hover ? .2 : 1
+      m.position.set(u.home.x + Math.sin(t * .3 * u.sp + u.ph) * .12, u.home.y + Math.sin(t * .5 * u.sp + u.ph * 2) * .14, u.home.z + Math.cos(t * .25 * u.sp + u.ph) * .1)
+      m.rotation.x += u.spin.x * dt * s; m.rotation.y += u.spin.y * dt * s; m.rotation.z += u.spin.z * dt * s
+      if (u.ribbon && u.ribbon.visible) u.ribbon.rotation.z = Math.sin(t * 2 + u.ph) * .25
+    }
+    for (const m of r.phrases.children) {
+      const u = m.userData; if (m !== picked && !G.isTweening(m.position)) { m.position.set(u.home.x + Math.sin(t * .12 + u.ph) * .5, u.home.y + Math.sin(t * .2 + u.ph) * .08, u.home.z + Math.cos(t * .1 + u.ph) * .3); m.lookAt(cam.position) }
+      m.material.opacity += ((inside === w ? .9 : .35) - m.material.opacity) * Math.min(1, dt * 2)
+    }
+    for (const m of r.shared.children) if (m.userData.glow) m.material.opacity = .35 + .3 * Math.sin(t * 2.5)
+    if (r.wx.visible) { const p = r.wxP, wi = r.win, snow = r.wx.userData.k === 'snow'; for (let i = 0; i < p.length; i += 3) { p[i + 1] -= dt * (snow ? .18 : 1.6) * (1 + (i % 7) * .08); if (snow) p[i] += Math.sin(t + i) * dt * .05; if (p[i + 1] < wi.y - wi.h / 2) { p[i + 1] = wi.y + wi.h / 2; p[i] = wi.x + (Math.random() - .5) * wi.w } } r.wx.geometry.attributes.position.needsUpdate = true }
   }
   if (picked) picked.position.y += Math.sin(t * 1.4) * .0006
   const fovT = inside ? (cam.aspect < 1.1 ? 74 : 60) : (cam.aspect < 1.1 ? 56 : 42); if (Math.abs(cam.fov - fovT) > .01) { cam.fov += (fovT - cam.fov) * Math.min(1, dt * 2.2); cam.updateProjectionMatrix() }
-  cam.position.copy(camPos)
-  lookV.copy(camLook)
+  cam.position.copy(camPos); lookV.copy(camLook)
   if (inside) { const dx = camLook.x - camPos.x, dz = camLook.z - camPos.z, r = Math.hypot(dx, dz), a = Math.atan2(dx, dz) + yaw; lookV.set(camPos.x + Math.sin(a) * r, camLook.y + pitch * r * .6, camPos.z + Math.cos(a) * r) }
-  else { const s = Math.sin(t * .15) * .4; cam.position.x += s }
+  else cam.position.x += Math.sin(t * .15) * .4
   cam.lookAt(lookV)
-  if (!inside) { const top = H + .25; for (const [id, w] of [['#labL', 'lina'], ['#labR', 'evan']]) { const [x, y] = proj(new THREE.Vector3(CX[w], top, D / 2)); const e = $(id); e.style.left = x + 'px'; e.style.top = Math.max(110, y - 110) + 'px' } }
+  if (!inside) for (const [id, w] of [['#labL', 'lina'], ['#labR', 'evan']]) { const [x, y] = proj(new THREE.Vector3(CX[w], H + .25, D / 2)); const e = $(id); e.style.left = x + 'px'; e.style.top = Math.max(110, y - 140) + 'px' }
   R.render(S, cam); requestAnimationFrame(loop)
 }
 
 const startHash = location.hash.slice(1)
 await store.ready
-watch('livres', a => { BOOKS = a; drawBooks() })
-overview(false); loop(); ready = true
+for (const col of Object.keys(D_)) watch(col, a => { D_[col] = a; drawBooks() })
+overview(false); loop(); ready = true; weather()
 if (startHash === 'lina' || startHash === 'evan') setTimeout(() => enter(startHash), 900)
-setTimeout(() => $('#load').classList.add('out'), 500)
+setTimeout(() => $('#load').classList.add('out'), 600)
 </script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script type="module" src="cosmos.js?v=6"></script>
