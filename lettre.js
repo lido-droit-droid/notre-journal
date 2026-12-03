@@ -141,7 +141,7 @@ const CSS = `
 .lx-done h3{margin:0 0 10px;font:400 34px/1.1 'Zen Old Mincho',serif}
 .lx-done p{margin:0 0 20px;color:#cdbca6;font-size:15px;line-height:1.6}
 .lx-done .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-@media(max-width:900px){.lx-side{right:50%;transform:translateX(50%);top:auto;bottom:90px;width:min(92vw,560px);flex-direction:row;flex-wrap:wrap;justify-content:center;background:rgba(24,15,10,.7);padding:12px;border-radius:14px}.lx-steps span:not(.on){display:none}}
+@media(max-width:900px){.lx-side{right:50%;transform:translateX(50%);top:auto;bottom:84px;width:min(96vw,620px);max-height:30vh;overflow:auto;flex-direction:row;flex-wrap:wrap;gap:10px 16px;justify-content:center;background:rgba(24,15,10,.82);padding:10px;border-radius:14px}.lx-side h4{margin-bottom:4px}.lx-sw button{width:28px;height:28px}.lx-sw .stk{width:36px;height:36px}.lx-side:empty{display:none}.lx-steps span:not(.on){display:none}}
 `
 
 let root, step = 0, sheetCanvas = null
@@ -174,7 +174,7 @@ function build() {
   $('.lx-txt').addEventListener('input', () => { const t = $('.lx-txt'); while (t.scrollHeight > t.clientHeight + 2 && t.value.length) t.value = t.value.slice(0, -1); $('.lx-go').disabled = step === 0 && !t.value.trim() })
   addEventListener('resize', fit); addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('on')) close() })
 }
-function fit() { const s = Math.min(innerWidth / 1300, (innerHeight - 40) / 860, 1.15); $('.lx-stage').style.transform = `translate(-50%,-50%) scale(${s})` }
+function fit() { const n = innerWidth <= 900, s = n ? Math.min(innerWidth / 760, innerHeight * .62 / 760) : Math.min(innerWidth / 1300, (innerHeight - 40) / 860, 1.15); $('.lx-stage').style.transform = n ? `translate(-50%,-50%) translate(0,-${innerHeight * .17}px) scale(${s})` : `translate(-50%,-50%) scale(${s})` }
 
 /* ---------- options ---------- */
 function side(keys) {
