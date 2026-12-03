@@ -86,7 +86,7 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 <div class="ui hint" id="hint">CLIQUE SUR UNE CHAMBRE POUR Y ENTRER.<br>DEDANS, FAIS GLISSER POUR REGARDER AUTOUR DE TOI.</div>
 <div class="tip" id="tip"></div>
 <div id="bk" role="dialog" aria-label="Le livre"><div class="k" id="bkK"></div><h2 id="bkT"></h2><div class="a" id="bkA"></div><p class="note" id="bkN"></p><p class="q" id="bkQ"></p><div class="row" id="bkRow"></div></div>
-<div id="add" role="dialog" aria-label="Poser un livre"><div class="box"><h2>POSER UN LIVRE</h2><p>Cherche un livre que tu as lu, que tu lis ou que tu aimes. Il ira flotter dans ta chambre.</p>
+<div id="add" role="dialog" aria-label="Poser un livre"><div class="box"><h2>POSER UN LIVRE</h2><p>Tape un titre ou un auteur : les livres s’affichent avec leur couverture. Choisis le bon, il ira flotter dans ta chambre avec sa couverture.</p>
   <input id="aQ" placeholder="Titre ou auteur" autocomplete="off" aria-label="Titre ou auteur"><div class="res" id="aR"></div>
   <textarea id="aN" rows="3" maxlength="600" placeholder="Pourquoi ce livre (facultatif)" aria-label="Pourquoi ce livre"></textarea>
   <textarea id="aP" rows="2" maxlength="400" placeholder="Une phrase que tu as aimée (facultatif)" aria-label="Une phrase"></textarea>
@@ -205,9 +205,9 @@ const pagesMat = new THREE.MeshStandardMaterial({ color: '#efe8d8', roughness: .
 function makeBook(b, i, n) {
   const col = PAL[hsh(b.title) % PAL.length], th = .05 + (hsh(b.title + 'x') % 5) * .015
   const cv0 = genCover(b), front = new THREE.MeshStandardMaterial({ map: cv0, roughness: .55, emissive: '#ffffff', emissiveMap: cv0, emissiveIntensity: .32 })
-  if (b.cover) TL.load(b.cover, t => { if (t.image && t.image.width > 10) { t.colorSpace = THREE.SRGBColorSpace; front.map = t; front.emissiveMap = t; front.needsUpdate = true } })
   const back = new THREE.MeshStandardMaterial({ color: col, roughness: .6 }), spine = new THREE.MeshStandardMaterial({ map: spineTex(b, col), roughness: .6 })
   const m = new THREE.Mesh(new THREE.BoxGeometry(.46, .68, th * 1.3), [pagesMat, spine, pagesMat, pagesMat, front, back])
+  if (b.cover) TL.load(b.cover, t => { const im = t.image; if (!im || im.width < 10) return; t.colorSpace = THREE.SRGBColorSpace; front.map = t; front.emissiveMap = t; front.needsUpdate = true; const k = im.width / im.height; if (Math.abs(k - .68) > .08) { const hh = Math.sqrt(.46 * .68 / k), ww = hh * k; m.geometry.dispose(); m.geometry = new THREE.BoxGeometry(ww, hh, th * 1.3) } })
   // une place dans la pièce, répartie et un peu au hasard
   const a = (i / Math.max(n, 1)) * Math.PI * 2 + (hsh(b.title) % 100) / 100, r = .9 + (hsh(b.title + 'r') % 100) / 100 * 1.2
   m.userData = { b, home: new THREE.Vector3(Math.cos(a) * r, .9 + (hsh(b.title + 'y') % 100) / 100 * (H - 1.6), Math.sin(a) * r * .7 - .2), ph: Math.random() * 6.28, sp: .5 + Math.random() * .6, rot: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6), spin: new THREE.Vector3((Math.random() - .5) * .3, (Math.random() - .5) * .4, (Math.random() - .5) * .3) }
@@ -217,10 +217,16 @@ function makeBook(b, i, n) {
 // des feuilles qui flottent quand une chambre est vide
 function sheets(room) { for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.PlaneGeometry(.3, .42), new THREE.MeshStandardMaterial({ color: '#efe8d8', side: THREE.DoubleSide, roughness: 1, transparent: true, opacity: .75 })); s.userData = { sheet: true, home: new THREE.Vector3((Math.random() - .5) * 3.4, 1 + Math.random() * 1.8, (Math.random() - .5) * 2.4), ph: Math.random() * 6.28, sp: .4 + Math.random() * .4, rot: new THREE.Vector3(Math.random() * 6, Math.random() * 6, 0), spin: new THREE.Vector3(.1, .2, .05) }; s.position.copy(s.userData.home); room.books.add(s) } }
 
+// les livres déjà posés dans la chambre d'Evan
+const SEED = [
+  { id: 's-coltrane', by: 'evan', title: 'Une prière pour John Coltrane', author: 'Jérôme Schmidt', year: '2026', cover: 'https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/56/27/38/5627389d-4bb3-6952-7d87-67c1c7a14be2/9782889832293.jpg/600x600bb.jpg', at: 1 },
+  { id: 's-jazzlife', by: 'evan', title: 'Jazzlife', author: 'William Claxton, Joachim E. Berendt', year: '1961', cover: 'https://covers.openlibrary.org/b/id/7873882-L.jpg', at: 2 },
+  { id: 's-joints', by: 'evan', title: 'Tokyo Jazz Joints', author: 'Philip Arneill, James Catchpole', year: '2022', cover: 'https://wsrv.nl/?url=i.pinimg.com/736x/5a/db/d9/5adbd9f3e6f7f73b5b37642f4a151712.jpg&w=600', at: 3 }
+].map(b => ({ ...b, seed: true, note: '', passage: '' }))
 let BOOKS = []
 function drawBooks() {
   for (const w of ['lina', 'evan']) {
-    const r = rooms[w], list = BOOKS.filter(b => b.by === w && !b.removed).sort((a, b) => a.at - b.at)
+    const hidden = new Set(BOOKS.filter(b => b.hideSeed).map(b => b.hideSeed)), r = rooms[w], list = [...SEED.filter(b => !hidden.has(b.id)), ...BOOKS.filter(b => !b.hideSeed && !b.removed)].filter(b => b.by === w).sort((a, b) => a.at - b.at)
     if (picked && picked.parent === r.books && !list.find(b => b.id === picked.userData.b.id)) closeBook(true)
     const keep = new Set(list.map(b => b.id))
     for (const m of [...r.books.children]) if (m.userData.sheet || !keep.has(m.userData.b.id)) { if (m === picked) continue; r.books.remove(m) }
@@ -314,7 +320,7 @@ function openBook(m) {
   const row = $('#bkRow'); row.innerHTML = ''
   const btn = (t, cls, fn) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.textContent = t; x.onclick = fn; row.appendChild(x); return x }
   if (!mine) {
-    const already = BOOKS.some(x => x.by === me && !x.removed && x.title === b.title)
+    const already = [...SEED, ...BOOKS].some(x => x.by === me && !x.removed && !x.hideSeed && x.title === b.title)
     const k = btn(already ? 'DÉJÀ DANS TA CHAMBRE' : 'JE VEUX LE LIRE', 'red', async () => {
       k.disabled = true
       try { await add('livres', { by: me, title: b.title, author: b.author || '', year: b.year || '', cover: b.cover || '', note: '', passage: '', from: b.by, at: Date.now() }) } catch (e) { k.disabled = false; return toast('Ça n’a pas marché, réessaie.') }
@@ -322,7 +328,7 @@ function openBook(m) {
       notify({ title: '📚 ' + NAME[me] + ' veut lire un de tes livres', message: b.title, tags: ['books'], page: 'chambres.html#' + b.by })
     }); if (already) k.disabled = true
   } else {
-    btn('LE RETIRER DE MA CHAMBRE', '', async () => { if (!confirmDel()) return; try { await update('livres', b.id, { removed: true }) } catch (e) { return } closeBook(true) })
+    btn('LE RETIRER DE MA CHAMBRE', '', async () => { if (!confirmDel()) return; try { if (b.seed) await add('livres', { by: me, hideSeed: b.id, at: Date.now() }); else await update('livres', b.id, { removed: true }) } catch (e) { return } closeBook(true) })
   }
   btn('LE REPOSER', '', () => closeBook())
   $('#bk').classList.add('on')
@@ -339,24 +345,40 @@ addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#add')
 
 /* ---------- poser un livre (Open Library) ---------- */
 let found = null, qT = 0
-$('#bAdd').onclick = () => { found = null; $('#aQ').value = ''; $('#aR').innerHTML = ''; $('#aN').value = ''; $('#aP').value = ''; $('#aOk').disabled = true; $('#add').classList.add('on'); setTimeout(() => $('#aQ').focus(), 50) }
+$('#bAdd').onclick = () => { found = null; $('#aQ').value = ''; $('#aR').innerHTML = ''; $('#aN').value = ''; $('#aP').value = ''; $('#aOk').disabled = true; $('#add').classList.add('on'); setTimeout(() => $('#aQ').focus(), 50); ideas() }
 $('#aX').onclick = () => $('#add').classList.remove('on')
 $('#add').onclick = e => { if (e.target === $('#add')) $('#add').classList.remove('on') }
 $('#aQ').oninput = () => { clearTimeout(qT); qT = setTimeout(search, 350) }
-async function search() {
-  const q = $('#aQ').value.trim(), box = $('#aR'); if (q.length < 2) { box.innerHTML = ''; return }
-  box.innerHTML = '<div style="color:var(--dim)">RECHERCHE…</div>'
-  let docs = []
-  try { docs = (await (await fetch('https://openlibrary.org/search.json?limit=8&fields=title,author_name,first_publish_year,cover_i&q=' + encodeURIComponent(q))).json()).docs || [] } catch (e) { }
-  box.innerHTML = ''
-  const list = docs.map(d => ({ title: d.title, author: (d.author_name || [])[0] || '', year: d.first_publish_year ? String(d.first_publish_year) : '', cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : '' }))
-  list.push({ title: q, author: '', year: '', cover: '', manual: true })
+// des idées quand la recherche est vide : jazz, Japon, Paris
+const IDEAS = ['Kafka sur le rivage Murakami', 'La ballade de l\'impossible Murakami', 'A Love Supreme Ashley Kahn', 'Kind of Blue Ashley Kahn', 'Free jazz Black power Carles', 'Ecrits sur le jazz Boris Vian', 'L\'Écume des jours Boris Vian', 'Le pont flottant des songes Tanizaki']
+const big = u => u ? u.replace(/\/\d+x\d+bb\./, '/600x600bb.') : ''
+async function itunesBooks(q, n = 8) { try { const j = await (await fetch('https://itunes.apple.com/search?media=ebook&country=fr&limit=' + n + '&term=' + encodeURIComponent(q))).json(); return (j.results || []).map(d => ({ title: d.trackName, author: d.artistName || '', year: (d.releaseDate || '').slice(0, 4), cover: big(d.artworkUrl100), thumb: d.artworkUrl100 })) } catch (e) { return [] } }
+async function olBooks(q) { try { const j = await (await fetch('https://openlibrary.org/search.json?limit=6&fields=title,author_name,first_publish_year,cover_i&q=' + encodeURIComponent(q))).json(); return (j.docs || []).map(d => ({ title: d.title, author: (d.author_name || []).join(', '), year: d.first_publish_year ? String(d.first_publish_year) : '', cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : '', thumb: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-S.jpg` : '' })) } catch (e) { return [] } }
+const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '')
+function showList(list, head) {
+  const box = $('#aR'); box.innerHTML = head ? `<div style="color:var(--vio2);margin:4px 0">${head}</div>` : ''
   for (const b of list) {
     const x = document.createElement('button'); x.type = 'button'
-    x.innerHTML = (b.cover ? `<img alt="" src="${b.cover.replace('-M.', '-S.')}">` : '<i></i>') + `<span>${esc(b.manual ? '« ' + b.title + ' » tel que je l’ai écrit' : b.title)}<small>${esc([b.author, b.year].filter(Boolean).join(' · '))}</small></span>`
+    x.innerHTML = (b.thumb ? `<img alt="" src="${esc(b.thumb)}">` : '<i></i>') + `<span>${esc(b.manual ? '« ' + b.title + ' », sans couverture' : b.title)}<small>${esc([b.author, b.year].filter(Boolean).join(' · '))}</small></span>`
     x.onclick = () => { found = b; box.querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); $('#aOk').disabled = false }
     box.appendChild(x)
   }
+}
+let ideasCache = null
+async function ideas() {
+  if (!ideasCache) { $('#aR').innerHTML = '<div style="color:var(--dim)">QUELQUES IDÉES…</div>'; ideasCache = (await Promise.all(IDEAS.map(q => itunesBooks(q, 1)))).map(r => r[0]).filter(Boolean) }
+  if (!$('#aQ').value.trim()) showList(ideasCache, 'DES IDÉES · JAZZ, JAPON, PARIS')
+}
+async function search() {
+  const q = $('#aQ').value.trim(); if (q.length < 2) return ideas()
+  $('#aR').innerHTML = '<div style="color:var(--dim)">RECHERCHE…</div>'
+  const [a, b] = await Promise.all([itunesBooks(q), olBooks(q)])
+  if ($('#aQ').value.trim() !== q) return
+  const seen = new Set(), list = []
+  for (const x of [...a, ...b]) { const k = norm(x.title) + '|' + norm(x.author).slice(0, 8); if (seen.has(k)) continue; seen.add(k); list.push(x) }
+  list.sort((x, y) => !!y.cover - !!x.cover)
+  list.push({ title: q, author: '', year: '', cover: '', manual: true })
+  showList(list.slice(0, 12))
 }
 $('#aOk').onclick = async () => {
   if (!found) return; $('#aOk').disabled = true
