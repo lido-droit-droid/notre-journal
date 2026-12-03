@@ -57,7 +57,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <nav class="nav" aria-label="Lieux">
   <a class="chip" href="journal.html" data-go="journal"><span class="d"></span>Journal</a>
   <a class="chip" href="musique.html" data-go="musique">Musique</a>
-  <a class="chip" href="films.html" data-go="films">Films</a>
+  <a class="chip" href="salle.html" data-go="films">Films</a>
 </nav>
 <div class="clocks"><div class="tick"><b id="cP">--:--</b><span>Paris</span></div><div class="tick"><b id="cT">--:--</b><span>Tokyo</span></div></div>
 <div class="hint">fais tourner le monde ↻</div>
@@ -195,7 +195,7 @@ mesh(new THREE.CylinderGeometry(.05, .05, .02, 24), clay('#ff3b2f'), [0, -.02, .
 const stations = {
   journal: { obj: book, cam: new THREE.Vector3(-1.4, 2.4, 3.2), look: new THREE.Vector3(-3.5, 1.1, -.4), note: '#n-journal', href: 'journal.html' },
   musique: { obj: tt, cam: new THREE.Vector3(5.6, 1.6, 3.6), look: new THREE.Vector3(4.3, .2, -.2), note: '#n-musique', href: 'musique.html' },
-  films: { obj: scr, cam: new THREE.Vector3(.3, 2.3, 1.2), look: new THREE.Vector3(.3, 2.2, -5.2), note: '#n-films', href: 'films.html' }
+  films: { obj: scr, cam: new THREE.Vector3(.3, 2.3, 1.2), look: new THREE.Vector3(.3, 2.2, -5.2), note: '#n-films', href: 'salle.html' }
 }
 const pickables = []; for (const k in stations) { stations[k].obj.traverse(o => { if (o.isMesh) { o.userData.station = k; pickables.push(o) } }) }
 

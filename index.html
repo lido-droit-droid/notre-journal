@@ -68,7 +68,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
   <a class="chip" href="journal.html" data-go="journal"><span class="d"></span>Journal</a>
   <a class="chip" href="carnet.html">Carnet</a>
   <a class="chip" href="musique.html" data-go="musique">Musique</a>
-  <a class="chip" href="films.html" data-go="films">Films</a>
+  <a class="chip" href="salle.html" data-go="films">Films</a>
   <a class="chip" href="carte.html">Adresses</a>
 </nav>
 <div class="clocks"><div class="tick"><b id="cP">--:--</b><span>Paris</span> <i id="dP"></i></div><div class="tick"><b id="cT">--:--</b><span>Tokyo</span> <i id="dT"></i></div></div>
@@ -198,7 +198,7 @@ function place(sel, obj, lift) {
 
 /* dive into the Earth */
 let diving = false
-const targets = { journal: { p: PARIS, href: 'journal.html' }, musique: { p: TOKYO, href: 'musique.html' }, films: { p: null, href: 'films.html' } }
+const targets = { journal: { p: PARIS, href: 'journal.html' }, musique: { p: TOKYO, href: 'musique.html' }, films: { p: null, href: 'salle.html' } }
 function go(k) {
   if (diving) return; diving = true; ctl.enabled = false; ctl.autoRotate = false; $('#word').style.opacity = 0; $('#hint').style.opacity = 0
   const t = targets[k]
