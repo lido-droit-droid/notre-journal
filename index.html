@@ -44,7 +44,7 @@ a{color:inherit;text-decoration:none}
 <body>
 <canvas id="c" aria-label="Notre année : la Terre sur son orbite autour du Soleil"></canvas>
 <header class="top"><span>PARIS ⇄ TOKYO</span>
-  <nav aria-label="Navigation"><a href="terre.html">LA TERRE</a><a href="salle.html">LA LUNE</a><a href="musique.html">SATURNE</a><a href="carnet.html?direct">LES CONSTELLATIONS</a><a href="carte.html">NOS COORDONNÉES</a></nav>
+  <nav aria-label="Navigation"><a href="journal.html">LE FIL ROUGE</a><a href="salle.html">LA LUNE</a><a href="musique.html">SATURNE</a><a href="carnet.html?direct">LES CONSTELLATIONS</a><a href="carte.html">NOS COORDONNÉES</a></nav>
   <span id="clk"></span></header>
 <div class="count"><span id="cDay"></span><b id="cBig"></b><div class="bar"><i id="cBar"></i></div><span id="cLeft"></span></div>
 <div class="side" id="side"></div>
@@ -185,7 +185,7 @@ function frame(t) {
   sphere(pe.x, pe.y, er, '#cfe6ff', '#3a6fd8', '#0b1640', (cx - pe.x) / RX * .5, (cy - pe.y) / RY * .3)
   g.strokeStyle = 'rgba(255,42,58,.9)'; g.lineWidth = 1.4; g.beginPath(); g.arc(pe.x, pe.y, er * .62, -2.5, -.9); g.stroke()  // le fil rouge
   label(pe.x, pe.y - er - 14, "LA TERRE · AUJOURD'HUI", .95, '255,255,255')
-  hot.push({ x: pe.x, y: pe.y, r: er * 1.8, t: 'La Terre', s: ' · toi à Tokyo, moi à Paris, et le fil rouge', href: 'terre.html' })
+  hot.push({ x: pe.x, y: pe.y, r: er * 1.8, t: 'La Terre', s: ' · toi à Tokyo, moi à Paris, et le fil rouge', href: 'journal.html' })
   const ma = T * .35, mx = pe.x + Math.cos(ma) * er * 3.1, my = pe.y + Math.sin(ma) * er * 1.2, mr = er * .36
   sphere(mx, my, mr, '#ffffff', '#c9c4d8', '#3a3550')
   label(mx, my + mr + 13, 'LA LUNE · LA SALLE', .7)
@@ -210,6 +210,6 @@ const easeOut = x => 1 - Math.pow(1 - x, 3)
 requestAnimationFrame(frame)
 setTimeout(() => $('#veil').classList.add('off'), 100)
 </script>
-<script type="module" src="cosmos.js?v=3"></script>
+<script type="module" src="cosmos.js?v=4"></script>
 </body>
 </html>

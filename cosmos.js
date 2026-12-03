@@ -4,7 +4,6 @@
 //   La Lune (la salle de cinéma) · Saturne (la musique) · Les constellations (le carnet) · Nos adresses (la carte)
 const PAGES = [
   ['index.html', 'NOTRE ANNÉE', '年'],
-  ['terre.html', 'LA TERRE', '地球'],
   ['journal.html', 'LE FIL ROUGE', '赤い糸'],
   ['salle.html', 'LA LUNE', '月'],
   ['musique.html', 'SATURNE', '土星'],

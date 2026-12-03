@@ -6,7 +6,7 @@ import { paperPlane, trail } from './plane3d.js'
 const G = window.gsap
 const page = document.body.dataset.page || 'monde'
 const KANJI = { monde: '地球', journal: '手紙', carnet: '手帳', musique: '音楽', films: '映画' }
-const KANJI_OF = { 'index.html': '年', 'terre.html': '地球', 'journal.html': '手紙', 'carnet.html': '手帳', 'musique.html': '音楽', 'films.html': '映画', 'salle.html': '映画' }
+const KANJI_OF = { 'index.html': '年', 'journal.html': '手紙', 'carnet.html': '手帳', 'musique.html': '音楽', 'salle.html': '映画' }
 const LABEL = { '地球': 'la planète', '手紙': 'le journal', '手帳': 'le carnet', '音楽': 'la musique', '映画': 'les films' }
 const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches
 
