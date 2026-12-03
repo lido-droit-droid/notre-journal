@@ -98,11 +98,11 @@ button{cursor:pointer;text-transform:inherit}
 <div class="ui hint" id="hint"></div>
 <div class="tip" id="tip"></div>
 <div id="bk" role="dialog" aria-label="Le livre"></div>
-<div id="add" role="dialog" aria-label="Poser un livre"><div class="box"><h2>POSER UN LIVRE</h2><p>Tape un titre ou un auteur : les livres s’affichent avec leur couverture. Choisis le bon, il ira flotter dans ta chambre.</p>
+<div id="add" role="dialog" aria-label="Poser un livre"><div class="box"><h2>POSER UN LIVRE</h2><p>Tape un titre ou un auteur : les livres s’affichent avec leur couverture. Choisis le bon, il ira flotter dans la chambre de la personne qui l’ajoute.</p>
   <input id="aQ" placeholder="Titre ou auteur" autocomplete="off" aria-label="Titre ou auteur"><div class="res" id="aR"></div>
   <textarea id="aN" rows="3" maxlength="600" placeholder="Pourquoi ce livre (facultatif)" aria-label="Pourquoi ce livre"></textarea>
-  <textarea id="aP" rows="2" maxlength="300" placeholder="Une phrase que tu as soulignée (facultatif) : elle flottera dans ta chambre" aria-label="Une phrase"></textarea>
-  <div class="row"><button class="btn" id="aX" type="button">ANNULER</button><button class="btn red" id="aOk" type="button" disabled>DANS MA CHAMBRE</button></div></div></div>
+  <textarea id="aP" rows="2" maxlength="300" placeholder="Une phrase soulignée (facultatif) : elle flottera dans la chambre" aria-label="Une phrase"></textarea>
+  <div class="row"><button class="btn" id="aX" type="button">ANNULER</button><button class="btn red" id="aOk" type="button" disabled>DANS LA CHAMBRE</button></div></div></div>
 <div class="toast" id="toast"></div>
 <div class="mark">NOS CHAMBRES</div>
 
@@ -122,7 +122,7 @@ const hm = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 3200) }
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
 const DE = w => w === 'evan' ? 'D’EVAN' : 'DE LINA'
-const roomName = w => w === me ? 'TA CHAMBRE' : 'LA CHAMBRE ' + DE(w)
+const roomName = w => 'LA CHAMBRE ' + DE(w)
 const last = (a, f) => a.filter(f).sort((x, y) => (x.at || 0) - (y.at || 0)).pop()
 const rnd = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 10000) / 10000 }
 
@@ -391,7 +391,7 @@ function enter(w) {
   G.to(camPos, { x: CX[w], y: 1.7, z: D / 2 + 1.25, duration: 1.8, ease: 'power3.inOut' }); G.to(camLook, { x: CX[w], y: 1.55, z: -D / 2, duration: 1.8, ease: 'power3.inOut' })
   $('#head').classList.add('off'); $('#inbar').classList.add('on')
   $('#bAdd').style.display = $('#bLamp').style.display = w === me ? '' : 'none'
-  $('#bOther').textContent = w === me ? 'CHEZ ' + NAME[them].toUpperCase() + ' →' : '← TA CHAMBRE'
+  $('#bOther').textContent = w === me ? 'CHEZ ' + NAME[them].toUpperCase() + ' →' : '← ' + roomName(me)
   $('#who').classList.add('on')
   $('#hint').innerHTML = 'ATTRAPE UN LIVRE QUI FLOTTE POUR L’OUVRIR.<br>CLIQUE SUR LA TÉLÉ POUR LE SON ET LES CLIPS.<br>FAIS GLISSER POUR REGARDER AUTOUR DE TOI.'
   history.replaceState(null, '', '#' + w); labels(); emptyMsg()
@@ -406,12 +406,12 @@ function labels() {
     const e = $(id), n = rooms[w].list.length, x = rooms[w].weather; e.classList.toggle('off', !!inside)
     e.querySelector('b').textContent = roomName(w)
     e.querySelector('span').innerHTML = esc(CITY[w].toUpperCase() + ' · ' + hm(TZ[w])) + (x ? '<br>' + esc(x.name + ' · ' + x.temp + '°') : '') + '<br>' + (n ? n + (n > 1 ? ' LIVRES' : ' LIVRE') : 'PAS ENCORE DE LIVRE')
-    e.querySelector('em').textContent = reading(w) ? (w === me ? 'TA LAMPE EST ALLUMÉE' : NAME[w].toUpperCase() + ' LIT EN CE MOMENT') : ''
-    e.querySelector('.btn').textContent = w === me ? 'ENTRER DANS TA CHAMBRE' : 'ENTRER CHEZ ' + NAME[w].toUpperCase()
+    e.querySelector('em').textContent = reading(w) ? NAME[w].toUpperCase() + ' LIT EN CE MOMENT' : ''
+    e.querySelector('.btn').textContent = 'ENTRER CHEZ ' + NAME[w].toUpperCase()
   }
   whoLine()
 }
-function emptyMsg() { const e = $('#empty'), show = inside && !rooms[inside].list.length; e.classList.toggle('on', !!show); if (show) e.textContent = inside === me ? 'TA CHAMBRE EST ENCORE VIDE. POSE UN PREMIER LIVRE : IL FLOTTERA ICI, ET L’AUTRE POURRA VENIR L’OUVRIR.' : NAME[inside].toUpperCase() + ' N’A PAS ENCORE POSÉ DE LIVRE ICI.' }
+function emptyMsg() { const e = $('#empty'), show = inside && !rooms[inside].list.length; e.classList.toggle('on', !!show); if (show) e.textContent = NAME[inside].toUpperCase() + ' N’A PAS ENCORE POSÉ DE LIVRE ICI.' + (inside === me ? ' « + POSER UN LIVRE » : IL FLOTTERA ICI.' : '') }
 setInterval(labels, 30000)
 
 /* ======================= attraper ======================= */
@@ -483,15 +483,15 @@ function refreshPanel() {
   }
   if (u.kind === 'shared') return sharedPanel(u.e, P)
   const b = u.b, mine = b.by === me, owner = b.by
-  P.innerHTML = `<div class="k">${mine ? 'DANS TA CHAMBRE' : 'DANS LA CHAMBRE ' + DE(owner)}${b.from ? ' · ' + (b.lent ? 'PRÊTÉ PAR ' : 'VU CHEZ ') + esc(NAME[b.from].toUpperCase()) : ''}</div><h2>${esc(b.title)}</h2><div class="a">${esc([b.author, b.year].filter(Boolean).join(' · '))}</div>` + (b.note ? `<p class="note">${esc(b.note)}</p>` : '') + (b.passage ? `<p class="q">« ${esc(b.passage)} »</p>` : '')
+  P.innerHTML = `<div class="k">DANS LA CHAMBRE ${DE(owner)}${b.from ? ' · ' + (b.lent ? 'PRÊTÉ PAR ' : 'VU CHEZ ') + esc(NAME[b.from].toUpperCase()) : ''}</div><h2>${esc(b.title)}</h2><div class="a">${esc([b.author, b.year].filter(Boolean).join(' · '))}</div>` + (b.note ? `<p class="note">${esc(b.note)}</p>` : '') + (b.passage ? `<p class="q">« ${esc(b.passage)} »</p>` : '')
   const k = markOf(b.id, owner), sec = document.createElement('div'); sec.className = 'sec'; P.appendChild(sec)
   if (mine) {
     sec.innerHTML = `<span class="k">LE MARQUE-PAGE</span><div class="line">PAGE <input type="number" min="0" id="mkP" value="${k ? k.page : ''}"> SUR <input type="number" min="1" id="mkT" value="${k ? k.total : ''}"></div>${k && k.total ? `<div class="prog"><i style="width:${Math.min(100, k.page / k.total * 100)}%"></i></div>` : ''}<div class="row" style="margin-top:8px"></div>`
     btn(sec.querySelector('.row'), 'POSER LE MARQUE-PAGE', 'vio', async () => { const page = +$('#mkP').value || 0, total = +$('#mkT').value || 0; if (!total) return toast('Indique aussi le nombre de pages.'); try { await add('marques', { book: b.id, by: me, page: Math.min(page, total), total, at: Date.now() }); toast('Marque-page posé.'); refreshPanel() } catch (e) { } })
   } else sec.innerHTML = `<span class="k">LE MARQUE-PAGE ${DE(owner)}</span>` + (k && k.total ? `${esc(NAME[owner].toUpperCase())} EN EST À LA PAGE ${k.page} SUR ${k.total}<div class="prog"><i style="width:${Math.min(100, k.page / k.total * 100)}%"></i></div>` : `<span style="color:var(--dim)">PAS ENCORE DE MARQUE-PAGE</span>`)
   if (mine) {
-    const s2 = document.createElement('div'); s2.className = 'sec'; s2.innerHTML = '<span class="k">SOULIGNER UNE PHRASE</span><textarea id="ulT" rows="2" maxlength="300" placeholder="Elle flottera dans ta chambre"></textarea><div class="row" style="margin-top:8px"></div>'; P.appendChild(s2)
-    btn(s2.querySelector('.row'), 'LA FAIRE FLOTTER', 'vio', async () => { const t = $('#ulT').value.trim(); if (!t) return; try { await add('soulignes', { by: me, text: t.slice(0, 300), title: b.title, book: b.id, at: Date.now() }); $('#ulT').value = ''; toast('La phrase flotte dans ta chambre.') } catch (e) { } })
+    const s2 = document.createElement('div'); s2.className = 'sec'; s2.innerHTML = '<span class="k">SOULIGNER UNE PHRASE</span><textarea id="ulT" rows="2" maxlength="300" placeholder="Elle flottera dans la chambre"></textarea><div class="row" style="margin-top:8px"></div>'; P.appendChild(s2)
+    btn(s2.querySelector('.row'), 'LA FAIRE FLOTTER', 'vio', async () => { const t = $('#ulT').value.trim(); if (!t) return; try { await add('soulignes', { by: me, text: t.slice(0, 300), title: b.title, book: b.id, at: Date.now() }); $('#ulT').value = ''; toast('La phrase flotte dans la chambre.') } catch (e) { } })
   }
   const row = document.createElement('div'); row.className = 'row'; P.appendChild(row)
   const e = activeTogether()
@@ -504,10 +504,10 @@ function refreshPanel() {
     btn(row, 'LE RETIRER', '', async () => { if (!confirmDel()) return; try { if (b.seed) await add('livres', { by: me, hideSeed: b.id, at: Date.now() }); else await update('livres', b.id, { removed: true }) } catch (x) { return } closeBook(true) })
   } else {
     const already = [...SEED, ...D_.livres].some(x => x.by === me && !x.removed && !x.hideSeed && x.title === b.title)
-    const kb = btn(row, already ? 'DÉJÀ DANS TA CHAMBRE' : 'JE VEUX LE LIRE', 'vio', async () => {
+    const kb = btn(row, already ? 'DÉJÀ DANS LA CHAMBRE ' + DE(me) : 'JE VEUX LE LIRE', 'vio', async () => {
       kb.disabled = true
       try { await add('livres', { by: me, title: b.title, author: b.author || '', year: b.year || '', cover: b.cover || '', note: '', passage: '', from: b.by, at: Date.now() }) } catch (x) { kb.disabled = false; return }
-      kb.textContent = 'IL FLOTTE AUSSI DANS TA CHAMBRE'; notify({ title: '📚 ' + NAME[me] + ' veut lire un de tes livres', message: b.title, tags: ['books'], page: 'chambres.html#' + b.by })
+      kb.textContent = 'IL FLOTTE AUSSI DANS LA CHAMBRE ' + DE(me); notify({ title: '📚 ' + NAME[me] + ' veut lire un livre de ' + NAME[b.by], message: b.title, tags: ['books'], page: 'chambres.html#' + b.by })
     }); if (already) kb.disabled = true
   }
   btn(row, 'LE REPOSER', '', () => closeBook())
@@ -515,7 +515,7 @@ function refreshPanel() {
 function sharedPanel(e, P) {
   const mc = chapOf(e.id, me), oc = chapOf(e.id, them)
   P.innerHTML = `<div class="k">LU ENSEMBLE · SUR VOS DEUX TABLES DE NUIT</div><h2>${esc(e.title)}</h2><div class="a">${esc([e.author, e.year].filter(Boolean).join(' · '))}</div>
-  <div class="sec"><span class="k">OÙ VOUS EN ÊTES</span>TOI : CHAPITRE ${mc || '—'}<br>${esc(NAME[them].toUpperCase())} : CHAPITRE ${oc || '—'}
+  <div class="sec"><span class="k">OÙ VOUS EN ÊTES</span>${esc(NAME[me].toUpperCase())} : CHAPITRE ${mc || "—"}<br>${esc(NAME[them].toUpperCase())} : CHAPITRE ${oc || '—'}
   <div class="line" style="margin-top:10px">JE SUIS AU CHAPITRE <input type="number" min="1" id="chN" value="${mc || ''}"></div><div class="row" id="chR" style="margin-top:8px"></div></div>
   <div class="sec"><span class="k">UN MOT SUR UN CHAPITRE</span><span style="color:var(--dim);text-transform:none;font:400 13px Archivo">Les mots de l’autre restent cachés tant que tu n’as pas atteint son chapitre.</span>
   <div class="line" style="margin:8px 0">CHAPITRE <input type="number" min="1" id="mtC" value="${mc || 1}"></div><textarea id="mtT" rows="2" maxlength="500" placeholder="Ce que tu as pensé de ce chapitre"></textarea><div class="row" id="mtR" style="margin-top:8px"></div><div id="mots"></div></div><div class="row" id="shR"></div>`
@@ -543,7 +543,7 @@ async function lend(m) {
     await add('livres', { by: them, title: b.title, author: b.author || '', year: b.year || '', cover: b.cover || '', note: b.note || '', passage: b.passage || '', from: me, lent: true, at: Date.now() })
     if (b.seed) await add('livres', { by: me, hideSeed: b.id, at: Date.now() }); else await update('livres', b.id, { removed: true })
   } catch (x) { m.visible = true; return toast('Ça n’a pas marché, réessaie.') }
-  toast('Le livre est arrivé chez ' + NAME[them] + '.'); notify({ title: '📚 ' + NAME[me] + ' t’a prêté un livre', message: b.title, tags: ['books'], page: 'chambres.html#' + them })
+  toast('Le livre est arrivé chez ' + NAME[them] + '.'); notify({ title: '📚 ' + NAME[me] + ' a prêté un livre à ' + NAME[them], message: b.title, tags: ['books'], page: 'chambres.html#' + them })
   setTimeout(() => enter(them), 600)
 }
 
@@ -578,9 +578,9 @@ function tvStop(w) { const T = TVS[w]; if (T) { T.v.pause(); T.v.muted = true } 
 function openTV(w) { closeBook(true); tvOpen = w; tvPanel(w); $('#bk').classList.add('on'); $('#who').style.opacity = 0; if (!TVS[w]) tvStart(w) }
 function tvPanel(w) {
   const P = $('#bk'), T = TVS[w], list = clipsOf(w), mine = w === me
-  P.innerHTML = `<div class="k">${mine ? 'TA TÉLÉ' : 'LA TÉLÉ ' + DE(w)}</div><h2>${T && T.cur ? esc(T.cur.title) : 'Pas encore de clip'}</h2><div class="a">${T && T.cur ? esc(T.cur.artist) + (T.cur.by ? ' · MIS PAR ' + esc(NAME[T.cur.by].toUpperCase()) : '') : ''}</div>
+  P.innerHTML = `<div class="k">LA TÉLÉ ${DE(w)}</div><h2>${T && T.cur ? esc(T.cur.title) : 'Pas encore de clip'}</h2><div class="a">${T && T.cur ? esc(T.cur.artist) + (T.cur.by ? ' · MIS PAR ' + esc(NAME[T.cur.by].toUpperCase()) : '') : ''}</div>
   <div class="row" id="tvR"></div>
-  <div class="sec"><span class="k">${mine ? 'METTRE UN CLIP SUR TA TÉLÉ' : 'METTRE UN CLIP SUR LA TÉLÉ ' + DE(w)}</span><input id="tvQ" placeholder="Titre ou artiste" autocomplete="off" style="width:100%;padding:10px;background:rgba(255,255,255,.05);border:1px solid rgba(236,232,255,.25);text-transform:none;font:400 14px Archivo"><div id="tvS" style="display:grid;gap:6px;margin-top:8px"></div></div>
+  <div class="sec"><span class="k">METTRE UN CLIP SUR LA TÉLÉ ${DE(w)}</span><input id="tvQ" placeholder="Titre ou artiste" autocomplete="off" style="width:100%;padding:10px;background:rgba(255,255,255,.05);border:1px solid rgba(236,232,255,.25);text-transform:none;font:400 14px Archivo"><div id="tvS" style="display:grid;gap:6px;margin-top:8px"></div></div>
   <div class="sec"><span class="k">À L’ANTENNE</span><div id="tvL" style="display:grid;gap:4px"></div></div>`
   const row = $('#tvR')
   if (T) { btn(row, T.v.muted ? 'METTRE LE SON' : 'COUPER LE SON', 'red', () => { T.v.muted = !T.v.muted; T.v.play().catch(() => { }); tvPanel(w) }); btn(row, 'CLIP SUIVANT →', '', () => tvPlay(w, T.i + 1)) }
@@ -591,12 +591,12 @@ function tvPanel(w) {
     for (const c of r.slice(0, 6)) { const b = item(c, -1); b.onclick = async () => {
       try { await add('clips', { tv: w, by: me, title: c.title, artist: c.artist, preview: c.preview, art: c.art, at: Date.now() }) } catch (e) { return toast('Ça n’a pas marché, réessaie.') }
       toast('Le clip passe sur la télé.'); if (!TVS[w]) tvStart(w); tvPlay(w, 0)
-      if (w !== me) notify({ title: '📺 ' + NAME[me] + ' a mis un clip sur ta télé', message: c.title + ' · ' + c.artist, tags: ['tv'], page: 'chambres.html#' + w })
+      if (w !== me) notify({ title: '📺 ' + NAME[me] + ' a mis un clip à la télé', message: c.title + ' · ' + c.artist, tags: ['tv'], page: 'chambres.html#' + w })
     }; box.appendChild(b) } }, 350) }
 }
 
 /* ---------- la lampe ---------- */
-async function toggleLamp() { const on = !reading(me); try { await add('lecture', { by: me, on, at: Date.now() }) } catch (e) { } toast(on ? 'Ta lampe est allumée, chez l’autre aussi.' : 'Lampe éteinte.') }
+async function toggleLamp() { const on = !reading(me); try { await add('lecture', { by: me, on, at: Date.now() }) } catch (e) { } toast(on ? 'La lampe est allumée, chez l’autre aussi.' : 'Lampe éteinte.') }
 $('#bLamp').onclick = toggleLamp
 
 /* ======================= poser un livre ======================= */
@@ -627,7 +627,7 @@ $('#aOk').onclick = async () => {
   if (!found) return; $('#aOk').disabled = true
   const b = { by: me, title: found.title.slice(0, 160), author: found.author, year: found.year, cover: found.cover, note: $('#aN').value.trim().slice(0, 600), passage: $('#aP').value.trim().slice(0, 300), at: Date.now() }
   try { await add('livres', b) } catch (e) { $('#aOk').disabled = false; return toast('Ça n’a pas marché, réessaie.') }
-  $('#add').classList.remove('on'); toast('Il flotte maintenant dans ta chambre.')
+  $('#add').classList.remove('on'); toast('Il flotte maintenant dans la chambre.')
   notify({ title: '📚 ' + NAME[me] + ' a posé un livre dans sa chambre', message: b.title + (b.author ? ' · ' + b.author : ''), tags: ['books'], page: 'chambres.html#' + me })
 }
 
