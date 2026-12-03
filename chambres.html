@@ -204,10 +204,10 @@ const TL = new THREE.TextureLoader(); TL.setCrossOrigin('anonymous')
 const pagesMat = new THREE.MeshStandardMaterial({ color: '#efe8d8', roughness: .95 })
 function makeBook(b, i, n) {
   const col = PAL[hsh(b.title) % PAL.length], th = .05 + (hsh(b.title + 'x') % 5) * .015
-  const front = new THREE.MeshStandardMaterial({ map: genCover(b), roughness: .55 })
-  if (b.cover) TL.load(b.cover, t => { if (t.image && t.image.width > 10) { t.colorSpace = THREE.SRGBColorSpace; front.map = t; front.needsUpdate = true } })
+  const cv0 = genCover(b), front = new THREE.MeshStandardMaterial({ map: cv0, roughness: .55, emissive: '#ffffff', emissiveMap: cv0, emissiveIntensity: .32 })
+  if (b.cover) TL.load(b.cover, t => { if (t.image && t.image.width > 10) { t.colorSpace = THREE.SRGBColorSpace; front.map = t; front.emissiveMap = t; front.needsUpdate = true } })
   const back = new THREE.MeshStandardMaterial({ color: col, roughness: .6 }), spine = new THREE.MeshStandardMaterial({ map: spineTex(b, col), roughness: .6 })
-  const m = new THREE.Mesh(new THREE.BoxGeometry(.36, .54, th), [pagesMat, spine, pagesMat, pagesMat, front, back])
+  const m = new THREE.Mesh(new THREE.BoxGeometry(.46, .68, th * 1.3), [pagesMat, spine, pagesMat, pagesMat, front, back])
   // une place dans la pièce, répartie et un peu au hasard
   const a = (i / Math.max(n, 1)) * Math.PI * 2 + (hsh(b.title) % 100) / 100, r = .9 + (hsh(b.title + 'r') % 100) / 100 * 1.2
   m.userData = { b, home: new THREE.Vector3(Math.cos(a) * r, .9 + (hsh(b.title + 'y') % 100) / 100 * (H - 1.6), Math.sin(a) * r * .7 - .2), ph: Math.random() * 6.28, sp: .5 + Math.random() * .6, rot: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6), spin: new THREE.Vector3((Math.random() - .5) * .3, (Math.random() - .5) * .4, (Math.random() - .5) * .3) }
@@ -390,10 +390,11 @@ function loop() {
   R.render(S, cam); requestAnimationFrame(loop)
 }
 
+const startHash = location.hash.slice(1)
 await store.ready
 watch('livres', a => { BOOKS = a; drawBooks() })
 overview(false); loop(); ready = true
-const h = location.hash.slice(1); if (h === 'lina' || h === 'evan') setTimeout(() => enter(h), 900)
+if (startHash === 'lina' || startHash === 'evan') setTimeout(() => enter(startHash), 900)
 setTimeout(() => $('#load').classList.add('out'), 500)
 </script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
