@@ -72,3 +72,15 @@ function askWho() {
 }
 bar.querySelector('.cx-who').onclick = askWho
 if (WHO !== 'lina' && WHO !== 'evan') askWho()
+// la barre s'efface quand une fenêtre plein écran s'ouvre par-dessus la page (émetteur, ajout, etc.)
+setInterval(() => {
+  let cover = false
+  for (const e of document.body.children) {
+    if (e === bar || e.id === 'cx-ask' || e.id === 'nj-gate') continue
+    const s = getComputedStyle(e)
+    if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden' || +s.opacity < .5 || !(+s.zIndex >= 55)) continue
+    const r = e.getBoundingClientRect()
+    if (r.width >= innerWidth * .95 && r.height >= innerHeight * .95) { cover = true; break }
+  }
+  bar.style.visibility = cover ? 'hidden' : ''
+}, 300)
