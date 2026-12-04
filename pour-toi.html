@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#04030c">
+<title>Pour toi — Akai Ito</title>
+<meta property="og:title" content="Pour toi">
+<meta property="og:description" content="Une lettre est arrivée.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=Zen+Kurenaido&display=swap" rel="stylesheet">
+<style>
+/* POUR TOI : une enveloppe arrive. On fait sauter le cachet de cire, on tire la carte, on la retourne.
+   La carte est un dessin sur papier (crayon, encre, aquarelle) ; au dos, le mot de Lina. Puis on entre dans Akai Ito. */
+:root{--paper:#e9e1f0;--paper2:#d8cde6;--ink:#2a2060;--red:#c8202f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#04030c;color:#ece8ff;font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+body{background:radial-gradient(ellipse at 50% 30%,#1c1048 0%,#04030c 65%)}
+.stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 72% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#d8ccff,transparent),radial-gradient(1px 1px at 86% 64%,#fff,transparent),radial-gradient(1px 1px at 25% 86%,#fff,transparent),radial-gradient(1.5px 1.5px at 58% 36%,#fff,transparent),radial-gradient(1px 1px at 92% 30%,#d8ccff,transparent),radial-gradient(1px 1px at 6% 56%,#fff,transparent);opacity:.8}
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;perspective:1600px}
+.hint{position:fixed;left:0;right:0;bottom:6vh;text-align:center;color:rgba(236,232,255,.75);transition:opacity .6s;pointer-events:none}
+.hint b{display:block;font:700 clamp(26px,4vw,40px)/1 'Caveat',cursive;letter-spacing:0;text-transform:none;color:#fff;margin-bottom:6px}
+/* l'enveloppe */
+.env{--w:min(560px,86vw);--h:calc(var(--w)*.66);position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateX(14deg) rotateZ(-2deg);transition:transform 1.2s cubic-bezier(.3,.8,.3,1),opacity 1s;filter:drop-shadow(0 40px 50px rgba(0,0,0,.6))}
+.env .back{position:absolute;inset:0;background:var(--paper2);border-radius:6px}
+.paper{background-color:var(--paper);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .4 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+.pocket{position:absolute;inset:0;border-radius:6px;clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);z-index:3;box-shadow:inset 0 0 40px rgba(60,40,90,.12)}
+.pocket::before{content:'';position:absolute;inset:0;background:linear-gradient(155deg,transparent 49.6%,rgba(80,60,110,.18) 50%,transparent 50.6%),linear-gradient(25deg,transparent 49.6%,rgba(80,60,110,.18) 50%,transparent 50.6%)}
+.pocket .to{position:absolute;left:8%;bottom:12%;font:700 clamp(30px,5vw,46px)/1 'Caveat',cursive;letter-spacing:0;text-transform:none;color:var(--ink);transform:rotate(-3deg)}
+.pocket .to small{display:block;font:500 clamp(18px,2.6vw,24px)/1.2 'Caveat';color:#5a4a8a;margin-top:4px}
+.pocket .stamp{position:absolute;right:7%;bottom:12%;width:18%;aspect-ratio:4/5;background:url(postale-timbre.jpg) center/cover;box-shadow:0 1px 3px rgba(0,0,0,.25);transform:rotate(4deg)}
+.flap{position:absolute;left:0;right:0;top:0;height:58%;transform-origin:top;transform-style:preserve-3d;z-index:4;transition:transform 1.1s cubic-bezier(.5,0,.2,1)}
+.flap .s{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);border-radius:6px}
+.flap .s.out{backface-visibility:hidden;box-shadow:inset 0 -20px 30px rgba(60,40,90,.08)}
+.flap .s.in{transform:rotateX(180deg);backface-visibility:hidden;background-color:var(--paper2)}
+.env.open .flap{transform:rotateX(178deg);z-index:1}
+/* le cachet de cire */
+.seal{position:absolute;left:50%;top:100%;width:clamp(64px,12vw,86px);aspect-ratio:1;transform:translate(-50%,-62%);z-index:6;cursor:pointer;border:0;padding:0;background:none}
+.seal i{position:absolute;inset:0;border-radius:47% 53% 50% 50%/52% 48% 52% 48%;background:radial-gradient(circle at 34% 30%,#ff6a72,#c8202f 45%,#7a0c18 100%);box-shadow:0 4px 10px rgba(80,0,10,.5),inset 0 -4px 8px rgba(0,0,0,.3),inset 0 3px 6px rgba(255,180,180,.35);transition:transform .9s cubic-bezier(.4,0,.6,1),opacity .9s}
+.seal i::after{content:'赤';position:absolute;inset:16%;border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 clamp(26px,5vw,36px)/1 'Zen Kurenaido',serif;color:#8d0f1d;text-shadow:1px 1px 0 rgba(255,160,160,.55),-1px -1px 0 rgba(60,0,0,.5);box-shadow:inset 0 0 0 2px rgba(120,10,20,.45)}
+.seal .a{clip-path:polygon(0 0,58% 0,44% 38%,60% 62%,40% 100%,0 100%)}
+.seal .b{clip-path:polygon(58% 0,100% 0,100% 100%,40% 100%,60% 62%,44% 38%)}
+.seal:hover i{filter:brightness(1.1)}
+.broken .seal{pointer-events:none}
+.broken .seal .a{transform:translate(-60px,240px) rotate(-70deg);opacity:0}
+.broken .seal .b{transform:translate(50px,260px) rotate(80deg);opacity:0}
+/* la carte */
+.card{position:absolute;left:4%;right:4%;top:6%;height:88%;z-index:2;transform-style:preserve-3d;cursor:grab;touch-action:none;transition:transform .6s cubic-bezier(.3,.8,.3,1)}
+.card.drag{transition:none;cursor:grabbing}
+.card .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:3px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.card .face img{width:100%;height:100%;object-fit:cover;display:block}
+.card .bk{transform:rotateY(180deg)}
+.card .face::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.18),transparent 40%,transparent 60%,rgba(0,0,0,.08));pointer-events:none}
+/* la carte sortie */
+.free{position:fixed;left:50%;top:50%;width:min(880px,92vw,calc(84vh*1.5));aspect-ratio:3/2;transform-style:preserve-3d;z-index:20;transition:transform 1.2s cubic-bezier(.2,.9,.25,1)}
+.free .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:4px;overflow:hidden;box-shadow:0 50px 90px rgba(0,0,0,.6),0 2px 0 rgba(255,255,255,.4) inset}
+.free .face img{width:100%;height:100%;object-fit:cover;display:block}
+.free .bk{transform:rotateY(180deg)}
+.free .edge{position:absolute;inset:0;transform:translateZ(-2px);background:#d9d0c0;border-radius:4px}
+.free .shine{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--sx,30%) var(--sy,20%),rgba(255,255,255,.22),transparent 45%);mix-blend-mode:soft-light}
+.bar{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);display:flex;gap:10px;opacity:0;pointer-events:none;transition:opacity .8s;z-index:30}
+.bar.on{opacity:1;pointer-events:auto}
+.btn{padding:13px 20px;border-radius:26px;border:1px solid rgba(236,232,255,.4);background:rgba(10,6,20,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#ece8ff;font:700 11px 'IBM Plex Mono';letter-spacing:.08em;cursor:pointer;text-decoration:none}
+.btn.red{background:linear-gradient(#ff4d5b,#ff2a3a);border-color:#ff4d5b;box-shadow:0 3px 0 #b3121f;color:#fff}
+.btn.hide{display:none}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="stage" id="stage">
+  <div class="env" id="env" aria-label="Une enveloppe pour toi">
+    <div class="back"></div>
+    <div class="card" id="card" aria-label="La carte"><div class="face fr"><img src="postale-recto.jpg" alt="Un dessin : Paris et Tokyo reliés par un fil rouge sous un ciel d’aquarelle"></div><div class="face bk"><img src="postale-verso.jpg" alt=""></div></div>
+    <div class="pocket paper"><div class="to">Pour Evan<small>quelque part à Tokyo</small></div><div class="stamp"></div></div>
+    <div class="flap"><div class="s out paper"></div><div class="s in"></div><button class="seal" id="seal" type="button" aria-label="Faire sauter le cachet"><i class="a"></i><i class="b"></i></button></div>
+  </div>
+</div>
+<div class="hint" id="hint"><b>Une lettre est arrivée.</b>FAIS SAUTER LE CACHET</div>
+<div class="bar" id="bar"><button class="btn" id="flip" type="button">RETOURNER LA CARTE</button><a class="btn red hide" id="go" href="index.html">ENTRER DANS AKAI ITO →</a></div>
+
+<script>
+const $ = s => document.querySelector(s)
+const env = $('#env'), card = $('#card'), hint = $('#hint')
+const say = (b, t) => { hint.style.opacity = 0; setTimeout(() => { hint.innerHTML = (b ? '<b>' + b + '</b>' : '') + t; hint.style.opacity = 1 }, 400) }
+let stage = 0
+// 1. le cachet
+$('#seal').onclick = () => {
+  if (stage) return; stage = 1; env.classList.add('broken')
+  setTimeout(() => env.classList.add('open'), 500)
+  setTimeout(() => { env.style.transform = 'rotateX(8deg) rotateZ(0deg) translateY(12vh)'; card.style.transform = 'translateY(-14%)'; say('', 'TIRE LA CARTE VERS LE HAUT'); stage = 2 }, 1500)
+}
+// 2. tirer la carte
+let y0 = 0, dy = 0
+card.addEventListener('pointerdown', e => { if (stage !== 2) return; y0 = e.clientY; dy = 0; card.classList.add('drag'); card.setPointerCapture(e.pointerId) })
+card.addEventListener('pointermove', e => { if (stage !== 2 || !card.classList.contains('drag')) return; dy = Math.min(0, e.clientY - y0); card.style.transform = `translateY(calc(-14% + ${dy}px))` })
+const release = () => { if (stage !== 2) return; card.classList.remove('drag'); if (dy < -env.offsetHeight * .35) out(); else card.style.transform = 'translateY(-14%)' }
+card.addEventListener('pointerup', release); card.addEventListener('pointercancel', release)
+card.addEventListener('click', () => { if (stage === 2 && Math.abs(dy) < 4) out() })
+// 3. la carte sort, vient vers nous
+let flipped = false, free
+function out() {
+  stage = 3; hint.style.opacity = 0
+  card.style.transform = 'translateY(-125%)'
+  setTimeout(() => {
+    const r = card.getBoundingClientRect()
+    free = document.createElement('div'); free.className = 'free'
+    free.innerHTML = '<div class="edge"></div><div class="face fr"><img src="postale-recto.jpg" alt="Le dessin de la carte"><div class="shine"></div></div><div class="face bk"><img src="postale-verso.jpg" alt="Le mot au dos de la carte : Evan, je sais que tu préfères les choses qu’on peut tenir dans la main. Les vrais disques, les vraies lettres. Alors oui, c’est encore un écran. Mais je l’ai fait comme je dessine, petit à petit. C’est un endroit à nous pour cette année. La première fois, ouvre-le sur ton ordinateur. Le mot de passe, je te le donne à part. Lina"><div class="shine"></div></div>'
+    const fw = Math.min(880, innerWidth * .92, innerHeight * .84 * 1.5), s0 = r.width / fw
+    free.style.transition = 'none'; free.style.transform = `translate(-50%,-50%) translate(${r.left + r.width / 2 - innerWidth / 2}px,${r.top + r.height / 2 - innerHeight / 2}px) scale(${s0})`
+    document.body.appendChild(free); card.style.visibility = 'hidden'
+    env.style.transition = 'transform 1.2s cubic-bezier(.5,0,.6,1),opacity 1s'; env.style.transform = 'rotateX(30deg) translateY(80vh)'; env.style.opacity = 0
+    requestAnimationFrame(() => requestAnimationFrame(() => { free.style.transition = ''; free.style.transform = 'translate(-50%,-50%) rotateX(4deg) rotateY(-6deg)' }))
+    setTimeout(() => { $('#bar').classList.add('on'); stage = 4 }, 1100)
+    free.addEventListener('click', flip)
+  }, 650)
+}
+function flip() { flipped = !flipped; tilt(); $('#flip').textContent = flipped ? 'REVOIR LE DESSIN' : 'RETOURNER LA CARTE'; if (flipped) $('#go').classList.remove('hide') }
+$('#flip').onclick = flip
+// la carte suit un peu la souris, comme tenue dans la main
+let mx = 0, my = 0
+function tilt() { if (!free) return; free.style.transform = `translate(-50%,-50%) rotateX(${4 - my * 8}deg) rotateY(${(flipped ? 180 : 0) - 6 + mx * 12}deg)`; free.querySelectorAll('.shine').forEach(s => { s.style.setProperty('--sx', 50 + mx * 60 + '%'); s.style.setProperty('--sy', 30 + my * 50 + '%') }) }
+addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; if (stage === 4) { free.style.transition = 'transform .5s cubic-bezier(.2,.9,.25,1)'; tilt() } })
+addEventListener('deviceorientation', e => { if (stage !== 4 || e.gamma == null) return; mx = Math.max(-.5, Math.min(.5, e.gamma / 60)); my = Math.max(-.5, Math.min(.5, (e.beta - 40) / 60)); tilt() })
+</script>
+</body>
+</html>
