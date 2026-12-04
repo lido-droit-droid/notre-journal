@@ -55,8 +55,8 @@ body{background:radial-gradient(ellipse at 50% 30%,#1c1048 0%,#04030c 65%)}
 .free{position:fixed;left:50%;top:50%;width:min(880px,92vw,calc(84vh*1.5));aspect-ratio:3/2;transform-style:preserve-3d;z-index:20;transition:transform 1.2s cubic-bezier(.2,.9,.25,1)}
 .free .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:4px;overflow:hidden;box-shadow:0 50px 90px rgba(0,0,0,.6),0 2px 0 rgba(255,255,255,.4) inset}
 .free .face img{width:100%;height:100%;object-fit:cover;display:block}
-.free .bk{transform:rotateY(180deg)}
-.free .edge{position:absolute;inset:0;transform:translateZ(-2px);background:#d9d0c0;border-radius:4px}
+.free .bk{transform:rotateY(180deg) translateZ(3px)}
+.free .edge{position:absolute;inset:0;transform:translateZ(-1.5px);background:#d9d0c0;border-radius:4px}
 .free .shine{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--sx,30%) var(--sy,20%),rgba(255,255,255,.22),transparent 45%);mix-blend-mode:soft-light}
 .bar{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);display:flex;gap:10px;opacity:0;pointer-events:none;transition:opacity .8s;z-index:30}
 .bar.on{opacity:1;pointer-events:auto}
