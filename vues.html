@@ -4,72 +4,113 @@
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#04030c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Paris ⇄ Tokyo">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LES DEUX VUES — PARIS ⇄ TOKYO</title>
+<title>LES DEUX VUES — DOUBLE EXPOSITION</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* LES DEUX VUES : chaque jour un même sujet (un ciel, un café, une chaussure…), photographié des deux côtés.
-   La photo de l'autre reste voilée tant que tu n'as pas posté la tienne. Les jours passés forment une archive. */
+/* LES DEUX VUES — DOUBLE EXPOSITION
+   L'un expose une photo de sa journée. L'autre répond sur la même pellicule : une photo de chez soi, un son, un mot ou un dessin.
+   Les deux s'impriment l'une sur l'autre comme une pellicule exposée deux fois ; le curseur fait passer de l'une à l'autre.
+   Les expositions passées forment une bande de négatifs. */
 :root{--bg:#04030c;--vio:#6b4dff;--vio2:#b49bff;--red:#ff2a3a;--moon:#ece8ff;--dim:rgba(236,232,255,.58)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--moon);font:12px/1.45 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.03em}
-body{background:radial-gradient(ellipse at 50% -10%,#1d1150 0%,transparent 60%),var(--bg);min-height:100vh}
-button,input{font:inherit;color:inherit}
+body{background:radial-gradient(ellipse at 50% 0%,#1d1150 0%,transparent 55%),var(--bg);min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;text-transform:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:96px 22px 140px}
+.wrap{max-width:1240px;margin:0 auto;padding:90px 22px 150px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:34px;align-items:start}
 .k{color:var(--vio2)}
-h1{margin:6px 0 0;font:900 clamp(30px,5vw,64px)/.9 'Archivo';font-stretch:125%;letter-spacing:-.035em;color:#fff}
-.lead{margin:12px 0 0;max-width:620px;text-transform:none;font:400 15px/1.55 'Archivo';letter-spacing:0;color:var(--dim)}
-.today{margin-top:34px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.today b{font:900 clamp(26px,3.6vw,46px)/1 'Archivo';font-stretch:125%;letter-spacing:-.02em;color:#fff;text-transform:none}
-.today b em{font-style:normal;color:var(--red)}
-.pair{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px;position:relative}
-.pair::after{content:'';position:absolute;left:50%;top:6%;bottom:6%;width:1px;background:linear-gradient(transparent,var(--red),transparent);box-shadow:0 0 10px var(--red);pointer-events:none}
-.side{position:relative;aspect-ratio:4/5;border:1px solid rgba(180,155,255,.28);background:rgba(255,255,255,.025);overflow:hidden}
-.side .lab{position:absolute;left:14px;top:12px;z-index:3;text-shadow:0 1px 8px #000}
-.side .lab b{display:block;font:900 22px/1 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.01em}
-.side img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .8s,transform .8s}
-.side.veil img{filter:blur(26px) saturate(.6) brightness(.6);transform:scale(1.15)}
-.side .cap{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:40px 14px 14px;background:linear-gradient(transparent,rgba(4,3,12,.85));text-transform:none;font:italic 400 15px/1.4 'Archivo';letter-spacing:0;color:#fff}
-.side .msg{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:var(--dim)}
-.btn{padding:12px 18px;border-radius:24px;border:1px solid rgba(236,232,255,.35);background:rgba(10,6,20,.5);font-weight:700;font-size:11px;color:var(--moon)}
+h1{margin:4px 0 0;font:900 clamp(28px,4.4vw,58px)/.9 'Archivo';font-stretch:125%;letter-spacing:-.035em;color:#fff}
+.lead{margin:12px 0 0;max-width:560px;text-transform:none;font:400 15px/1.55 'Archivo';letter-spacing:0;color:var(--dim)}
+.film{margin-top:26px;position:relative;padding:34px 0;background:#0b0816;border-radius:4px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.film::before,.film::after{content:'';position:absolute;left:10px;right:10px;height:14px;background:repeating-linear-gradient(90deg,transparent 0 10px,#24203a 10px 26px,transparent 26px 36px)}
+.film::before{top:10px}.film::after{bottom:10px}
+.film .edge{position:absolute;left:18px;right:18px;top:-2px;display:flex;justify-content:space-between;font-size:10px;color:#ffb23a;opacity:.75;letter-spacing:.12em}
+.film .edge.b{top:auto;bottom:-2px}
+.frame{position:relative;margin:0 18px;aspect-ratio:4/3;overflow:hidden;background:#000;touch-action:pan-y}
+.layer{position:absolute;inset:0;transition:opacity .35s}
+.layer img{width:100%;height:100%;object-fit:cover;display:block}
+.l1 img{filter:saturate(.85) contrast(1.05)}
+.l2{mix-blend-mode:screen}
+.l2 .mot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8%;text-align:center;font:900 clamp(26px,4.6vw,64px)/1 'Archivo';font-stretch:110%;letter-spacing:-.02em;color:#fff;text-transform:none}
+.l2 .son{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.l2 .son img{width:78%;height:auto;aspect-ratio:1;object-fit:cover;filter:contrast(1.1)}
+.tint{position:absolute;inset:0;background:linear-gradient(160deg,rgba(107,77,255,.18),rgba(255,42,58,.12));mix-blend-mode:overlay;pointer-events:none}
+.grain{position:absolute;inset:-50%;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr 1s steps(4) infinite}
+@keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(-5%,3%)}50%{transform:translate(4%,-4%)}75%{transform:translate(-3%,-2%)}}
+.tag{position:absolute;z-index:4;padding:6px 9px;background:rgba(4,3,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:11px}
+.tag b{display:block;font:900 16px/1 'Archivo';font-stretch:125%;color:#fff}
+.tA{left:12px;top:12px}.tB{right:12px;top:12px;text-align:right}
+.cap{position:absolute;z-index:4;left:12px;right:12px;bottom:12px;text-transform:none;font:italic 400 15px/1.4 'Archivo';letter-spacing:0;color:#fff;text-shadow:0 1px 10px #000}
+.wait{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:22px;gap:12px;text-align:center;background:linear-gradient(transparent 40%,rgba(4,3,12,.85))}
+.wait p{margin:0;color:#fff}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;color:var(--dim);text-align:center;padding:30px}
+.play{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:rgba(4,3,12,.45);backdrop-filter:blur(6px);font-size:22px;color:#fff}
+.expo{margin:16px 18px 0;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.expo input{width:100%;accent-color:var(--red)}
+.btn{padding:11px 16px;border-radius:24px;border:1px solid rgba(236,232,255,.35);background:rgba(10,6,20,.5);font-weight:700;font-size:11px;color:var(--moon)}
 .btn.red{background:linear-gradient(#ff4d5b,#ff2a3a);border-color:#ff4d5b;color:#fff;box-shadow:0 3px 0 #b3121f}
+.btn.vio{background:var(--vio);border-color:var(--vio);color:#fff}
 .btn[disabled]{opacity:.5}
-.arch{margin-top:70px}
-.arch h2{margin:0 0 16px;font:900 26px/1 'Archivo';font-stretch:125%;letter-spacing:-.02em;color:#fff}
-.day{display:grid;grid-template-columns:150px 1fr 1fr;gap:12px;align-items:stretch;padding:14px 0;border-top:1px solid rgba(180,155,255,.16)}
-.day .d{color:var(--dim)}.day .d b{display:block;color:#fff;text-transform:none;font:600 16px/1.2 'Archivo';letter-spacing:0;margin-top:4px}
-.day button{position:relative;aspect-ratio:1;border:1px solid rgba(180,155,255,.2);background:rgba(255,255,255,.03) center/cover;padding:0}
-.day button span{position:absolute;left:6px;bottom:6px;font-size:10px;text-shadow:0 1px 6px #000}
-.empty{color:var(--dim);text-transform:none;font:400 14px 'Archivo';letter-spacing:0}
-#big{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(4,3,12,.92);padding:20px}
-#big.on{display:flex}#big .in{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:1100px;width:100%}
-#big figure{margin:0}#big img{width:100%;max-height:78vh;object-fit:contain;background:#000}#big figcaption{margin-top:8px;color:var(--dim)}
-#up{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,3,12,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-#up.on{display:flex}#up .box{width:min(460px,92vw);padding:20px;background:#0b0718;border:1px solid rgba(180,155,255,.4)}
-#up img{width:100%;max-height:50vh;object-fit:contain;background:#000;display:block}
-#up input[type=text]{width:100%;margin-top:12px;padding:12px;background:rgba(255,255,255,.05);border:1px solid rgba(236,232,255,.25);text-transform:none;font:400 15px 'Archivo';letter-spacing:0}
-#up .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+aside h2{margin:0 0 4px;font:900 22px/1 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
+.strip{margin-top:14px;display:grid;gap:10px;max-height:72vh;overflow:auto;padding:12px;background:#0b0816;border-radius:4px}
+.neg{position:relative;display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;padding:6px;border:1px solid transparent;background:none;text-align:left;color:var(--moon)}
+.neg.on{border-color:var(--red)}
+.neg .th{position:relative;aspect-ratio:4/3;overflow:hidden;background:#000}
+.neg .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.neg .th .b{mix-blend-mode:screen;opacity:.85}
+.neg small{display:block;color:var(--dim);margin-top:3px}
+.neg .need{color:var(--red)}
+.none{color:var(--dim);text-transform:none;font:400 14px 'Archivo';letter-spacing:0}
+.modal{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,3,12,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.modal.on{display:flex}
+.box{width:min(520px,94vw);max-height:90vh;overflow:auto;padding:20px;background:#0b0718;border:1px solid rgba(180,155,255,.4)}
+.box h3{margin:0 0 10px;font:900 22px/1 'Archivo';font-stretch:125%;color:#fff}
+.box img.pv{width:100%;max-height:46vh;object-fit:contain;background:#000;display:block}
+.box input[type=text],.box textarea{width:100%;margin-top:10px;padding:12px;background:rgba(255,255,255,.05);border:1px solid rgba(236,232,255,.25);text-transform:none;font:400 15px 'Archivo';letter-spacing:0}
+.box .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{padding:8px 12px;border:1px solid rgba(236,232,255,.3);background:none}
+.tabs button.on{background:var(--moon);color:#0b0718}
+.res{display:grid;gap:6px;margin-top:8px}
+.res button{display:flex;gap:10px;align-items:center;padding:6px;border:1px solid rgba(236,232,255,.15);background:rgba(255,255,255,.03);text-align:left;text-transform:none;font:400 14px 'Archivo';letter-spacing:0}
+.res button.on{border-color:var(--red)}
+.res img{width:44px;height:44px;object-fit:cover}
+#pad{width:100%;aspect-ratio:4/3;background:#000 center/cover;touch-action:none;display:block;border:1px solid rgba(236,232,255,.2)}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:60;padding:10px 16px;background:rgba(14,10,34,.9);border:1px solid rgba(180,155,255,.4);opacity:0;transition:.3s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.mark{position:fixed;left:18px;bottom:-1vw;z-index:0;font:900 clamp(40px,8vw,150px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.2px rgba(236,232,255,.3);pointer-events:none;white-space:nowrap}
-@media(max-width:760px){.pair{grid-template-columns:1fr}.pair::after{display:none}.day{grid-template-columns:1fr 1fr}.day .d{grid-column:1/-1}#big .in{grid-template-columns:1fr}#big img{max-height:40vh}}
+.mark{position:fixed;left:18px;bottom:-1vw;z-index:0;font:900 clamp(40px,8vw,150px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.2px rgba(236,232,255,.25);pointer-events:none;white-space:nowrap}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.strip{max-height:none}}
 </style>
 </head>
 <body data-page="vues">
 <div class="wrap">
-  <div class="k">景色 · LES DEUX VUES</div>
-  <h1>Le même jour,<br>des deux côtés.</h1>
-  <p class="lead">Chaque jour, un même sujet. Tu le photographies là où tu es, l’autre aussi. Sa photo reste voilée tant que tu n’as pas posté la tienne.</p>
-  <div class="today"><span class="k" id="tD"></span><b id="tT"></b></div>
-  <div class="pair" id="pair"></div>
-  <section class="arch"><h2>LES JOURS PASSÉS</h2><div id="arch"></div></section>
+  <main>
+    <div class="k">景色 · LES DEUX VUES · DOUBLE EXPOSITION</div>
+    <h1>Deux vues,<br>une seule pellicule.</h1>
+    <p class="lead">L’un expose une photo de sa journée. L’autre répond sur la même pellicule : une photo de chez soi, un son, un mot ou un dessin. Les deux s’impriment l’une sur l’autre.</p>
+    <div class="film">
+      <div class="edge"><span>KODAK 400</span><span id="eN">▸ 1</span><span>PARIS ⇄ TOKYO</span></div>
+      <div class="frame" id="frame"></div>
+      <div class="edge b"><span id="eD"></span><span>赤い糸</span><span id="eM">▸ 1A</span></div>
+    </div>
+    <div class="expo" id="expo"><span id="xA">1</span><input type="range" id="mix" min="0" max="100" value="50" aria-label="Passer d’une exposition à l’autre"><span id="xB">2</span></div>
+    <div class="acts" id="acts"></div>
+  </main>
+  <aside>
+    <h2>LA BANDE</h2><div class="k">TOUTES NOS EXPOSITIONS</div>
+    <div class="strip" id="strip"></div>
+  </aside>
 </div>
 <input type="file" id="file" accept="image/*" hidden>
-<div id="up" role="dialog" aria-label="Ta photo du jour"><div class="box"><div class="k" id="uK"></div><img id="uI" alt=""><input type="text" id="uC" maxlength="140" placeholder="Un mot (facultatif)"><div class="row"><button class="btn" id="uX" type="button">ANNULER</button><button class="btn red" id="uOk" type="button">POSTER</button></div></div></div>
-<div id="big" role="dialog" aria-label="Les deux photos"><div class="in" id="bigIn"></div></div>
+<div class="modal" id="mP" role="dialog" aria-label="Exposer une photo"><div class="box"><h3>EXPOSER UNE PHOTO</h3><img class="pv" id="pI" alt=""><input type="text" id="pC" maxlength="140" placeholder="Un mot (facultatif)"><div class="row"><button class="btn" data-x type="button">ANNULER</button><button class="btn red" id="pOk" type="button">EXPOSER</button></div></div></div>
+<div class="modal" id="mR" role="dialog" aria-label="La deuxième exposition"><div class="box"><h3>LA DEUXIÈME EXPOSITION</h3>
+  <div class="tabs" id="rT"><button type="button" data-k="photo" class="on">UNE PHOTO</button><button type="button" data-k="son">UN SON</button><button type="button" data-k="mot">UN MOT</button><button type="button" data-k="dessin">UN DESSIN</button></div>
+  <div id="rB"></div>
+  <div class="row"><button class="btn" data-x type="button">ANNULER</button><button class="btn red" id="rOk" type="button" disabled>EXPOSER PAR-DESSUS</button></div></div></div>
 <div class="toast" id="toast"></div>
-<div class="mark">LES DEUX VUES</div>
+<div class="mark">DOUBLE EXPOSITION</div>
 
 <script type="module">
 import { store, watch, add, who, otherWho, NAME, notify } from './lib.js?v=3'
@@ -78,64 +119,117 @@ const me = who(), them = otherWho()
 const CITY = { lina: 'PARIS', evan: 'TOKYO' }, TZ = { lina: 'Europe/Paris', evan: 'Asia/Tokyo' }
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 3000) }
-// le jour, à l'heure de chacun
-const dayIn = tz => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
-const fmt = d => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'))
-// un sujet par jour, le même pour les deux
-const THEMES = ['un ciel', 'ton café', 'tes chaussures', 'une fenêtre', 'ce que tu manges', 'une porte', 'ton trajet', 'une ombre', 'un reflet', 'quelque chose de rouge', 'ta vue depuis le lit', 'un panneau', 'une plante', 'une lumière la nuit', 'tes mains', 'un escalier', 'un détail qui t’a fait sourire', 'la pluie (ou pas)', 'un livre', 'ton bureau', 'un chat (ou n’importe quel animal)', 'le métro', 'quelque chose de violet', 'un bruit, en photo', 'ton dessert', 'une affiche', 'la lune', 'un pont', 'ton reflet', 'un ticket', 'le ciel en bas de chez toi', 'une vitrine', 'quelque chose de vieux', 'quelque chose de neuf', 'ta tasse', 'le sol', 'un mot écrit quelque part', 'une couleur qui te fait penser à moi', 'une file d’attente', 'ton parapluie', 'une machine', 'un coucher de soleil', 'ton sac', 'la première chose vue ce matin']
-const themeOf = d => THEMES[Math.abs(Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse('2026-09-23T00:00:00Z')) / 864e5)) % THEMES.length]
-let VUES = []
-const myDay = dayIn(TZ[me])
-function render() {
-  const t = themeOf(myDay)
-  $('#tD').textContent = 'AUJOURD’HUI · ' + fmt(myDay).toUpperCase()
-  $('#tT').innerHTML = esc(t.charAt(0).toUpperCase() + t.slice(1)) + '<em>.</em>'
-  const pick = (w, d) => VUES.filter(v => v.by === w && v.day === d).sort((a, b) => b.at - a.at)[0]
-  const mine = pick(me, myDay), theirs = pick(them, myDay)
-  $('#pair').innerHTML = ''
-  for (const w of ['lina', 'evan']) {
-    const v = w === me ? mine : theirs, el = document.createElement('div'); el.className = 'side'
-    const hm = v ? new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: TZ[w] }).format(new Date(v.at)) : ''
-    el.innerHTML = `<div class="lab"><b>${CITY[w]}</b>${esc(NAME[w].toUpperCase())}${v ? ' · ' + hm : ''}</div>`
-    if (v) { el.insertAdjacentHTML('beforeend', `<img alt="${esc(t)}, par ${esc(NAME[w])}" src="${v.img}">` + (v.cap ? `<div class="cap">${esc(v.cap)}</div>` : '')); if (w === them && !mine) { el.classList.add('veil'); el.insertAdjacentHTML('beforeend', `<div class="msg">${esc(NAME[w].toUpperCase())} A POSTÉ SA PHOTO.<br>POSTE LA TIENNE POUR LA VOIR.</div>`) } }
-    else el.insertAdjacentHTML('beforeend', `<div class="msg">${w === me ? 'PAS ENCORE DE PHOTO.' : esc(NAME[w].toUpperCase()) + ' N’A PAS ENCORE POSTÉ.'}</div>`)
-    if (w === me) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn red'; b.textContent = mine ? 'REMPLACER MA PHOTO' : '+ MA PHOTO DU JOUR'; b.onclick = () => $('#file').click(); (el.querySelector('.msg') || el).appendChild(b); if (mine) { b.style.cssText = 'position:absolute;right:12px;top:10px;z-index:4;padding:8px 12px' } }
-    $('#pair').appendChild(el)
-  }
-  // l'archive : les jours où au moins une photo existe, sauf aujourd'hui
-  const days = [...new Set(VUES.map(v => v.day))].filter(d => d !== myDay).sort().reverse(), A = $('#arch'); A.innerHTML = days.length ? '' : '<p class="empty">Les jours passés viendront se ranger ici.</p>'
-  for (const d of days) {
-    const row = document.createElement('div'); row.className = 'day'; row.innerHTML = `<div class="d">${esc(fmt(d).toUpperCase())}<b>${esc(themeOf(d))}</b></div>`
-    const pair = ['lina', 'evan'].map(w => pick(w, d))
-    pair.forEach((v, i) => { const w = i ? 'evan' : 'lina', b = document.createElement('button'); b.type = 'button'; if (v) b.style.backgroundImage = `url("${v.img}")`; b.innerHTML = `<span>${CITY[w]}${v ? '' : ' · —'}</span>`; b.setAttribute('aria-label', CITY[w] + ' ' + themeOf(d)); b.onclick = () => big(d, pair); row.appendChild(b) })
-    A.appendChild(row)
-  }
+const when = (at, w) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ[w] }).format(new Date(at)).toUpperCase()
+const KIND = { photo: 'UNE PHOTO', son: 'UN SON', mot: 'UN MOT', dessin: 'UN DESSIN' }
+let EXP = [], REP = [], cur = null, audio = null
+
+async function shrink(file, M = 1400) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }), k = Math.min(1, M / Math.max(bmp.width, bmp.height))
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height)
+  let q = .82, url = c.toDataURL('image/jpeg', q); while (url.length > 650000 && q > .4) { q -= .1; url = c.toDataURL('image/jpeg', q) } return url
 }
-function big(d, pair) {
-  $('#bigIn').innerHTML = pair.map((v, i) => `<figure>${v ? `<img src="${v.img}" alt="">` : '<div style="aspect-ratio:4/5;border:1px dashed rgba(180,155,255,.3)"></div>'}<figcaption>${['PARIS', 'TOKYO'][i]} · ${esc(themeOf(d))}${v && v.cap ? ' — ' + esc(v.cap) : ''}</figcaption></figure>`).join('')
-  $('#big').classList.add('on')
+const repOf = id => REP.filter(r => r.vid === id).sort((a, b) => b.at - a.at)[0]
+
+/* ---------- la pellicule ---------- */
+function show(e) {
+  cur = e; if (audio) { audio.pause(); audio = null }
+  const F = $('#frame'); F.innerHTML = ''
+  if (!e) { F.innerHTML = `<div class="empty">LA PELLICULE EST VIERGE.<br>EXPOSE LA PREMIÈRE PHOTO.</div>`; $('#expo').style.visibility = 'hidden'; acts(); strip(); return }
+  const n = EXP.length - EXP.indexOf(e), r = repOf(e.id), other = e.by === 'lina' ? 'evan' : 'lina'
+  $('#eN').textContent = '▸ ' + n; $('#eM').textContent = '▸ ' + n + (r ? 'B' : 'A'); $('#eD').textContent = when(e.at, e.by)
+  F.insertAdjacentHTML('beforeend', `<div class="layer l1"><img src="${e.img}" alt="Photo de ${esc(NAME[e.by])}"></div>`)
+  if (r) {
+    let inner = ''
+    if (r.kind === 'photo' || r.kind === 'dessin') inner = `<img src="${r.img}" alt="">`
+    else if (r.kind === 'son') inner = `<div class="son"><img src="${esc(r.song.art)}" alt=""></div>`
+    else if (r.kind === 'mot') inner = `<div class="mot">${esc(r.text)}</div>`
+    F.insertAdjacentHTML('beforeend', `<div class="layer l2">${inner}</div>`)
+    if (r.kind === 'son' && r.song.preview) { const b = document.createElement('button'); b.className = 'play'; b.type = 'button'; b.textContent = '▶'; b.setAttribute('aria-label', 'Écouter ' + r.song.title); b.onclick = () => { if (audio && !audio.paused) { audio.pause(); b.textContent = '▶'; return } audio = new Audio(r.song.preview); audio.play(); b.textContent = '❚❚'; audio.onended = () => b.textContent = '▶' }; F.appendChild(b) }
+  }
+  F.insertAdjacentHTML('beforeend', `<div class="tint"></div><div class="grain"></div><div class="tag tA"><b>${CITY[e.by]}</b>1 · ${esc(NAME[e.by].toUpperCase())}</div>`
+    + (r ? `<div class="tag tB"><b>${CITY[r.by]}</b>2 · ${esc(NAME[r.by].toUpperCase())} · ${KIND[r.kind]}${r.kind === 'son' ? '<br>' + esc(r.song.title + ' — ' + r.song.artist) : ''}</div>` : '')
+    + (e.cap || (r && r.cap) ? `<div class="cap">${esc([e.cap, r && r.cap].filter(Boolean).join(' / '))}</div>` : ''))
+  if (!r) F.insertAdjacentHTML('beforeend', `<div class="wait"><p>${other === me ? 'À TOI DE FAIRE LA DEUXIÈME EXPOSITION.' : 'EN ATTENTE DE LA DEUXIÈME EXPOSITION ' + (other === 'evan' ? 'D’EVAN' : 'DE LINA') + '.'}</p></div>`)
+  $('#expo').style.visibility = r ? 'visible' : 'hidden'; $('#xA').textContent = '1 · ' + CITY[e.by]; $('#xB').textContent = r ? '2 · ' + CITY[r.by] : '2'
+  mix(); acts(); strip()
 }
-$('#big').onclick = () => $('#big').classList.remove('on')
-// poster : la photo est réduite sur l'appareil avant l'envoi
-let pending = null
+function mix() { const v = +$('#mix').value / 100, a = $('#frame .l1'), b = $('#frame .l2'); if (!a) return; if (!b) { a.style.opacity = 1; return } a.style.opacity = Math.min(1, (1 - v) * 2); b.style.opacity = Math.min(1, v * 2) }
+$('#mix').oninput = mix
+function acts() {
+  const A = $('#acts'); A.innerHTML = ''
+  const bt = (t, c, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + c; b.textContent = t; b.onclick = f; A.appendChild(b) }
+  const mustReply = cur && !repOf(cur.id) && cur.by !== me
+  if (mustReply) bt('RÉPONDRE · LA DEUXIÈME EXPOSITION', 'red', () => openReply())
+  bt('+ EXPOSER UNE PHOTO', mustReply ? '' : 'red', () => { replyMode = false; $('#file').click() })
+}
+function strip() {
+  const S = $('#strip'); S.innerHTML = EXP.length ? '' : '<p class="none">Les expositions viendront se ranger ici, comme une bande de négatifs.</p>'
+  EXP.forEach((e, i) => {
+    const r = repOf(e.id), b = document.createElement('button'); b.type = 'button'; b.className = 'neg' + (cur && cur.id === e.id ? ' on' : '')
+    const second = r ? (r.kind === 'son' ? r.song.art : r.img) : ''
+    b.innerHTML = `<div class="th"><img src="${e.img}" alt="">${second ? `<img class="b" src="${esc(second)}" alt="">` : ''}</div><div>N° ${EXP.length - i} · ${CITY[e.by]}<small>${when(e.at, e.by)}</small>${r ? `<small>+ ${r.kind === 'mot' ? '« ' + esc(r.text.slice(0, 30)) + ' »' : KIND[r.kind]}</small>` : `<small class="need">${e.by === me ? 'EN ATTENTE' : 'À TOI DE RÉPONDRE'}</small>`}</div>`
+    b.onclick = () => { show(e); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+    S.appendChild(b)
+  })
+}
+
+/* ---------- exposer une photo ---------- */
+let pending = null, rKind = 'photo', replyMode = false, replyPhoto = null, replySong = null, padDirty = false
+document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => b.closest('.modal').classList.remove('on'))
 $('#file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return
-  try {
-    const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }), M = 1280, k = Math.min(1, M / Math.max(bmp.width, bmp.height))
-    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height)
-    let q = .82, url = c.toDataURL('image/jpeg', q); while (url.length > 700000 && q > .4) { q -= .1; url = c.toDataURL('image/jpeg', q) }
-    pending = url; $('#uI').src = url; $('#uK').textContent = 'TA PHOTO · ' + themeOf(myDay).toUpperCase(); $('#uC').value = ''; $('#up').classList.add('on')
-  } catch (x) { toast('Cette image ne s’ouvre pas. Essaie une autre.') }
+  let url; try { url = await shrink(f) } catch (x) { return toast('Cette image ne s’ouvre pas.') }
+  if (replyMode) { replyPhoto = url; replyMode = false; drawReply(); return }
+  pending = url; $('#pI').src = url; $('#pC').value = ''; $('#mP').classList.add('on')
 }
-$('#uX').onclick = () => { $('#up').classList.remove('on'); pending = null }
-$('#uOk').onclick = async () => {
-  if (!pending) return; $('#uOk').disabled = true
-  try { await add('vues', { by: me, day: myDay, theme: themeOf(myDay), img: pending, cap: $('#uC').value.trim().slice(0, 140), at: Date.now() }) } catch (x) { $('#uOk').disabled = false; return toast('Ça n’a pas marché, réessaie.') }
-  $('#uOk').disabled = false; $('#up').classList.remove('on'); pending = null; toast('Ta photo est postée.')
-  notify({ title: '📷 ' + NAME[me] + ' a posté sa vue du jour', message: themeOf(myDay) + ' — poste la tienne pour la voir', tags: ['camera'], page: 'vues.html' })
+$('#pOk').onclick = async () => {
+  if (!pending) return; $('#pOk').disabled = true
+  try { await add('vues', { by: me, img: pending, cap: $('#pC').value.trim().slice(0, 140), at: Date.now() }) } catch (x) { $('#pOk').disabled = false; return toast('Ça n’a pas marché, réessaie.') }
+  $('#pOk').disabled = false; $('#mP').classList.remove('on'); pending = null; toast('Ta photo est exposée.')
+  notify({ title: '📷 ' + NAME[me] + ' a exposé une photo', message: 'À toi de faire la deuxième exposition : une photo, un son, un mot ou un dessin.', tags: ['camera'], page: 'vues.html' })
 }
+
+/* ---------- la deuxième exposition ---------- */
+function openReply() { rKind = 'photo'; replyPhoto = null; replySong = null; padDirty = false; setTab(); $('#mR').classList.add('on') }
+document.querySelectorAll('#rT button').forEach(b => b.onclick = () => { rKind = b.dataset.k; setTab() })
+function setTab() { document.querySelectorAll('#rT button').forEach(b => b.classList.toggle('on', b.dataset.k === rKind)); drawReply() }
+function drawReply() {
+  const B = $('#rB'), ok = $('#rOk')
+  if (rKind === 'photo') { B.innerHTML = (replyPhoto ? `<img class="pv" src="${replyPhoto}" alt="">` : '<p class="none">Ce que tu as devant toi : ta tasse, ta fenêtre, ton bureau, tes mains…</p>') + '<div class="row" style="justify-content:flex-start"><button class="btn vio" type="button" id="rPick">CHOISIR UNE PHOTO</button></div><input type="text" id="rC" maxlength="140" placeholder="Un mot (facultatif)">'; $('#rPick').onclick = () => { replyMode = true; $('#file').click() }; ok.disabled = !replyPhoto }
+  if (rKind === 'son') { B.innerHTML = '<input type="text" id="rQ" placeholder="Un titre, un artiste" autocomplete="off"><div class="res" id="rS"></div>'; let t = 0; $('#rQ').oninput = () => { clearTimeout(t); t = setTimeout(songSearch, 350) }; ok.disabled = !replySong }
+  if (rKind === 'mot') { B.innerHTML = '<textarea id="rM" rows="3" maxlength="90" placeholder="Une phrase, un mot. Il sera imprimé en grand sur sa photo."></textarea>'; $('#rM').oninput = () => ok.disabled = !$('#rM').value.trim(); ok.disabled = true }
+  if (rKind === 'dessin') { B.innerHTML = '<canvas id="pad" width="1200" height="900"></canvas><div class="row" style="justify-content:flex-start"><button class="btn" type="button" id="dW">BLANC</button><button class="btn" type="button" id="dR">ROUGE</button><button class="btn" type="button" id="dC">EFFACER</button></div>'; pad(); ok.disabled = true }
+}
+async function songSearch() {
+  const q = $('#rQ').value.trim(), box = $('#rS'); if (q.length < 2) { box.innerHTML = ''; return }
+  try { const j = await (await fetch('https://itunes.apple.com/search?media=music&entity=song&country=fr&limit=8&term=' + encodeURIComponent(q))).json(); box.innerHTML = ''
+    for (const d of j.results || []) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<img src="${esc(d.artworkUrl100)}" alt=""><span>${esc(d.trackName)}<br><small style="color:var(--dim)">${esc(d.artistName)}</small></span>`; b.onclick = () => { replySong = { title: d.trackName, artist: d.artistName, art: (d.artworkUrl100 || '').replace('100x100bb', '600x600bb'), preview: d.previewUrl || '' }; box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('#rOk').disabled = false }; box.appendChild(b) } } catch (e) { box.textContent = 'RECHERCHE IMPOSSIBLE' }
+}
+function pad() {
+  const c = $('#pad'), g = c.getContext('2d'); c.style.backgroundImage = `url("${cur.img}")`; let col = '#ffffff', down = false, last = null
+  g.lineCap = g.lineJoin = 'round'
+  const P = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.width, (e.clientY - r.top) / r.height * c.height] }
+  c.onpointerdown = e => { down = true; last = P(e); c.setPointerCapture(e.pointerId) }
+  c.onpointermove = e => { if (!down) return; const p = P(e); g.strokeStyle = col; g.lineWidth = 9; g.shadowColor = col; g.shadowBlur = 12; g.beginPath(); g.moveTo(...last); g.lineTo(...p); g.stroke(); last = p; padDirty = true; $('#rOk').disabled = false }
+  c.onpointerup = () => down = false
+  $('#dW').onclick = () => col = '#ffffff'; $('#dR').onclick = () => col = '#ff2a3a'; $('#dC').onclick = () => { g.clearRect(0, 0, c.width, c.height); padDirty = false; $('#rOk').disabled = true }
+}
+$('#rOk').onclick = async () => {
+  if (!cur) return; const rec = { vid: cur.id, by: me, kind: rKind, at: Date.now() }
+  if (rKind === 'photo') { if (!replyPhoto) return; rec.img = replyPhoto; rec.cap = ($('#rC') && $('#rC').value.trim().slice(0, 140)) || '' }
+  if (rKind === 'son') { if (!replySong) return; rec.song = replySong }
+  if (rKind === 'mot') { rec.text = $('#rM').value.trim().slice(0, 90); if (!rec.text) return }
+  if (rKind === 'dessin') { if (!padDirty) return; rec.img = $('#pad').toDataURL('image/png') }
+  $('#rOk').disabled = true
+  try { await add('vues_rep', rec) } catch (x) { $('#rOk').disabled = false; return toast('Ça n’a pas marché, réessaie.') }
+  $('#mR').classList.remove('on'); toast('La deuxième exposition est faite.')
+  notify({ title: '🎞 ' + NAME[me] + ' a répondu à ta photo', message: 'Va voir la double exposition.', tags: ['film_frames'], page: 'vues.html' })
+}
+
 await store.ready
-watch('vues', a => { VUES = a.filter(v => v && v.img && v.day); render() })
+const render = () => { EXP.sort((a, b) => b.at - a.at); const keep = cur && EXP.find(e => e.id === cur.id); show(keep || EXP.find(e => !repOf(e.id) && e.by !== me) || EXP[0] || null) }
+watch('vues', a => { EXP = a.filter(v => v && v.img && !v.day); render() })
+watch('vues_rep', a => { REP = a.filter(r => r && r.vid); render() })
 render()
 </script>
 <script type="module" src="cosmos.js?v=7"></script>
