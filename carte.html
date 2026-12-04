@@ -112,7 +112,7 @@ a{color:inherit;text-decoration:none}
 <header class="top"><a href="journal.html">← JOURNAL</a><span id="clk"></span></header>
 <aside class="side" aria-label="Nos adresses">
   <div class="row" role="group" aria-label="Ville"><button class="bar on" data-c="paris">PARIS</button><button class="bar" data-c="lille">LILLE</button><button class="bar" data-c="tokyo">TOKYO</button></div>
-  <div class="glass" style="padding:10px 12px"><div class="cats" id="cats"></div></div>
+  <div class="glass" style="padding:10px 12px;display:flex;gap:8px;align-items:center"><div class="cats" id="cats" style="flex:1"></div><button type="button" class="bar on" id="bTr" style="flex:0 0 auto" aria-pressed="true">MÉTRO · TRAINS</button></div>
   <div class="glass list" id="list"></div>
   <button class="bar red" id="addB" type="button">+ AJOUTER UNE ADRESSE</button>
 </aside>
@@ -182,6 +182,11 @@ const style = {
     road('mid', MID, '#9aa6ff', W(.5, 3), .8),
     road('maj', MAJOR, '#dfe4ff', W(.8, 4), .95),
     { id: 'rail', type: 'line', source: 'o', 'source-layer': 'transportation', filter: ['==', ['get', 'class'], 'rail'], paint: { 'line-color': '#ff2b2b', 'line-width': .7, 'line-opacity': .45, 'line-dasharray': [3, 3] } },
+    { id: 'metro-glow', type: 'line', source: 'o', 'source-layer': 'transportation', minzoom: 10.5, filter: ['all', ['==', ['get', 'class'], 'rail'], ['match', ['get', 'subclass'], ['subway', 'light_rail', 'tram', 'monorail'], true, false]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#8f6bff', 'line-width': W(3, 12), 'line-opacity': .25, 'line-blur': 4 } },
+    { id: 'metro', type: 'line', source: 'o', 'source-layer': 'transportation', minzoom: 10.5, filter: ['all', ['==', ['get', 'class'], 'rail'], ['match', ['get', 'subclass'], ['subway', 'light_rail', 'tram', 'monorail'], true, false]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#c4b0ff', 'line-width': W(.8, 3), 'line-opacity': .9 } },
+    { id: 'train', type: 'line', source: 'o', 'source-layer': 'transportation', minzoom: 9, filter: ['all', ['==', ['get', 'class'], 'rail'], ['match', ['get', 'subclass'], ['rail', 'narrow_gauge'], true, false], ['!=', ['get', 'service'], 'yard'], ['!=', ['get', 'service'], 'siding']], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ff4d5b', 'line-width': W(.8, 3), 'line-opacity': .7 } },
+    { id: 'gare', type: 'circle', source: 'o', 'source-layer': 'poi', minzoom: 12, filter: ['==', ['get', 'class'], 'railway'], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2.5, 17, 6], 'circle-color': '#04030c', 'circle-stroke-color': '#ece8ff', 'circle-stroke-width': 1.6 } },
+    { id: 'gare-nom', type: 'symbol', source: 'o', 'source-layer': 'poi', minzoom: 13.5, filter: ['==', ['get', 'class'], 'railway'], layout: { 'text-field': ['upcase', ['coalesce', ['get', 'name:fr'], ['get', 'name:latin'], ['get', 'name']]], 'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-letter-spacing': .08, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': '#d8ccff', 'text-halo-color': '#04030c', 'text-halo-width': 1.4 } },
     { id: 'bld', type: 'fill-extrusion', source: 'o', 'source-layer': 'building', minzoom: 14.5, paint: { 'fill-extrusion-color': '#0d1124', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': .7 } },
     { id: 'rue', type: 'symbol', source: 'o', 'source-layer': 'transportation_name', minzoom: 15, layout: { 'symbol-placement': 'line', 'text-field': ['upcase', ['get', 'name']], 'text-font': ['Noto Sans Regular'], 'text-size': 9, 'text-letter-spacing': .12 }, paint: { 'text-color': '#7d88d6', 'text-halo-color': '#030407', 'text-halo-width': 1.5 } },
     { id: 'quartier', type: 'symbol', source: 'o', 'source-layer': 'place', filter: ['match', ['get', 'class'], ['suburb', 'quarter', 'neighbourhood'], true, false], minzoom: 12, maxzoom: 15.5, layout: { 'text-field': ['upcase', ['get', 'name']], 'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-letter-spacing': .25 }, paint: { 'text-color': 'rgba(242,242,242,.45)' } }
@@ -201,6 +206,9 @@ try {
     map.addLayer({ id: 'route-glow', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ff2a3a', 'line-width': 14, 'line-opacity': .25, 'line-blur': 6 } })
     map.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ff4d5b', 'line-width': 4, 'line-dasharray': [1, 1.6] } }) })
 } catch (e) { $('#nogl').style.display = 'flex' }
+// les transports : métro, tram, trains et gares, qu'on peut masquer
+let trOn = true
+$('#bTr').onclick = () => { trOn = !trOn; $('#bTr').classList.toggle('on', trOn); $('#bTr').setAttribute('aria-pressed', trOn); if (map) for (const id of ['metro-glow', 'metro', 'train', 'gare', 'gare-nom']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', trOn ? 'visible' : 'none') }
 
 /* points */
 const markers = {}
