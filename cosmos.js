@@ -78,7 +78,7 @@ setInterval(() => {
   for (const e of document.body.children) {
     if (e === bar || e.id === 'cx-ask' || e.id === 'nj-gate') continue
     const s = getComputedStyle(e)
-    if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden' || +s.opacity < .5 || !(+s.zIndex >= 55)) continue
+    if (s.position !== 'fixed' || s.pointerEvents === 'none' || s.display === 'none' || s.visibility === 'hidden' || +s.opacity < .5 || !(+s.zIndex >= 55)) continue
     const r = e.getBoundingClientRect()
     if (r.width >= innerWidth * .95 && r.height >= innerHeight * .95) { cover = true; break }
   }
