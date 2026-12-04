@@ -99,9 +99,9 @@ R.setPixelRatio(Math.min(devicePixelRatio, 1.6)); R.outputColorSpace = THREE.SRG
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap
 const S = new THREE.Scene(); S.background = new THREE.Color('#05030c'); S.fog = new THREE.Fog('#05030c', 14, 30)
 const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture
-const cam = new THREE.PerspectiveCamera(38, 1, .05, 80), CAM = new THREE.Vector3(0, 2.75, 7.6), LOOK = new THREE.Vector3(0, 1.35, -1.2)
+const cam = new THREE.PerspectiveCamera(38, 1, .05, 80), CAM = new THREE.Vector3(0, 2.45, 5.9), LOOK = new THREE.Vector3(0, 1.45, -1.2)
 cam.position.copy(CAM); cam.lookAt(LOOK)
-const size = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth / innerHeight < .8 ? 70 : innerWidth < 760 ? 52 : 38; cam.updateProjectionMatrix() }
+const size = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; const pt = innerWidth / innerHeight < .8; cam.fov = pt ? 58 : innerWidth < 760 ? 48 : 36; CAM.set(pt ? .2 : 0, pt ? 2.5 : 2.45, pt ? 6.4 : 5.9); try { RX = pt ? 2.5 : 4.6; RZ = pt ? 1.7 : 2.3 } catch (e) { } cam.updateProjectionMatrix() }
 size(); addEventListener('resize', size)
 const ctex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t }
 
@@ -162,7 +162,7 @@ const rim = new THREE.DirectionalLight('#9b84ff', 1.2); rim.position.set(0, 4, -
 
 /* ---------- la platine en verre et chrome ---------- */
 const chrome = new THREE.MeshStandardMaterial({ color: '#e9e6f5', roughness: .12, metalness: 1 })
-const tt = new THREE.Group(); tt.position.set(.4, 1.07, .05); S.add(tt)
+const tt = new THREE.Group(); tt.position.set(.4, 1.07, .05); tt.scale.setScalar(1.5); S.add(tt)
 const plinth = new THREE.Mesh(new RoundedBoxGeometry(1.15, .09, .85, 3, .03), new THREE.MeshPhysicalMaterial({ color: '#cfc4ff', roughness: .05, transmission: .85, thickness: .2, ior: 1.4, clearcoat: 1 })); plinth.position.y = .045; plinth.castShadow = true; tt.add(plinth)
 const glowIn = new THREE.Mesh(new THREE.BoxGeometry(1.05, .01, .75), neonM('#7b5cff')); glowIn.position.y = .02; tt.add(glowIn)
 const platter = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .03, 64), chrome); platter.position.set(-.13, .105, 0); tt.add(platter)
@@ -185,10 +185,10 @@ L.mount($('#yt')); store.ready.then(() => setTimeout(() => L.prefetch(recs), 200
 const shelfGlass = new THREE.MeshPhysicalMaterial({ color: '#c9bcff', roughness: .05, transmission: .9, thickness: .05, transparent: true, opacity: .55 })
 // les pochettes tournent en anneau derrière le comptoir, comme les anneaux de Saturne ; on les attrape au passage
 const ring = []  // { m, base, busy }
-const RX = 5.0, RZ = 2.3, RC = new THREE.Vector3(0, 2.05, -2.4)
+let RX = 5.0, RZ = 2.3; const RC = new THREE.Vector3(0, 2.05, -2.4); size()
 let spin = 0
 function addCover(rec) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(.5, .5, .012), [frameM, frameM, frameM, frameM, new THREE.MeshStandardMaterial({ color: '#2a1f3f', roughness: .45, emissive: '#ffffff', emissiveIntensity: .0 }), frameM])
+  const m = new THREE.Mesh(new THREE.BoxGeometry(.8, .8, .016), [frameM, frameM, frameM, frameM, new THREE.MeshStandardMaterial({ color: '#2a1f3f', roughness: .45, emissive: '#ffffff', emissiveIntensity: .0 }), frameM])
   m.castShadow = true; S.add(m)
   loader.load(rec.art, t => { t.colorSpace = THREE.SRGBColorSpace; const mt = m.material[4]; mt.map = t; mt.emissiveMap = t; mt.emissiveIntensity = .35; mt.color.set('#ffffff'); mt.needsUpdate = true })
   const it = { m, base: 0, busy: false }; m.userData = { rec, it }; ring.push(it); covers.push(m)
