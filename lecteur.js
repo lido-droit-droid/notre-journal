@@ -1,6 +1,6 @@
 // Morceaux complets : on retrouve chaque morceau sur YouTube et on le joue dans un petit lecteur visible.
 // Si on ne trouve rien, la page retombe sur l'extrait de 30 s d'iTunes.
-import { store, watch } from './lib.js?v=4'
+import { store, watch, add, who } from './lib.js?v=4'
 
 const KEY = 'AIzaSyC7mbPmjkl-O18s6mxRa2IRovY9UwbLiYM'   // clé du projet : il faut que « YouTube Data API v3 » y soit activée
 const PIPED = ['https://pipedapi.kavin.rocks', 'https://pipedapi.adminforge.de', 'https://api.piped.private.coffee']
@@ -88,7 +88,7 @@ export function mount(host) {
 
 // un objet qui se comporte comme un élément <audio>, pour changer le moins de code possible dans les pages
 class Track {
-  constructor(ids) { this.ids = ids; this.i = 0; this.paused = true; this.onended = null; this.onblocked = null; this._start = 0; this._vol = 1 }
+  constructor(ids, rec) { this.ids = ids; this.rec = rec || {}; this.logged = false; this.i = 0; this.paused = true; this.onended = null; this.onblocked = null; this._start = 0; this._vol = 1 }
   play() {
     if (!ytp) return Promise.reject(new Error('pas de lecteur'))
     if (cur !== this) { if (cur) cur.paused = true; cur = this; ytp.setVolume(this._vol * 100); ytp.loadVideoById({ videoId: this.ids[this.i], startSeconds: this._start }) }
@@ -107,9 +107,13 @@ class Track {
   get volume() { return this._vol }
   addEventListener() { }
   _state(s) {
-    if (s === 1) { this.paused = false; clearTimeout(this._to); this.onplay && this.onplay(); if (this._res) { this._res(); this._res = this._rej = null } }
+    if (s === 1) { this.paused = false; clearTimeout(this._to); this.onplay && this.onplay(); clearTimeout(this._lt); this._lt = setTimeout(() => { if (cur === this && !this.paused) this._log() }, 30000); if (this._res) { this._res(); this._res = this._rej = null } }
     else if (s === 2) this.paused = true
-    else if (s === 0) { this.paused = true; this.onended && this.onended() }
+    else if (s === 0) { this.paused = true; this._log(); this.onended && this.onended() }
+  }
+  _log() {   // une écoute de plus de 30 s compte pour le top artistes (page Titan)
+    if (this.logged || !this.rec.artist) return; this.logged = true
+    add('plays', { by: who(), artist: this.rec.artist, title: this.rec.title || '', art: this.rec.art || '', trackId: this.rec.trackId || 0, at: Date.now() }).catch(() => { })
   }
   _err() {   // vidéo non intégrable ou retirée : on essaie la suivante
     if (this.i < this.ids.length - 1) { this.i++; ytp.loadVideoById({ videoId: this.ids[this.i], startSeconds: this._start }); return }
@@ -120,5 +124,5 @@ class Track {
 // le morceau complet, ou null s'il est introuvable
 export async function track(r) {
   if (!ytp) return null
-  const ids = await findVideos(r); return ids.length ? new Track(ids) : null
+  const ids = await findVideos(r); return ids.length ? new Track(ids, r) : null
 }

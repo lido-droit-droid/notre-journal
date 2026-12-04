@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#04030c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TITAN — NOS ÉCOUTES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* TITAN — la lune de Saturne où l'on garde le journal de ce qu'on écoute.
+   Chacun note les albums et les morceaux (étoiles, un mot, réécoute, coup de cœur), garde ses quatre albums,
+   met des disques en attente pour l'autre, et voit son top artistes, calculé à partir de ce qu'il écoute ici. */
+:root{--bg:#04030c;--vio:#6b4dff;--vio2:#b49bff;--red:#ff2a3a;--moon:#ece8ff;--dim:rgba(236,232,255,.58);--line:rgba(180,155,255,.18)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--moon);font:12px/1.45 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.03em}
+body{background:radial-gradient(ellipse at 70% -10%,#3a2a10 0%,transparent 45%),radial-gradient(ellipse at 20% 0%,#1d1150 0%,transparent 55%),var(--bg);min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;text-transform:inherit;background:none;border:0;padding:0}
+img{display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:92px 22px 140px}
+.k{color:var(--vio2)}
+h1{margin:6px 0 0;font:900 clamp(30px,5vw,64px)/.9 'Archivo';font-stretch:125%;letter-spacing:-.035em;color:#fff}
+h2{margin:0;font:800 clamp(16px,1.8vw,22px)/1 'Archivo';font-stretch:125%;letter-spacing:-.01em;color:#fff}
+.lead{margin:12px 0 0;max-width:600px;text-transform:none;font:400 15px/1.55 'Archivo';letter-spacing:0;color:var(--dim)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border:1px solid var(--line);border-radius:999px;background:rgba(14,10,34,.6);font-weight:700;letter-spacing:.12em;transition:background .2s,border-color .2s}
+.btn:hover{border-color:var(--vio2)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 8px 30px rgba(255,42,58,.35)}
+.btn.vio{background:var(--vio);border-color:var(--vio);color:#fff}
+/* profils */
+.pros{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:34px}
+.pro{border:1px solid var(--line);border-radius:14px;padding:18px;background:linear-gradient(180deg,rgba(29,17,80,.35),rgba(4,3,12,.4))}
+.pro .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pro .st{color:var(--dim);font-size:11px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.slot{position:relative;aspect-ratio:1;border-radius:6px;background:#100c22 center/cover;border:1px dashed var(--line);overflow:hidden}
+.slot.full{border:0;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.slot .plus{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:18px}
+.slot .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(4,3,12,.75);display:none;font-size:11px}
+.pro.me .slot.full:hover .x{display:block}
+/* onglets */
+.tabs{display:flex;gap:6px;margin:42px 0 18px;flex-wrap:wrap;align-items:center}
+.tab{padding:10px 16px;border-radius:999px;border:1px solid var(--line);font-weight:700;letter-spacing:.12em}
+.tab.on{background:var(--moon);color:var(--bg);border-color:var(--moon)}
+.tabs .sp{flex:1}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{padding:7px 11px;border-radius:999px;border:1px solid var(--line);font-size:11px;letter-spacing:.1em}
+.seg button.on{border-color:var(--vio2);color:#fff;background:rgba(107,77,255,.25)}
+/* journal */
+.month{margin:26px 0 8px;color:var(--vio2);letter-spacing:.2em}
+.log{display:grid;grid-template-columns:64px 74px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.log .d{color:var(--dim);font-size:11px}.log .d b{display:block;font:800 22px/1 'Archivo';color:#fff}
+.log .c{width:74px;height:74px;border-radius:5px;background:#100c22 center/cover;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.log .t{font:800 16px/1.15 'Archivo';font-stretch:110%;text-transform:none;letter-spacing:0;color:#fff}
+.log .a{color:var(--dim);margin-top:3px}
+.log .rv{margin-top:6px;text-transform:none;font:400 14px/1.5 'Archivo';letter-spacing:0;color:rgba(236,232,255,.82)}
+.log .r{text-align:right;white-space:nowrap}
+.stars{color:#ffd36b;letter-spacing:.06em;font-size:14px}
+.who{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;letter-spacing:.12em;margin-top:6px}
+.who.lina{background:rgba(255,42,58,.18);color:#ff8a94}.who.evan{background:rgba(107,77,255,.25);color:var(--vio2)}
+.ic{color:var(--dim);margin-left:6px}.ic.h{color:var(--red)}
+.empty{padding:30px 0;color:var(--dim);text-transform:none;font:400 15px/1.5 'Archivo';letter-spacing:0}
+/* top */
+.tops{display:grid;grid-template-columns:1.3fr 1fr;gap:28px}
+.art{display:grid;grid-template-columns:34px 64px minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.art .n{font:900 22px/1 'Archivo';color:var(--vio2)}
+.art .p{width:64px;height:64px;border-radius:50%;background:#100c22 center/cover}
+.art .nm{font:800 17px/1.1 'Archivo';font-stretch:110%;text-transform:none;letter-spacing:0;color:#fff}
+.art .s{color:var(--dim);font-size:11px;margin-top:4px}
+.art.first{grid-template-columns:34px 120px minmax(0,1fr)}.art.first .p{width:120px;height:120px}.art.first .nm{font-size:26px}
+.trk{display:grid;grid-template-columns:28px 46px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.trk .n{color:var(--vio2);font-weight:700}.trk .c{width:46px;height:46px;border-radius:4px;background:#100c22 center/cover}
+.trk .t{font:700 14px/1.2 'Archivo';text-transform:none;letter-spacing:0;color:#fff}.trk .a{color:var(--dim);font-size:11px}
+.note{margin-top:14px;color:var(--dim);text-transform:none;font:400 13px/1.5 'Archivo';letter-spacing:0}
+/* en attente */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.card{text-align:left}.card .c{aspect-ratio:1;border-radius:6px;background:#100c22 center/cover;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.card .t{margin-top:8px;font:700 14px/1.2 'Archivo';text-transform:none;letter-spacing:0;color:#fff}.card .a{color:var(--dim);font-size:11px}
+.card .m{margin-top:4px;text-transform:none;font:italic 400 13px/1.4 'Archivo';letter-spacing:0;color:rgba(236,232,255,.75)}
+/* fenêtres */
+.ov{position:fixed;inset:0;z-index:70;background:rgba(4,3,12,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:40px 16px}
+.ov.on{display:flex}
+.box{width:min(640px,100%);border:1px solid var(--line);border-radius:16px;background:#0b0818;padding:22px;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.box .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.in{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:#120d26;text-transform:none;font:400 15px 'Archivo';letter-spacing:0;outline:none}
+.in:focus{border-color:var(--vio2)}
+textarea.in{min-height:90px;resize:vertical}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin-top:14px}
+.res button{text-align:left}.res .c{aspect-ratio:1;border-radius:5px;background:#100c22 center/cover}
+.res .t{margin-top:6px;font:700 12px/1.2 'Archivo';text-transform:none;letter-spacing:0;color:#fff}.res .a{color:var(--dim);font-size:10px}
+.pick{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.pick .c{width:120px;height:120px;border-radius:6px;background:#100c22 center/cover}
+.rate{display:flex;gap:2px;margin:16px 0 6px}
+.rate span{position:relative;width:34px;height:34px;font-size:32px;line-height:34px;color:rgba(255,211,107,.18);cursor:pointer;user-select:none}
+.rate span i{position:absolute;inset:0;overflow:hidden;color:#ffd36b;font-style:normal;width:0}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.tg{padding:9px 13px;border-radius:999px;border:1px solid var(--line);font-size:11px;letter-spacing:.1em}
+.tg.on{background:rgba(255,42,58,.2);border-color:var(--red);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.kind{display:flex;gap:6px;margin-top:10px}
+.det .vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.det .vs > div{border:1px solid var(--line);border-radius:12px;padding:12px}
+@media(max-width:760px){
+  .wrap{padding:84px 14px 120px}
+  .pros{grid-template-columns:1fr;gap:14px;margin-top:24px}
+  .log{grid-template-columns:52px minmax(0,1fr) auto;gap:10px}.log .d{grid-row:span 2}.log .c{display:none}
+  .log .r{grid-column:2/4;text-align:left}
+  .tops{grid-template-columns:1fr}
+  .art.first{grid-template-columns:30px 84px minmax(0,1fr)}.art.first .p{width:84px;height:84px}.art.first .nm{font-size:20px}
+  .art{grid-template-columns:30px 52px minmax(0,1fr)}.art .p{width:52px;height:52px}
+  .tabs{gap:5px}.tab{padding:9px 11px;font-size:11px;letter-spacing:.08em}
+  .fab{left:14px;right:14px!important}.fab .btn{width:100%;justify-content:center}
+  .tabs .sp{flex-basis:100%;height:0}
+  .pick{grid-template-columns:90px minmax(0,1fr)}.pick .c{width:90px;height:90px}
+  .det .vs{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="k">TITAN · 聴 · LA LUNE DE SATURNE</div>
+  <h1>NOS ÉCOUTES</h1>
+  <p class="lead">Le journal de ce qu'on écoute. Chacun note ses albums et ses morceaux, garde ses quatre albums, et laisse des disques en attente pour l'autre.</p>
+
+  <section class="pros" id="pros"></section>
+
+  <nav class="tabs">
+    <button class="tab on" data-t="journal" type="button">JOURNAL</button>
+    <button class="tab" data-t="top" type="button">TOP ARTISTES</button>
+    <button class="tab" data-t="attente" type="button">EN ATTENTE</button>
+    <span class="sp"></span>
+    <div class="seg" id="segWho"></div>
+  </nav>
+  <section id="vJournal"></section>
+  <section id="vTop" hidden>
+    <div class="seg" id="segPer" style="margin-bottom:14px"></div>
+    <div class="tops"><div id="tA"></div><div id="tT"></div></div>
+    <p class="note">Calculé à partir de ce qui est écouté en entier dans Saturne et dans le kissa, et de ce que vous notez ici.</p>
+  </section>
+  <section id="vAttente" hidden></section>
+</main>
+
+<div class="fab" style="position:fixed;right:22px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40"><button class="btn red" id="bAdd" type="button">+ NOTER UNE ÉCOUTE</button></div>
+
+<!-- recherche + note -->
+<div class="ov" id="ovAdd"><div class="box">
+  <div class="top"><span class="k" id="addK">NOTER UNE ÉCOUTE</span><button class="btn" data-close type="button">FERMER ×</button></div>
+  <div id="stepSearch">
+    <input class="in" id="q" placeholder="Un album, un morceau, un artiste…" autocomplete="off">
+    <div class="kind"><button class="tg on" data-k="album" type="button">ALBUMS</button><button class="tg" data-k="song" type="button">MORCEAUX</button></div>
+    <div class="res" id="res"></div>
+  </div>
+  <div id="stepRate" hidden>
+    <div class="pick"><div class="c" id="pC"></div><div><h2 id="pT"></h2><div class="k" id="pA" style="margin-top:6px"></div></div></div>
+    <div class="rate" id="rate"></div>
+    <div class="st" id="rateTxt" style="color:var(--dim)">PAS DE NOTE</div>
+    <div class="opts"><button class="tg" id="oLike" type="button">♥ COUP DE CŒUR</button><button class="tg" id="oRe" type="button">↻ RÉÉCOUTE</button><input class="in" id="oDate" type="date" style="width:auto;padding:8px 12px;font-size:13px"></div>
+    <textarea class="in" id="rv" placeholder="Un mot, ou rien du tout."></textarea>
+    <div class="row"><button class="btn red" id="bSave" type="button">AJOUTER À MON JOURNAL</button><button class="btn" id="bWait" type="button">LE METTRE EN ATTENTE POUR L'AUTRE</button><button class="btn" id="bBack" type="button">← AUTRE CHOSE</button></div>
+  </div>
+</div></div>
+
+<!-- détail d'un album -->
+<div class="ov" id="ovDet"><div class="box det">
+  <div class="top"><span class="k">TITAN · 聴</span><button class="btn" data-close type="button">FERMER ×</button></div>
+  <div class="pick"><div class="c" id="dC"></div><div><h2 id="dT"></h2><div class="k" id="dA" style="margin-top:6px"></div></div></div>
+  <div class="vs" id="dVs"></div>
+  <div class="row"><button class="btn red" id="dRate" type="button">NOTER À MON TOUR</button><button class="btn" id="dDel" type="button" hidden>RETIRER CETTE ÉCOUTE</button></div>
+</div></div>
+
+<script type="module">
+import { store, watch, add, update, who, otherWho, NAME, notify } from './lib.js?v=4'
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const big = u => (u || '').replace(/\/\d+x\d+bb\./, '/600x600bb.')
+const stars = r => r ? '★'.repeat(Math.floor(r / 2)) + (r % 2 ? '½' : '') : ''
+const today = () => new Date().toISOString().slice(0, 10)
+const MOIS = ['JANVIER', 'FÉVRIER', 'MARS', 'AVRIL', 'MAI', 'JUIN', 'JUILLET', 'AOÛT', 'SEPTEMBRE', 'OCTOBRE', 'NOVEMBRE', 'DÉCEMBRE']
+let LOGS = [], FAV = {}, WAIT = [], PLAYS = [], view = 'journal', whoF = 'nous', per = 'mois'
+const me = () => who()
+
+/* ---------- profils et quatre albums ---------- */
+function pros() {
+  $('#pros').innerHTML = ['lina', 'evan'].map(p => {
+    const L = LOGS.filter(l => l.by === p), y = L.filter(l => (l.date || '').startsWith(String(new Date().getFullYear())))
+    const avg = L.filter(l => l.rating).reduce((a, l, _, A) => a + l.rating / 2 / A.length, 0)
+    const f = (FAV[p] || []).concat([null, null, null, null]).slice(0, 4)
+    return `<div class="pro ${p === me() ? 'me' : ''}"><div class="hd"><h2>${NAME[p].toUpperCase()}</h2><span class="st">${L.length} ÉCOUTE${L.length > 1 ? 'S' : ''} · ${y.length} CETTE ANNÉE${avg ? ' · MOYENNE ' + avg.toFixed(1).replace('.', ',') + ' ★' : ''}</span></div>
+      <div class="k" style="margin-top:12px">${p === me() ? 'TES QUATRE' : 'SES QUATRE'}</div>
+      <div class="four">${f.map((x, i) => x ? `<button class="slot full" style="background-image:url('${esc(x.art)}')" data-fav="${p}:${i}" aria-label="${esc(x.title)}">${p === me() ? `<span class="x" data-unfav="${i}">×</span>` : ''}</button>` : `<button class="slot" ${p === me() ? `data-addfav="${i}"` : 'disabled'} aria-label="vide"><span class="plus">${p === me() ? '+' : ''}</span></button>`).join('')}</div></div>`
+  }).join('')
+}
+$('#pros').onclick = e => {
+  const u = e.target.closest('[data-unfav]'); if (u) { e.stopPropagation(); setFav(+u.dataset.unfav, null); return }
+  const a = e.target.closest('[data-addfav]'); if (a) { openAdd({ fav: +a.dataset.addfav }); return }
+  const f = e.target.closest('[data-fav]'); if (f) { const [p, i] = f.dataset.fav.split(':'); const x = FAV[p][+i]; openDet(x) }
+}
+async function setFav(i, rec) {
+  const f = (FAV[me()] || []).concat([null, null, null, null]).slice(0, 4); f[i] = rec ? { title: rec.title, artist: rec.artist, art: rec.art, cid: rec.cid, kind: rec.kind } : null
+  FAV[me()] = f; pros()
+  try { await store.db.collection('fav4').doc(me()).set({ by: me(), items: JSON.stringify(f), at: Date.now() }) } catch (e) { }
+}
+
+/* ---------- journal ---------- */
+const filt = a => whoF === 'nous' ? a : a.filter(l => l.by === (whoF === 'moi' ? me() : otherWho()))
+function journal() {
+  const L = filt(LOGS).slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.at || 0) - (a.at || 0))
+  if (!L.length) { $('#vJournal').innerHTML = `<p class="empty">Rien pour l'instant. Note le dernier album que tu as écouté.</p>`; return }
+  let h = '', m = ''
+  for (const l of L) {
+    const d = new Date((l.date || today()) + 'T12:00:00'), mm = MOIS[d.getMonth()] + ' ' + d.getFullYear()
+    if (mm !== m) { m = mm; h += `<div class="month">${mm}</div>` }
+    h += `<button class="log" data-log="${l.id}" type="button" style="text-align:left;width:100%"><div class="d"><b>${d.getDate()}</b>${['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'][d.getDay()]}</div><div class="c" style="background-image:url('${esc(l.art)}')"></div>
+      <div><div class="t">${esc(l.title)}</div><div class="a">${esc(l.artist)}${l.year ? ' · ' + l.year : ''}${l.kind === 'song' ? ' · MORCEAU' : ''}</div>${l.review ? `<div class="rv">${esc(l.review)}</div>` : ''}<span class="who ${l.by}">${NAME[l.by]?.toUpperCase() || ''}</span></div>
+      <div class="r"><span class="stars">${stars(l.rating)}</span>${l.liked ? '<span class="ic h">♥</span>' : ''}${l.relisten ? '<span class="ic">↻</span>' : ''}</div></button>`
+  }
+  $('#vJournal').innerHTML = h
+}
+$('#vJournal').onclick = e => { const b = e.target.closest('[data-log]'); if (b) { const l = LOGS.find(x => x.id === b.dataset.log); if (l) openDet(l, l) } }
+
+/* ---------- top artistes (comme Spotify : 4 semaines, 6 mois, depuis le départ) ---------- */
+const PER = { mois: ['4 SEMAINES', 28], six: ['6 MOIS', 183], tout: ['DEPUIS LE DÉPART', 9999] }
+const photos = {}
+function deezer(name) {   // photo de l'artiste, via l'API publique de Deezer (JSONP)
+  if (photos[name] !== undefined) return Promise.resolve(photos[name])
+  return new Promise(res => {
+    const cb = 'dz' + Math.random().toString(36).slice(2); const s = document.createElement('script')
+    const done = v => { photos[name] = v; delete window[cb]; s.remove(); res(v) }
+    window[cb] = j => done((j && j.data && j.data[0] && (j.data[0].picture_xl || j.data[0].picture_big)) || '')
+    s.onerror = () => done(''); setTimeout(() => photos[name] === undefined && done(''), 6000)
+    s.src = `https://api.deezer.com/search/artist?q=${encodeURIComponent(name)}&output=jsonp&callback=${cb}`; document.head.append(s)
+  })
+}
+function top() {
+  const since = Date.now() - PER[per][1] * 864e5, by = whoF === 'nous' ? null : whoF === 'moi' ? me() : otherWho()
+  const A = {}, T = {}
+  const bump = (artist, n, art, title, kind) => {
+    const k = (artist || '').split(/,| & | feat\.? | ft\.? /i)[0].trim(); if (!k) return
+    const a = A[k.toLowerCase()] || (A[k.toLowerCase()] = { name: k, n: 0, art }); a.n += n; if (!a.art) a.art = art
+    if (title && kind !== 'album') { const t = T[(title + '|' + k).toLowerCase()] || (T[(title + '|' + k).toLowerCase()] = { title, artist: k, n: 0, art }); t.n += n }
+  }
+  for (const p of PLAYS) if ((!by || p.by === by) && (p.at || 0) >= since) bump(p.artist, 1, p.art, p.title, 'song')
+  for (const l of LOGS) { const t = l.date ? Date.parse(l.date) : l.at; if ((!by || l.by === by) && t >= since) bump(l.artist, l.kind === 'album' ? 3 : 1, l.art, l.title, l.kind) }
+  const arts = Object.values(A).sort((x, y) => y.n - x.n).slice(0, 10), trks = Object.values(T).sort((x, y) => y.n - x.n).slice(0, 10)
+  $('#tA').innerHTML = `<div class="k" style="margin-bottom:8px">TOP ARTISTES · ${PER[per][0]}</div>` + (arts.length ? arts.map((a, i) => `<div class="art ${i ? '' : 'first'}"><span class="n">${i + 1}</span><div class="p" data-ph="${esc(a.name)}" style="background-image:url('${esc(a.art)}')"></div><div><div class="nm">${esc(a.name)}</div><div class="s">${a.n} POINT${a.n > 1 ? 'S' : ''}</div></div></div>`).join('') : `<p class="empty">Pas encore assez d'écoutes sur cette période.</p>`)
+  $('#tT').innerHTML = `<div class="k" style="margin-bottom:8px">TOP MORCEAUX</div>` + (trks.length ? trks.map((t, i) => `<div class="trk"><span class="n">${i + 1}</span><div class="c" style="background-image:url('${esc(t.art)}')"></div><div><div class="t">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div></div><div class="a">${t.n}×</div></div>`).join('') : `<p class="empty">Les morceaux écoutés en entier dans Saturne et le kissa apparaîtront ici.</p>`)
+  document.querySelectorAll('[data-ph]').forEach(el => deezer(el.dataset.ph).then(u => { if (u) el.style.backgroundImage = `url('${u}')` }))
+}
+
+/* ---------- en attente ---------- */
+function attente() {
+  const W = WAIT.filter(w => !w.done && !w.gone).sort((a, b) => b.at - a.at)
+  const forMe = W.filter(w => w.for === me()), fromMe = W.filter(w => w.by === me())
+  const g = a => a.length ? `<div class="grid">${a.map(w => `<button class="card" data-w="${w.id}" type="button"><div class="c" style="background-image:url('${esc(w.art)}')"></div><div class="t">${esc(w.title)}</div><div class="a">${esc(w.artist)}</div>${w.note ? `<div class="m">« ${esc(w.note)} »</div>` : ''}</button>`).join('')}</div>` : `<p class="empty">Rien en attente.</p>`
+  $('#vAttente').innerHTML = `<div class="k" style="margin-bottom:14px">${NAME[otherWho()].toUpperCase()} TE CONSEILLE</div>${g(forMe)}<div class="k" style="margin:34px 0 14px">TU LUI AS CONSEILLÉ</div>${g(fromMe)}`
+}
+$('#vAttente').onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; const w = WAIT.find(x => x.id === b.dataset.w); if (!w) return; if (w.for === me()) openAdd({ rec: w, wait: w }); else openDet(w) }
+
+/* ---------- vues ---------- */
+function render() { pros(); if (view === 'journal') journal(); if (view === 'top') top(); if (view === 'attente') attente() }
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  view = b.dataset.t; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b))
+  $('#vJournal').hidden = view !== 'journal'; $('#vTop').hidden = view !== 'top'; $('#vAttente').hidden = view !== 'attente'; $('#segWho').style.visibility = view === 'attente' ? 'hidden' : ''; render()
+})
+function segs() {
+  $('#segWho').innerHTML = [['nous', 'NOUS DEUX'], ['moi', NAME[me()].toUpperCase()], ['autre', NAME[otherWho()].toUpperCase()]].map(([k, t]) => `<button class="${k === whoF ? 'on' : ''}" data-w="${k}" type="button">${t}</button>`).join('')
+  $('#segPer').innerHTML = Object.entries(PER).map(([k, [t]]) => `<button class="${k === per ? 'on' : ''}" data-p="${k}" type="button">${t}</button>`).join('')
+}
+$('#segWho').onclick = e => { const b = e.target.closest('[data-w]'); if (b) { whoF = b.dataset.w; segs(); render() } }
+$('#segPer').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { per = b.dataset.p; segs(); render() } }
+
+/* ---------- noter une écoute ---------- */
+let kind = 'album', picked = null, rating = 0, ctx = {}, qt
+function openAdd(c = {}) {
+  ctx = c; $('#ovAdd').classList.add('on'); $('#addK').textContent = c.fav !== undefined ? 'CHOISIR UN DE TES QUATRE ALBUMS' : 'NOTER UNE ÉCOUTE'
+  if (c.rec) pick(c.rec); else { $('#stepSearch').hidden = false; $('#stepRate').hidden = true; $('#q').value = ''; $('#res').innerHTML = ''; setTimeout(() => $('#q').focus(), 60) }
+}
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.ov').classList.remove('on'))
+document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on') }))
+$('#bAdd').onclick = () => openAdd()
+document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { kind = b.dataset.k; document.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x === b)); search() })
+$('#q').oninput = () => { clearTimeout(qt); qt = setTimeout(search, 280) }
+let found = []
+async function search() {
+  const q = $('#q').value.trim(); if (q.length < 2) { $('#res').innerHTML = ''; return }
+  try {
+    const j = await (await fetch(`https://itunes.apple.com/search?country=FR&media=music&entity=${kind === 'album' ? 'album' : 'song'}&limit=18&term=${encodeURIComponent(q)}`)).json()
+    if ($('#q').value.trim() !== q) return
+    found = (j.results || []).map(r => ({ kind, cid: String(kind === 'album' ? r.collectionId : r.trackId), trackId: r.trackId || 0, title: kind === 'album' ? r.collectionName : r.trackName, artist: r.artistName, art: big(r.artworkUrl100), year: (r.releaseDate || '').slice(0, 4) }))
+    $('#res').innerHTML = found.map((r, i) => `<button data-i="${i}" type="button"><div class="c" style="background-image:url('${esc(r.art)}')"></div><div class="t">${esc(r.title)}</div><div class="a">${esc(r.artist)}${r.year ? ' · ' + r.year : ''}</div></button>`).join('') || `<p class="empty">Rien trouvé.</p>`
+  } catch (e) { $('#res').innerHTML = `<p class="empty">La recherche ne répond pas, réessaie.</p>` }
+}
+$('#res').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const r = found[+b.dataset.i]; if (ctx.fav !== undefined) { setFav(ctx.fav, r); $('#ovAdd').classList.remove('on'); return } pick(r) }
+function pick(r) {
+  picked = r; $('#stepSearch').hidden = true; $('#stepRate').hidden = false
+  $('#pC').style.backgroundImage = `url('${r.art}')`; $('#pT').textContent = r.title; $('#pA').textContent = r.artist + (r.year ? ' · ' + r.year : '')
+  const prev = LOGS.filter(l => l.by === me() && l.cid === r.cid)
+  rating = 0; drawRate(); $('#oLike').classList.remove('on'); $('#oRe').classList.toggle('on', prev.length > 0); $('#oDate').value = today(); $('#rv').value = ''
+  $('#bWait').hidden = !!ctx.wait
+}
+$('#bBack').onclick = () => { $('#stepSearch').hidden = false; $('#stepRate').hidden = true }
+for (let i = 1; i <= 5; i++) { const s = document.createElement('span'); s.innerHTML = '★<i>★</i>'; s.dataset.i = i; $('#rate').append(s) }
+function drawRate() {
+  [...$('#rate').children].forEach((s, k) => { const f = Math.max(0, Math.min(2, rating - k * 2)); s.querySelector('i').style.width = (f * 50) + '%' })
+  $('#rateTxt').textContent = rating ? (rating / 2).toString().replace('.', ',') + ' / 5' : 'PAS DE NOTE'
+}
+$('#rate').onclick = e => { const s = e.target.closest('span'); if (!s) return; const r = s.getBoundingClientRect(), half = e.clientX - r.left < r.width / 2; const v = (+s.dataset.i - 1) * 2 + (half ? 1 : 2); rating = rating === v ? 0 : v; drawRate() }
+$('#oLike').onclick = () => $('#oLike').classList.toggle('on')
+$('#oRe').onclick = () => $('#oRe').classList.toggle('on')
+$('#bSave').onclick = async () => {
+  if (!picked) return; const r = picked
+  const log = { by: me(), kind: r.kind || 'album', cid: r.cid || '', trackId: r.trackId || 0, title: r.title, artist: r.artist, art: r.art, year: r.year || '', rating, liked: $('#oLike').classList.contains('on'), relisten: $('#oRe').classList.contains('on'), review: $('#rv').value.trim().slice(0, 2000), date: $('#oDate').value || today(), at: Date.now() }
+  $('#bSave').textContent = '…'
+  try { await add('ecoutes', log) } catch (e) { $('#bSave').textContent = 'ÉCHEC, RÉESSAIE'; return }
+  if (ctx.wait) update('attente', ctx.wait.id, { done: true }).catch(() => { })
+  $('#bSave').textContent = 'AJOUTER À MON JOURNAL'; $('#ovAdd').classList.remove('on')
+  notify({ title: '🎧 ' + NAME[me()] + ' a noté ' + r.title, message: (rating ? stars(rating) + ' · ' : '') + r.artist + (log.review ? ' — « ' + log.review.slice(0, 120) + ' »' : ''), tags: ['headphones'], page: 'titan.html' })
+}
+$('#bWait').onclick = async () => {
+  if (!picked) return; const r = picked
+  await add('attente', { by: me(), for: otherWho(), kind: r.kind || 'album', cid: r.cid || '', title: r.title, artist: r.artist, art: r.art, year: r.year || '', note: $('#rv').value.trim().slice(0, 300), at: Date.now(), done: false }).catch(() => { })
+  $('#ovAdd').classList.remove('on')
+  notify({ title: '💿 ' + NAME[me()] + ' te conseille ' + r.title, message: r.artist + ($('#rv').value.trim() ? ' — « ' + $('#rv').value.trim().slice(0, 120) + ' »' : ''), tags: ['cd'], page: 'titan.html' })
+}
+
+/* ---------- détail ---------- */
+let detRec = null, detLog = null
+function openDet(r, log) {
+  detRec = r; detLog = log || null
+  $('#dC').style.backgroundImage = `url('${r.art}')`; $('#dT').textContent = r.title; $('#dA').textContent = r.artist + (r.year ? ' · ' + r.year : '')
+  const same = LOGS.filter(l => (r.cid && l.cid === r.cid) || (l.title === r.title && l.artist === r.artist))
+  $('#dVs').innerHTML = ['lina', 'evan'].map(p => { const a = same.filter(l => l.by === p).sort((x, y) => (y.date || '').localeCompare(x.date || ''))
+    return `<div><span class="who ${p}">${NAME[p].toUpperCase()}</span>${a.length ? a.map(l => `<div style="margin-top:10px"><span class="stars">${stars(l.rating) || '—'}</span>${l.liked ? '<span class="ic h">♥</span>' : ''}${l.relisten ? '<span class="ic">↻</span>' : ''} <span style="color:var(--dim);font-size:11px">${l.date || ''}</span>${l.review ? `<div class="rv" style="margin-top:6px;text-transform:none;font:400 14px/1.5 Archivo;letter-spacing:0">${esc(l.review)}</div>` : ''}</div>`).join('') : '<div style="margin-top:10px;color:var(--dim)">PAS ENCORE ÉCOUTÉ</div>'}</div>` }).join('')
+  $('#dDel').hidden = !(log && log.by === me())
+  $('#ovDet').classList.add('on')
+}
+$('#dRate').onclick = () => { $('#ovDet').classList.remove('on'); openAdd({ rec: { ...detRec, kind: detRec.kind || 'album' } }) }
+$('#dDel').onclick = async () => { if (!detLog) return; await update('ecoutes', detLog.id, { gone: true }).catch(() => { }); $('#ovDet').classList.remove('on') }
+
+/* ---------- données ---------- */
+segs(); render()
+store.ready.then(() => {
+  segs()
+  watch('ecoutes', a => { LOGS = a.filter(l => l && l.title && !l.gone); render() })
+  watch('fav4', a => { a.forEach(d => { try { FAV[d.by || d.id] = JSON.parse(d.items) } catch (e) { } }); render() })
+  watch('attente', a => { WAIT = a.filter(w => w && w.title); render() })
+  watch('plays', a => { PLAYS = a.filter(p => p && p.artist); if (view === 'top') top() })
+})
+</script>
+<script type="module" src="cosmos.js?v=12"></script>
+</body>
+</html>
