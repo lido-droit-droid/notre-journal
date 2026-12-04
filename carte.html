@@ -271,7 +271,7 @@ function routeUI(p) {
       const min = Math.round(r.duration / 60), d = r.distance >= 1000 ? (r.distance / 1000).toFixed(1).replace('.', ',') + ' KM' : Math.round(r.distance) + ' M'
       out.innerHTML = `<b style="font-size:20px">${min >= 60 ? Math.floor(min / 60) + ' H ' + String(min % 60).padStart(2, '0') : min + ' MIN'}</b> · ${d}`
       drawRoute(r.geometry, from, [p.lng, p.lat])
-    } catch (e) { out.textContent = 'LE TRAJET N’A PAS PU ÊTRE CALCULÉ. RÉESSAIE.' }
+    } catch (e) { console.warn('itinéraire', e); out.textContent = 'LE TRAJET N’A PAS PU ÊTRE CALCULÉ. RÉESSAIE.' }
   }
 }
 function clearRoute() { if (!map || !map.getSource('route')) return; map.getSource('route').setData({ type: 'FeatureCollection', features: [] }) }
