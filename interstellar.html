@@ -23,6 +23,7 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 .now{left:22px;bottom:calc(min(8vw,150px) + 16px);width:min(360px,calc(100vw - 44px));padding:14px 16px;background:rgba(14,10,34,.55);border:1px solid rgba(180,155,255,.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transform:translateY(16px);transition:opacity .4s,transform .4s}
 .now.on{opacity:1;transform:none}
 .now .k{color:var(--vio2)}
+.now .yt{float:right;width:120px;height:68px;margin:0 0 8px 12px;border-radius:6px;overflow:hidden;background:#000;display:none}.now.vid .yt{display:block}.now .yt iframe{width:100%;height:100%}
 .now h2{margin:6px 0 4px;font:900 22px/1 'Archivo';font-stretch:125%;letter-spacing:-.02em;color:#fff}
 .now .a{color:var(--dim)}
 .now .row{display:flex;gap:8px;margin-top:10px}
@@ -64,14 +65,14 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 #sph .pl button.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);color:#fff}
 #sph .pl small{color:var(--dim)}
 #sph .x{position:absolute;right:0;top:-44px;background:none;border:1px solid rgba(236,232,255,.3);border-radius:18px;padding:7px 11px}
-@media(max-width:760px){.hint{display:none}.now{bottom:110px}.radio{top:auto;bottom:96px;left:12px;right:auto;width:min(250px,calc(100vw - 24px));padding:9px 11px}.radio .a,.radio .nx{display:none}.radio b{font-size:13px;margin:5px 0 2px}.radio .btn{margin-top:6px;padding:7px 10px;font-size:10px}#sph .box{grid-template-columns:1fr}}
+@media(max-width:760px){.hint{display:none}.now{left:12px;right:12px;width:auto;bottom:calc(14px + env(safe-area-inset-bottom));padding:12px 14px}.now h2{font-size:18px}.now .row{flex-wrap:wrap}.radio{top:108px;bottom:auto;left:12px;right:auto;width:min(250px,calc(100vw - 24px));padding:9px 11px}.radio .a,.radio .nx{display:none}.radio b{font-size:13px;margin:5px 0 2px}.radio .btn{margin-top:6px;padding:7px 10px;font-size:10px}#sph .box{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-page="musique">
 <canvas id="c" aria-label="Le kissa de Saturne : attrape un disque sur un mur et pose-le sur la platine"></canvas>
 <a class="ui back" href="musique.html">← LES ANNEAUX</a>
 <div class="ui hint" id="hint"><b>ATTRAPE UN DISQUE</b> QUI PASSE DANS L’ANNEAU ET POSE-LE SUR LA PLATINE.<br>LES CARTES SUR LE COMPTOIR : LES DEMANDES DE MORCEAUX.<br>LES TABOURETS : NOTRE RENDEZ-VOUS D’ÉCOUTE.<br>LA MACHINE À ANNEAUX : LA MUSIQUE DES SPHÈRES.</div>
-<div class="ui now" id="now"><span class="k" id="nK">SUR LA PLATINE</span><h2 id="nT"></h2><div class="a" id="nA"></div><div class="row"><button class="btn red" id="nP" type="button">❚❚ PAUSE</button><button class="btn" id="nS" type="button">EN FAIRE LE DISQUE DU SOIR</button></div></div>
+<div class="ui now" id="now"><div class="yt" id="yt"></div><span class="k" id="nK">SUR LA PLATINE</span><h2 id="nT"></h2><div class="a" id="nA"></div><div class="row"><button class="btn red" id="nP" type="button">❚❚ PAUSE</button><button class="btn" id="nS" type="button">EN FAIRE LE DISQUE DU SOIR</button></div></div>
 <div class="ui radio" id="radio"><span class="on"></span><span id="rK">LA RADIO DE SATURNE · ÉTEINTE</span><b id="rT">On entend la même chose à Paris et à Tokyo.</b><div class="a" id="rA">Allume-la : le morceau qui passe est le même pour nous deux, à la même seconde.</div><div class="p"><i id="rP"></i></div><div class="nx" id="rN"></div><button class="btn red" id="rB" type="button">ALLUMER LA RADIO</button></div>
 <div id="sph" role="dialog" aria-label="La machine des sphères"><div class="box"><button class="x" id="sphX" type="button">FERMER ×</button><canvas id="sphC"></canvas>
   <div><h2>LA MUSIQUE DES SPHÈRES</h2><p>Chaque planète joue une note quand elle passe en haut de son orbite, à la vitesse de sa vraie année. Allume ou éteins les planètes pour composer. Coltrane en a fait un album : Mars, Venus, Jupiter, Saturn.</p><div class="pl" id="sphL"></div></div></div></div>
@@ -87,7 +88,8 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { NANA, preview } from './nana.js'
+import { NANA, preview, durations } from './nana.js'
+import * as L from './lecteur.js'
 import { store, watch, add, who, NAME, notify } from './lib.js?v=4'
 const $ = s => document.querySelector(s), G = window.gsap, me = who()
 
@@ -179,6 +181,7 @@ const ttLight = new THREE.PointLight('#8a6dff', 2, 1.5, 2); ttLight.position.set
 /* ---------- deux murs de disques flottants ---------- */
 const covers = [], loader = new THREE.TextureLoader(); loader.setCrossOrigin('anonymous')
 const recs = NANA.map(n => ({ trackId: n.id, title: n.title, artist: n.artist, album: n.album, art: n.art }))
+L.mount($('#yt')); store.ready.then(() => setTimeout(() => L.prefetch(recs), 2000))
 const shelfGlass = new THREE.MeshPhysicalMaterial({ color: '#c9bcff', roughness: .05, transmission: .9, thickness: .05, transparent: true, opacity: .55 })
 // les pochettes tournent en anneau derrière le comptoir, comme les anneaux de Saturne ; on les attrape au passage
 const ring = []  // { m, base, busy }
@@ -270,12 +273,21 @@ async function placeOnDeck(m) {
   $('#nK').textContent = 'SUR LA PLATINE'; $('#nT').textContent = rec.title; $('#nA').textContent = rec.artist + (rec.album ? ' · ' + rec.album : ''); $('#now').classList.add('on')
   if (audio) { audio.pause(); audio = null }
   if (radioOn) toggleRadio()
-  const u = rec.trackId ? await preview(rec.trackId) : ''
-  if (!u) { $('#nP').textContent = 'PAS D’EXTRAIT'; return }
-  audio = new Audio(u); audio.onended = () => { G.to(arm.rotation, { y: -.35, duration: 1 }); $('#nP').textContent = '▶ ÉCOUTER'; addRing(rec, img) }
-  try { await audio.play(); $('#nP').textContent = '❚❚ PAUSE' } catch (e) { $('#nP').textContent = '▶ ÉCOUTER' }
+  $('#nP').textContent = '…'
+  const ended = () => { G.to(arm.rotation, { y: -.35, duration: 1 }); $('#nP').textContent = '▶ ÉCOUTER'; addRing(rec, img) }
+  const t = await L.track(rec).catch(() => null); if (current !== rec) return
+  if (t) {
+    audio = t; audio.onended = ended; audio.onplay = () => { $('#now').classList.add('vid'); $('#nP').textContent = '❚❚ PAUSE' }
+    audio.onblocked = () => { $('#now').classList.add('vid'); $('#nP').textContent = 'TOUCHE LA VIDÉO →' }
+    try { await audio.play(); return } catch (e) { if (/bloqu/.test(e.message)) return }
+  }
+  $('#now').classList.remove('vid')
+  const u = rec.trackId ? await preview(rec.trackId) : ''; if (current !== rec) return
+  if (!u) { $('#nP').textContent = 'INTROUVABLE'; return }
+  audio = new Audio(u); audio.onended = ended
+  try { await audio.play(); $('#nP').textContent = '❚❚ PAUSE · EXTRAIT' } catch (e) { $('#nP').textContent = '▶ ÉCOUTER' }
 }
-$('#nP').onclick = () => { if (!audio) return; if (audio.paused) { audio.play(); $('#nP').textContent = '❚❚ PAUSE'; G.to(arm.rotation, { y: .25, duration: .8 }) } else { audio.pause(); $('#nP').textContent = '▶ ÉCOUTER'; G.to(arm.rotation, { y: -.35, duration: .8 }) } }
+$('#nP').onclick = () => { if (radioOn && radioAudio) { if (radioAudio.paused) radioAudio.play().catch(() => { }); else radioAudio.pause(); $('#nP').textContent = radioAudio.paused ? '▶ ÉCOUTER' : '❚❚ PAUSE'; return } if (!audio) return; if (audio.paused) { audio.play(); $('#nP').textContent = '❚❚ PAUSE'; G.to(arm.rotation, { y: .25, duration: .8 }) } else { audio.pause(); $('#nP').textContent = '▶ ÉCOUTER'; G.to(arm.rotation, { y: -.35, duration: .8 }) } }
 $('#nS').onclick = async () => { if (!current) return; const day = new Intl.DateTimeFormat('fr-CA', { timeZone: me === 'evan' ? 'Asia/Tokyo' : 'Europe/Paris' }).format(new Date()); try { await add('kissa_soir', { trackId: current.trackId, title: current.title, artist: current.artist, album: current.album || '', art: current.art, note: '', byWho: me, day, at: Date.now() }) } catch (e) { return } $('#nS').textContent = 'C’EST LE DISQUE DU SOIR'; notify({ title: '🎷 ' + NAME[me] + ' a choisi le disque du soir', message: current.title + ' · ' + current.artist, tags: ['saxophone'], page: 'interstellar.html' }) }
 store.ready.then(() => watch('kissa_soir', () => { }))
 
@@ -290,28 +302,43 @@ async function addRing(rec, img) { try { await add('anneaux', { title: rec.title
 store.ready.then(() => watch('anneaux', () => { }))
 
 /* ---------- la radio de Saturne : le morceau se calcule à partir de l'heure, donc il est le même pour nous deux ---------- */
-const SLOT = 30
-let radioOn = false, radioAudio = null, radioSlot = -1, POOL = recs.slice()
+let radioOn = false, radioAudio = null, radioSlot = '', POOL = recs.slice(), DUR = {}
+durations(POOL.map(r => r.trackId)).then(d => DUR = d)
 const hash = n => { let x = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return x >>> 0 }
-const trackAt = slot => POOL[hash(slot) % POOL.length]
+// la programmation de la journée se calcule à partir de l'heure : elle est la même à Paris et à Tokyo
+function radioNow() {
+  const now = Date.now() / 1000, day = Math.floor(now / 86400), t = now - day * 86400
+  const at = i => POOL[hash(day * 4096 + i) % POOL.length]
+  let acc = 0
+  for (let i = 0; i < 2000; i++) { const r = at(i), d = (DUR[r.trackId] || 240000) / 1000; if (acc + d > t) return { r, off: t - acc, d, key: day + ':' + i, nx: at(i + 1) }; acc += d }
+  return { r: at(0), off: 0, d: 240, key: 'x', nx: at(1) }
+}
 async function radioTick() {
   if (!radioOn) return
-  const now = Date.now() / 1000, slot = Math.floor(now / SLOT), off = now - slot * SLOT
-  $('#rP').style.width = (off / SLOT * 100) + '%'
-  if (slot === radioSlot) return
-  radioSlot = slot; const r = trackAt(slot), nx = trackAt(slot + 1)
+  const { r, off, d, key, nx } = radioNow()
+  $('#rP').style.width = (off / d * 100) + '%'
+  if (key === radioSlot) return
+  radioSlot = key
   $('#rT').textContent = r.title; $('#rA').textContent = r.artist; $('#rN').textContent = 'ENSUITE : ' + nx.title + ' · ' + nx.artist
+  $('#nK').textContent = 'LA RADIO DE SATURNE'; $('#nT').textContent = r.title; $('#nA').textContent = r.artist; $('#now').classList.add('on')
   drawScr(r.title.toUpperCase(), r.artist.toUpperCase())
-  const u = r.trackId ? await preview(r.trackId) : ''; if (!radioOn || slot !== radioSlot) return
-  if (radioAudio) radioAudio.pause(); if (!u) return
+  if (radioAudio) radioAudio.pause(); radioAudio = null
+  const t = await L.track(r).catch(() => null); if (!radioOn || key !== radioSlot) return
+  if (t) {
+    radioAudio = t; t.volume = .85; t.currentTime = radioNow().off + .5
+    t.onplay = () => { $('#now').classList.add('vid'); $('#nP').textContent = '❚❚ PAUSE' }
+    t.onblocked = () => { $('#now').classList.add('vid'); $('#nP').textContent = 'TOUCHE LA VIDÉO →' }
+    try { await t.play(); return } catch (e) { if (/bloqu/.test(e.message)) return }
+  }
+  $('#now').classList.remove('vid')
+  const u = r.trackId ? await preview(r.trackId) : ''; if (!radioOn || key !== radioSlot || !u) return
   radioAudio = new Audio(u); radioAudio.volume = .85
-  radioAudio.addEventListener('loadedmetadata', () => { try { radioAudio.currentTime = Math.min(off + .3, (radioAudio.duration || 30) - 1) } catch (e) { } })
   try { await radioAudio.play() } catch (e) { }
 }
 function toggleRadio() {
   radioOn = !radioOn; $('#radio').classList.toggle('live', radioOn); rLed.material.color.set(radioOn ? '#ff2a3a' : '#552222')
-  if (radioOn) { if (audio) { audio.pause(); $('#nP').textContent = '▶ ÉCOUTER' } $('#rK').textContent = 'EN CE MOMENT SUR SATURNE · PARIS ET TOKYO'; $('#rB').textContent = 'ÉTEINDRE'; radioSlot = -1; radioTick() }
-  else { if (radioAudio) radioAudio.pause(); radioAudio = null; $('#rK').textContent = 'LA RADIO DE SATURNE · ÉTEINTE'; $('#rB').textContent = 'ALLUMER LA RADIO'; drawScr('RADIO SATURNE', 'ÉTEINTE') }
+  if (radioOn) { if (audio) { audio.pause(); $('#nP').textContent = '▶ ÉCOUTER' } $('#rK').textContent = 'EN CE MOMENT SUR SATURNE · PARIS ET TOKYO'; $('#rB').textContent = 'ÉTEINDRE'; radioSlot = ''; radioTick() }
+  else { if (radioAudio) radioAudio.pause(); radioAudio = null; $('#now').classList.remove('vid'); $('#rK').textContent = 'LA RADIO DE SATURNE · ÉTEINTE'; $('#rB').textContent = 'ALLUMER LA RADIO'; drawScr('RADIO SATURNE', 'ÉTEINTE') }
 }
 $('#rB').onclick = toggleRadio
 setInterval(radioTick, 250)

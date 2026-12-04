@@ -1,0 +1,124 @@
+// Morceaux complets : on retrouve chaque morceau sur YouTube et on le joue dans un petit lecteur visible.
+// Si on ne trouve rien, la page retombe sur l'extrait de 30 s d'iTunes.
+import { store, watch } from './lib.js?v=4'
+
+const KEY = 'AIzaSyC7mbPmjkl-O18s6mxRa2IRovY9UwbLiYM'   // clé du projet : il faut que « YouTube Data API v3 » y soit activée
+const PIPED = ['https://pipedapi.kavin.rocks', 'https://pipedapi.adminforge.de', 'https://api.piped.private.coffee']
+const INV = ['https://inv.nadeko.net', 'https://invidious.nerdvpn.de', 'https://yewtu.be']
+
+let mem = {}; try { mem = JSON.parse(localStorage.getItem('nj-yt') || '{}') } catch (e) { }
+const keep = () => { try { localStorage.setItem('nj-yt', JSON.stringify(mem)) } catch (e) { } }
+store.ready.then(() => watch('yt', a => { a.forEach(x => { if (x && x.k && x.v) mem[x.k] = x }); keep() })).catch(() => { })
+
+export const keyOf = r => String(r.trackId || r.id || ((r.artist || '') + '|' + (r.title || '')).toLowerCase())
+const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ')
+
+function rank(items, r) {   // items : [{v, title, ch}]
+  const t = norm(r.title).split(' ').filter(w => w.length > 2), a = norm(r.artist)
+  return items.map(it => {
+    const T = norm(it.title), C = norm(it.ch); let s = 0
+    if (/ topic$/.test(C)) s += 5
+    if (a && (C.includes(a.split(' ')[0]) || T.includes(a.split(' ')[0]))) s += 3
+    s += t.filter(w => T.includes(w)).length
+    if (/live|cover|karaoke|remix|reaction|lyrics?/.test(T) && !/live|remix/.test(norm(r.title))) s -= 3
+    return { ...it, s }
+  }).sort((x, y) => y.s - x.s).map(x => x.v)
+}
+async function viaAPI(q, r) {
+  const u = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=6&q=${encodeURIComponent(q)}&key=${KEY}`
+  const j = await (await fetch(u)).json(); if (!j.items) throw new Error('api')
+  return rank(j.items.map(i => ({ v: i.id.videoId, title: i.snippet.title, ch: i.snippet.channelTitle })), r)
+}
+async function viaPiped(q, r) {
+  for (const h of PIPED) {
+    try {
+      const j = await (await fetch(`${h}/search?q=${encodeURIComponent(q)}&filter=music_songs`, { signal: AbortSignal.timeout(6000) })).json()
+      const it = (j.items || []).filter(x => x.url && x.url.includes('v=')).map(x => ({ v: x.url.split('v=')[1].slice(0, 11), title: x.title, ch: (x.uploaderName || '') + ' - Topic' }))
+      if (it.length) return rank(it, r)
+    } catch (e) { }
+  }
+  throw new Error('piped')
+}
+async function viaInv(q, r) {
+  for (const h of INV) {
+    try {
+      const j = await (await fetch(`${h}/api/v1/search?type=video&q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(6000) })).json()
+      const it = (Array.isArray(j) ? j : []).filter(x => x.videoId).map(x => ({ v: x.videoId, title: x.title, ch: x.author || '' }))
+      if (it.length) return rank(it, r)
+    } catch (e) { }
+  }
+  throw new Error('inv')
+}
+const pending = {}
+export function findVideos(r) {
+  const k = keyOf(r)
+  if (mem[k]) return Promise.resolve(mem[k].v)
+  if (pending[k]) return pending[k]
+  const q = `${r.artist || ''} ${r.title || ''}`.trim()
+  return pending[k] = (async () => {
+    let v = []
+    for (const f of [viaAPI, viaPiped, viaInv]) { try { v = (await f(q, r)).slice(0, 4); if (v.length) break } catch (e) { } }
+    delete pending[k]
+    if (!v.length) return []
+    mem[k] = { k, v, t: r.title || '', a: r.artist || '' }; keep()
+    try { if (store.db) await store.db.collection('yt').doc(k.replace(/[\/]/g, '_').slice(0, 120)).set(mem[k]) } catch (e) { }
+    return v
+  })()
+}
+// on cherche tout à l'avance, doucement, pour que le morceau parte tout de suite au clic
+export async function prefetch(list) { for (const r of list) { if (!mem[keyOf(r)]) { await findVideos(r); await new Promise(s => setTimeout(s, 400)) } } }
+
+/* ---------- le lecteur YouTube (un seul par page) ---------- */
+let api = null, ytp = null, ready = null, cur = null
+const loadAPI = () => api || (api = new Promise(res => {
+  const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev && prev(); res() }
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.append(s)
+}))
+export function mount(host) {
+  if (ready) return ready
+  return ready = loadAPI().then(() => new Promise(res => {
+    const d = document.createElement('div'); host.append(d)
+    ytp = new YT.Player(d, {
+      width: '100%', height: '100%',
+      playerVars: { playsinline: 1, controls: 0, rel: 0, disablekb: 1, iv_load_policy: 3, fs: 0, origin: location.origin },
+      events: { onReady: () => { const f = host.querySelector('iframe'); if (f) f.setAttribute('allow', 'autoplay; encrypted-media'); res(ytp) }, onStateChange: e => cur && cur._state(e.data), onError: e => cur && cur._err(e.data) }
+    })
+  }))
+}
+
+// un objet qui se comporte comme un élément <audio>, pour changer le moins de code possible dans les pages
+class Track {
+  constructor(ids) { this.ids = ids; this.i = 0; this.paused = true; this.onended = null; this.onblocked = null; this._start = 0; this._vol = 1 }
+  play() {
+    if (!ytp) return Promise.reject(new Error('pas de lecteur'))
+    if (cur !== this) { if (cur) cur.paused = true; cur = this; ytp.setVolume(this._vol * 100); ytp.loadVideoById({ videoId: this.ids[this.i], startSeconds: this._start }) }
+    else ytp.playVideo()
+    return new Promise((res, rej) => {
+      this._res = res; this._rej = rej
+      clearTimeout(this._to); this._to = setTimeout(() => { if (this._rej) { const r = this._rej; this._res = this._rej = null; this.paused = true; this.onblocked && this.onblocked(); r(new Error('bloqué')) } }, 5000)
+    })
+  }
+  pause() { if (cur === this && ytp) ytp.pauseVideo(); this.paused = true }
+  stop() { if (cur === this && ytp) ytp.stopVideo(); this.paused = true }
+  get currentTime() { return cur === this && ytp && ytp.getCurrentTime ? ytp.getCurrentTime() : this._start }
+  set currentTime(v) { if (cur === this && ytp) ytp.seekTo(v, true); else this._start = v }
+  get duration() { return cur === this && ytp && ytp.getDuration ? ytp.getDuration() : 0 }
+  set volume(v) { this._vol = v; if (cur === this && ytp) ytp.setVolume(v * 100) }
+  get volume() { return this._vol }
+  addEventListener() { }
+  _state(s) {
+    if (s === 1) { this.paused = false; clearTimeout(this._to); this.onplay && this.onplay(); if (this._res) { this._res(); this._res = this._rej = null } }
+    else if (s === 2) this.paused = true
+    else if (s === 0) { this.paused = true; this.onended && this.onended() }
+  }
+  _err() {   // vidéo non intégrable ou retirée : on essaie la suivante
+    if (this.i < this.ids.length - 1) { this.i++; ytp.loadVideoById({ videoId: this.ids[this.i], startSeconds: this._start }); return }
+    clearTimeout(this._to); this.paused = true
+    if (this._rej) { const r = this._rej; this._res = this._rej = null; r(new Error('introuvable')) }
+  }
+}
+// le morceau complet, ou null s'il est introuvable
+export async function track(r) {
+  if (!ytp) return null
+  const ids = await findVideos(r); return ids.length ? new Track(ids) : null
+}

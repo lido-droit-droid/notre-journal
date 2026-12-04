@@ -25,7 +25,8 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 .card{position:fixed;left:22px;bottom:calc(min(10.5vw,200px) + 18px);z-index:40;width:min(400px,calc(100vw - 44px));display:grid;grid-template-columns:120px 1fr;gap:16px;padding:14px;
   background:rgba(14,10,34,.6);border:1px solid rgba(180,155,255,.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transform:translateY(20px);transition:opacity .4s,transform .4s}
 .card.on{opacity:1;transform:none}
-.card .c{width:120px;height:120px;background:#222 center/cover;border-radius:4px}
+.card .c{position:relative;overflow:hidden;width:120px;height:120px;background:#222 center/cover;border-radius:4px}
+#yt{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .4s}#yt iframe{position:absolute;left:-40%;top:0;width:180%;height:100%}.card.vid #yt{opacity:1;pointer-events:auto}
 .card h2{margin:2px 0 6px;font:900 22px/1 'Archivo';font-stretch:125%;letter-spacing:-.02em;color:#fff;text-transform:uppercase}
 .card .m{color:var(--dim);line-height:1.6}
 .card .row{display:flex;gap:8px;margin-top:10px}
@@ -63,7 +64,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 <div class="planet" id="planet"></div>
 <div class="head"><b>SATURNE · NOTRE PLAYLIST « NANA »</b><div id="nRings" style="margin-top:6px;color:#ffb070"></div><p>Ses anneaux sont un disque : nos morceaux y tournent. Attrape une pochette pour l’écouter, fais glisser pour faire tourner les anneaux, ajoute les tiens.</p></div>
 <a class="old" id="enter" href="interstellar.html"><span class="lg">ENTRER DANS SATURNE · </span>LE KISSA →</a>
-<div class="card" id="card" aria-live="polite"><div class="c" id="cC"></div><div><div class="m" id="cK"></div><h2 id="cT"></h2><div class="m" id="cA"></div><div class="row"><button class="btn red" id="cPlay" type="button">▶ ÉCOUTER</button><button class="btn" id="cNext" type="button">SUIVANT →</button></div><div class="bar"><i id="cBar"></i></div></div></div>
+<div class="card" id="card" aria-live="polite"><div class="c" id="cC"><div id="yt"></div></div><div><div class="m" id="cK"></div><h2 id="cT"></h2><div class="m" id="cA"></div><div class="row"><button class="btn red" id="cPlay" type="button">▶ ÉCOUTER</button><button class="btn" id="cNext" type="button">SUIVANT →</button></div><div class="bar"><i id="cBar"></i></div></div></div>
 <button class="add" id="bAdd" type="button">+ AJOUTER UN SON</button>
 <div id="pa" role="dialog" aria-label="Ajouter un son"><div class="box"><h2>AJOUTER UN SON</h2><p>Tape le titre ou l’artiste, choisis le bon morceau : il rejoint nos anneaux, avec sa pochette et son extrait. Tu peux y laisser un mot.</p>
   <input id="paQ" placeholder="ex. Naima John Coltrane" autocomplete="off" aria-label="Titre ou artiste"><div class="res" id="paR"></div>
@@ -73,6 +74,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 <div class="kanji">土星</div>
 <script type="module">
 import { NANA, preview } from './nana.js'
+import * as L from './lecteur.js'
 import { store, watch, add, who, NAME, notify } from './lib.js?v=4'
 const $ = s => document.querySelector(s)
 /* ciel */
@@ -87,6 +89,7 @@ function build() {
   covs = SONGS.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cov' + (s.added ? ' new' : ''); b.style.backgroundImage = `url("${s.art}")`; b.setAttribute('aria-label', s.title + ' · ' + s.artist); b.onclick = () => { if (!drag || !drag.moved) pick(i) }; document.body.appendChild(b); return b })
 }
 build()
+L.mount($('#yt')); store.ready.then(() => setTimeout(() => L.prefetch(SONGS.map(x => ({ trackId: x.id, title: x.title, artist: x.artist }))), 1500))
 // les sons qu'on ajoute (collection « songs », la même que l'ancienne page musique)
 store.ready.then(() => watch('songs', a => { const svgCover = x => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><radialGradient id="g" cx=".35" cy=".3"><stop offset="0" stop-color="#e7dcff"/><stop offset=".5" stop-color="#6b4dff"/><stop offset="1" stop-color="#140a3a"/></radialGradient></defs><rect width="300" height="300" fill="url(#g)"/><text x="20" y="250" fill="#fff" font-family="Arial" font-weight="900" font-size="26">${String(x.title).replace(/[<&]/g, '').slice(0, 22).toUpperCase()}</text><text x="20" y="278" fill="#ece8ff" font-family="monospace" font-size="14">${String(x.artist || '').replace(/[<&]/g, '').slice(0, 30).toUpperCase()}</text></svg>`)
     const extra = a.filter(x => x && x.title).map(x => ({ ...x, art: x.art || svgCover(x) })).sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => ({ id: x.trackId || 0, title: x.title, artist: x.artist || '', album: x.album || '', year: x.year || '', art: x.art, added: true, note: x.note || '', by: x.byWho || '' })); SONGS = NANA.concat(extra); build(); if (cur >= SONGS.length) cur = -1 }))
@@ -131,9 +134,18 @@ async function play() {
   if (cur < 0) return pick(0)
   if (audio) { audio.pause(); audio = null }
   $('#cPlay').textContent = '…'; $('#cBar').style.width = 0
-  const u = await preview(SONGS[cur].id); if (!u) { $('#cPlay').textContent = 'PAS D’EXTRAIT'; return }
+  const s = SONGS[cur], me = cur
+  const t = await L.track({ trackId: s.id, title: s.title, artist: s.artist }).catch(() => null); if (me !== cur) return
+  if (t) {
+    audio = t; audio.volume = .8; audio.onended = () => pick((cur + 1) % SONGS.length)
+    audio.onplay = () => $('#cPlay').textContent = '❚❚ PAUSE'
+    audio.onblocked = () => { $('#card').classList.add('vid'); $('#cPlay').textContent = 'TOUCHE LA POCHETTE ↖' }
+    try { await audio.play(); $('#card').classList.add('vid'); $('#cPlay').textContent = '❚❚ PAUSE'; return } catch (e) { if (audio === t && t.onblocked && /bloqu/.test(e.message)) return }
+  }
+  $('#card').classList.remove('vid')
+  const u = await preview(s.id); if (me !== cur) return; if (!u) { $('#cPlay').textContent = 'INTROUVABLE'; return }
   audio = new Audio(u); audio.volume = .8; audio.onended = () => pick((cur + 1) % SONGS.length)
-  try { await audio.play(); $('#cPlay').textContent = '❚❚ PAUSE' } catch (e) { $('#cPlay').textContent = '▶ ÉCOUTER' }
+  try { await audio.play(); $('#cPlay').textContent = '❚❚ PAUSE · EXTRAIT' } catch (e) { $('#cPlay').textContent = '▶ ÉCOUTER' }
 }
 $('#cPlay').onclick = () => { if (audio && !audio.paused) { audio.pause(); $('#cPlay').textContent = '▶ ÉCOUTER' } else if (audio) { audio.play(); $('#cPlay').textContent = '❚❚ PAUSE' } else play() }
 /* ajouter un son : recherche iTunes (pochette + extrait) */

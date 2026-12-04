@@ -34,3 +34,12 @@ export async function preview(id) {
   if (cache[id]) return cache[id]
   try { const j = await (await fetch('https://itunes.apple.com/lookup?id=' + id)).json(); return cache[id] = (j.results[0] || {}).previewUrl || '' } catch (e) { return '' }
 }
+
+// durée réelle de chaque morceau (ms), en une seule requête
+export async function durations(ids) {
+  const out = {}
+  for (let i = 0; i < ids.length; i += 150) {
+    try { const j = await (await fetch('https://itunes.apple.com/lookup?id=' + ids.slice(i, i + 150).join(','))).json(); (j.results || []).forEach(r => { if (r.trackId) { out[r.trackId] = r.trackTimeMillis; if (r.previewUrl) cache[r.trackId] = r.previewUrl } }) } catch (e) { }
+  }
+  return out
+}
