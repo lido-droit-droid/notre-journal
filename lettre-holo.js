@@ -1,7 +1,7 @@
 // Écrire une lettre — version « holo-chrome + Teenage Engineering » choisie par Lina (planche blocnote-modeles.jpg, modèles 2 et 3).
 // Une feuille en verre holographique, et dessous un petit appareil blanc à touches rondes pour l'encre, les photos et l'envoi.
 // La lettre rejoint le journal comme avant : même collection, 8 h de voyage, mêmes notifications.
-import { store, who, NAME, notify } from './lib.js?v=3'
+import { store, who, NAME, notify } from './lib.js?v=4'
 
 const G = window.gsap
 const H8 = 8 * 3600 * 1000

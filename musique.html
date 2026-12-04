@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#04030c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Paris ⇄ Tokyo">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#04030c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Akai Ito">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SATURNE — NOTRE MUSIQUE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 <div class="kanji">土星</div>
 <script type="module">
 import { NANA, preview } from './nana.js'
-import { store, watch, add, who, NAME, notify } from './lib.js?v=3'
+import { store, watch, add, who, NAME, notify } from './lib.js?v=4'
 const $ = s => document.querySelector(s)
 /* ciel */
 const c = $('#sky'), g = c.getContext('2d'); let W, H, stars = []
@@ -160,6 +160,6 @@ $('#paOk').onclick = async () => {
 $('#enter').onclick = e => { e.preventDefault(); if (audio) audio.pause(); const p = $('#planet'); p.style.transition = 'transform 1.2s cubic-bezier(.6,0,.3,1)'; p.style.transform = 'scale(9)'; p.style.zIndex = 50; document.querySelectorAll('.cov').forEach(c => { c.style.transition = 'opacity .6s'; c.style.opacity = 0 }); setTimeout(() => location.href = 'interstellar.html', 1100) }
 $('#cNext').onclick = () => pick((cur + 1) % SONGS.length)
 </script>
-<script type="module" src="cosmos.js?v=7"></script>
+<script type="module" src="cosmos.js?v=8"></script>
 </body>
 </html>

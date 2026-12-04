@@ -3,7 +3,7 @@ import { SEEN_FILMS, WATCHLIST, LETTERBOXD, lbLink } from './evan-films.js'
 import { search, IMG } from './tmdb.js'
 const G = window.gsap
 
-import { who, watch, add } from './lib.js?v=3'
+import { who, watch, add } from './lib.js?v=4'
 const E = who() === 'evan'
 const T = (mine, his) => E ? mine : his
 // ses quatre films préférés, tels qu’il les a choisis sur Letterboxd

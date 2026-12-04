@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#04030c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Paris ⇄ Tokyo">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#04030c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Akai Ito">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>INTERSTELLAR SPACE — LE KISSA DE SATURNE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -148,7 +148,7 @@ addEventListener('DOMContentLoaded', () => { const k = new URLSearchParams(locat
   <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="sX" type="button">ANNULER</button><button class="btn red" id="sOk" type="button" disabled>LE POSER SUR LA PLATINE</button></div></div></div>
 <div id="toast" role="status"></div>
 <script type="module">
-import { store, watch, add, update, who, otherWho, NAME, notify } from './lib.js?v=3'
+import { store, watch, add, update, who, otherWho, NAME, notify } from './lib.js?v=4'
 import { NANA, preview as nanaPreview } from './nana.js'
 const $ = s => document.querySelector(s)
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600) }
@@ -289,6 +289,6 @@ store.ready.then(() => {
 })
 drawSoir(); drawCards(); drawRdv()
 </script>
-<script type="module" src="cosmos.js?v=7"></script>
+<script type="module" src="cosmos.js?v=8"></script>
 </body>
 </html>

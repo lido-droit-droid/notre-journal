@@ -54,7 +54,7 @@ header.top,nav.pill,body>.top,.brand,#backRoom,body[data-page=monde] nav.nav{dis
 if (window.top !== window) throw new Error('cosmos: page intégrée, pas de barre')
 const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st)
 const bar = document.createElement('div'); bar.className = 'cx-bar'
-bar.innerHTML = `<a class="cx-brand" href="index.html"><i></i>PARIS ⇄ TOKYO</a>
+bar.innerHTML = `<a class="cx-brand" href="index.html"><i></i>AKAI ITO · 赤い糸</a>
 <nav aria-label="Notre système">${PAGES.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
 <span class="cx-clk"></span><button class="cx-who" type="button" title="Changer">${WHO === 'evan' ? 'EVAN · TOKYO' : WHO === 'lina' ? 'LINA · PARIS' : 'QUI ES-TU ?'}</button><button class="cx-burger" type="button" aria-label="Menu">MENU</button>`
 document.body.appendChild(bar)
