@@ -196,7 +196,10 @@ try {
   let idle = true; const stop = () => { idle = false }
   ;['mousedown', 'touchstart', 'wheel'].forEach(e => map.getCanvas().addEventListener(e, stop, { passive: true }))
   const spin = () => { if (idle && !cur && !map.isMoving()) map.easeTo({ bearing: map.getBearing() + 4, duration: 6000, easing: t => t }) }
-  map.on('load', () => { spin(); map.on('moveend', () => idle && spin()) })
+  map.on('load', () => { spin(); map.on('moveend', () => idle && spin())
+    map.addSource('route', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+    map.addLayer({ id: 'route-glow', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ff2a3a', 'line-width': 14, 'line-opacity': .25, 'line-blur': 6 } })
+    map.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ff4d5b', 'line-width': 4, 'line-dasharray': [1, 1.6] } }) })
 } catch (e) { $('#nogl').style.display = 'flex' }
 
 /* points */
@@ -278,12 +281,8 @@ function clearRoute() { if (!map || !map.getSource('route')) return; map.getSour
 function drawRoute(geom, a, b) {
   if (!map) return
   const data = { type: 'Feature', geometry: geom }
-  if (map.getSource('route')) map.getSource('route').setData(data)
-  else {
-    map.addSource('route', { type: 'geojson', data })
-    map.addLayer({ id: 'route-glow', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ff2a3a', 'line-width': 14, 'line-opacity': .25, 'line-blur': 6 } })
-    map.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ff4d5b', 'line-width': 4, 'line-dasharray': [1, 1.6] } })
-  }
+  if (!map.getSource('route')) return
+  map.getSource('route').setData(data)
   const bb = geom.coordinates.reduce((m, c) => [Math.min(m[0], c[0]), Math.min(m[1], c[1]), Math.max(m[2], c[0]), Math.max(m[3], c[1])], [180, 90, -180, -90])
   map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: innerWidth > 760 ? { top: 120, bottom: 80, left: 80, right: 440 } : { top: 140, bottom: 380, left: 40, right: 40 }, pitch: 45, duration: 1400 })
 }
