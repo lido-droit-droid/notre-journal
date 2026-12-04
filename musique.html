@@ -54,7 +54,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 #pa .res img{width:52px;height:52px;border-radius:4px;object-fit:cover}
 #pa .res b{display:block;color:#fff}
 #pa .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
-@media(max-width:760px){.old{top:auto;bottom:100px;left:22px;right:auto}.cov{width:116px;height:116px;margin:-58px 0 0 -58px}.card{grid-template-columns:80px 1fr}.card .c{width:80px;height:80px}.head p{display:none}}
+@media(max-width:760px){.mark,.kanji{display:none}.old,.add{top:auto;bottom:calc(18px + env(safe-area-inset-bottom));padding:13px 16px;font-size:12px}.old{left:22px;right:auto;background:rgba(14,10,34,.7)}.old .lg{display:none}.add{right:22px}.card{bottom:calc(80px + env(safe-area-inset-bottom));left:16px;width:calc(100vw - 32px);gap:12px}.card h2{font-size:18px}.cov{width:116px;height:116px;margin:-58px 0 0 -58px}.card{grid-template-columns:80px 1fr}.card .c{width:80px;height:80px}.head p{display:none}}
 </style>
 </head>
 <body data-page="musique">
@@ -62,7 +62,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 <svg class="ring" id="ring"></svg>
 <div class="planet" id="planet"></div>
 <div class="head"><b>SATURNE · NOTRE PLAYLIST « NANA »</b><div id="nRings" style="margin-top:6px;color:#ffb070"></div><p>Ses anneaux sont un disque : nos morceaux y tournent. Attrape une pochette pour l’écouter, fais glisser pour faire tourner les anneaux, ajoute les tiens.</p></div>
-<a class="old" id="enter" href="interstellar.html">ENTRER DANS SATURNE · LE KISSA →</a>
+<a class="old" id="enter" href="interstellar.html"><span class="lg">ENTRER DANS SATURNE · </span>LE KISSA →</a>
 <div class="card" id="card" aria-live="polite"><div class="c" id="cC"></div><div><div class="m" id="cK"></div><h2 id="cT"></h2><div class="m" id="cA"></div><div class="row"><button class="btn red" id="cPlay" type="button">▶ ÉCOUTER</button><button class="btn" id="cNext" type="button">SUIVANT →</button></div><div class="bar"><i id="cBar"></i></div></div></div>
 <button class="add" id="bAdd" type="button">+ AJOUTER UN SON</button>
 <div id="pa" role="dialog" aria-label="Ajouter un son"><div class="box"><h2>AJOUTER UN SON</h2><p>Tape le titre ou l’artiste, choisis le bon morceau : il rejoint nos anneaux, avec sa pochette et son extrait. Tu peux y laisser un mot.</p>
