@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#04030c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Paris ⇄ Tokyo">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LES DEUX VUES — PARIS ⇄ TOKYO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* LES DEUX VUES : chaque jour un même sujet (un ciel, un café, une chaussure…), photographié des deux côtés.
+   La photo de l'autre reste voilée tant que tu n'as pas posté la tienne. Les jours passés forment une archive. */
+:root{--bg:#04030c;--vio:#6b4dff;--vio2:#b49bff;--red:#ff2a3a;--moon:#ece8ff;--dim:rgba(236,232,255,.58)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--moon);font:12px/1.45 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.03em}
+body{background:radial-gradient(ellipse at 50% -10%,#1d1150 0%,transparent 60%),var(--bg);min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;text-transform:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:96px 22px 140px}
+.k{color:var(--vio2)}
+h1{margin:6px 0 0;font:900 clamp(30px,5vw,64px)/.9 'Archivo';font-stretch:125%;letter-spacing:-.035em;color:#fff}
+.lead{margin:12px 0 0;max-width:620px;text-transform:none;font:400 15px/1.55 'Archivo';letter-spacing:0;color:var(--dim)}
+.today{margin-top:34px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.today b{font:900 clamp(26px,3.6vw,46px)/1 'Archivo';font-stretch:125%;letter-spacing:-.02em;color:#fff;text-transform:none}
+.today b em{font-style:normal;color:var(--red)}
+.pair{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px;position:relative}
+.pair::after{content:'';position:absolute;left:50%;top:6%;bottom:6%;width:1px;background:linear-gradient(transparent,var(--red),transparent);box-shadow:0 0 10px var(--red);pointer-events:none}
+.side{position:relative;aspect-ratio:4/5;border:1px solid rgba(180,155,255,.28);background:rgba(255,255,255,.025);overflow:hidden}
+.side .lab{position:absolute;left:14px;top:12px;z-index:3;text-shadow:0 1px 8px #000}
+.side .lab b{display:block;font:900 22px/1 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.01em}
+.side img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .8s,transform .8s}
+.side.veil img{filter:blur(26px) saturate(.6) brightness(.6);transform:scale(1.15)}
+.side .cap{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:40px 14px 14px;background:linear-gradient(transparent,rgba(4,3,12,.85));text-transform:none;font:italic 400 15px/1.4 'Archivo';letter-spacing:0;color:#fff}
+.side .msg{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:var(--dim)}
+.btn{padding:12px 18px;border-radius:24px;border:1px solid rgba(236,232,255,.35);background:rgba(10,6,20,.5);font-weight:700;font-size:11px;color:var(--moon)}
+.btn.red{background:linear-gradient(#ff4d5b,#ff2a3a);border-color:#ff4d5b;color:#fff;box-shadow:0 3px 0 #b3121f}
+.btn[disabled]{opacity:.5}
+.arch{margin-top:70px}
+.arch h2{margin:0 0 16px;font:900 26px/1 'Archivo';font-stretch:125%;letter-spacing:-.02em;color:#fff}
+.day{display:grid;grid-template-columns:150px 1fr 1fr;gap:12px;align-items:stretch;padding:14px 0;border-top:1px solid rgba(180,155,255,.16)}
+.day .d{color:var(--dim)}.day .d b{display:block;color:#fff;text-transform:none;font:600 16px/1.2 'Archivo';letter-spacing:0;margin-top:4px}
+.day button{position:relative;aspect-ratio:1;border:1px solid rgba(180,155,255,.2);background:rgba(255,255,255,.03) center/cover;padding:0}
+.day button span{position:absolute;left:6px;bottom:6px;font-size:10px;text-shadow:0 1px 6px #000}
+.empty{color:var(--dim);text-transform:none;font:400 14px 'Archivo';letter-spacing:0}
+#big{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(4,3,12,.92);padding:20px}
+#big.on{display:flex}#big .in{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:1100px;width:100%}
+#big figure{margin:0}#big img{width:100%;max-height:78vh;object-fit:contain;background:#000}#big figcaption{margin-top:8px;color:var(--dim)}
+#up{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,3,12,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#up.on{display:flex}#up .box{width:min(460px,92vw);padding:20px;background:#0b0718;border:1px solid rgba(180,155,255,.4)}
+#up img{width:100%;max-height:50vh;object-fit:contain;background:#000;display:block}
+#up input[type=text]{width:100%;margin-top:12px;padding:12px;background:rgba(255,255,255,.05);border:1px solid rgba(236,232,255,.25);text-transform:none;font:400 15px 'Archivo';letter-spacing:0}
+#up .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:60;padding:10px 16px;background:rgba(14,10,34,.9);border:1px solid rgba(180,155,255,.4);opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.mark{position:fixed;left:18px;bottom:-1vw;z-index:0;font:900 clamp(40px,8vw,150px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.2px rgba(236,232,255,.3);pointer-events:none;white-space:nowrap}
+@media(max-width:760px){.pair{grid-template-columns:1fr}.pair::after{display:none}.day{grid-template-columns:1fr 1fr}.day .d{grid-column:1/-1}#big .in{grid-template-columns:1fr}#big img{max-height:40vh}}
+</style>
+</head>
+<body data-page="vues">
+<div class="wrap">
+  <div class="k">景色 · LES DEUX VUES</div>
+  <h1>Le même jour,<br>des deux côtés.</h1>
+  <p class="lead">Chaque jour, un même sujet. Tu le photographies là où tu es, l’autre aussi. Sa photo reste voilée tant que tu n’as pas posté la tienne.</p>
+  <div class="today"><span class="k" id="tD"></span><b id="tT"></b></div>
+  <div class="pair" id="pair"></div>
+  <section class="arch"><h2>LES JOURS PASSÉS</h2><div id="arch"></div></section>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+<div id="up" role="dialog" aria-label="Ta photo du jour"><div class="box"><div class="k" id="uK"></div><img id="uI" alt=""><input type="text" id="uC" maxlength="140" placeholder="Un mot (facultatif)"><div class="row"><button class="btn" id="uX" type="button">ANNULER</button><button class="btn red" id="uOk" type="button">POSTER</button></div></div></div>
+<div id="big" role="dialog" aria-label="Les deux photos"><div class="in" id="bigIn"></div></div>
+<div class="toast" id="toast"></div>
+<div class="mark">LES DEUX VUES</div>
+
+<script type="module">
+import { store, watch, add, who, otherWho, NAME, notify } from './lib.js?v=2'
+const $ = s => document.querySelector(s)
+const me = who(), them = otherWho()
+const CITY = { lina: 'PARIS', evan: 'TOKYO' }, TZ = { lina: 'Europe/Paris', evan: 'Asia/Tokyo' }
+const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 3000) }
+// le jour, à l'heure de chacun
+const dayIn = tz => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+const fmt = d => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'))
+// un sujet par jour, le même pour les deux
+const THEMES = ['un ciel', 'ton café', 'tes chaussures', 'une fenêtre', 'ce que tu manges', 'une porte', 'ton trajet', 'une ombre', 'un reflet', 'quelque chose de rouge', 'ta vue depuis le lit', 'un panneau', 'une plante', 'une lumière la nuit', 'tes mains', 'un escalier', 'un détail qui t’a fait sourire', 'la pluie (ou pas)', 'un livre', 'ton bureau', 'un chat (ou n’importe quel animal)', 'le métro', 'quelque chose de violet', 'un bruit, en photo', 'ton dessert', 'une affiche', 'la lune', 'un pont', 'ton reflet', 'un ticket', 'le ciel en bas de chez toi', 'une vitrine', 'quelque chose de vieux', 'quelque chose de neuf', 'ta tasse', 'le sol', 'un mot écrit quelque part', 'une couleur qui te fait penser à moi', 'une file d’attente', 'ton parapluie', 'une machine', 'un coucher de soleil', 'ton sac', 'la première chose vue ce matin']
+const themeOf = d => THEMES[Math.abs(Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse('2026-09-23T00:00:00Z')) / 864e5)) % THEMES.length]
+let VUES = []
+const myDay = dayIn(TZ[me])
+function render() {
+  const t = themeOf(myDay)
+  $('#tD').textContent = 'AUJOURD’HUI · ' + fmt(myDay).toUpperCase()
+  $('#tT').innerHTML = esc(t.charAt(0).toUpperCase() + t.slice(1)) + '<em>.</em>'
+  const pick = (w, d) => VUES.filter(v => v.by === w && v.day === d).sort((a, b) => b.at - a.at)[0]
+  const mine = pick(me, myDay), theirs = pick(them, myDay)
+  $('#pair').innerHTML = ''
+  for (const w of ['lina', 'evan']) {
+    const v = w === me ? mine : theirs, el = document.createElement('div'); el.className = 'side'
+    const hm = v ? new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: TZ[w] }).format(new Date(v.at)) : ''
+    el.innerHTML = `<div class="lab"><b>${CITY[w]}</b>${esc(NAME[w].toUpperCase())}${v ? ' · ' + hm : ''}</div>`
+    if (v) { el.insertAdjacentHTML('beforeend', `<img alt="${esc(t)}, par ${esc(NAME[w])}" src="${v.img}">` + (v.cap ? `<div class="cap">${esc(v.cap)}</div>` : '')); if (w === them && !mine) { el.classList.add('veil'); el.insertAdjacentHTML('beforeend', `<div class="msg">${esc(NAME[w].toUpperCase())} A POSTÉ SA PHOTO.<br>POSTE LA TIENNE POUR LA VOIR.</div>`) } }
+    else el.insertAdjacentHTML('beforeend', `<div class="msg">${w === me ? 'PAS ENCORE DE PHOTO.' : esc(NAME[w].toUpperCase()) + ' N’A PAS ENCORE POSTÉ.'}</div>`)
+    if (w === me) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn red'; b.textContent = mine ? 'REMPLACER MA PHOTO' : '+ MA PHOTO DU JOUR'; b.onclick = () => $('#file').click(); (el.querySelector('.msg') || el).appendChild(b); if (mine) { b.style.cssText = 'position:absolute;right:12px;top:10px;z-index:4;padding:8px 12px' } }
+    $('#pair').appendChild(el)
+  }
+  // l'archive : les jours où au moins une photo existe, sauf aujourd'hui
+  const days = [...new Set(VUES.map(v => v.day))].filter(d => d !== myDay).sort().reverse(), A = $('#arch'); A.innerHTML = days.length ? '' : '<p class="empty">Les jours passés viendront se ranger ici.</p>'
+  for (const d of days) {
+    const row = document.createElement('div'); row.className = 'day'; row.innerHTML = `<div class="d">${esc(fmt(d).toUpperCase())}<b>${esc(themeOf(d))}</b></div>`
+    const pair = ['lina', 'evan'].map(w => pick(w, d))
+    pair.forEach((v, i) => { const w = i ? 'evan' : 'lina', b = document.createElement('button'); b.type = 'button'; if (v) b.style.backgroundImage = `url("${v.img}")`; b.innerHTML = `<span>${CITY[w]}${v ? '' : ' · —'}</span>`; b.setAttribute('aria-label', CITY[w] + ' ' + themeOf(d)); b.onclick = () => big(d, pair); row.appendChild(b) })
+    A.appendChild(row)
+  }
+}
+function big(d, pair) {
+  $('#bigIn').innerHTML = pair.map((v, i) => `<figure>${v ? `<img src="${v.img}" alt="">` : '<div style="aspect-ratio:4/5;border:1px dashed rgba(180,155,255,.3)"></div>'}<figcaption>${['PARIS', 'TOKYO'][i]} · ${esc(themeOf(d))}${v && v.cap ? ' — ' + esc(v.cap) : ''}</figcaption></figure>`).join('')
+  $('#big').classList.add('on')
+}
+$('#big').onclick = () => $('#big').classList.remove('on')
+// poster : la photo est réduite sur l'appareil avant l'envoi
+let pending = null
+$('#file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return
+  try {
+    const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }), M = 1280, k = Math.min(1, M / Math.max(bmp.width, bmp.height))
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height)
+    let q = .82, url = c.toDataURL('image/jpeg', q); while (url.length > 700000 && q > .4) { q -= .1; url = c.toDataURL('image/jpeg', q) }
+    pending = url; $('#uI').src = url; $('#uK').textContent = 'TA PHOTO · ' + themeOf(myDay).toUpperCase(); $('#uC').value = ''; $('#up').classList.add('on')
+  } catch (x) { toast('Cette image ne s’ouvre pas. Essaie une autre.') }
+}
+$('#uX').onclick = () => { $('#up').classList.remove('on'); pending = null }
+$('#uOk').onclick = async () => {
+  if (!pending) return; $('#uOk').disabled = true
+  try { await add('vues', { by: me, day: myDay, theme: themeOf(myDay), img: pending, cap: $('#uC').value.trim().slice(0, 140), at: Date.now() }) } catch (x) { $('#uOk').disabled = false; return toast('Ça n’a pas marché, réessaie.') }
+  $('#uOk').disabled = false; $('#up').classList.remove('on'); pending = null; toast('Ta photo est postée.')
+  notify({ title: '📷 ' + NAME[me] + ' a posté sa vue du jour', message: themeOf(myDay) + ' — poste la tienne pour la voir', tags: ['camera'], page: 'vues.html' })
+}
+await store.ready
+watch('vues', a => { VUES = a.filter(v => v && v.img && v.day); render() })
+render()
+</script>
+<script type="module" src="cosmos.js?v=7"></script>
+</body>
+</html>
