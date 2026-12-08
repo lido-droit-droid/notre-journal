@@ -1,6 +1,6 @@
 // Morceaux complets : on retrouve chaque morceau sur YouTube et on le joue dans un petit lecteur visible.
 // Si on ne trouve rien, la page retombe sur l'extrait de 30 s d'iTunes.
-import { store, watch, add, who } from './lib.js?v=6'
+import { store, watch, add, who } from './lib.js?v=7'
 
 const KEY = 'AIzaSyC7mbPmjkl-O18s6mxRa2IRovY9UwbLiYM'   // clé du projet : il faut que « YouTube Data API v3 » y soit activée
 const PIPED = ['https://pipedapi.kavin.rocks', 'https://pipedapi.adminforge.de', 'https://api.piped.private.coffee']
