@@ -30,8 +30,12 @@ const V = 'https://www.gstatic.com/firebasejs/10.12.2/'
 let FS = null
 async function fs() {
   if (FS) return FS
-  const { initializeApp } = await import(V + 'firebase-app.js'), F = await import(V + 'firebase-firestore.js')
-  return FS = { F, db: F.initializeFirestore(initializeApp(FB), { localCache: F.persistentLocalCache() }) }
+  const { initializeApp, getApps, getApp } = await import(V + 'firebase-app.js'), F = await import(V + 'firebase-firestore.js')
+  // une seule base par page, même si deux versions de ce fichier sont chargées
+  if (window.__njFS) return FS = window.__njFS
+  const app = getApps().length ? getApp() : initializeApp(FB)
+  let db; try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache() }) } catch (e) { db = F.getFirestore(app) }
+  return FS = window.__njFS = { F, db }
 }
 async function derive(pw) {
   const enc = new TextEncoder(), k = await crypto.subtle.importKey('raw', enc.encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveBits'])
