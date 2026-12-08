@@ -101,7 +101,7 @@ body.intro .dest{opacity:.9}
 <div id="yt" style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;bottom:0"></div>
 <div class="cred">Modèle 3D : « Land Rover Defender 110 » par <a href="https://sketchfab.com/3d-models/land-rover-defender-110-5773ec04488b46148816b5f7a9f3f44f" target="_blank" rel="noopener">meeww</a>, CC BY 4.0</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=27"></script>
+<script type="module" src="cosmos.js?v=28"></script>
 <script type="module">
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -607,6 +607,7 @@ function loop() {
   requestAnimationFrame(loop)
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime
   if (IN.on) { introFrame(dt); return }
+  if (window.__cxMenu) return   // le menu est ouvert : on ne dessine plus la scène derrière
   const speed = 90   // unités par seconde, environ 43 km/h
   roadT.offset.y -= dt * speed / 200; grav.offset.y -= dt * speed / 30
   for (const g of forest) { g.position.z -= dt * speed; if (g.position.z < -7600) g.position.z += 14000 }

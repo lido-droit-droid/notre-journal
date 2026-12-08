@@ -50,8 +50,8 @@ const css = `
 .cx-bar nav{display:none!important}
 @media(max-width:900px){.cx-bar .cx-clk{display:none}}
 /* la carte du ciel : le menu */
-#cx-sky{position:fixed;inset:0;z-index:2147483500;background:radial-gradient(ellipse at 50% 50%,#120b33 0%,#04030c 70%);opacity:0;pointer-events:none;transition:opacity .45s;overflow:hidden;font-family:'IBM Plex Mono',monospace;color:var(--cx-moon)}
-#cx-sky.on{opacity:1;pointer-events:auto}
+#cx-sky{position:fixed;inset:0;z-index:2147483500;background:radial-gradient(ellipse at 50% 50%,#120b33 0%,#04030c 70%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility 0s .22s;will-change:opacity;contain:strict;overflow:hidden;font-family:'IBM Plex Mono',monospace;color:var(--cx-moon)}
+#cx-sky.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s}
 #cx-sky svg{position:absolute;inset:0;width:100%;height:100%}
 #cx-sky .bd{cursor:pointer;outline:none}
 #cx-sky .bd text{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;fill:var(--cx-moon);text-anchor:middle;transition:fill .2s}
@@ -130,7 +130,8 @@ function drawSky() {
     <radialGradient id="cx-neb2"><stop offset="0" stop-color="rgba(180,155,255,.7)"/><stop offset="1" stop-color="rgba(107,77,255,0)"/></radialGradient>
     <linearGradient id="cx-tail" x1="0" x2="1"><stop offset="0" stop-color="rgba(255,42,58,.8)"/><stop offset="1" stop-color="rgba(255,42,58,0)"/></linearGradient></defs>`
   let sd = 5; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280
-  for (let i = 0; i < 160; i++) html += `<circle cx="${rnd() * W}" cy="${rnd() * H}" r="${rnd() * 1.2 + .3}" fill="#fff" opacity="${rnd() * .6 + .2}" style="animation:cx-tw ${2 + rnd() * 4}s ${rnd() * 3}s infinite"/>`
+  // les étoiles : trois groupes seulement qui scintillent (léger pour le téléphone)
+  for (let gI = 0; gI < 3; gI++) { html += `<g style="animation:cx-tw ${3 + gI * 1.3}s ${gI}s infinite">`; for (let i = 0; i < 30; i++) html += `<circle cx="${(rnd() * W) | 0}" cy="${(rnd() * H) | 0}" r="${(rnd() * 1.1 + .4).toFixed(1)}" fill="#fff" opacity="${(rnd() * .6 + .3).toFixed(2)}"/>`; html += '</g>' }
   const sy = 110 + (H - 160) * (W / H < 1.05 ? .53 : .5)
   for (const k of [.3, .55, .8, 1.05]) html += `<ellipse class="orb" cx="${cx}" cy="${sy}" rx="${W * .47 * k}" ry="${(H - 160) * .5 * k}"/>`
   html += `<ellipse class="orb" cx="${W * (W / H < 1.05 ? .3 : .28)}" cy="${110 + (H - 160) * (W / H < 1.05 ? .38 : .4)}" rx="${Math.min(W, H) * .2}" ry="${Math.min(W, H) * .12}" style="stroke:rgba(110,170,255,.2)"/>`
@@ -155,15 +156,22 @@ function moveSky() {
     A.firstChild.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`)
   }
 }
-let skyOn = false
+let skyOn = false, skyW = 0, skyH = 0
+// pendant que le menu est ouvert, les animations de la page derrière ralentissent fortement (4 images par seconde)
+{ const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => window.__cxMenu ? setTimeout(() => raf(cb), 250) : raf(cb) }
+// la carte est dessinée d'avance, quand la page ne fait rien : l'ouvrir est alors instantané
+function readySky() { if (skyW !== innerWidth || skyH !== innerHeight) { skyW = innerWidth; skyH = innerHeight; drawSky() } }
 function openSky(on) {
-  skyOn = on; sky.classList.toggle('on', on)
-  if (on) drawSky()
+  skyOn = on; window.__cxMenu = on
+  if (on) readySky()
+  sky.classList.toggle('on', on)
+  document.dispatchEvent(new CustomEvent('cx-menu', { detail: on }))   // les pages en 3D peuvent se mettre en pause
 }
-bar.querySelector('.cx-burger').onclick = () => openSky(true)
+;(window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => readySky())
+bar.querySelector('.cx-burger').addEventListener('pointerup', e => { e.preventDefault(); openSky(true) }); bar.querySelector('.cx-burger').onclick = () => { if (!skyOn) openSky(true) }
 sky.querySelector('.top button').onclick = () => openSky(false)
 addEventListener('keydown', e => { if (e.key === 'Escape' && skyOn) openSky(false) })
-addEventListener('resize', () => { if (skyOn) drawSky() })
+addEventListener('resize', () => { if (skyOn) readySky() })
 const hm = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
 const tick = () => { bar.querySelector('.cx-clk').textContent = `PARIS ${hm('Europe/Paris')} — TOKYO ${hm('Asia/Tokyo')}` }
 tick(); setInterval(tick, 20000)
