@@ -21,8 +21,11 @@ function rank(items, r) {   // items : [{v, title, ch}]
     if (a && (C.includes(a.split(' ')[0]) || T.includes(a.split(' ')[0]))) s += 3
     s += t.filter(w => T.includes(w)).length
     if (/live|cover|karaoke|remix|reaction|lyrics?/.test(T) && !/live|remix/.test(norm(r.title))) s -= 3
+    const tw = t.filter(w => T.includes(w)).length
+    if (t.length && !tw) s -= 6                    // aucun mot du titre : ce n'est pas le bon morceau
+    if (a && !C.includes(a.split(' ')[0]) && !T.includes(a.split(' ')[0])) s -= 4   // ni l'artiste
     return { ...it, s }
-  }).sort((x, y) => y.s - x.s).map(x => x.v)
+  }).filter(x => x.s > 0).sort((x, y) => y.s - x.s).map(x => x.v)
 }
 async function viaAPI(q, r) {
   const u = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=6&q=${encodeURIComponent(q)}&key=${KEY}`
@@ -81,7 +84,7 @@ export function mount(host) {
     ytp = new YT.Player(d, {
       width: '100%', height: '100%',
       playerVars: { playsinline: 1, controls: 0, rel: 0, disablekb: 1, iv_load_policy: 3, fs: 0, origin: location.origin },
-      events: { onReady: () => { const f = host.querySelector('iframe'); if (f) f.setAttribute('allow', 'autoplay; encrypted-media'); res(ytp) }, onStateChange: e => cur && cur._state(e.data), onError: e => cur && cur._err(e.data) }
+      events: { onReady: () => { window.__yt = ytp; const f = host.querySelector('iframe'); if (f) f.setAttribute('allow', 'autoplay; encrypted-media'); res(ytp) }, onStateChange: e => cur && cur._state(e.data), onError: e => cur && cur._err(e.data) }
     })
   }))
 }
