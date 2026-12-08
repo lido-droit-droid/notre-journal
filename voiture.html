@@ -330,7 +330,7 @@ function pick(e) {
   const hits = ray.intersectObjects(HOT.map(h => h.obj), true)
   for (const h of hits) { let o = h.object; while (o && !o.userData.hot) o = o.parent; if (o) { open(o.userData.hot); return } }
 }
-function lookAt(id) { const h = HOT.find(x => x.id === id); if (!h) return; const d = h.pos.clone().sub(camPos); tYaw = Math.atan2(-d.x, d.z); tPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); tFov = 46 }
+function lookAt(id) { const h = HOT.find(x => x.id === id); if (!h) return; const d = h.pos.clone().sub(camPos); tYaw = Math.atan2(d.x, d.z); tPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); tFov = 46 }
 
 /* ======================= les étiquettes ======================= */
 const chipEls = {}
