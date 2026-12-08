@@ -15,7 +15,7 @@ const PAGES = [
   ['vues.html', 'LES DEUX VUES', '景色'],
   ['titan.html', 'TITAN', '聴'],
   ['photos.html', 'NOS PHOTOS', '写真'],
-  ['voiture.html', 'LE 4x4', '旅'],
+  ['voiture.html', 'LA TERRE', '地球'],
   ['cadeaux.html', 'LE COFFRE', '宝']
 ]
 const here = ({ 'interstellar.html': 'musique.html', 'comptoir.html': 'musique.html', 'musique-kissa.html': 'musique.html', 'ecrire.html': 'journal.html' })[location.pathname.split('/').pop()] || (location.pathname.split('/').pop() || 'index.html')
@@ -45,9 +45,26 @@ const css = `
 #cx-ask button:hover{background:var(--cx-vio);border-color:var(--cx-vio)}
 #cx-ask button i{display:block;font-style:normal;font-weight:400;font-size:11px;opacity:.7;margin-top:6px}
 .cx-code{opacity:.45;font-size:.9em;align-self:center;white-space:nowrap}
-.cx-burger{display:none;background:none;border:1px solid rgba(236,232,255,.35);color:inherit;font:inherit;padding:6px 10px;cursor:pointer}
-@media(max-width:900px){.cx-bar nav{display:none;position:fixed;left:12px;right:12px;top:52px;flex-direction:column;gap:0;padding:8px;background:rgba(8,6,20,.94);border:1px solid rgba(180,155,255,.3)}
-  .cx-bar nav.on{display:flex}.cx-bar nav a{padding:12px 8px}.cx-burger{display:block}.cx-bar .cx-clk{display:none}}
+.cx-burger{background:none;border:1px solid rgba(236,232,255,.35);color:inherit;font:inherit;padding:6px 10px;cursor:pointer}
+.cx-burger:hover{border-color:var(--cx-vio2);color:var(--cx-vio2)}
+.cx-bar nav{display:none!important}
+@media(max-width:900px){.cx-bar .cx-clk{display:none}}
+/* la carte du ciel : le menu */
+#cx-sky{position:fixed;inset:0;z-index:2147483500;background:radial-gradient(ellipse at 50% 50%,#120b33 0%,#04030c 70%);opacity:0;pointer-events:none;transition:opacity .45s;overflow:hidden;font-family:'IBM Plex Mono',monospace;color:var(--cx-moon)}
+#cx-sky.on{opacity:1;pointer-events:auto}
+#cx-sky svg{position:absolute;inset:0;width:100%;height:100%}
+#cx-sky .bd{cursor:pointer;outline:none}
+#cx-sky .bd text{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;fill:var(--cx-moon);text-anchor:middle;transition:fill .2s}
+#cx-sky .bd text.k{font:500 10px 'IBM Plex Mono',monospace;fill:rgba(180,155,255,.85);letter-spacing:.15em}
+#cx-sky .bd:hover text,#cx-sky .bd:focus-visible text{fill:#ffcf7a}
+#cx-sky .bd .hit{fill:transparent}
+#cx-sky .bd.cur text:not(.k){fill:#ff5a68}
+#cx-sky .orb{fill:none;stroke:rgba(180,155,255,.13);stroke-width:1}
+#cx-sky .top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:16px 22px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+#cx-sky .top b{font:900 clamp(18px,2.4vw,26px)/1 'Archivo',sans-serif;font-stretch:125%;letter-spacing:-.01em;color:#fff}
+#cx-sky .top button{background:none;border:1px solid rgba(236,232,255,.35);color:inherit;font:inherit;padding:8px 12px;cursor:pointer}
+#cx-sky .foot{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;opacity:.5;text-transform:uppercase}
+@keyframes cx-tw{50%{opacity:.25}}
 /* les anciennes barres de chaque page sont remplacées par celle-ci */
 /* la Terre : mêmes polices que le reste */
 body[data-page=monde] .word{top:70px!important}
@@ -63,7 +80,90 @@ bar.innerHTML = `<a class="cx-brand" href="index.html"><i></i>AKAI ITO · 赤い
 <nav aria-label="Notre système">${PAGES.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<span class="cx-code" title="Le même code chez vous deux = vous êtes dans le même espace">ESPACE ${(() => { try { return (localStorage.getItem('nj-cle') || '').slice(0, 4).toUpperCase() || '—' } catch (e) { return '—' } })()}</span></nav>
 <span class="cx-clk"></span><button class="cx-who" type="button" title="Changer">${WHO === 'evan' ? 'EVAN · TOKYO' : WHO === 'lina' ? 'LINA · PARIS' : 'QUI ES-TU ?'}</button><button class="cx-burger" type="button" aria-label="Menu">MENU</button>`
 document.body.appendChild(bar)
-bar.querySelector('.cx-burger').onclick = () => bar.querySelector('nav').classList.toggle('on')
+/* ---------- le menu : une carte du ciel. Chaque page est un astre. ---------- */
+// [page, nom, kanji, orbite (0 = centre, 1 = bord), angle en degrés, astre, autour de]
+const SKY = [
+  ['index.html', 'NOTRE ANNÉE', '年 · LE SOLEIL', 0, 0, 'soleil'],
+  ['journal.html', 'LE FIL ROUGE', '赤い糸', .26, -35, 'comete'],
+  ['voiture.html', 'LA TERRE', '地球 · NOS VOYAGES', .48, 150, 'terre'],
+  ['salle.html', 'LA LUNE', '月 · FILMS', .085, -70, 'lune', 'voiture.html'],
+  ['carte.html', 'NOS COORDONNÉES', '地図', .095, 55, 'satellite', 'voiture.html'],
+  ['chambres.html', 'NOS CHAMBRES', '部屋', .46, 10, 'station'],
+  ['musique.html', 'SATURNE', '土星 · LA MUSIQUE', .7, -115, 'saturne'],
+  ['titan.html', 'TITAN', '聴 · ÉCOUTES', .09, 30, 'titan', 'musique.html'],
+  ['vues.html', 'LES DEUX VUES', '景色', .7, 62, 'double'],
+  ['photos.html', 'NOS PHOTOS', '写真', .9, 205, 'nebuleuse'],
+  ['carnet.html', 'LES CONSTELLATIONS', '星座', .92, -40, 'constellation'],
+  ['cadeaux.html', 'LE COFFRE', '宝', .9, 110, 'coffre']
+]
+const sky = document.createElement('div'); sky.id = 'cx-sky'; sky.setAttribute('role', 'dialog'); sky.setAttribute('aria-label', 'La carte du ciel')
+sky.innerHTML = `<svg aria-hidden="false"></svg><div class="top"><div><b>LA CARTE DU CIEL</b><div style="margin-top:6px;opacity:.7">ESPACE ${(() => { try { return (localStorage.getItem('nj-cle') || '').slice(0, 4).toUpperCase() || '—' } catch (e) { return '—' } })()}</div></div><button type="button" aria-label="Fermer">FERMER</button></div><div class="foot">TOUCHE UN ASTRE POUR T’Y POSER</div>`
+document.body.appendChild(sky)
+const SVGNS = 'http://www.w3.org/2000/svg'
+function bodySvg(kind, r) {
+  const g = { soleil: `<circle r="${r * 2.4}" fill="url(#cx-glow)"/><circle r="${r}" fill="url(#cx-sun)"/>`,
+    comete: `<path d="M0 0 L${r * 5} ${-r * 2.2} L${r * 4.6} ${-r * .6} Z" fill="url(#cx-tail)"/><circle r="${r * .7}" fill="#ff4d5b"/><circle r="${r * 1.5}" fill="rgba(255,42,58,.18)"/>`,
+    terre: `<circle r="${r * 1.35}" fill="rgba(110,170,255,.16)"/><circle r="${r}" fill="url(#cx-earth)"/><path d="M${-r * .5} ${-r * .3} q${r * .3} ${-r * .4} ${r * .6} ${-r * .1} q${r * .1} ${r * .4} ${-r * .3} ${r * .5} z M${r * .1} ${r * .2} q${r * .4} 0 ${r * .5} ${r * .4} q${-r * .3} ${r * .2} ${-r * .5} 0 z" fill="#5fa36a" opacity=".9"/>`,
+    lune: `<circle r="${r}" fill="url(#cx-moon)"/>`,
+    satellite: `<rect x="${-r * .35}" y="${-r * .35}" width="${r * .7}" height="${r * .7}" fill="#d8d2f0"/><rect x="${-r * 1.6}" y="${-r * .25}" width="${r}" height="${r * .5}" fill="#6b4dff"/><rect x="${r * .6}" y="${-r * .25}" width="${r}" height="${r * .5}" fill="#6b4dff"/>`,
+    station: `<rect x="${-r * 1.4}" y="${-r * .18}" width="${r * 2.8}" height="${r * .36}" fill="#b8acec"/><rect x="${-r * .5}" y="${-r * .9}" width="${r}" height="${r * 1.8}" rx="${r * .4}" fill="#e6e1f4"/><circle r="${r * .22}" fill="#ffcf7a"/>`,
+    saturne: `<ellipse rx="${r * 2.1}" ry="${r * .55}" fill="none" stroke="#e8d6a8" stroke-width="${r * .22}" opacity=".85" transform="rotate(-18)"/><circle r="${r}" fill="url(#cx-sat)"/><path d="M${-r * 2.1} 0 A${r * 2.1} ${r * .55} 0 0 0 ${r * 2.1} 0" fill="none" stroke="#e8d6a8" stroke-width="${r * .22}" transform="rotate(-18)"/>`,
+    titan: `<circle r="${r}" fill="#e0a25a"/><circle r="${r * 1.3}" fill="rgba(224,162,90,.2)"/>`,
+    double: `<circle cx="${-r * .9}" r="${r * .6}" fill="#fff"/><circle cx="${r * .9}" r="${r * .45}" fill="#b49bff"/><circle r="${r * 2}" fill="url(#cx-glow2)"/>`,
+    nebuleuse: `<ellipse rx="${r * 2.2}" ry="${r * 1.3}" fill="url(#cx-neb)" transform="rotate(-25)"/><ellipse rx="${r * 1.2}" ry="${r * .8}" fill="url(#cx-neb2)" transform="rotate(30)"/>`,
+    constellation: `<polyline points="${[[-1.6, .4], [-.8, -.5], [0, -.1], [.9, -.8], [1.6, .2], [.6, .9]].map(([x, y]) => x * r + ',' + y * r).join(' ')}" fill="none" stroke="rgba(180,155,255,.6)" stroke-width="1"/>${[[-1.6, .4], [-.8, -.5], [0, -.1], [.9, -.8], [1.6, .2], [.6, .9]].map(([x, y]) => `<circle cx="${x * r}" cy="${y * r}" r="${r * .16}" fill="#fff"/>`).join('')}`,
+    coffre: `<circle r="${r * 2}" fill="url(#cx-glow3)"/><path d="${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * .45 : r; return (i ? 'L' : 'M') + (Math.cos(a) * rr).toFixed(1) + ' ' + (Math.sin(a) * rr).toFixed(1) }).join(' ')}Z" fill="#ffcf7a"/>` }
+  return g[kind] || ''
+}
+let skyT0 = performance.now() - 40000
+function drawSky() {
+  const W = innerWidth, H = innerHeight, svg = sky.querySelector('svg'), cx = W / 2, cy = H / 2 + 10, RX = W * (W < 700 ? .3 : .42), RY = (H - 170) * .46, M = Math.min(W, H)
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+  let html = `<defs><radialGradient id="cx-sun"><stop offset="0" stop-color="#fff6d8"/><stop offset=".6" stop-color="#ffcf7a"/><stop offset="1" stop-color="#ff8a3d"/></radialGradient>
+    <radialGradient id="cx-glow"><stop offset="0" stop-color="rgba(255,207,122,.55)"/><stop offset="1" stop-color="rgba(255,207,122,0)"/></radialGradient>
+    <radialGradient id="cx-glow2"><stop offset="0" stop-color="rgba(255,255,255,.25)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></radialGradient>
+    <radialGradient id="cx-glow3"><stop offset="0" stop-color="rgba(255,207,122,.35)"/><stop offset="1" stop-color="rgba(255,207,122,0)"/></radialGradient>
+    <radialGradient id="cx-earth" cx=".35" cy=".35"><stop offset="0" stop-color="#9fd0ff"/><stop offset=".6" stop-color="#2d6fd6"/><stop offset="1" stop-color="#0d2a66"/></radialGradient>
+    <radialGradient id="cx-moon" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8f8aa6"/></radialGradient>
+    <radialGradient id="cx-sat" cx=".35" cy=".35"><stop offset="0" stop-color="#fff2d0"/><stop offset="1" stop-color="#b8935a"/></radialGradient>
+    <radialGradient id="cx-neb"><stop offset="0" stop-color="rgba(255,90,140,.55)"/><stop offset="1" stop-color="rgba(107,77,255,0)"/></radialGradient>
+    <radialGradient id="cx-neb2"><stop offset="0" stop-color="rgba(180,155,255,.7)"/><stop offset="1" stop-color="rgba(107,77,255,0)"/></radialGradient>
+    <linearGradient id="cx-tail" x1="0" x2="1"><stop offset="0" stop-color="rgba(255,42,58,.8)"/><stop offset="1" stop-color="rgba(255,42,58,0)"/></linearGradient></defs>`
+  let sd = 5; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280
+  for (let i = 0; i < 160; i++) html += `<circle cx="${rnd() * W}" cy="${rnd() * H}" r="${rnd() * 1.2 + .3}" fill="#fff" opacity="${rnd() * .6 + .2}" style="animation:cx-tw ${2 + rnd() * 4}s ${rnd() * 3}s infinite"/>`
+  const sy = 110 + (H - 160) * (W / H < 1.05 ? .53 : .5)
+  for (const k of [.3, .55, .8, 1.05]) html += `<ellipse class="orb" cx="${cx}" cy="${sy}" rx="${W * .47 * k}" ry="${(H - 160) * .5 * k}"/>`
+  html += `<ellipse class="orb" cx="${W * (W / H < 1.05 ? .3 : .28)}" cy="${110 + (H - 160) * (W / H < 1.05 ? .38 : .4)}" rx="${Math.min(W, H) * .2}" ry="${Math.min(W, H) * .12}" style="stroke:rgba(110,170,255,.2)"/>`
+  const size = { soleil: .055, terre: .03, saturne: .026, lune: .012, titan: .011, satellite: .01, station: .018, comete: .012, double: .012, nebuleuse: .02, constellation: .022, coffre: .013 }
+  for (const [h, name, kj, , , kind] of SKY) {
+    const r = Math.max(5, M * size[kind]), dy = r * (kind === 'saturne' ? 1.2 : 1) + 18
+    html += `<a class="bd${h === here ? ' cur' : ''}" href="${h}" data-h="${h}" data-r="${r}" aria-label="${name}"><g class="mv"><circle class="hit" cy="10" r="${Math.max(28, r * 2)}"/>${bodySvg(kind, r)}${h === here ? `<circle r="${r * 1.9}" fill="none" stroke="#ff2a3a" stroke-width="1.5" stroke-dasharray="3 4"/>` : ''}<text y="${dy}">${name}</text><text class="k" y="${dy + 14}">${kj}</text></g></a>`
+  }
+  svg.innerHTML = html
+  sky._geo = { cx, cy, RX, RY, M }; moveSky()
+}
+// des places choisies à la main, pour que rien ne se chevauche (portrait et paysage)
+const SPOTS = {
+  v: { 'index.html': [50, 53], 'journal.html': [80, 64], 'voiture.html': [30, 38], 'salle.html': [12, 27], 'carte.html': [50, 27], 'chambres.html': [78, 41], 'musique.html': [72, 15], 'titan.html': [28, 12], 'vues.html': [22, 70], 'photos.html': [56, 77], 'carnet.html': [78, 87], 'cadeaux.html': [24, 88] },
+  h: { 'index.html': [50, 50], 'journal.html': [62, 72], 'voiture.html': [28, 40], 'salle.html': [13, 30], 'carte.html': [40, 22], 'chambres.html': [72, 58], 'musique.html': [80, 26], 'titan.html': [62, 16], 'vues.html': [36, 76], 'photos.html': [14, 64], 'carnet.html': [88, 76], 'cadeaux.html': [52, 90] }
+}
+function moveSky() {
+  const W = innerWidth, H = innerHeight, L = SPOTS[W / H < 1.05 ? 'v' : 'h'], top = 110, bot = 50
+  for (const [h, , , , , kind] of SKY) {
+    const A = sky.querySelector(`[data-h="${h}"]`); if (!A) continue
+    const [px, py] = L[h], x = W * px / 100, y = top + (H - top - bot) * py / 100
+    A.firstChild.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`)
+  }
+}
+let skyOn = false
+function openSky(on) {
+  skyOn = on; sky.classList.toggle('on', on)
+  if (on) drawSky()
+}
+bar.querySelector('.cx-burger').onclick = () => openSky(true)
+sky.querySelector('.top button').onclick = () => openSky(false)
+addEventListener('keydown', e => { if (e.key === 'Escape' && skyOn) openSky(false) })
+addEventListener('resize', () => { if (skyOn) drawSky() })
 const hm = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
 const tick = () => { bar.querySelector('.cx-clk').textContent = `PARIS ${hm('Europe/Paris')} — TOKYO ${hm('Asia/Tokyo')}` }
 tick(); setInterval(tick, 20000)
@@ -81,7 +181,7 @@ if (WHO !== 'lina' && WHO !== 'evan') askWho()
 setInterval(() => {
   let cover = false
   for (const e of document.body.children) {
-    if (e === bar || e.id === 'cx-ask' || e.id === 'nj-gate') continue
+    if (e === bar || e.id === 'cx-ask' || e.id === 'nj-gate' || e.id === 'cx-sky') continue
     const s = getComputedStyle(e)
     if (s.position !== 'fixed' || s.pointerEvents === 'none' || s.display === 'none' || s.visibility === 'hidden' || +s.opacity < .5 || !(+s.zIndex >= 55)) continue
     const r = e.getBoundingClientRect()

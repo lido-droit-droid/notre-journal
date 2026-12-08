@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="icon-180.png?v=2"><meta name="theme-color" content="#04030c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LE 4x4 — AKAI ITO</title>
+<title>LA TERRE — AKAI ITO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* LE 4x4 · 旅 : on est assis dans un Land Rover Defender 110 (volant à droite, comme au Japon).
+/* LA TERRE · 地球 : depuis l'espace on plonge vers la Terre, à travers les nuages, et on atterrit assis dans un Land Rover Defender 110 (volant à droite, comme au Japon).
    Devant, la route vers le prochain voyage ; le ciel est celui de là-bas, à l'heure de là-bas.
    GPS = nos voyages, autoradio = la playlist de la route, boîte à gants = la valise,
    pare-soleil = un mot de l'autre, rétroviseur = les photos. */
@@ -76,7 +76,9 @@ button{cursor:pointer;text-transform:inherit}
 </head>
 <body data-page="voiture">
 <canvas id="c" aria-label="L'intérieur du 4x4"></canvas>
-<div id="load"><div><b>LE 4x4 · 旅</b><span>Le moteur chauffe…</span><i><u></u></i></div></div>
+<div id="load"><div><b>LA TERRE · 地球</b><span>On approche…</span><i><u></u></i></div></div>
+<div id="flash" style="position:fixed;inset:0;z-index:39;background:#fff;opacity:0;pointer-events:none;transition:opacity .6s"></div>
+<div id="skip" style="position:fixed;z-index:41;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);color:rgba(236,232,255,.55);font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.14em;display:none">TOUCHE POUR ATTERRIR</div>
 <div class="dest" aria-live="polite"><b id="dN">—</b><span id="dT"></span></div>
 <div class="hint" id="hint">Glisse pour regarder autour · touche les objets</div>
 <div class="seats" role="group" aria-label="Changer de place"><button type="button" data-s="conducteur" class="on">AU VOLANT</button><button type="button" data-s="passager">PASSAGER</button><button type="button" data-s="dehors">DEHORS</button></div>
@@ -85,7 +87,7 @@ button{cursor:pointer;text-transform:inherit}
 <div id="yt" style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;bottom:0"></div>
 <div class="cred">Modèle 3D : « Land Rover Defender 110 » par <a href="https://sketchfab.com/3d-models/land-rover-defender-110-5773ec04488b46148816b5f7a9f3f44f" target="_blank" rel="noopener">meeww</a>, CC BY 4.0</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=24"></script>
+<script type="module" src="cosmos.js?v=25"></script>
 <script type="module">
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -462,6 +464,7 @@ const clock = new THREE.Clock(); let skyT = 0
 function loop() {
   requestAnimationFrame(loop)
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime
+  if (IN.on) { introFrame(dt); return }
   const speed = 90   // unités par seconde, environ 43 km/h
   roadT.offset.y -= dt * speed / 200; grav.offset.y -= dt * speed / 30
   for (const g of forest) { g.position.z -= dt * speed; if (g.position.z < -7600) g.position.z += 14000 }
@@ -476,14 +479,42 @@ function loop() {
   placeChips(); C.render()
 }
 
+/* ======================= l'arrivée depuis l'espace ======================= */
+const IN = { on: true, t: 0, dur: 5.2, S: new THREE.Scene(), cam: new THREE.PerspectiveCamera(40, 1, .01, 100), ready: false }
+{ const tl = new THREE.TextureLoader(), base = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/'
+  const day = tl.load(base + 'earth_atmos_2048.jpg', () => IN.ready = true), clouds = tl.load(base + 'earth_clouds_1024.png'); day.colorSpace = THREE.SRGBColorSpace; day.anisotropy = 8
+  IN.earth = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.MeshStandardMaterial({ map: day, roughness: .9, metalness: 0 })); IN.S.add(IN.earth)
+  IN.cl = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 64), new THREE.MeshStandardMaterial({ map: clouds, transparent: true, opacity: .85, depthWrite: false })); IN.S.add(IN.cl)
+  IN.atm = new THREE.Mesh(new THREE.SphereGeometry(1.06, 64, 48), new THREE.ShaderMaterial({ transparent: true, side: THREE.BackSide, depthWrite: false, uniforms: {},
+    vertexShader: 'varying vec3 n; varying vec3 v; void main(){ n = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.); v = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'varying vec3 n; varying vec3 v; void main(){ float f = pow(1. - abs(dot(n, v)), 2.2); gl_FragColor = vec4(.35,.6,1., 1.) * f * 1.6; }' })); IN.S.add(IN.atm)
+  const L1 = new THREE.DirectionalLight('#ffffff', 3.2); L1.position.set(-3, 1.5, 4); IN.S.add(L1, new THREE.AmbientLight('#3a3a66', .5))
+  const st = new THREE.BufferGeometry(), p = new Float32Array(3000 * 3); for (let i = 0; i < 3000; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(60); p.set([v.x, v.y, v.z], i * 3) } st.setAttribute('position', new THREE.BufferAttribute(p, 3))
+  IN.S.add(new THREE.Points(st, new THREE.PointsMaterial({ color: '#fff', size: 1.4, sizeAttenuation: false }))) }
+const geoV = (lat, lng, r) => { const ph = (90 - lat) * RAD, th = (lng + 180) * RAD; return new THREE.Vector3(-r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)) }
+function introFrame(dt) {
+  if (IN.ready || IN.t > 1.5) IN.t += dt
+  if (!car) IN.t = Math.min(IN.t, IN.dur * .78)   // on attend le 4x4 au-dessus de la Terre
+  const k = Math.min(1, IN.t / IN.dur), e = k * k * (3 - 2 * k), dist = 4.2 - 3.13 * Math.pow(e, 1.6)
+  const from = geoV(HOME[me][0], HOME[me][1], 1), to = geoV(DEST.lat, DEST.lng, 1), dir = from.clone().lerp(to, Math.min(1, e * 1.4)).normalize()
+  IN.cam.position.copy(dir.clone().multiplyScalar(dist)); IN.cam.up.set(0, 1, 0); IN.cam.lookAt(dir.clone().multiplyScalar(k > .8 ? (k - .8) * 2.5 : 0))
+  IN.cl.rotation.y += dt * .01; IN.cam.aspect = innerWidth / innerHeight; IN.cam.updateProjectionMatrix()
+  R.render(IN.S, IN.cam)
+  if (k > .82) $('#flash').style.opacity = Math.min(1, (k - .82) / .14)
+  if (k >= 1 && car) endIntro()
+}
+function endIntro() { if (!IN.on) return; IN.on = false; $('#skip').style.display = 'none'; setTimeout(() => { $('#flash').style.opacity = 0; setTimeout(() => $('#hint').classList.add('off'), 6000) }, 250) }
+$('#skip').onclick = () => { if (car) { IN.t = IN.dur; $('#flash').style.opacity = 1; endIntro() } }
+
 /* ======================= démarrage ======================= */
 ;(async () => {
   try { await store.ready } catch (e) { }
   drawGPS(); drawRadio(); drawMirror([]); drawNote()
-  try { fitOut(await loadCar()) } catch (e) { $('#load span').textContent = 'Le 4x4 n’a pas pu se charger. Recharge la page.'; return }
-  chips(); refreshSky(); landscape(); setSeat(seat === 'dehors' ? 'conducteur' : seat); camPos.copy(tPos); liveData()
+  liveData(); $('#load').classList.add('off'); $('#skip').style.display = 'block'; IN.t = 0; loop()   // l'arrivée commence pendant que le 4x4 se charge
+  try { fitOut(await loadCar()) } catch (e) { $('#load').classList.remove('off'); $('#load span').textContent = 'Le 4x4 n’a pas pu se charger. Recharge la page.'; return }
+  chips(); refreshSky(); landscape(); setSeat(seat === 'dehors' ? 'conducteur' : seat); camPos.copy(tPos)
   LEC.mount($('#yt')); setTimeout(() => LEC.prefetch(SONS.slice(0, 40).map(x => ({ trackId: x.trackId, title: x.title, artist: x.artist }))), 4000)
-  loop(); setTimeout(() => { $('#load').classList.add('off'); setTimeout(() => $('#hint').classList.add('off'), 6000) }, 400)
+
   if (location.hash === '#gps') setTimeout(() => open('gps'), 1200)
 })()
 </script>
