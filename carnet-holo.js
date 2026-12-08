@@ -254,6 +254,7 @@ body.orb .top,body.orb .top a,body.orb .top .clk b,body.orb .brand{color:#ece8ff
 #orb .rings ellipse{stroke:rgba(220,210,255,.22)!important;stroke-dasharray:2 6}
 #orb .rings path{fill:none;stroke-linecap:round}
 #orb .title{-webkit-text-stroke:1.2px rgba(236,232,255,.7)!important}
+@media(max-width:640px){#orb .title{font-size:calc((100vw - 48px) / 9.2)!important;bottom:58px!important}.rub h3{font-size:clamp(22px,7.4vw,40px)!important;overflow-wrap:break-word}#opanel .rub{padding:22px!important}}
 #orb .hint,#orb .hud{color:rgba(236,232,255,.6)!important}
 #orb .hud{position:absolute;z-index:60;font:500 10px/1.6 'IBM Plex Mono';text-transform:uppercase;letter-spacing:.06em;pointer-events:none}
 #orb .hud b{color:#fff;font-weight:500}
