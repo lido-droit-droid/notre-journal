@@ -527,7 +527,7 @@ function confirmRm(b) { if (b.dataset.ok) return true; b.dataset.ok = 1; b.textC
 const JAPON = [['Ambassade de France à Tokyo', '+81 3 5798 6000', 'standard et section consulaire'], ['Japan Visitor Hotline (JNTO)', '050 3816 2787', 'aide aux voyageurs, 24 h/24 · anglais'], ['Tokyo Clinic', '+81 3 3436 3028', 'médecins anglophones et francophones']]
 const telH = n => 'tel:' + String(n).replace(/[^\d+]/g, '')
 function openAnnuaire() {
-  const row = (n, num, note, id, by) => `<div class="row"${id ? ` data-id="${id}"` : ''}><div class="t"><b>${esc(n)}</b><small>${esc(num)}${note ? ' · ' + esc(note) : ''}</small></div><a class="sm" href="${esc(telH(num))}">APPELER</a>${id && by === me ? '<button class="sm" type="button" data-k="rm" aria-label="Retirer">✕</button>' : ''}</div>`
+  const row = (n, num, note, id, by) => `<div class="row"${id ? ` data-id="${id}"` : ''}><div class="t"><b>${esc(n)}</b><small>${esc(num)}${note ? ' · ' + esc(note) : ''}</small></div>${id && by === me ? '<button class="sm" type="button" data-k="rm" aria-label="Retirer">✕</button>' : ''}</div>`
   panel('annuaire', 'L’ANNUAIRE · 電話帳', 'LES NUMÉROS UTILES', `<div class="grp">Nos numéros</div>${REP.map(r => row(r.nom, r.num, r.note, r.id, r.by)).join('') || '<p class="d" style="margin:8px 0">Ajoute ici ce qu’on doit pouvoir retrouver.</p>'}
     <div class="add"><input id="rN" placeholder="Nom" autocomplete="off"><input id="rT" type="tel" inputmode="tel" placeholder="Numéro" autocomplete="off" style="flex:0 1 160px"></div>
     <div class="add" style="margin-top:0"><input id="rO" placeholder="Note (facultatif)" autocomplete="off"><button type="button" id="rS">AJOUTER</button></div>
