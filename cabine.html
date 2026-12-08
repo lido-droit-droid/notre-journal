@@ -524,8 +524,7 @@ function openCarnet() {
 function confirmRm(b) { if (b.dataset.ok) return true; b.dataset.ok = 1; b.textContent = 'SÛR ?'; b.classList.add('r'); setTimeout(() => { if (b.isConnected) { delete b.dataset.ok; b.textContent = '✕'; b.classList.remove('r') } }, 3000); return false }
 
 /* ---------- l'annuaire : les numéros utiles ---------- */
-const JAPON = [['Police', '110', 'gratuit, 24 h/24'], ['Ambulance et pompiers', '119', 'gratuit, 24 h/24'], ['Police (réponse possible en français)', '+81 3 3503 8484', ''], ['Ambassade de France à Tokyo', '+81 3 5798 6000', 'standard et section consulaire'], ['Japan Visitor Hotline (JNTO)', '050 3816 2787', '24 h/24 · anglais'], ['Tokyo Clinic', '+81 3 3436 3028', 'médecins anglophones et francophones']]
-const FRANCE = [['Numéro d’urgence européen', '112', ''], ['SAMU', '15', ''], ['Police', '17', ''], ['Pompiers', '18', '']]
+const JAPON = [['Ambassade de France à Tokyo', '+81 3 5798 6000', 'standard et section consulaire'], ['Japan Visitor Hotline (JNTO)', '050 3816 2787', 'aide aux voyageurs, 24 h/24 · anglais'], ['Tokyo Clinic', '+81 3 3436 3028', 'médecins anglophones et francophones']]
 const telH = n => 'tel:' + String(n).replace(/[^\d+]/g, '')
 function openAnnuaire() {
   const row = (n, num, note, id, by) => `<div class="row"${id ? ` data-id="${id}"` : ''}><div class="t"><b>${esc(n)}</b><small>${esc(num)}${note ? ' · ' + esc(note) : ''}</small></div><a class="sm" href="${esc(telH(num))}">APPELER</a>${id && by === me ? '<button class="sm" type="button" data-k="rm" aria-label="Retirer">✕</button>' : ''}</div>`
@@ -533,7 +532,6 @@ function openAnnuaire() {
     <div class="add"><input id="rN" placeholder="Nom (école, logement, assurance…)" autocomplete="off"><input id="rT" type="tel" inputmode="tel" placeholder="Numéro" autocomplete="off" style="flex:0 1 160px"></div>
     <div class="add" style="margin-top:0"><input id="rO" placeholder="Note (facultatif)" autocomplete="off"><button type="button" id="rS">AJOUTER</button></div>
     <div class="grp">Au Japon</div>${JAPON.map(r => row(...r)).join('')}
-    <div class="grp">En France</div>${FRANCE.map(r => row(...r)).join('')}
     <p class="d" style="margin-top:12px;font-size:12px">Numéros publiés par France Diplomatie et l’office du tourisme japonais (JNTO).</p>`)
   $('#rS').onclick = async () => { const nom = $('#rN').value.trim(), num = $('#rT').value.trim(); if (!nom || !num) return toast('Un nom et un numéro'); await add('repertoire', { nom: nom.slice(0, 80), num: num.slice(0, 40), note: $('#rO').value.trim().slice(0, 120), by: me, at: Date.now() }) }
   $('#pB').querySelectorAll('[data-k=rm]').forEach(b => b.onclick = () => { if (confirmRm(b)) remove('repertoire', b.closest('.row').dataset.id) })
