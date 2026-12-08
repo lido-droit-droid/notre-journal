@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="icon-180.png?v=2"><meta name="theme-color" content="#04030c">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LE 4x4 — AKAI ITO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* LE 4x4 · 旅 : on est assis dans un Land Rover Defender 110 (volant à droite, comme au Japon).
+   Devant, la route vers le prochain voyage ; le ciel est celui de là-bas, à l'heure de là-bas.
+   GPS = nos voyages, autoradio = la playlist de la route, boîte à gants = la valise,
+   pare-soleil = un mot de l'autre, rétroviseur = les photos. */
+:root{--bg:#04030c;--vio:#6b4dff;--vio2:#b49bff;--red:#ff2a3a;--moon:#ece8ff;--dim:rgba(236,232,255,.6)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--moon);font:12px/1.4 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.03em}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas#c:active{cursor:grabbing}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;text-transform:inherit}
+#load{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg);transition:opacity .8s}
+#load.off{opacity:0;pointer-events:none}
+#load b{display:block;font:900 clamp(26px,4vw,48px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em;text-align:center}
+#load span{display:block;margin-top:12px;text-align:center;color:var(--vio2)}
+#load i{display:block;margin:16px auto 0;width:200px;height:3px;background:rgba(236,232,255,.15);border-radius:2px;overflow:hidden}
+#load i u{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+.seats{position:fixed;z-index:12;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:6px;background:rgba(10,6,20,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(236,232,255,.2);border-radius:24px;padding:4px}
+.seats button{border:0;background:none;padding:9px 14px;border-radius:20px;font-weight:700;font-size:11px}
+.seats button.on{background:#fff;color:#140c2c}
+.hint{position:fixed;z-index:11;left:50%;top:70px;transform:translateX(-50%);background:rgba(10,6,20,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(236,232,255,.2);border-radius:16px;padding:8px 14px;text-align:center;transition:opacity .6s;white-space:nowrap}
+.hint.off{opacity:0;pointer-events:none}
+.chip{position:fixed;z-index:10;transform:translate(-50%,-50%);pointer-events:auto;border:1px solid rgba(255,207,122,.7);background:rgba(10,6,20,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#ffcf7a;border-radius:14px;padding:5px 10px 5px 22px;font-weight:700;font-size:10px;letter-spacing:.1em;white-space:nowrap;transition:opacity .3s}
+.chip:before{content:'';position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ffcf7a;box-shadow:0 0 0 0 rgba(255,207,122,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(255,207,122,0)}100%{box-shadow:0 0 0 0 rgba(255,207,122,0)}}
+.chip.off{opacity:0;pointer-events:none}
+.dest{position:fixed;z-index:11;right:16px;top:64px;text-align:right;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.dest b{display:block;font:900 clamp(20px,2.6vw,34px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
+.dest span{display:block;margin-top:6px;color:#ffcf7a}
+/* les panneaux */
+#pan{position:fixed;z-index:56;left:50%;bottom:0;transform:translate(-50%,105%);width:min(560px,100vw);max-height:min(78vh,640px);background:#0d0820;border:1px solid rgba(184,172,236,.25);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.6);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+#pan.on{transform:translate(-50%,0)}
+#pan .hd{display:flex;align-items:flex-start;gap:10px;padding:16px 18px 10px}
+#pan .hd .k{color:var(--vio2)}
+#pan .hd h2{margin:4px 0 0;font:900 clamp(22px,3vw,30px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
+#pan .hd .x{margin-left:auto;border:1px solid rgba(236,232,255,.3);background:none;border-radius:50%;width:36px;height:36px;flex:none}
+#pan .bd{overflow-y:auto;padding:4px 18px max(18px,env(safe-area-inset-bottom));text-transform:none;font:400 15px/1.45 'Archivo';letter-spacing:0;overscroll-behavior:contain}
+#pan p.d{color:var(--dim);margin:0 0 12px}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid rgba(184,172,236,.12)}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;color:#fff;font-weight:700}
+.row .t small{display:block;color:var(--dim);font:500 11px 'IBM Plex Mono';text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.tag{font:700 10px 'IBM Plex Mono';letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:10px;border:1px solid currentColor;background:none;white-space:nowrap}
+.tag.reve{color:var(--vio2)}.tag.prevu{color:#ffcf7a}.tag.go{color:#fff;background:var(--red);border-color:var(--red)}
+.sm{font:700 10px 'IBM Plex Mono';letter-spacing:.08em;text-transform:uppercase;padding:6px 9px;border-radius:10px;border:1px solid rgba(236,232,255,.3);background:none;color:var(--dim)}
+.add{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+.add input{flex:1;min-width:140px;padding:11px 13px;border-radius:12px;border:1px solid rgba(184,172,236,.3);background:#140c2c;color:#fff;font:400 15px Archivo;outline:none;text-transform:none}
+.add input:focus{border-color:var(--vio2)}
+.add button{padding:11px 15px;border-radius:12px;border:0;background:var(--red);color:#fff;font:700 11px 'IBM Plex Mono';letter-spacing:.06em}
+.chk{width:24px;height:24px;border-radius:7px;border:1.5px solid rgba(236,232,255,.45);background:none;flex:none;display:grid;place-items:center;color:#140c2c;font-weight:900}
+.chk.on{background:#7fd1c0;border-color:#7fd1c0}
+.row.fait .t b{text-decoration:line-through;color:var(--dim)}
+.sugg{margin:6px 0 0;padding:0;list-style:none}
+.sugg li{padding:9px 10px;border-radius:10px;cursor:pointer;color:#fff}
+.sugg li:hover{background:rgba(184,172,236,.12)}
+.sugg li small{display:block;color:var(--dim);font:500 11px 'IBM Plex Mono';text-transform:uppercase}
+.note{background:#fff7e8;color:#2a1f40;border-radius:6px;padding:16px 18px;font:italic 400 19px/1.45 Archivo;transform:rotate(-1deg);box-shadow:0 8px 24px rgba(0,0,0,.4);white-space:pre-wrap}
+.note small{display:block;margin-top:10px;font:500 11px 'IBM Plex Mono';font-style:normal;color:#6b5f80;text-transform:uppercase}
+.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.cred{position:fixed;z-index:9;left:10px;bottom:6px;font-size:9px;color:rgba(236,232,255,.4);text-transform:none;letter-spacing:0}
+.cred a{color:inherit}
+@media(max-width:560px){.dest{top:56px;right:12px}.seats button{padding:8px 11px}.cred{display:none}}
+@media(max-height:500px) and (orientation:landscape){.dest{top:52px}.hint{top:54px}#pan{max-height:88vh;width:min(520px,70vw)}.seats{bottom:8px}}
+</style>
+</head>
+<body data-page="voiture">
+<canvas id="c" aria-label="L'intérieur du 4x4"></canvas>
+<div id="load"><div><b>LE 4x4 · 旅</b><span>Le moteur chauffe…</span><i><u></u></i></div></div>
+<div class="dest" aria-live="polite"><b id="dN">—</b><span id="dT"></span></div>
+<div class="hint" id="hint">Glisse pour regarder autour · touche les objets</div>
+<div class="seats" role="group" aria-label="Changer de place"><button type="button" data-s="conducteur" class="on">AU VOLANT</button><button type="button" data-s="passager">PASSAGER</button><button type="button" data-s="dehors">DEHORS</button></div>
+<div id="chips"></div>
+<div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" aria-label="Fermer">✕</button></div><div class="bd" id="pB"></div></div>
+<div id="yt" style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;bottom:0"></div>
+<div class="cred">Modèle 3D : « Land Rover Defender 110 » par <a href="https://sketchfab.com/3d-models/land-rover-defender-110-5773ec04488b46148816b5f7a9f3f44f" target="_blank" rel="noopener">meeww</a>, CC BY 4.0</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="cosmos.js?v=24"></script>
+<script type="module">
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { Sky } from 'three/addons/objects/Sky.js'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { store, watch, add, update, remove, who, otherWho, NAME, notify } from './lib.js?v=12'
+import { geocode } from './photos-lib.js?v=4'
+import * as LEC from './lecteur.js?v=10'
+
+const $ = s => document.querySelector(s)
+const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
+const me = who(), them = otherWho()
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v) } catch (e) { } }
+const MOBILE = matchMedia('(pointer:coarse)').matches || innerWidth < 700
+const toast = t => { $('#hint').textContent = t; $('#hint').classList.remove('off'); clearTimeout(toast.t); toast.t = setTimeout(() => $('#hint').classList.add('off'), 3200) }
+
+/* ======================= le soleil de là-bas ======================= */
+const RAD = Math.PI / 180
+function astro(lat, lon, t = Date.now()) {
+  const d = t / 864e5 - 10957.5, gM = (357.529 + .98560028 * d) * RAD, q = 280.459 + .98564736 * d, L = (q + 1.915 * Math.sin(gM) + .02 * Math.sin(2 * gM)) * RAD, e = (23.439 - 3.6e-7 * d) * RAD
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L))
+  const gmst = ((18.697374558 + 24.06570982441908 * d) % 24) * 15, H = (gmst + lon) * RAD - ra, la = lat * RAD
+  const alt = Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(H))
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(la) - Math.tan(dec) * Math.cos(la)) + Math.PI
+  const phase = (((t - 947182440000) / 864e5 / 29.530588) % 1 + 1) % 1
+  return { alt: alt / RAD, az: az / RAD, phase, moonH: H - phase * 2 * Math.PI }
+}
+const tzOf = lng => Math.round(lng / 15)
+const hereTime = (lng) => { const off = DEST.tz != null ? null : tzOf(lng); return DEST.tz ? new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: DEST.tz }).format(new Date()) : new Date(Date.now() + off * 36e5).toISOString().slice(11, 16) }
+const km = (a, b) => { const R = 6371, dl = (b[0] - a[0]) * RAD, dn = (b[1] - a[1]) * RAD, x = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * RAD) * Math.cos(b[0] * RAD) * Math.sin(dn / 2) ** 2; return Math.round(2 * R * Math.asin(Math.sqrt(x))) }
+const HOME = { lina: [48.857, 2.352], evan: [35.68, 139.69] }
+
+/* ======================= le voyage en cours ======================= */
+const FUJI = { id: '', nom: 'Mont Fuji', lieu: 'Japon', lat: 35.3606, lng: 138.7274, tz: 'Asia/Tokyo', statut: 'reve' }
+let VOY = [], DEST = FUJI, ROUTE = [], VALISE = [], NOTES = [], PHOTOS = []
+const japon = d => d.lng > 128 && d.lng < 147 && d.lat > 24 && d.lat < 46
+function pickDest() {
+  const want = ls('nj-4x4-dest'), live = VOY.filter(v => !v.hidden)
+  DEST = live.find(v => v.id === want) || live.filter(v => v.statut === 'prevu' && v.date).sort((a, b) => a.date.localeCompare(b.date))[0] || FUJI
+  if (DEST.tz === undefined && japon(DEST)) DEST.tz = 'Asia/Tokyo'
+  $('#dN').textContent = DEST.nom.toUpperCase()
+  refreshSky(); drawGPS(); landscape()
+}
+const daysTo = d => { if (!d) return null; const t = new Date(d + 'T12:00:00'), n = Math.round((t - Date.now()) / 864e5); return n }
+
+/* ======================= la scène ======================= */
+const cv = $('#c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: !MOBILE, logarithmicDepthBuffer: true, powerPreference: 'high-performance' })
+R.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.5 : 2)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .55; R.outputColorSpace = THREE.SRGBColorSpace
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap
+const S = new THREE.Scene()
+const cam = new THREE.PerspectiveCamera(64, 1, .3, 160000); cam.rotation.order = 'YXZ'
+const sky = new Sky(); sky.scale.setScalar(120000); S.add(sky)
+const su = sky.material.uniforms; su.turbidity.value = 7; su.rayleigh.value = 2.2; su.mieCoefficient.value = .004; su.mieDirectionalG.value = .8
+const pm = new THREE.PMREMGenerator(R), envScene = new THREE.Scene(), sky2 = new Sky(); sky2.scale.setScalar(1000); sky2.material = sky.material; envScene.add(sky2)
+let envRT = null
+const sun = new THREE.DirectionalLight('#fff1dc', 6); sun.castShadow = true
+sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 400 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .05
+S.add(sun, sun.target)
+const moonL = new THREE.DirectionalLight('#9fb0ff', 0); S.add(moonL)
+S.fog = new THREE.Fog('#c9a890', 2000, 60000)
+// étoiles et lune pour la nuit
+const stars = new THREE.Points((() => { const g = new THREE.BufferGeometry(), n = 2500, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = Math.random(), v = Math.random() * .95 + .05, th = u * Math.PI * 2, ph = Math.acos(v); p.set([Math.sin(ph) * Math.cos(th) * 90000, Math.cos(ph) * 90000, Math.sin(ph) * Math.sin(th) * 90000], i * 3) } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); return g })(), new THREE.PointsMaterial({ color: '#ffffff', size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }))
+S.add(stars)
+const moon = new THREE.Mesh(new THREE.SphereGeometry(1400, 32, 16), new THREE.MeshBasicMaterial({ color: '#f4efff', fog: false })); S.add(moon)
+const sunV = new THREE.Vector3()
+let NIGHT = 0
+function refreshSky() {
+  const A = astro(DEST.lat, DEST.lng)
+  // la route va vers le nord (+z) : azimut 0 = devant
+  const el = Math.max(-12, A.alt), az = A.az
+  sunV.setFromSphericalCoords(1, (90 - el) * RAD, -az * RAD + Math.PI); su.sunPosition.value.copy(sunV)
+  sun.position.copy(sunV).multiplyScalar(120); sun.intensity = Math.max(0, Math.min(1, (A.alt + 2) / 8)) * 6
+  sun.color.setHSL(.08, .6, .6 + Math.min(.3, Math.max(0, A.alt) / 60))
+  NIGHT = Math.max(0, Math.min(1, (-A.alt - 1) / 10))
+  R.toneMappingExposure = .55 + NIGHT * .5
+  stars.material.opacity = NIGHT; S.fog.color.set(NIGHT > .5 ? '#0b0a1e' : A.alt < 8 ? '#d39a7c' : '#b8c4d4')
+  const mv = new THREE.Vector3().setFromSphericalCoords(80000, (90 - Math.max(8, A.alt < 0 ? 35 : -20)) * RAD, -A.moonH + Math.PI)
+  moon.position.copy(mv); moon.visible = NIGHT > .2; moonL.position.copy(mv); moonL.intensity = NIGHT * .6
+  if (envRT) envRT.dispose(); envRT = pm.fromScene(envScene); S.environment = envRT.texture; S.environmentIntensity = .25 + (1 - NIGHT) * .75
+  heads.forEach(h => h.intensity = NIGHT > .3 ? 220 : 0)
+  $('#dT').textContent = (DEST.lieu ? DEST.lieu + ' · ' : '') + hereTime(DEST.lng) + ' LÀ-BAS'
+}
+
+/* ---------- la terre, la route, les arbres ---------- */
+const ct = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep) } return t }
+const grass = ct(1024, 1024, (g, w, h) => { g.fillStyle = '#5d6b3a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90000; i++) { const v = Math.random(); g.fillStyle = v < .33 ? 'rgba(48,60,28,.5)' : v < .66 ? 'rgba(120,128,70,.35)' : 'rgba(140,110,70,.25)'; g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 3, 2 + Math.random() * 3) } }, [400, 400])
+const groundG = new THREE.PlaneGeometry(120000, 120000, 256, 256), gp = groundG.attributes.position
+for (let i = 0; i < gp.count; i++) { const x = gp.getX(i), y = gp.getY(i), d = Math.abs(x); const n = Math.sin(x * .0011) * Math.cos(y * .0009) + .5 * Math.sin(x * .0031 + y * .0023); gp.setZ(i, d < 1400 ? -.2 : Math.min(1, (d - 1400) / 2500) * (n + 1.1) * 420) }
+groundG.computeVertexNormals()
+const groundM = new THREE.MeshStandardMaterial({ map: grass, roughness: 1 })
+const ground = new THREE.Mesh(groundG, groundM); ground.rotation.x = -Math.PI / 2; ground.position.y = -1.2; ground.receiveShadow = true; S.add(ground)
+const roadT = ct(512, 2048, (g, w, h) => { g.fillStyle = '#3b3b40'; g.fillRect(0, 0, w, h); for (let i = 0; i < 40000; i++) { const v = 40 + Math.random() * 60; g.fillStyle = `rgba(${v},${v},${v + 6},.5)`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2) } g.fillStyle = '#e9d9a0'; for (let y = 0; y < h; y += 512) g.fillRect(w / 2 - 6, y, 12, 260); g.fillStyle = '#e8e8e8'; g.fillRect(24, 0, 10, h); g.fillRect(w - 34, 0, 10, h) }, [1, 300])
+const road = new THREE.Mesh(new THREE.PlaneGeometry(70, 60000), new THREE.MeshStandardMaterial({ map: roadT, roughness: .85 })); road.rotation.x = -Math.PI / 2; road.position.set(-22, -1.15, 28000); road.receiveShadow = true; S.add(road)
+const grav = ct(512, 512, (g, w, h) => { g.fillStyle = '#7d715f'; g.fillRect(0, 0, w, h); for (let i = 0; i < 30000; i++) { const v = 80 + Math.random() * 90; g.fillStyle = `rgba(${v},${v - 8},${v - 20},.6)`; g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 2, 2 + Math.random() * 2) } }, [3, 2000])
+for (const x of [-68, 24]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(22, 60000), new THREE.MeshStandardMaterial({ map: grav, roughness: 1 })); m.rotation.x = -Math.PI / 2; m.position.set(x, -1.17, 28000); m.receiveShadow = true; S.add(m) }
+// le Fuji (seulement quand le voyage est au Japon), sinon des montagnes
+const fuji = (() => { const g = new THREE.ConeGeometry(16000, 10000, 160, 24, true), p = g.attributes.position, col = []
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)); if (y > 2500) { const k = 1 - (y - 2500) / 7500; p.setX(i, p.getX(i) * (.13 + .87 * k)); p.setZ(i, p.getZ(i) * (.13 + .87 * k)) } const snow = y > 2400 + Math.sin(a * 11) * 600 + Math.sin(a * 29) * 250; const c = new THREE.Color(snow ? '#f4f2ff' : '#4a4766'); col.push(c.r, c.g, c.b) }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals()
+  const f = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, fog: false })); f.position.set(-5000, 4000, 58000); S.add(f); return f })()
+const ridge = (() => { const g = new THREE.Group(); for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.ConeGeometry(6000 + Math.random() * 5000, 4000 + Math.random() * 3500, 7), new THREE.MeshStandardMaterial({ color: '#4c4868', roughness: 1, flatShading: true })); m.position.set(-30000 + i * 7500 + Math.random() * 2000, 1500, 52000 + Math.random() * 6000); g.add(m) } S.add(g); return g })()
+function landscape() { const jp = japon(DEST); fuji.visible = jp; ridge.visible = !jp }
+// des pins sur deux tronçons qui défilent
+const forest = []
+{ const parts = []
+  for (const [y, r, h] of [[22, 15, 34], [40, 11.5, 30], [56, 7.5, 26], [70, 4, 18]]) { const c = new THREE.ConeGeometry(r, h, 9, 3); const p = c.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + (Math.random() - .5) * .35; if (p.getY(i) < h / 2 - .1) { p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); p.setY(i, p.getY(i) + (Math.random() - .5) * 2) } } c.translate(0, y, 0); parts.push(c) }
+  const merge = gs => { const pos = [], nor = []; for (const g of gs) { const n = g.toNonIndexed(); n.computeVertexNormals(); pos.push(...n.attributes.position.array); nor.push(...n.attributes.normal.array) } const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); m.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return m }
+  const crown = merge(parts), trunk = new THREE.CylinderGeometry(1.3, 2.4, 26, 7); trunk.translate(0, 13, 0)
+  const cm = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .95, flatShading: true }), tm = new THREE.MeshStandardMaterial({ color: '#3e2c22', roughness: 1 })
+  const N = MOBILE ? 380 : 650, m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color()
+  for (let k = 0; k < 2; k++) { const A = new THREE.InstancedMesh(crown, cm, N), B = new THREE.InstancedMesh(trunk, tm, N)
+    for (let i = 0; i < N; i++) { const side = Math.random() < .5 ? -1 : 1, near = Math.random() < .35, x = -22 + side * (near ? 75 + Math.random() * 160 : 160 + Math.random() * 2200), z = Math.random() * 7000, sc = .6 + Math.random() * .9
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * 6.28); s.set(sc, sc * (.85 + Math.random() * .4), sc); p.set(x, -1.5, z); m.compose(p, q, s); A.setMatrixAt(i, m); B.setMatrixAt(i, m)
+      col.setHSL(.28 + Math.random() * .07, .3 + Math.random() * .2, .055 + Math.random() * .05); A.setColorAt(i, col) }
+    A.castShadow = B.castShadow = true; const g = new THREE.Group(); g.add(A, B); g.position.z = k * 7000 - 600; S.add(g); forest.push(g) } }
+
+/* ---------- le Defender ---------- */
+let car = null
+const heads = []
+const GLOW = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false })
+const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder)
+const loadCar = () => new Promise((res, rej) => L.load('modeles/defender.glb?v=1', res, e => { if (e.total) $('#load u').style.width = Math.round(e.loaded / e.total * 100) + '%' }, rej))
+
+/* ---------- les objets du bord : textures dessinées ---------- */
+const scrT = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { c, g: c.getContext('2d'), t } }
+const GPS = scrT(1024, 640), RADIO = scrT(1024, 280), MIR = scrT(1024, 280), NOTE = scrT(512, 256)
+const F = (w, s) => `${w} ${s}px Archivo, 'Helvetica Neue', sans-serif`, MONO = s => `500 ${s}px 'IBM Plex Mono', monospace`
+function drawGPS() {
+  const { g, t } = GPS, w = 1024, h = 640
+  g.fillStyle = '#0b0820'; g.fillRect(0, 0, w, h)
+  // une carte stylisée : rivières et routes
+  g.save(); g.globalAlpha = .35; g.strokeStyle = '#3b2f7a'; g.lineWidth = 3; let sd = 7; const r = () => (sd = (sd * 9301 + 49297) % 233280) / 233280
+  for (let i = 0; i < 26; i++) { g.beginPath(); g.moveTo(r() * w, r() * h); g.bezierCurveTo(r() * w, r() * h, r() * w, r() * h, r() * w, r() * h); g.stroke() } g.restore()
+  g.fillStyle = '#ff2a3a'; g.fillRect(0, 0, w, 70); g.fillStyle = '#fff'; g.font = MONO(30); g.fillText('GPS · NOS VOYAGES', 30, 46)
+  g.textAlign = 'right'; g.fillText((VOY.filter(v => !v.hidden).length || 0) + ' VOYAGE' + (VOY.filter(v => !v.hidden).length > 1 ? 'S' : ''), w - 30, 46); g.textAlign = 'left'
+  g.fillStyle = '#b8acec'; g.font = MONO(26); g.fillText('PROCHAINE DESTINATION', 40, 130)
+  g.fillStyle = '#fff'; g.font = F(900, 78); let nm = DEST.nom; while (g.measureText(nm).width > w - 80 && nm.length > 4) nm = nm.slice(0, -2); g.fillText(nm === DEST.nom ? nm : nm + '…', 40, 210)
+  const dd = daysTo(DEST.date), hm = HOME[me], dist = km(hm, [DEST.lat, DEST.lng])
+  g.font = F(900, 120); g.fillStyle = '#ff4d5b'; g.fillText(dd == null ? 'UN JOUR' : dd > 0 ? 'J-' + dd : dd === 0 ? 'AUJOURD’HUI' : 'FAIT', 40, 350)
+  g.font = MONO(26); g.fillStyle = '#ffcf7a'; g.fillText((DEST.statut === 'prevu' ? 'PRÉVU' : 'RÊVÉ') + (DEST.date ? ' · ' + new Date(DEST.date + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase() : ''), 40, 400)
+  g.fillStyle = '#ece8ff'; g.fillText(dist.toLocaleString('fr-FR') + ' KM D’ICI · ' + hereTime(DEST.lng) + ' LÀ-BAS', 40, 446)
+  // la liste
+  const next = VOY.filter(v => !v.hidden && v.id !== DEST.id).slice(0, 3)
+  g.fillStyle = 'rgba(184,172,236,.18)'; g.fillRect(30, 480, w - 60, 2)
+  next.forEach((v, i) => { g.fillStyle = v.statut === 'prevu' ? '#ffcf7a' : '#b8acec'; g.beginPath(); g.arc(52, 522 + i * 40, 8, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = F(700, 30); g.fillText(v.nom, 74, 532 + i * 40) })
+  if (!next.length) { g.fillStyle = '#b8acec'; g.font = F(400, 30); g.fillText('Touche l’écran pour ajouter vos voyages', 40, 545) }
+  t.needsUpdate = true
+}
+let NOW = null
+function drawRadio() {
+  const { g, t } = RADIO, w = 1024, h = 280
+  g.fillStyle = '#9fb59a'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.06)'; for (let y = 0; y < h; y += 6) g.fillRect(0, y, w, 2)
+  g.fillStyle = '#1d2a1c'; g.font = MONO(38); g.fillText(NOW ? '▶ ' + NOW.title : (ROUTE.length ? ROUTE.length + ' MORCEAUX' : 'LA ROUTE'), 30, 120)
+  g.font = MONO(30); g.fillText(NOW ? NOW.artist.toUpperCase() : 'TOUCHE POUR LA PLAYLIST', 30, 200); t.needsUpdate = true
+}
+function drawMirror(imgs) {
+  const { g, t } = MIR, w = 1024, h = 280
+  g.fillStyle = '#1a1530'; g.fillRect(0, 0, w, h)
+  if (!imgs.length) { g.fillStyle = '#b8acec'; g.font = MONO(30); g.textAlign = 'center'; g.fillText('NOS SOUVENIRS DE VOYAGE', w / 2, 150); g.textAlign = 'left'; t.needsUpdate = true; return }
+  const n = Math.min(3, imgs.length), cw = (w - 20 * (n + 1)) / n
+  imgs.slice(0, n).forEach((im, i) => { const x = 20 + i * (cw + 20), s = Math.max(cw / im.width, (h - 40) / im.height), iw = im.width * s, ih = im.height * s; g.save(); g.beginPath(); g.rect(x, 20, cw, h - 40); g.clip(); g.drawImage(im, x + (cw - iw) / 2, 20 + (h - 40 - ih) / 2, iw, ih); g.restore() })
+  t.needsUpdate = true
+}
+function drawNote() {
+  const { g, t } = NOTE; g.fillStyle = '#fff7e8'; g.fillRect(0, 0, 512, 256)
+  const n = NOTES.filter(x => x.by === them).sort((a, b) => b.at - a.at)[0]
+  g.fillStyle = '#2a1f40'; g.font = 'italic 34px Archivo, serif'
+  const txt = n ? n.text : 'Un mot pour l’autre…'; const words = String(txt).split(/\s+/); let line = '', y = 70
+  for (const wd of words) { const tt = line ? line + ' ' + wd : wd; if (g.measureText(tt).width > 450 && line) { g.fillText(line, 30, y); y += 44; line = wd; if (y > 200) break } else line = tt } if (y <= 200) g.fillText(line, 30, y)
+  g.font = MONO(18); g.fillStyle = '#6b5f80'; g.fillText(n ? '— ' + NAME[them].toUpperCase() : '', 30, 236); t.needsUpdate = true
+}
+
+/* ---------- placement des objets dans le 4x4 (unités du modèle) ---------- */
+const HOT = []   // { id, label, obj, pos }
+function hot(id, label, obj, pos) { obj.userData.hot = id; HOT.push({ id, label, obj, pos: pos.clone() }) }
+const screen = (tex, w, h) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex.t, toneMapped: false }))
+let visor = null
+function fitOut(gl) {
+  car = gl.scene
+  car.getObjectByName('Plane072_329')?.removeFromParent()   // la bâche d'une autre voiture
+  car.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const m = o.material
+    if (m.name === 'glass') o.material = new THREE.MeshPhysicalMaterial({ color: '#dfe8ee', transparent: true, opacity: .1, roughness: .02, envMapIntensity: 1.2, depthWrite: false })
+    if (m.name === 'PaletteMaterial001' || m.name === 'Material.005') { m.color.set('#5a0b12'); m.metalness = .55; m.roughness = .32 }
+  })
+  car.position.y = 1; S.add(car)
+  const P = (x, y, z) => new THREE.Vector3(x, y + 1, z)
+  // le GPS posé sur la planche, au milieu
+  const gps = new THREE.Group(); gps.position.copy(P(-.3, 7.7, -.1)); gps.rotation.x = -.18; gps.rotation.y = Math.PI
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.35, 1.5, .22), new THREE.MeshStandardMaterial({ color: '#111018', roughness: .4, metalness: .2 })); body.position.z = -.12; gps.add(body)
+  const scr = screen(GPS, 2.15, 1.34); scr.position.z = .001; gps.add(scr)
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(.12, .3, .8, 16), body.material); foot.position.set(0, -.95, -.3); gps.add(foot)
+  S.add(gps); hot('gps', 'GPS · NOS VOYAGES', gps, P(-.3, 8.6, -.1))
+  const glow = new THREE.PointLight('#7a5cff', 4, 8, 2); glow.position.copy(P(-.3, 7.7, -1.2)); S.add(glow)
+  // l'autoradio : son écran affiche le morceau
+  const rad = screen(RADIO, 1.39, .38); rad.position.copy(P(-.21, 5.01, .505)); rad.rotation.y = Math.PI; S.add(rad); hot('radio', 'AUTORADIO', rad, P(-.21, 5.5, .5))
+  // le rétroviseur : trois photos
+  const mir = screen(MIR, 2.0, .52); mir.position.copy(P(-.28, 10.65, -.665)); mir.rotation.y = Math.PI; S.add(mir); hot('retro', 'RÉTROVISEUR', mir, P(-.28, 10.1, -.7))
+  // la boîte à gants, côté passager
+  const glove = new THREE.Mesh(new THREE.BoxGeometry(3.4, .9, .08), new THREE.MeshStandardMaterial({ color: '#16131f', roughness: .7 })); glove.position.copy(P(4.25, 5.03, .66)); S.add(glove)
+  const knob = new THREE.Mesh(new THREE.BoxGeometry(.5, .1, .1), new THREE.MeshStandardMaterial({ color: '#888', metalness: .9, roughness: .3 })); knob.position.copy(P(4.25, 5.3, .6)); S.add(knob)
+  hot('valise', 'BOÎTE À GANTS', glove, P(4.25, 5.6, .6))
+  // le pare-soleil du conducteur, relevé ; un mot glissé dedans
+  visor = new THREE.Group(); visor.position.copy(P(-4.2, 11.35, .25))
+  const vb = new THREE.Mesh(new THREE.BoxGeometry(3.3, 1.35, .12), new THREE.MeshStandardMaterial({ color: '#2a2433', roughness: 1 })); vb.position.y = -.68; visor.add(vb)
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .75), new THREE.MeshStandardMaterial({ map: NOTE.t, roughness: .9 })); card.position.set(.4, -.7, -.07); card.rotation.y = Math.PI; visor.add(card)
+  const tab = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), card.material); tab.position.set(.9, -1.45, -.07); tab.rotation.y = Math.PI; visor.add(tab)
+  visor.rotation.x = -1.45; S.add(visor); hot('mot', 'PARE-SOLEIL', vb, P(-4.2, 11.0, .2))
+  // phares pour la nuit
+  for (const x of [-5.3, 4.7]) { const h = new THREE.SpotLight('#fff3dc', 0, 900, .45, .5, 1.2); h.position.copy(P(x, 5.5, 11.5)); h.target.position.copy(P(x * .6, -1, 200)); S.add(h, h.target); heads.push(h) }
+}
+
+/* ======================= caméra et regards ======================= */
+const SEATS = { conducteur: new THREE.Vector3(-4.2, 9.7, -5.0), passager: new THREE.Vector3(3.5, 9.7, -5.0) }
+let seat = ls('nj-4x4-seat') || 'conducteur', yaw = 0, pitch = -.1, tYaw = 0, tPitch = -.1, fov = 64, tFov = 64, orbit = 0
+const camPos = SEATS.conducteur.clone(), tPos = camPos.clone()
+function setSeat(s) {
+  seat = s; ls('nj-4x4-seat', s); document.querySelectorAll('.seats button').forEach(b => b.classList.toggle('on', b.dataset.s === s))
+  if (s === 'dehors') { orbit = 1; tPitch = -.18 } else { orbit = 0; tPos.copy(SEATS[s]); tYaw = 0; tPitch = -.1 }
+  closePan()
+}
+document.querySelectorAll('.seats button').forEach(b => b.onclick = () => setSeat(b.dataset.s))
+// glisser pour regarder
+let drag = null, moved = 0
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch }; moved = 0; cv.setPointerCapture(e.pointerId) })
+cv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved = Math.max(moved, Math.abs(dx) + Math.abs(dy)); const k = 2.6 / Math.max(innerWidth, 500)
+  tYaw = drag.yaw + dx * k; tPitch = Math.max(-1.0, Math.min(.65, drag.pitch + dy * k)); if (!orbit) tYaw = Math.max(-2.4, Math.min(2.4, tYaw)); $('#hint').classList.add('off') })
+cv.addEventListener('pointerup', e => { const was = drag; drag = null; if (was && moved < 8) pick(e) })
+cv.addEventListener('wheel', e => { tFov = Math.max(30, Math.min(80, tFov + e.deltaY * .03)) }, { passive: true })
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2()
+function pick(e) {
+  if (orbit) return
+  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam)
+  const hits = ray.intersectObjects(HOT.map(h => h.obj), true)
+  for (const h of hits) { let o = h.object; while (o && !o.userData.hot) o = o.parent; if (o) { open(o.userData.hot); return } }
+}
+function lookAt(id) { const h = HOT.find(x => x.id === id); if (!h) return; const d = h.pos.clone().sub(camPos); tYaw = Math.atan2(-d.x, d.z); tPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); tFov = 46 }
+
+/* ======================= les étiquettes ======================= */
+const chipEls = {}
+function chips() {
+  const host = $('#chips')
+  for (const h of HOT) { if (chipEls[h.id]) continue; const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = h.label; b.onclick = () => open(h.id); host.appendChild(b); chipEls[h.id] = b }
+}
+const v3 = new THREE.Vector3()
+function placeChips() {
+  const show = !orbit && !$('#pan').classList.contains('on')
+  for (const h of HOT) { const el = chipEls[h.id]; if (!el) continue; v3.copy(h.pos).project(cam); const vis = show && v3.z < 1 && Math.abs(v3.x) < .95 && Math.abs(v3.y) < .92
+    el.classList.toggle('off', !vis); if (vis) { el.style.left = (v3.x * .5 + .5) * innerWidth + 'px'; el.style.top = (-v3.y * .5 + .5) * innerHeight + 'px' } }
+}
+
+/* ======================= les panneaux ======================= */
+let PANEL = null
+function closePan() { $('#pan').classList.remove('on'); PANEL = null; tFov = 64; if (visor) visorOpen(false) }
+$('#pan .x').onclick = closePan
+addEventListener('keydown', e => { if (e.key === 'Escape') closePan() })
+function panel(id, k, h, html) { PANEL = id; $('#pK').textContent = k; $('#pH').textContent = h; $('#pB').innerHTML = html; $('#pan').classList.add('on') }
+let vT = 0
+function visorOpen(on) { vT = on ? 1 : 0 }
+function open(id) {
+  lookAt(id)
+  if (id === 'gps') return openGPS()
+  if (id === 'radio') return openRadio()
+  if (id === 'valise') return openValise()
+  if (id === 'mot') return openNote()
+  if (id === 'retro') return openRetro()
+}
+// GPS : nos voyages
+function openGPS() {
+  const live = VOY.filter(v => !v.hidden).sort((a, b) => (a.statut === b.statut ? (a.date || '9').localeCompare(b.date || '9') : a.statut === 'prevu' ? -1 : 1))
+  panel('gps', 'GPS · 旅', 'NOS VOYAGES', `<p class="d">Ajoutez les endroits où vous voulez aller. Un voyage « rêvé » devient « prévu » quand vous avez une date. Celui que vous choisissez s’affiche devant le 4x4, avec le ciel de là-bas.</p>
+    ${live.map(v => `<div class="row" data-id="${v.id}"><div class="t"><b>${esc(v.nom)}</b><small>${esc([v.lieu, v.date ? new Date(v.date + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '', 'ajouté par ' + (NAME[v.by] || '')].filter(Boolean).join(' · '))}</small></div>
+      <button class="tag ${v.statut}" data-k="st" type="button">${v.statut === 'prevu' ? 'PRÉVU' : 'RÊVÉ'}</button>${DEST.id === v.id ? '<span class="tag go">EN ROUTE</span>' : '<button class="sm" data-k="go" type="button">Y ALLER</button>'}${v.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>`).join('') || '<p class="d">Pas encore de voyage. Le premier ?</p>'}
+    <div class="add"><input id="vQ" placeholder="Une ville, un lieu… (Kyoto, Lisbonne)" autocomplete="off"><button type="button" id="vS">CHERCHER</button></div><ul class="sugg" id="vL"></ul>`)
+  const B = $('#pB')
+  B.querySelectorAll('.row').forEach(r => { const v = VOY.find(x => x.id === r.dataset.id)
+    r.querySelector('[data-k=st]').onclick = async () => { if (v.statut === 'prevu') { await update('voyages', v.id, { statut: 'reve' }); return } const d = prompt('Quelle date de départ ? (AAAA-MM-JJ)', v.date || new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)); if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return; await update('voyages', v.id, { statut: 'prevu', date: d }); notify({ title: '🚙 ' + NAME[me] + ' a prévu un voyage', message: v.nom + ' · ' + d, tags: ['airplane'], page: 'voiture.html' }) }
+    const go = r.querySelector('[data-k=go]'); if (go) go.onclick = () => { ls('nj-4x4-dest', v.id); pickDest(); openGPS(); toast('En route pour ' + v.nom) }
+    const rm = r.querySelector('[data-k=rm]'); if (rm) rm.onclick = async () => { await remove('voyages', v.id) } })
+  const find = async () => { const q = $('#vQ').value.trim(); if (!q) return; $('#vL').innerHTML = '<li>…</li>'; const res = await geocode(q).catch(() => []); $('#vL').innerHTML = (res || []).slice(0, 5).map((r, i) => `<li data-i="${i}">${esc(r.name.split(',')[0])}<small>${esc(r.name.split(',').slice(1).join(','))}</small></li>`).join('') || '<li>Rien trouvé.</li>'
+    $('#vL').querySelectorAll('li[data-i]').forEach(li => li.onclick = async () => { const r = res[+li.dataset.i], parts = r.name.split(','); const v = { nom: parts[0].trim(), lieu: (parts[parts.length - 1] || '').trim(), lat: +r.lat, lng: +r.lng, statut: 'reve', by: me, at: Date.now() }
+      await add('voyages', v); notify({ title: '🚙 ' + NAME[me] + ' rêve d’aller à ' + v.nom, message: 'Il est dans le GPS du 4x4.', tags: ['round_pushpin'], page: 'voiture.html' }); $('#vQ').value = ''; $('#vL').innerHTML = '' }) }
+  $('#vS').onclick = find; $('#vQ').onkeydown = e => { if (e.key === 'Enter') find() }
+}
+// Autoradio : la playlist de la route
+let player = null
+function openRadio() {
+  const list = ROUTE.filter(s => (s.voyage || '') === (DEST.id || '')).sort((a, b) => a.at - b.at)
+  panel('radio', 'AUTORADIO · ' + DEST.nom.toUpperCase(), 'LA ROUTE', `<p class="d">La playlist de ce voyage. Chacun ajoute ses morceaux pour la route.</p>
+    ${list.map(s => `<div class="row" data-id="${s.id}"><button class="sm" data-k="play" type="button">${NOW && NOW.id === s.id ? '❚❚' : '▶'}</button><div class="t"><b>${esc(s.title)}</b><small>${esc(s.artist)} · ${esc(NAME[s.by] || '')}</small></div>${s.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>`).join('') || '<p class="d">Pas encore de morceau pour cette route.</p>'}
+    <div class="add"><input id="rT" placeholder="Titre" autocomplete="off"><input id="rA" placeholder="Artiste" autocomplete="off"><button type="button" id="rS">AJOUTER</button></div>`)
+  const B = $('#pB')
+  B.querySelectorAll('.row').forEach(r => { const s = ROUTE.find(x => x.id === r.dataset.id)
+    r.querySelector('[data-k=play]').onclick = () => play(s, list)
+    const rm = r.querySelector('[data-k=rm]'); if (rm) rm.onclick = () => remove('route', s.id) })
+  $('#rS').onclick = async () => { const title = $('#rT').value.trim(), artist = $('#rA').value.trim(); if (!title || !artist) return; await add('route', { title, artist, voyage: DEST.id || '', by: me, at: Date.now() }); notify({ title: '🎶 ' + NAME[me] + ' a mis un morceau pour la route', message: title + ' · ' + artist, tags: ['notes'], page: 'voiture.html' }) }
+}
+async function play(s, list) {
+  if (NOW && NOW.id === s.id && player) { if (player.paused) player.play().catch(() => { }); else { player.pause(); NOW = null; drawRadio(); PANEL === 'radio' && openRadio(); return } }
+  if (player) player.stop(); NOW = s; drawRadio(); PANEL === 'radio' && openRadio()
+  await LEC.mount($('#yt')); player = await LEC.track({ title: s.title, artist: s.artist }).catch(() => null)
+  if (!player) { toast('Morceau introuvable'); NOW = null; drawRadio(); return }
+  player.onended = () => { const i = list.findIndex(x => x.id === s.id); if (list[i + 1]) play(list[i + 1], list); else { NOW = null; drawRadio() } }
+  player.play().catch(() => toast('Touche ▶ encore une fois'))
+}
+// Boîte à gants : la valise
+function openValise() {
+  const list = VALISE.filter(s => (s.voyage || '') === (DEST.id || '')).sort((a, b) => a.at - b.at), done = list.filter(x => x.fait).length
+  panel('valise', 'BOÎTE À GANTS · ' + DEST.nom.toUpperCase(), 'LA VALISE', `<p class="d">${list.length ? done + ' sur ' + list.length + ' prêt' + (done > 1 ? 's' : '') + '. ' : ''}Ce qu’il ne faut pas oublier. Chacun peut cocher.</p>
+    ${list.map(s => `<div class="row ${s.fait ? 'fait' : ''}" data-id="${s.id}"><button class="chk ${s.fait ? 'on' : ''}" data-k="ck" type="button" aria-label="Cocher">${s.fait ? '✓' : ''}</button><div class="t"><b>${esc(s.text)}</b><small>${esc(NAME[s.by] || '')}</small></div>${s.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>`).join('')}
+    <div class="add"><input id="kT" placeholder="Passeport, adaptateur, pellicules…" autocomplete="off"><button type="button" id="kS">AJOUTER</button></div>`)
+  $('#pB').querySelectorAll('.row').forEach(r => { const s = VALISE.find(x => x.id === r.dataset.id); r.querySelector('[data-k=ck]').onclick = () => update('valise', s.id, { fait: !s.fait }); const rm = r.querySelector('[data-k=rm]'); if (rm) rm.onclick = () => remove('valise', s.id) })
+  const addIt = async () => { const text = $('#kT').value.trim(); if (!text) return; $('#kT').value = ''; await add('valise', { text, fait: false, voyage: DEST.id || '', by: me, at: Date.now() }) }
+  $('#kS').onclick = addIt; $('#kT').onkeydown = e => { if (e.key === 'Enter') addIt() }; setTimeout(() => $('#kT') && !MOBILE && $('#kT').focus(), 300)
+}
+// Pare-soleil : un mot de l'autre
+function openNote() {
+  visorOpen(true)
+  const theirs = NOTES.filter(x => x.by === them).sort((a, b) => b.at - a.at)[0], mine = NOTES.filter(x => x.by === me).sort((a, b) => b.at - a.at)[0]
+  panel('mot', 'PARE-SOLEIL', 'UN MOT GLISSÉ', `${theirs ? `<div class="note">${esc(theirs.text)}<small>${esc(NAME[them])} · ${new Date(theirs.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</small></div>` : `<p class="d">${esc(NAME[them])} n’a pas encore glissé de mot ici.</p>`}
+    <p class="d" style="margin-top:22px">Ton mot, glissé dans son pare-soleil à lui${mine ? ' (il remplace le précédent)' : ''} :</p>
+    <div class="add"><input id="nT" maxlength="160" placeholder="Mets ta ceinture…" value="${mine ? esc(mine.text) : ''}"><button type="button" id="nS">GLISSER</button></div>`)
+  $('#nS').onclick = async () => { const text = $('#nT').value.trim(); if (!text) return; await add('paresoleil', { text, by: me, at: Date.now() }); notify({ title: '🚙 ' + NAME[me] + ' a glissé un mot dans ton pare-soleil', message: text, tags: ['love_letter'], page: 'voiture.html' }); toast('Glissé dans le pare-soleil'); closePan() }
+}
+// Rétroviseur : les photos
+function openRetro() {
+  panel('retro', 'RÉTROVISEUR', 'DANS LE RÉTRO', `<p class="d">Les dernières photos de « Nos photos ».</p><div class="ph">${PHOTOS.slice(0, 12).map(p => `<img src="${p.th}" alt="${esc(p.cap || p.place || '')}" loading="lazy">`).join('') || ''}</div>${PHOTOS.length ? '' : '<p class="d">Pas encore de photo.</p>'}<div class="add"><button type="button" onclick="location.href='photos.html'">OUVRIR NOS PHOTOS</button></div>`)
+}
+
+/* ======================= données ======================= */
+function liveData() {
+  watch('voyages', a => { VOY = a.filter(v => v && v.nom && !v.hidden); pickDest(); if (PANEL === 'gps') openGPS() })
+  watch('route', a => { ROUTE = a.filter(s => s && s.title && !s.hidden); drawRadio(); if (PANEL === 'radio') openRadio() })
+  watch('valise', a => { VALISE = a.filter(s => s && s.text && !s.hidden); if (PANEL === 'valise') openValise() })
+  watch('paresoleil', a => { NOTES = a.filter(s => s && s.text && !s.hidden); drawNote() })
+  watch('photos', a => { PHOTOS = a.filter(p => p && p.th && !p.hidden).sort((x, y) => (y.ts || y.at || 0) - (x.ts || x.at || 0)); Promise.all(PHOTOS.slice(0, 3).map(p => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = p.th }))).then(ims => drawMirror(ims.filter(Boolean))) })
+}
+
+/* ======================= la boucle ======================= */
+const C = new EffectComposer(R); C.addPass(new RenderPass(S, cam)); const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .3, .4, .9); C.addPass(bloom); C.addPass(new OutputPass())
+function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); C.setSize(w, h); cam.aspect = w / h; tFov = fov = (w / h < 1 ? 78 : 64); cam.updateProjectionMatrix() }
+addEventListener('resize', resize); resize()
+const clock = new THREE.Clock(); let skyT = 0
+function loop() {
+  requestAnimationFrame(loop)
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime
+  const speed = 90   // unités par seconde, environ 43 km/h
+  roadT.offset.y -= dt * speed / 200; grav.offset.y -= dt * speed / 30
+  for (const g of forest) { g.position.z -= dt * speed; if (g.position.z < -7600) g.position.z += 14000 }
+  // regard
+  yaw += (tYaw - yaw) * Math.min(1, dt * 7); pitch += (tPitch - pitch) * Math.min(1, dt * 7); fov += (tFov - fov) * Math.min(1, dt * 5)
+  if (orbit) { const r = 62, a = yaw + t * .05; cam.position.set(Math.sin(a) * r, 22 - pitch * 30, Math.cos(a) * r - 6); cam.lookAt(0, 6, -6) }
+  else { camPos.lerp(tPos, Math.min(1, dt * 4)); const bob = Math.sin(t * 9.5) * .015 + Math.sin(t * 3.1) * .02; cam.position.set(camPos.x, camPos.y + bob, camPos.z); cam.rotation.set(pitch, Math.PI + yaw, 0) }
+  if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix() }
+  if (visor) visor.rotation.x += ((vT ? -.15 : -1.45) - visor.rotation.x) * Math.min(1, dt * 5)
+  if (car) car.position.y = 1 + Math.sin(t * 9.5) * .02
+  if ((skyT += dt) > 30) { skyT = 0; refreshSky(); drawGPS() }
+  placeChips(); C.render()
+}
+
+/* ======================= démarrage ======================= */
+;(async () => {
+  try { await store.ready } catch (e) { }
+  drawGPS(); drawRadio(); drawMirror([]); drawNote()
+  try { fitOut(await loadCar()) } catch (e) { $('#load span').textContent = 'Le 4x4 n’a pas pu se charger. Recharge la page.'; return }
+  chips(); refreshSky(); landscape(); setSeat(seat === 'dehors' ? 'conducteur' : seat); camPos.copy(tPos); liveData()
+  loop(); setTimeout(() => { $('#load').classList.add('off'); setTimeout(() => $('#hint').classList.add('off'), 6000) }, 400)
+  if (location.hash === '#gps') setTimeout(() => open('gps'), 1200)
+})()
+</script>
+</body>
+</html>

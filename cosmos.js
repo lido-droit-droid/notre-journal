@@ -15,6 +15,7 @@ const PAGES = [
   ['vues.html', 'LES DEUX VUES', '景色'],
   ['titan.html', 'TITAN', '聴'],
   ['photos.html', 'NOS PHOTOS', '写真'],
+  ['voiture.html', 'LE 4x4', '旅'],
   ['cadeaux.html', 'LE COFFRE', '宝']
 ]
 const here = ({ 'interstellar.html': 'musique.html', 'comptoir.html': 'musique.html', 'musique-kissa.html': 'musique.html', 'ecrire.html': 'journal.html' })[location.pathname.split('/').pop()] || (location.pathname.split('/').pop() || 'index.html')
