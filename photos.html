@@ -117,7 +117,7 @@ body.placing .form{display:block}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script type="module">
-import { store, watch, who, NAME, notify } from './lib.js?v=11'
+import { store, watch, who, NAME, notify, add } from './lib.js?v=11'
 import { compress, exif, placeName, geocode, save, fullImage, hide } from './photos-lib.js?v=2'
 const $ = s => document.querySelector(s)
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600) }
@@ -238,13 +238,13 @@ $('#q').oninput = () => { clearTimeout(qt); qt = setTimeout(async () => {
 $('#res').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const r = found[+b.dataset.i]; $('#res').innerHTML = ''; $('#lieu').value = r.name.split(',')[0]; lieuTyped = true; map.flyTo({ center: [r.lng, r.lat], zoom: 18.3, pitch: 0, duration: 1200 }) }
 $('#bCancel').onclick = () => { draft = null; document.body.classList.remove('placing') }
 $('#bSave').onclick = async () => {
-  if (!draft) return; const c = map.getCenter(); $('#bSave').textContent = '…'; $('#bSave').disabled = true
+  if (!draft) return; const c = map.getCenter(); $('#bSave').textContent = 'ENVOI…'; $('#bSave').disabled = true
   try {
     const place = $('#lieu').value.trim() || await placeName(c.lat, c.lng)
     await save({ ...draft, lat: c.lat, lng: c.lng, cap: $('#cap').value.trim(), date: $('#date').value, place })
     document.body.classList.remove('placing'); draft = null; toast('PHOTO ÉPINGLÉE ICI'); map.easeTo({ zoom: Math.min(map.getZoom(), 16.5), pitch: 30, duration: 900 })
     notify({ title: '📸 ' + NAME[who()] + ' a épinglé une photo', message: place || 'Sur notre carte des photos', tags: ['camera'], page: 'photos.html' })
-  } catch (e) { toast('ÇA N’A PAS MARCHÉ : ' + (e && e.message ? e.message : 'réessaie').slice(0, 60)) }
+  } catch (e) { const m = (e && (e.code || e.message)) || 'inconnu'; toast('ÇA N’A PAS MARCHÉ : ' + String(m).slice(0, 60)); try { add('logs', { by: who(), where: 'photos', msg: String(e && e.message || e).slice(0, 300), code: String(e && e.code || ''), size: draft ? draft.img.length : 0, ua: navigator.userAgent.slice(0, 160), at: Date.now() }) } catch (x) { } }
   $('#bSave').textContent = 'ÉPINGLER ICI'; $('#bSave').disabled = false
 }
 
