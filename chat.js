@@ -1,6 +1,6 @@
 // La bulle de chat : toujours là, en bas à droite, sur toutes les pages.
 // Messages dans « chat », présence dans « presence » (qui est connecté en ce moment).
-import { store, watch, add, who, otherWho, NAME, notify } from './lib.js?v=12'
+import { store, watch, add, who, otherWho, NAME, notify } from './lib.js?v=13'
 
 const me = who(), them = otherWho()
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
@@ -113,7 +113,7 @@ box.addEventListener('click', e => { if (!e.target.closest('.mn,.bg')) $('.mn').
 function setBg(img) { MS.style.backgroundImage = img ? `linear-gradient(rgba(13,8,32,.45),rgba(13,8,32,.6)),url("${img}")` : ''; MS.classList.toggle('ph', !!img) }
 $('.mn input').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; $('.mn').classList.remove('on'); if (!f) return
-  try { const { compress } = await import('./photos-lib.js?v=4'); const { img } = await compress(f); setBg(img)
+  try { const { compress } = await import('./photos-lib.js?v=5'); const { img } = await compress(f); setBg(img)
     if (store.db) await store.db.collection('chat_fond').doc('fond').set({ img, by: me, at: Date.now() }); else ls('nj-chat-fond', img) } catch (err) { }
 }
 $('.mn [data-k=rm]').onclick = async () => { $('.mn').classList.remove('on'); setBg(''); try { if (store.db) await store.db.collection('chat_fond').doc('fond').set({ img: '', by: me, at: Date.now() }); else ls('nj-chat-fond', '') } catch (e) { } }

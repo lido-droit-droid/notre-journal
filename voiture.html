@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="icon-180.png?v=2"><meta name="theme-color" content="#04030c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LA TERRE — AKAI ITO</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css" rel="stylesheet"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* LA TERRE · 地球 : depuis l'espace on plonge vers la Terre, à travers les nuages, et on atterrit assis dans un Land Rover Defender 110 (volant à droite, comme au Japon).
@@ -72,6 +72,18 @@ button{cursor:pointer;text-transform:inherit}
 .cred a{color:inherit}
 body.intro .seats,body.intro .hint,body.intro #chips,body.intro .cred,body.intro #nj-chat{opacity:0;pointer-events:none}
 body.intro .dest{opacity:.9}
+.tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.big{font:900 clamp(30px,8vw,44px)/1 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
+.sub{font:500 11px 'IBM Plex Mono';text-transform:uppercase;letter-spacing:.06em;color:var(--vio2);margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}
+.box{border:1px solid rgba(184,172,236,.2);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.03)}
+.add select,.add input[type=date],.add input[type=number]{padding:11px 10px;border-radius:12px;border:1px solid rgba(184,172,236,.3);background:#140c2c;color:#fff;font:400 15px Archivo;outline:none;min-width:0}
+.add input[type=number]{width:110px;flex:0 0 110px}.add input[type=date]{flex:0 0 auto}
+#tmap{height:min(42vh,330px);border-radius:14px;overflow:hidden;margin:0 0 12px;border:1px solid rgba(184,172,236,.25);filter:sepia(.35) saturate(.85)}
+.leg{font:500 11px 'IBM Plex Mono';color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.due{color:#ff7a85}.soon{color:#ffcf7a}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ff2a3a;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45);display:grid;place-items:center}
+.pin b{transform:rotate(45deg);color:#fff;font:700 11px 'IBM Plex Mono'}
 @media(max-width:560px){.dest{top:56px;right:12px}.seats button{padding:8px 11px}.cred{display:none}}
 @media(max-height:500px) and (orientation:landscape){.dest{top:52px}.hint{top:54px}#pan{max-height:88vh;width:min(520px,70vw)}.seats{bottom:8px}}
 </style>
@@ -89,7 +101,7 @@ body.intro .dest{opacity:.9}
 <div id="yt" style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;bottom:0"></div>
 <div class="cred">Modèle 3D : « Land Rover Defender 110 » par <a href="https://sketchfab.com/3d-models/land-rover-defender-110-5773ec04488b46148816b5f7a9f3f44f" target="_blank" rel="noopener">meeww</a>, CC BY 4.0</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=26"></script>
+<script type="module" src="cosmos.js?v=27"></script>
 <script type="module">
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -99,9 +111,9 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import { store, watch, add, update, remove, who, otherWho, NAME, notify } from './lib.js?v=12'
-import { geocode } from './photos-lib.js?v=4'
-import * as LEC from './lecteur.js?v=10'
+import { store, watch, add, update, remove, who, otherWho, NAME, notify } from './lib.js?v=13'
+import { geocode } from './photos-lib.js?v=5'
+import * as LEC from './lecteur.js?v=11'
 import { NANA } from './nana.js'
 
 const $ = s => document.querySelector(s)
@@ -130,14 +142,17 @@ const HOME = { lina: [48.857, 2.352], evan: [35.68, 139.69] }
 
 /* ======================= le voyage en cours ======================= */
 const FUJI = { id: '', nom: 'Mont Fuji', lieu: 'Japon', lat: 35.3606, lng: 138.7274, tz: 'Asia/Tokyo', statut: 'reve' }
-let VOY = [], DEST = FUJI, ROUTE = [], VALISE = [], NOTES = [], PHOTOS = []
+let VOY = [], DEST = FUJI, ROUTE = [], VALISE = [], NOTES = [], PHOTOS = [], ETAPES = [], DEP = [], TODO = [], RESAS = []
+const ofDest = a => a.filter(x => (x.voyage || '') === (DEST.id || ''))
+const fmtD = d => d ? new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : ''
+const eur = n => (Math.round(n * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €'
 const japon = d => d.lng > 128 && d.lng < 147 && d.lat > 24 && d.lat < 46
 function pickDest() {
   const want = ls('nj-4x4-dest'), live = VOY.filter(v => !v.hidden)
   DEST = live.find(v => v.id === want) || live.filter(v => v.statut === 'prevu' && v.date).sort((a, b) => a.date.localeCompare(b.date))[0] || FUJI
   if (DEST.tz === undefined && japon(DEST)) DEST.tz = 'Asia/Tokyo'
   $('#dN').textContent = DEST.nom.toUpperCase()
-  refreshSky(); drawGPS(); landscape()
+  refreshSky(); drawGPS(); landscape(); infos(); drawNote()
 }
 const daysTo = d => { if (!d) return null; const t = new Date(d + 'T12:00:00'), n = Math.round((t - Date.now()) / 864e5); return n }
 
@@ -238,9 +253,12 @@ function drawGPS() {
   g.font = F(900, 120); g.fillStyle = '#ff4d5b'; g.fillText(dd == null ? 'UN JOUR' : dd > 0 ? 'J-' + dd : dd === 0 ? 'AUJOURD’HUI' : 'FAIT', 40, 350)
   g.font = MONO(26); g.fillStyle = '#ffcf7a'; g.fillText((DEST.statut === 'prevu' ? 'PRÉVU' : 'RÊVÉ') + (DEST.date ? ' · ' + new Date(DEST.date + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase() : ''), 40, 400)
   g.fillStyle = '#ece8ff'; g.fillText(dist.toLocaleString('fr-FR') + ' KM D’ICI · ' + hereTime(DEST.lng) + ' LÀ-BAS', 40, 446)
+  // les infos de là-bas
+  if (INFO.meteo || INFO.cur) { g.fillStyle = '#7fd1c0'; g.font = MONO(24); const off = INFO.off != null ? Math.round((INFO.off - (-new Date().getTimezoneOffset() * 60)) / 3600) : null
+    g.fillText([INFO.meteo, INFO.cur && INFO.cur !== 'EUR' && INFO.rate ? '1 € = ' + (INFO.rate >= 10 ? Math.round(INFO.rate) : INFO.rate.toFixed(2)) + ' ' + INFO.cur : '', off ? (off > 0 ? '+' : '') + off + ' H' : ''].filter(Boolean).join(' · '), 40, 470) }
   // la liste
   const next = VOY.filter(v => !v.hidden && v.id !== DEST.id).slice(0, 3)
-  g.fillStyle = 'rgba(184,172,236,.18)'; g.fillRect(30, 480, w - 60, 2)
+  g.fillStyle = 'rgba(184,172,236,.18)'; g.fillRect(30, 488, w - 60, 2)
   next.forEach((v, i) => { g.fillStyle = v.statut === 'prevu' ? '#ffcf7a' : '#b8acec'; g.beginPath(); g.arc(52, 522 + i * 40, 8, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = F(700, 30); g.fillText(v.nom, 74, 532 + i * 40) })
   if (!next.length) { g.fillStyle = '#b8acec'; g.font = F(400, 30); g.fillText('Touche l’écran pour ajouter vos voyages', 40, 545) }
   t.needsUpdate = true
@@ -262,11 +280,11 @@ function drawMirror(imgs) {
 }
 function drawNote() {
   const { g, t } = NOTE; g.fillStyle = '#fff7e8'; g.fillRect(0, 0, 512, 256)
-  const n = NOTES.filter(x => x.by === them).sort((a, b) => b.at - a.at)[0]
-  g.fillStyle = '#2a1f40'; g.font = 'italic 34px Archivo, serif'
-  const txt = n ? n.text : 'Un mot pour l’autre…'; const words = String(txt).split(/\s+/); let line = '', y = 70
+  const n = ofDest(TODO).filter(x => !x.fait).sort((a, b) => (a.avant || '9').localeCompare(b.avant || '9'))[0]
+  g.fillStyle = '#2a1f40'; g.font = '600 32px Archivo, sans-serif'
+  const txt = n ? '☐ ' + n.text : 'Rien à faire pour l’instant'; const words = String(txt).split(/\s+/); let line = '', y = 70
   for (const wd of words) { const tt = line ? line + ' ' + wd : wd; if (g.measureText(tt).width > 450 && line) { g.fillText(line, 30, y); y += 44; line = wd; if (y > 200) break } else line = tt } if (y <= 200) g.fillText(line, 30, y)
-  g.font = MONO(18); g.fillStyle = '#6b5f80'; g.fillText(n ? '— ' + NAME[them].toUpperCase() : '', 30, 236); t.needsUpdate = true
+  g.font = MONO(18); g.fillStyle = '#6b5f80'; g.fillText(n && n.avant ? 'AVANT LE ' + fmtD(n.avant).toUpperCase() : 'À FAIRE AVANT DE PARTIR', 30, 236); t.needsUpdate = true
 }
 
 /* ---------- placement des objets dans le 4x4 (unités du modèle) ---------- */
@@ -303,7 +321,22 @@ function fitOut(gl) {
   const vb = new THREE.Mesh(new THREE.BoxGeometry(3.3, 1.35, .12), new THREE.MeshStandardMaterial({ color: '#2a2433', roughness: 1 })); vb.position.y = -.68; visor.add(vb)
   const card = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .75), new THREE.MeshStandardMaterial({ map: NOTE.t, roughness: .9 })); card.position.set(.4, -.7, -.07); card.rotation.y = Math.PI; visor.add(card)
   const tab = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), card.material); tab.position.set(.9, -1.45, -.07); tab.rotation.y = Math.PI; visor.add(tab)
-  visor.rotation.x = -1.45; S.add(visor); hot('mot', 'PARE-SOLEIL', vb, P(-4.2, 11.0, .2))
+  visor.rotation.x = -1.45; S.add(visor); hot('mot', 'PARE-SOLEIL · À FAIRE', vb, P(-4.2, 11.0, .2))
+  // la carte routière pliée, posée sur le siège passager
+  const mapT = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = 512; c.height = 384; const g = c.getContext('2d'); g.fillStyle = '#efe4c8'; g.fillRect(0, 0, 512, 384)
+    g.strokeStyle = 'rgba(120,150,190,.7)'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 260); g.bezierCurveTo(140, 200, 260, 320, 512, 240); g.stroke(); g.strokeStyle = '#c9523a'; g.lineWidth = 3; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(Math.random() * 512, Math.random() * 384); g.lineTo(Math.random() * 512, Math.random() * 384); g.stroke() }
+    g.fillStyle = 'rgba(90,140,80,.35)'; g.fillRect(40, 30, 160, 110); g.fillStyle = '#1a1530'; g.font = '700 34px Archivo'; g.fillText('CARTE ROUTIÈRE', 150, 360); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 2; for (const x of [128, 256, 384]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 384); g.stroke() } return c })())
+  mapT.colorSpace = THREE.SRGBColorSpace
+  const fold = new THREE.Group(); fold.position.copy(P(3.3, 7.75, -4.3)); fold.rotation.set(-Math.PI / 2 + .12, 0, .35)
+  for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.6, .03), new THREE.MeshStandardMaterial({ map: mapT, roughness: .95 })); m.position.z = i * .035; m.rotation.z = (i - 1) * .04; m.castShadow = true; fold.add(m) }
+  S.add(fold); hot('carte', 'CARTE DU TRAJET', fold, P(3.3, 8.4, -4.3))
+  // la pochette de la portière conducteur : les réservations
+  const poc = new THREE.Mesh(new THREE.BoxGeometry(.25, 1.1, 3.2), new THREE.MeshStandardMaterial({ color: '#1b1726', roughness: .9 })); poc.position.copy(P(-6.75, 4.9, -2.6)); S.add(poc)
+  const tick = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .7), new THREE.MeshStandardMaterial({ color: '#f4ecd8', roughness: .9, side: THREE.DoubleSide })); tick.position.copy(P(-6.6, 5.55, -2.4)); tick.rotation.set(0, Math.PI / 2, .12); S.add(tick)
+  hot('resas', 'RÉSERVATIONS', poc, P(-6.6, 5.9, -2.5))
+  // le compteur : le budget
+  const cnt = new THREE.Mesh(new THREE.SphereGeometry(1.3, 12, 8), new THREE.MeshBasicMaterial({ visible: false })); cnt.position.copy(P(-4.5, 5.3, 1.3)); S.add(cnt)
+  hot('budget', 'COMPTEUR · BUDGET', cnt, P(-4.5, 5.9, 1.2))
   // la nuit : veilleuse du plafonnier et éclairage du tableau de bord
   dome = new THREE.PointLight('#ffd9a8', 0, 22, 2); dome.position.copy(P(-.3, 11.2, -3)); S.add(dome)
   dash = new THREE.PointLight('#ff9a5a', 0, 10, 2); dash.position.copy(P(-3.5, 7.2, -1.8)); S.add(dash)
@@ -352,7 +385,7 @@ function placeChips() {
 
 /* ======================= les panneaux ======================= */
 let PANEL = null
-function closePan() { $('#pan').classList.remove('on'); PANEL = null; tFov = 64; if (visor) visorOpen(false) }
+function closePan() { $('#pan').classList.remove('on'); PANEL = null; if (tmap) { try { tmap.remove() } catch (e) { } tmap = null } tFov = 64; if (visor) visorOpen(false) }
 $('#pan .x').onclick = closePan
 addEventListener('keydown', e => { if (e.key === 'Escape') closePan() })
 function panel(id, k, h, html) { PANEL = id; $('#pK').textContent = k; $('#pH').textContent = h; $('#pB').innerHTML = html; $('#pan').classList.add('on') }
@@ -363,13 +396,16 @@ function open(id) {
   if (id === 'gps') return openGPS()
   if (id === 'radio') return openRadio()
   if (id === 'valise') return openValise()
-  if (id === 'mot') return openNote()
+  if (id === 'mot') return openTodo()
+  if (id === 'carte') return openCarte()
+  if (id === 'resas') return openResas()
+  if (id === 'budget') return openBudget()
   if (id === 'retro') return openRetro()
 }
 // GPS : nos voyages
 function openGPS() {
   const live = VOY.filter(v => !v.hidden).sort((a, b) => (a.statut === b.statut ? (a.date || '9').localeCompare(b.date || '9') : a.statut === 'prevu' ? -1 : 1))
-  panel('gps', 'GPS · 旅', 'NOS VOYAGES', `<p class="d">Ajoute les endroits où tu veux aller. Un voyage « rêvé » devient « prévu » quand on a une date. Celui que tu choisis s’affiche devant le 4x4, avec le ciel de là-bas, à l’heure de là-bas.</p>
+  panel('gps', 'GPS · 旅', 'NOS VOYAGES', `${INFO.meteo || (INFO.cur && INFO.cur !== 'EUR') ? `<div class="box" style="margin-bottom:12px"><div class="sub" style="margin:0">${esc(DEST.nom)} · ${esc([INFO.meteo, INFO.cur && INFO.cur !== 'EUR' && INFO.rate ? '1 € = ' + INFO.rate.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' ' + INFO.cur : '', hereTime(DEST.lng) + ' là-bas'].filter(Boolean).join(' · '))}</div></div>` : ''}<p class="d">Ajoute les endroits où tu veux aller. Un voyage « rêvé » devient « prévu » quand on a une date. Celui que tu choisis s’affiche devant le 4x4, avec le ciel de là-bas, à l’heure de là-bas.</p>
     ${live.map(v => `<div class="row" data-id="${v.id}"><div class="t"><b>${esc(v.nom)}</b><small>${esc([v.lieu, v.date ? new Date(v.date + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '', 'ajouté par ' + (NAME[v.by] || '')].filter(Boolean).join(' · '))}</small></div>
       <button class="tag ${v.statut}" data-k="st" type="button">${v.statut === 'prevu' ? 'PRÉVU' : 'RÊVÉ'}</button>${DEST.id === v.id ? '<span class="tag go">EN ROUTE</span>' : '<button class="sm" data-k="go" type="button">Y ALLER</button>'}${v.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>`).join('') || '<p class="d">Pas encore de voyage. Tu commences ?</p>'}
     <div class="add"><input id="vQ" placeholder="Une ville, un lieu… (Kyoto, Lisbonne)" autocomplete="off"><button type="button" id="vS">CHERCHER</button></div><ul class="sugg" id="vL"></ul>`)
@@ -443,6 +479,107 @@ function openNote() {
     <div class="add"><input id="nT" maxlength="160" placeholder="Mets ta ceinture…" value="${mine ? esc(mine.text) : ''}"><button type="button" id="nS">GLISSER</button></div>`)
   $('#nS').onclick = async () => { const text = $('#nT').value.trim(); if (!text) return; await add('paresoleil', { text, by: me, at: Date.now() }); notify({ title: '🚙 ' + NAME[me] + ' a glissé un mot dans ton pare-soleil', message: text, tags: ['love_letter'], page: 'voiture.html' }); toast('Glissé dans le pare-soleil'); closePan() }
 }
+// Pare-soleil : ce qu'il faut faire avant de partir, avec une date limite
+function openTodo() {
+  visorOpen(true)
+  const list = ofDest(TODO).sort((a, b) => (a.fait - b.fait) || (a.avant || '9').localeCompare(b.avant || '9')), today = new Date().toISOString().slice(0, 10)
+  const cls = d => !d ? '' : d < today ? 'due' : (new Date(d) - Date.now()) / 864e5 < 4 ? 'soon' : ''
+  panel('mot', 'PARE-SOLEIL · ' + DEST.nom.toUpperCase(), 'À FAIRE AVANT DE PARTIR', `<p class="d">Les choses à régler avant le départ. Un rappel arrive la veille de la date limite.</p>
+    ${list.map(s => `<div class="row ${s.fait ? 'fait' : ''}" data-id="${s.id}"><button class="chk ${s.fait ? 'on' : ''}" data-k="ck" type="button" aria-label="Cocher">${s.fait ? '✓' : ''}</button><div class="t"><b>${esc(s.text)}</b><small class="${s.fait ? '' : cls(s.avant)}">${s.avant ? 'AVANT LE ' + esc(fmtD(s.avant)) : 'SANS DATE'} · ${esc(NAME[s.by] || '')}</small></div>${s.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>`).join('') || '<p class="d">Rien pour l’instant.</p>'}
+    <div class="add"><input id="tT" placeholder="Réserver l’hôtel, acheter le JR Pass…" autocomplete="off"><input type="date" id="tD" aria-label="Avant le"><button type="button" id="tS">AJOUTER</button></div>`)
+  $('#pB').querySelectorAll('.row').forEach(r => { const s = TODO.find(x => x.id === r.dataset.id); r.querySelector('[data-k=ck]').onclick = () => update('afaire', s.id, { fait: !s.fait }); const rm = r.querySelector('[data-k=rm]'); if (rm) rm.onclick = () => remove('afaire', s.id) })
+  const go = async () => { const text = $('#tT').value.trim(), avant = $('#tD').value; if (!text) return; $('#tT').value = ''
+    await add('afaire', { text, avant, fait: false, voyage: DEST.id || '', by: me, at: Date.now() })
+    notify({ title: '📝 À faire pour ' + DEST.nom, message: text + (avant ? ' (avant le ' + fmtD(avant) + ')' : ''), tags: ['pushpin'], page: 'voiture.html' }); rappels() }
+  $('#tS').onclick = go; $('#tT').onkeydown = e => { if (e.key === 'Enter') go() }
+}
+// les rappels : programmés chez ntfy la veille de la date limite (au plus 3 jours à l'avance)
+function rappels() {
+  for (const s of ofDest(TODO)) { if (s.fait || !s.avant || s.rappel) continue
+    const at = new Date(s.avant + 'T09:00:00').getTime() - 864e5; if (at - Date.now() > 3 * 864e5 - 60e3) continue
+    const msg = { title: '⏰ Demain : ' + s.text, message: 'Pour le voyage à ' + DEST.nom + '.', tags: ['alarm_clock'], page: 'voiture.html', at: Math.max(at, Date.now() + 60e3) }
+    notify({ ...msg, to: 'lina' }); notify({ ...msg, to: 'evan' }); update('afaire', s.id, { rappel: true }).catch(() => { }) }
+}
+// Carte pliée : les étapes du voyage, dans l'ordre, sur une vraie carte
+let tmap = null
+async function openCarte() {
+  if (tmap) { try { tmap.remove() } catch (e) { } tmap = null }
+  const list = ofDest(ETAPES).sort((a, b) => (a.ordre || 0) - (b.ordre || 0))
+  let tot = 0; for (let i = 1; i < list.length; i++) tot += km([list[i - 1].lat, list[i - 1].lng], [list[i].lat, list[i].lng])
+  panel('carte', 'CARTE ROUTIÈRE · ' + DEST.nom.toUpperCase(), 'LE TRAJET', `<div id="tmap"></div>
+    <p class="leg">${list.length} étape${list.length > 1 ? 's' : ''}${tot ? ' · ' + tot.toLocaleString('fr-FR') + ' km à vol d’oiseau' : ''}</p>
+    ${list.map((e, i) => { const d = i ? km([list[i - 1].lat, list[i - 1].lng], [e.lat, e.lng]) : 0; return `<div class="row" data-id="${e.id}"><span class="tag go" style="min-width:30px;text-align:center">${i + 1}</span><div class="t"><b>${esc(e.nom)}</b><small>${[e.du && e.au ? fmtD(e.du) + ' → ' + fmtD(e.au) : fmtD(e.du), d ? '+ ' + d + ' km · ≈ ' + Math.max(1, Math.round(d * 1.3 / 70 * 2) / 2) + ' h de route' : ''].filter(Boolean).map(esc).join(' · ')}</small></div>${i ? '<button class="sm" data-k="up" type="button" aria-label="Monter">↑</button>' : ''}${e.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>` }).join('') || '<p class="d">Ajoute la première étape du voyage.</p>'}
+    <div class="add"><input id="eQ" placeholder="Une ville, un lieu…" autocomplete="off"><button type="button" id="eS">CHERCHER</button></div>
+    <div class="add"><label class="leg" style="align-self:center">Du</label><input type="date" id="eD"><label class="leg" style="align-self:center">au</label><input type="date" id="eA"></div><ul class="sugg" id="eL"></ul>`)
+  const B = $('#pB')
+  B.querySelectorAll('.row').forEach(r => { const e = ETAPES.find(x => x.id === r.dataset.id), i = list.indexOf(e)
+    const up = r.querySelector('[data-k=up]'); if (up) up.onclick = async () => { const p = list[i - 1]; await update('etapes', e.id, { ordre: p.ordre || 0 }); await update('etapes', p.id, { ordre: e.ordre || 0 }) }
+    const rm = r.querySelector('[data-k=rm]'); if (rm) rm.onclick = () => remove('etapes', e.id) })
+  const find = async () => { const q = $('#eQ').value.trim(); if (!q) return; $('#eL').innerHTML = '<li>…</li>'; const res = await geocode(q, [DEST.lng, DEST.lat]).catch(() => []); const all = res && res.length ? res : await geocode(q).catch(() => [])
+    $('#eL').innerHTML = (all || []).slice(0, 5).map((r, i) => `<li data-i="${i}">${esc(r.name.split(',')[0])}<small>${esc(r.name.split(',').slice(1).join(','))}</small></li>`).join('') || '<li>Rien trouvé.</li>'
+    $('#eL').querySelectorAll('li[data-i]').forEach(li => li.onclick = async () => { const r = all[+li.dataset.i]; const max = list.reduce((m, x) => Math.max(m, x.ordre || 0), 0)
+      await add('etapes', { nom: r.name.split(',')[0].trim(), lat: r.lat, lng: r.lng, du: $('#eD').value || '', au: $('#eA').value || '', ordre: max + 1, voyage: DEST.id || '', by: me, at: Date.now() }); $('#eQ').value = '' }) }
+  $('#eS').onclick = find; $('#eQ').onkeydown = e => { if (e.key === 'Enter') find() }
+  // la carte elle-même
+  if (!window.maplibregl) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc) }).catch(() => { })
+  if (!window.maplibregl || PANEL !== 'carte' || !$('#tmap')) return
+  const pts = list.length ? list : [{ lat: DEST.lat, lng: DEST.lng }]
+  tmap = new maplibregl.Map({ container: 'tmap', style: 'https://tiles.openfreemap.org/styles/liberty', center: [pts[0].lng, pts[0].lat], zoom: 5, attributionControl: { compact: true } })
+  tmap.on('load', () => { if (!tmap) return
+    if (list.length > 1) { tmap.addSource('r', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: list.map(e => [e.lng, e.lat]) } } }); tmap.addLayer({ id: 'r', type: 'line', source: 'r', paint: { 'line-color': '#ff2a3a', 'line-width': 3, 'line-dasharray': [2, 1.5] } }) }
+    list.forEach((e, i) => { const el = document.createElement('div'); el.className = 'pin'; el.innerHTML = `<b>${i + 1}</b>`; new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([e.lng, e.lat]).addTo(tmap) })
+    if (list.length > 1) { const b = new maplibregl.LngLatBounds(); list.forEach(e => b.extend([e.lng, e.lat])); tmap.fitBounds(b, { padding: 50, maxZoom: 10, duration: 0 }) } else tmap.jumpTo({ center: [pts[0].lng, pts[0].lat], zoom: 8 }) })
+}
+// Pochette de portière : les réservations
+const RTYPES = [['vol', '✈ VOL'], ['train', '🚆 TRAIN'], ['hotel', '🏨 HÔTEL'], ['voiture', '🚙 VOITURE'], ['activite', '🎟 ACTIVITÉ'], ['autre', '📄 AUTRE']]
+function openResas() {
+  const list = ofDest(RESAS).sort((a, b) => (a.quand || '9').localeCompare(b.quand || '9'))
+  panel('resas', 'POCHETTE · ' + DEST.nom.toUpperCase(), 'LES RÉSERVATIONS', `<p class="d">Billets, hôtels, numéros de confirmation : tout est là, pour les retrouver sur place.</p>
+    ${list.map(r => `<div class="row" data-id="${r.id}"><div class="t"><b>${esc((RTYPES.find(x => x[0] === r.type) || RTYPES[5])[1].split(' ')[0])} ${esc(r.nom)}</b><small>${[fmtD(r.quand), r.ref ? 'RÉF. ' + r.ref : '', r.note].filter(Boolean).map(esc).join(' · ')}</small></div>${r.lien ? `<a class="sm" href="${esc(r.lien)}" target="_blank" rel="noopener">OUVRIR</a>` : ''}${r.ref ? '<button class="sm" data-k="cp" type="button">COPIER</button>' : ''}${r.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>`).join('') || '<p class="d">Pas encore de réservation.</p>'}
+    <div class="add"><select id="rY" aria-label="Type">${RTYPES.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select><input id="rN" placeholder="Hôtel Gion, Shinkansen Tokyo → Kyoto…" autocomplete="off"></div>
+    <div class="add"><input type="date" id="rQ" aria-label="Date"><input id="rR" placeholder="N° de confirmation" autocomplete="off"></div>
+    <div class="add"><input id="rL" placeholder="Lien (facultatif)" autocomplete="off" inputmode="url"><input id="rO" placeholder="Note : heure, adresse…" autocomplete="off"><button type="button" id="rS">RANGER</button></div>`)
+  $('#pB').querySelectorAll('.row').forEach(row => { const r = RESAS.find(x => x.id === row.dataset.id)
+    const cp = row.querySelector('[data-k=cp]'); if (cp) cp.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(r.ref); toast('Numéro copié') }
+    const rm = row.querySelector('[data-k=rm]'); if (rm) rm.onclick = () => remove('resas', r.id) })
+  $('#rS').onclick = async () => { const nom = $('#rN').value.trim(); if (!nom) return; let lien = $('#rL').value.trim(); if (lien && !/^https:\/\//.test(lien)) lien = /^[\w.-]+\.\w{2,}/.test(lien) ? 'https://' + lien : ''
+    await add('resas', { type: $('#rY').value, nom, quand: $('#rQ').value || '', ref: $('#rR').value.trim().slice(0, 60), lien: lien.slice(0, 400), note: $('#rO').value.trim().slice(0, 140), voyage: DEST.id || '', by: me, at: Date.now() })
+    notify({ title: '🎫 Réservation rangée : ' + nom, message: 'Voyage à ' + DEST.nom, tags: ['ticket'], page: 'voiture.html' }) }
+}
+// Compteur : le budget du voyage, qui a payé quoi
+function openBudget() {
+  const list = ofDest(DEP).sort((a, b) => b.at - a.at), R = INFO.rate || 0, cur = INFO.cur || ''
+  const toEur = d => d.devise === 'EUR' || !d.devise ? d.montant : (d.devise === cur && R ? d.montant / R : d.devise === 'JPY' && INFO.jpy ? d.montant / INFO.jpy : d.montant)
+  let tot = 0, paid = { lina: 0, evan: 0 }, owe = { lina: 0, evan: 0 }
+  for (const d of list) { const v = toEur(d); tot += v; paid[d.paye] = (paid[d.paye] || 0) + v; if (d.pour === 'deux') { owe.lina += v / 2; owe.evan += v / 2 } else owe[d.pour] = (owe[d.pour] || 0) + v }
+  const bal = paid.lina - owe.lina, txt = Math.abs(bal) < .5 ? 'Vous êtes à égalité.' : (bal > 0 ? NAME.evan + ' doit ' + eur(bal) + ' à ' + NAME.lina : NAME.lina + ' doit ' + eur(-bal) + ' à ' + NAME.evan) + '.'
+  const devs = ['EUR'].concat(cur && cur !== 'EUR' ? [cur] : []).concat(cur !== 'JPY' ? ['JPY'] : [])
+  panel('budget', 'COMPTEUR · ' + DEST.nom.toUpperCase(), 'LE BUDGET', `<div class="grid2"><div class="box"><div class="big">${eur(tot)}</div><div class="sub">dépensé en tout</div></div><div class="box"><div class="big" style="font-size:clamp(18px,4.6vw,24px);line-height:1.15">${esc(txt)}</div><div class="sub">pour être quittes</div></div></div>
+    <p class="leg" style="margin:0 0 6px">${NAME.lina} a payé ${eur(paid.lina)} · ${NAME.evan} a payé ${eur(paid.evan)}${R && cur && cur !== 'EUR' ? ' · 1 € = ' + R.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' ' + cur : ''}</p>
+    ${list.map(d => `<div class="row" data-id="${d.id}"><div class="t"><b>${esc(d.label)}</b><small>${esc(NAME[d.paye] || '')} a payé ${esc(d.montant.toLocaleString('fr-FR'))} ${esc(d.devise || 'EUR')}${d.devise && d.devise !== 'EUR' ? ' (' + eur(toEur(d)) + ')' : ''} · ${d.pour === 'deux' ? 'pour les deux' : 'pour ' + esc(NAME[d.pour] || '')}</small></div>${d.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>`).join('') || '<p class="d">Aucune dépense pour l’instant.</p>'}
+    <div class="add"><input id="bL" placeholder="Billets d’avion, dîner, ryokan…" autocomplete="off"><input type="number" id="bM" inputmode="decimal" min="0" step="0.01" placeholder="Montant"><select id="bC" aria-label="Devise">${devs.map(c => `<option>${c}</option>`).join('')}</select></div>
+    <div class="add"><select id="bP" aria-label="Qui a payé"><option value="${me}">Payé par moi</option><option value="${them}">Payé par ${NAME[them]}</option></select><select id="bF" aria-label="Pour qui"><option value="deux">Pour nous deux</option><option value="${me}">Pour moi</option><option value="${them}">Pour ${NAME[them]}</option></select><button type="button" id="bS">AJOUTER</button></div>`)
+  $('#pB').querySelectorAll('.row').forEach(r => { const d = DEP.find(x => x.id === r.dataset.id); const rm = r.querySelector('[data-k=rm]'); if (rm) rm.onclick = () => remove('depenses', d.id) })
+  $('#bS').onclick = async () => { const label = $('#bL').value.trim(), montant = +String($('#bM').value).replace(',', '.'); if (!label || !(montant > 0)) return toast('Un nom et un montant')
+    await add('depenses', { label: label.slice(0, 80), montant: Math.round(montant * 100) / 100, devise: $('#bC').value, paye: $('#bP').value, pour: $('#bF').value, voyage: DEST.id || '', by: me, at: Date.now() }) }
+}
+// les infos de là-bas : météo aux dates du voyage, devise, décalage horaire
+const INFO = { key: '', rate: 0, cur: '', jpy: 0, tz: '', off: null, meteo: '' }
+const CUR = { jp: 'JPY', us: 'USD', gb: 'GBP', ch: 'CHF', ma: 'MAD', dz: 'DZD', tn: 'TND', kr: 'KRW', cn: 'CNY', th: 'THB', ca: 'CAD', au: 'AUD', mx: 'MXN', br: 'BRL', tr: 'TRY', in: 'INR', id: 'IDR', vn: 'VND', se: 'SEK', no: 'NOK', dk: 'DKK', cz: 'CZK', hu: 'HUF', pl: 'PLN', is: 'ISK', eg: 'EGP', za: 'ZAR', ae: 'AED', sg: 'SGD', hk: 'HKD', tw: 'TWD', nz: 'NZD', ar: 'ARS', pe: 'PEN', cl: 'CLP', co: 'COP', ph: 'PHP', my: 'MYR' }
+async function infos() {
+  const key = DEST.id + '|' + DEST.lat + DEST.lng; if (INFO.key === key) return; INFO.key = key; INFO.meteo = ''
+  try { const j = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${DEST.lat}&longitude=${DEST.lng}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=16`)).json()
+    INFO.tz = j.timezone; INFO.off = j.utc_offset_seconds; if (!DEST.tz && j.timezone) DEST.tz = j.timezone
+    const d = DEST.date, i = d ? (j.daily.time || []).indexOf(d) : 0
+    if (i >= 0) INFO.meteo = `${Math.round(j.daily.temperature_2m_min[i])}°/${Math.round(j.daily.temperature_2m_max[i])}° · PLUIE ${j.daily.precipitation_probability_max[i] ?? '–'} %` + (d ? ' LE ' + fmtD(d).toUpperCase() : ' AUJOURD’HUI')
+    else if (d) { const y = +d.slice(0, 4) - 1, a = `${y}${d.slice(4)}`, z = new Date(new Date(a).getTime() + 6 * 864e5).toISOString().slice(0, 10)
+      const h = await (await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${DEST.lat}&longitude=${DEST.lng}&start_date=${a}&end_date=${z}&daily=temperature_2m_max,temperature_2m_min&timezone=auto`)).json()
+      const mx = h.daily.temperature_2m_max.filter(x => x != null), mn = h.daily.temperature_2m_min.filter(x => x != null)
+      if (mx.length) INFO.meteo = `≈ ${Math.round(mn.reduce((s, x) => s + x, 0) / mn.length)}°/${Math.round(mx.reduce((s, x) => s + x, 0) / mx.length)}° À CETTE ÉPOQUE` } } catch (e) { }
+  try { const r = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=3&lat=${DEST.lat}&lon=${DEST.lng}`)).json(); INFO.cur = CUR[(r.address && r.address.country_code) || ''] || 'EUR' } catch (e) { INFO.cur = INFO.cur || 'EUR' }
+  try { const x = await (await fetch('https://open.er-api.com/v6/latest/EUR')).json(); INFO.rate = (x.rates || {})[INFO.cur] || 0; INFO.jpy = (x.rates || {}).JPY || 0 } catch (e) { }
+  drawGPS()
+}
 // Rétroviseur : les photos
 function openRetro() {
   panel('retro', 'RÉTROVISEUR', 'DANS LE RÉTRO', `<p class="d">Les dernières photos de « Nos photos ».</p><div class="ph">${PHOTOS.slice(0, 12).map(p => `<img src="${p.th}" alt="${esc(p.cap || p.place || '')}" loading="lazy">`).join('') || ''}</div>${PHOTOS.length ? '' : '<p class="d">Pas encore de photo.</p>'}<div class="add"><button type="button" onclick="location.href='photos.html'">OUVRIR NOS PHOTOS</button></div>`)
@@ -454,7 +591,10 @@ function liveData() {
   watch('route', a => { ROUTE = a.filter(s => s && s.title && !s.hidden); drawRadio(); if (PANEL === 'radio') openRadio() })
   watch('valise', a => { VALISE = a.filter(s => s && s.text && !s.hidden); if (PANEL === 'valise') openValise() })
   watch('songs', a => { SONS = NANA.map(n => ({ id: 'n' + n.id, trackId: n.id, title: n.title, artist: n.artist })).concat(a.filter(x => x && x.title && !x.hidden).map(x => ({ id: 's' + x.id, trackId: x.trackId || 0, title: x.title, artist: x.artist || '' }))); if (PANEL === 'radio' && RTAB === 'sons') openSons() })
-  watch('paresoleil', a => { NOTES = a.filter(s => s && s.text && !s.hidden); drawNote() })
+  watch('afaire', a => { TODO = a.filter(s => s && s.text && !s.hidden); drawNote(); rappels(); if (PANEL === 'mot') openTodo() })
+  watch('etapes', a => { ETAPES = a.filter(s => s && s.nom && !s.hidden); if (PANEL === 'carte') openCarte() })
+  watch('resas', a => { RESAS = a.filter(s => s && s.nom && !s.hidden); if (PANEL === 'resas') openResas() })
+  watch('depenses', a => { DEP = a.filter(s => s && s.label && !s.hidden && s.montant > 0); if (PANEL === 'budget') openBudget() })
   watch('photos', a => { PHOTOS = a.filter(p => p && p.th && !p.hidden).sort((x, y) => (y.ts || y.at || 0) - (x.ts || x.at || 0)); Promise.all(PHOTOS.slice(0, 3).map(p => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = p.th }))).then(ims => drawMirror(ims.filter(Boolean))) })
 }
 
