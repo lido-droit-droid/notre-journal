@@ -23,14 +23,20 @@ const st = document.createElement('style'); st.textContent = `
 #nj-chat .hd span{display:block;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#b8acec;text-transform:uppercase;margin-top:2px}
 #nj-chat .hd .on{color:#7fd1c0}
 #nj-chat .hd .av{width:34px;height:34px;border-radius:50%;background:#2a1f5e center/cover;flex:none;display:grid;place-items:center;font:900 14px Archivo;color:#fff}
-#nj-chat .hd .x{margin-left:auto;background:none;border:0;color:#b8acec;font:500 20px Archivo;cursor:pointer;padding:4px 8px}
-#nj-chat .ms{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
+#nj-chat .hd .bg{margin-left:auto;background:none;border:1px solid rgba(184,172,236,.3);border-radius:8px;color:#b8acec;cursor:pointer;padding:5px 7px;display:grid;place-items:center}
+#nj-chat .hd .x{background:none;border:0;color:#b8acec;font:500 20px Archivo;cursor:pointer;padding:4px 8px}
+#nj-chat .ms{background:#0d0820 center/cover no-repeat;flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
 #nj-chat .d{align-self:center;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:rgba(184,172,236,.6);text-transform:uppercase;margin:8px 0 2px}
 #nj-chat .m{max-width:80%;padding:8px 12px;border-radius:16px;font:400 15px/1.4 Archivo;color:#fff;word-wrap:break-word;white-space:pre-wrap}
 #nj-chat .m.me{align-self:flex-end;background:#c4121f;border-bottom-right-radius:5px}
 #nj-chat .m.th{align-self:flex-start;background:#251c4e;border-bottom-left-radius:5px}
 #nj-chat .m i{display:block;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.08em;opacity:.65;margin-top:3px;font-style:normal;text-align:right}
 #nj-chat .vide{margin:auto;text-align:center;color:#b8acec;font:400 14px Archivo;padding:20px}
+#nj-chat .mn{position:absolute;top:58px;right:10px;background:#1a1236;border:1px solid rgba(184,172,236,.3);border-radius:12px;padding:6px;display:none;flex-direction:column;z-index:2;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#nj-chat .mn.on{display:flex}
+#nj-chat .mn button,#nj-chat .mn label{background:none;border:0;color:#fff;font:400 14px Archivo;text-align:left;padding:9px 12px;border-radius:8px;cursor:pointer}
+#nj-chat .mn button:hover,#nj-chat .mn label:hover{background:rgba(184,172,236,.12)}
+#nj-chat .ms.ph .m.th{background:rgba(37,28,78,.92)}#nj-chat .ms.ph .d{color:#fff;text-shadow:0 1px 4px #000}#nj-chat .ms.ph .vide{color:#fff;text-shadow:0 1px 6px #000}
 #nj-chat form{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(184,172,236,.15)}
 #nj-chat textarea{flex:1;resize:none;height:42px;max-height:110px;border-radius:21px;border:1px solid rgba(184,172,236,.3);background:#140c2c;color:#fff;padding:10px 14px;font:400 15px/1.4 Archivo;outline:none}
 #nj-chat textarea:focus{border-color:#ff5a68}
@@ -42,7 +48,8 @@ document.head.appendChild(st)
 
 const box = document.createElement('div'); box.id = 'nj-chat'
 box.innerHTML = `<div class="pan" role="dialog" aria-label="Messages avec ${NAME[them]}">
-  <div class="hd"><div class="av" data-av="${them}">${NAME[them][0]}</div><div><b>${NAME[them]}</b><span class="pr">…</span></div><button class="x" type="button" aria-label="Fermer">✕</button></div>
+  <div class="hd"><div class="av" data-av="${them}">${NAME[them][0]}</div><div><b>${NAME[them]}</b><span class="pr">…</span></div><button class="bg" type="button" aria-label="Fond de la conversation" title="Fond de la conversation"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg></button><button class="x" type="button" aria-label="Fermer">✕</button></div>
+  <div class="mn" role="menu"><label>Choisir une photo de fond<input type="file" accept="image/*" hidden></label><button type="button" data-k="rm">Enlever le fond</button></div>
   <div class="ms"></div>
   <form><textarea rows="1" placeholder="Écris à ${NAME[them]}…" aria-label="Message" maxlength="2000"></textarea><button type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
 </div>
@@ -100,6 +107,17 @@ function dodge() {
 }
 setTimeout(dodge, 800); setInterval(dodge, 1500); addEventListener('resize', dodge)
 
+/* ---------- le fond de la conversation (le même chez vous deux) ---------- */
+$('.bg').onclick = e => { e.stopPropagation(); $('.mn').classList.toggle('on') }
+box.addEventListener('click', e => { if (!e.target.closest('.mn,.bg')) $('.mn').classList.remove('on') })
+function setBg(img) { MS.style.backgroundImage = img ? `linear-gradient(rgba(13,8,32,.45),rgba(13,8,32,.6)),url("${img}")` : ''; MS.classList.toggle('ph', !!img) }
+$('.mn input').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; $('.mn').classList.remove('on'); if (!f) return
+  try { const { compress } = await import('./photos-lib.js?v=4'); const { img } = await compress(f); setBg(img)
+    if (store.db) await store.db.collection('chat_fond').doc('fond').set({ img, by: me, at: Date.now() }); else ls('nj-chat-fond', img) } catch (err) { }
+}
+$('.mn [data-k=rm]').onclick = async () => { $('.mn').classList.remove('on'); setBg(''); try { if (store.db) await store.db.collection('chat_fond').doc('fond').set({ img: '', by: me, at: Date.now() }); else ls('nj-chat-fond', '') } catch (e) { } }
+
 /* ---------- présence ---------- */
 const AGO = t => { const s = (Date.now() - t) / 1000; return s < 90 ? 'en ligne' : s < 3600 ? 'vu il y a ' + Math.round(s / 60) + ' min' : s < 86400 ? 'vu il y a ' + Math.round(s / 3600) + ' h' : 'vu le ' + new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(t)) }
 function presence() { const p = PRES[them], on = p && Date.now() - p.at < 90e3
@@ -111,6 +129,7 @@ async function beat() { if (document.hidden || !store.db) return; try { await st
 ;(async () => {
   try { await store.ready } catch (e) { }
   watch('chat', a => { MSG = a.filter(m => m && m.text && m.at && !m.hidden).sort((x, y) => x.at - y.at); render(); badge() })
+  if (store.db) store.db.collection('chat_fond').onSnapshot(s => { const d = s.docs.find(x => x.id === 'fond'); setBg(d ? d.data().img : '') }, () => { }); else setBg(ls('nj-chat-fond') || '')
   if (store.db) { store.db.collection('presence').onSnapshot(s => { PRES = {}; s.docs.forEach(d => { const x = d.data(); if (x && x.who) PRES[x.who] = x }); presence() }, () => { }) }
   beat(); setInterval(beat, 45e3); setInterval(presence, 30e3); document.addEventListener('visibilitychange', beat)
   box.querySelector('.fab').addEventListener('click', () => setTimeout(beat, 100))
