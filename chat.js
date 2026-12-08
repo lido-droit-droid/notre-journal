@@ -110,6 +110,7 @@ $('form').onsubmit = async e => {
 
 // la bulle se pose au-dessus des boutons de la page qui occupent le coin en bas à droite
 function dodge() {
+  if (innerWidth <= 560 || innerHeight <= 500) $('.pan').style.height = ''
   if (open()) return
   const base = innerWidth <= 560 ? 12 : 18, zone = { l: innerWidth - 90, t: innerHeight - 90 - base }
   let lift = 0

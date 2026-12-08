@@ -201,4 +201,4 @@ setInterval(() => {
 // le 4x4 de la Terre se télécharge en avance, quand le site ne fait rien, pour que l'arrivée soit rapide
 if (!/voiture/.test(location.pathname) && !(navigator.connection && navigator.connection.saveData)) setTimeout(() => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = 'modeles/defender.glb?v=2'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; document.head.appendChild(l) }, 9000)
 // les secrets cachés dans le ciel du site (étoiles, énigmes, étoiles filantes)
-if (window.self === window.top && !/pour-toi|mot-de-passe|nettoyage/.test(location.pathname)) { import('./secrets.js?v=5').catch(() => { }); import('./chat.js?v=8').catch(() => { }) }
+if (window.self === window.top && !/pour-toi|mot-de-passe|nettoyage/.test(location.pathname)) { import('./secrets.js?v=5').catch(() => { }); import('./chat.js?v=9').catch(() => { }) }
