@@ -1,29 +1,28 @@
 // Morceaux complets : on retrouve chaque morceau sur YouTube et on le joue dans un petit lecteur visible.
 // Si on ne trouve rien, la page retombe sur l'extrait de 30 s d'iTunes.
-import { store, watch, add, who } from './lib.js?v=5'
+import { store, watch, add, who } from './lib.js?v=6'
 
 const KEY = 'AIzaSyC7mbPmjkl-O18s6mxRa2IRovY9UwbLiYM'   // clé du projet : il faut que « YouTube Data API v3 » y soit activée
 const PIPED = ['https://pipedapi.kavin.rocks', 'https://pipedapi.adminforge.de', 'https://api.piped.private.coffee']
 const INV = ['https://inv.nadeko.net', 'https://invidious.nerdvpn.de', 'https://yewtu.be']
 
-let mem = {}; try { mem = JSON.parse(localStorage.getItem('nj-yt') || '{}') } catch (e) { }
-const keep = () => { try { localStorage.setItem('nj-yt', JSON.stringify(mem)) } catch (e) { } }
-store.ready.then(() => watch('yt', a => { a.forEach(x => { if (x && x.k && x.v) mem[x.k] = x }); keep() })).catch(() => { })
+let mem = {}; try { mem = JSON.parse(localStorage.getItem('nj-yt2') || '{}') } catch (e) { }
+const keep = () => { try { localStorage.setItem('nj-yt2', JSON.stringify(mem)) } catch (e) { } }
+store.ready.then(() => watch('yt2', a => { a.forEach(x => { if (x && x.k && x.v) mem[x.k] = x }); keep() })).catch(() => { })
 
 export const keyOf = r => String(r.trackId || r.id || ((r.artist || '') + '|' + (r.title || '')).toLowerCase())
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ')
 
 function rank(items, r) {   // items : [{v, title, ch}]
-  const t = norm(r.title).split(' ').filter(w => w.length > 2), a = norm(r.artist)
+  const t = norm(r.title).split(' ').filter(w => w.length > 2), a = norm(r.artist).trim().split(/ +/).filter(Boolean).join(' ')
   return items.map(it => {
-    const T = norm(it.title), C = norm(it.ch); let s = 0
-    if (/ topic$/.test(C)) s += 5
-    if (a && (C.includes(a.split(' ')[0]) || T.includes(a.split(' ')[0]))) s += 3
-    s += t.filter(w => T.includes(w)).length
-    if (/live|cover|karaoke|remix|reaction|lyrics?/.test(T) && !/live|remix/.test(norm(r.title))) s -= 3
-    const tw = t.filter(w => T.includes(w)).length
-    if (t.length && !tw) s -= 6                    // aucun mot du titre : ce n'est pas le bon morceau
-    if (a && !C.includes(a.split(' ')[0]) && !T.includes(a.split(' ')[0])) s -= 4   // ni l'artiste
+    const T = norm(it.title).replace(/ +/g, ' '), C = norm(it.ch).replace(/ +/g, ' ')
+    const hitA = a && (C.includes(a) || T.includes(a)), tw = t.filter(w => T.includes(w)).length
+    let s = tw * 2
+    if (hitA) s += 4; else s -= 8
+    if (hitA && / topic$/.test(C)) s += 4
+    if (t.length && !tw) s -= 8
+    if (/live|cover|karaoke|remix|reaction|lyrics?|instrumental|sped up|slowed/.test(T) && !/live|remix/.test(norm(r.title))) s -= 3
     return { ...it, s }
   }).filter(x => x.s > 0).sort((x, y) => y.s - x.s).map(x => x.v)
 }
@@ -64,7 +63,7 @@ export function findVideos(r) {
     delete pending[k]
     if (!v.length) return []
     mem[k] = { k, v, t: r.title || '', a: r.artist || '' }; keep()
-    try { if (store.db) await store.db.collection('yt').doc(k.replace(/[\/]/g, '_').slice(0, 120)).set(mem[k]) } catch (e) { }
+    try { if (store.db) await store.db.collection('yt2').doc(k.replace(/[\/]/g, '_').slice(0, 120)).set(mem[k]) } catch (e) { }
     return v
   })()
 }

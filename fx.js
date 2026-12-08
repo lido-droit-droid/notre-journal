@@ -1,6 +1,6 @@
 // Notre journal — shared finishing touches: custom cursor, ambient sound, presence of the other
 if (!/[?&]nomg/.test(location.search)) import('./motion.js')
-import { store, resolveNames, nameOf, NAME, who, setWho, topicOf, ntfyBase, setNtfyBase, notifOn, setNotifOn, notify } from './lib.js?v=5'
+import { store, resolveNames, nameOf, NAME, who, setWho, topicOf, ntfyBase, setNtfyBase, notifOn, setNotifOn, notify } from './lib.js?v=6'
 
 const page = document.body.dataset.page || 'monde'
 const css = document.createElement('style')
