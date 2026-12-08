@@ -41,6 +41,23 @@ const st = document.createElement('style'); st.textContent = `
 #nj-chat textarea{flex:1;resize:none;height:42px;max-height:110px;border-radius:21px;border:1px solid rgba(184,172,236,.3);background:#140c2c;color:#fff;padding:10px 14px;font:400 15px/1.4 Archivo;outline:none}
 #nj-chat textarea:focus{border-color:#ff5a68}
 #nj-chat form button{width:42px;height:42px;border-radius:50%;border:0;background:#ff2a3a;color:#fff;cursor:pointer;flex:none;display:grid;place-items:center}
+#nj-chat .hd .cr{margin-left:auto;background:none;border:1px solid rgba(184,172,236,.3);border-radius:8px;color:#b8acec;cursor:pointer;padding:5px 7px;display:grid;place-items:center}
+#nj-chat .hd .cr+.bg{margin-left:0}
+#nj-chat .hd .cr.on{border-color:#7fd1c0;color:#7fd1c0}
+#nj-chat .cv{flex:1;overflow-y:auto;padding:14px;display:none;overscroll-behavior:contain;color:#fff;font:400 14px/1.45 Archivo}
+#nj-chat.cren .cv{display:block}#nj-chat.cren .ms,#nj-chat.cren form{display:none}
+#nj-chat .cv h4{font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#b8acec;text-transform:uppercase;margin:16px 0 8px}
+#nj-chat .cv h4:first-child{margin-top:0}
+#nj-chat .cv .now{background:rgba(127,209,192,.14);border:1px solid rgba(127,209,192,.5);border-radius:12px;padding:10px 12px;color:#7fd1c0;font-weight:700}
+#nj-chat .cv .sl{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(184,172,236,.12)}
+#nj-chat .cv .sl div{flex:1;min-width:0}#nj-chat .cv .sl b{display:block;font-weight:700}
+#nj-chat .cv .sl small{display:block;color:#b8acec;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.04em}
+#nj-chat .cv .sl button,#nj-chat .cv .tb button{flex:none;border:1px solid rgba(255,90,104,.6);background:none;color:#ff8a94;border-radius:10px;padding:7px 10px;font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;cursor:pointer;white-space:nowrap}
+#nj-chat .cv .tb{display:flex;gap:6px;margin-bottom:8px}#nj-chat .cv .tb button{flex:1;color:#b8acec;border-color:rgba(184,172,236,.3)}#nj-chat .cv .tb button.on{background:#251c4e;color:#fff;border-color:#b8acec}
+#nj-chat .cv .hs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+#nj-chat .cv .hs button{border:1px solid rgba(184,172,236,.25);background:#140c2c;color:#b8acec;border-radius:7px;padding:8px 0;font:500 12px 'IBM Plex Mono',monospace;cursor:pointer}
+#nj-chat .cv .hs button.on{background:#7fd1c0;border-color:#7fd1c0;color:#0d0820;font-weight:700}
+#nj-chat .cv p{color:#b8acec;margin:0 0 6px}
 @media(max-width:560px){#nj-chat{right:12px;bottom:12px}#nj-chat .fab{width:52px;height:52px}#nj-chat.on .pan{position:fixed;inset:auto 8px 76px 8px;width:auto;height:min(70vh,calc(100vh - 100px))}}
 @media(max-height:500px) and (orientation:landscape){#nj-chat .fab{width:46px;height:46px}#nj-chat .pan{height:calc(100vh - 80px);bottom:58px}}
 `
@@ -48,9 +65,10 @@ document.head.appendChild(st)
 
 const box = document.createElement('div'); box.id = 'nj-chat'
 box.innerHTML = `<div class="pan" role="dialog" aria-label="Messages avec ${NAME[them]}">
-  <div class="hd"><div class="av" data-av="${them}">${NAME[them][0]}</div><div><b>${NAME[them]}</b><span class="pr">…</span></div><button class="bg" type="button" aria-label="Fond de la conversation" title="Fond de la conversation"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg></button><button class="x" type="button" aria-label="Fermer">✕</button></div>
+  <div class="hd"><div class="av" data-av="${them}">${NAME[them][0]}</div><div><b>${NAME[them]}</b><span class="pr">…</span></div><button class="cr" type="button" aria-label="Quand s’appeler" title="Quand s’appeler"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button><button class="bg" type="button" aria-label="Fond de la conversation" title="Fond de la conversation"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg></button><button class="x" type="button" aria-label="Fermer">✕</button></div>
   <div class="mn" role="menu"><label>Choisir une photo de fond<input type="file" accept="image/*" hidden></label><button type="button" data-k="rm">Enlever le fond</button></div>
   <div class="ms"></div>
+  <div class="cv"></div>
   <form><textarea rows="1" placeholder="Écris à ${NAME[them]}…" aria-label="Message" maxlength="2000"></textarea><button type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
 </div>
 <button class="fab" type="button" aria-label="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h-.5A1 1 0 0 1 4 15z"/><path d="M8.5 9.5h7M8.5 12.5h4" stroke="#ff5a68"/></svg><span class="n"></span><span class="dot"></span></button>`
@@ -60,7 +78,7 @@ let MSG = [], PRES = {}
 
 const open = () => box.classList.contains('on')
 function toggle(on = !open()) { box.classList.toggle('on', on); if (on) { markRead(); render(); setTimeout(() => { MS.scrollTop = MS.scrollHeight; if (matchMedia('(pointer:fine)').matches) TA.focus() }, 30) } }
-$('.fab').onclick = () => toggle(); $('.x').onclick = () => toggle(false)
+$('.fab').onclick = () => toggle(); $('.x').onclick = () => { toggle(false); box.classList.remove('cren'); $('.cr').classList.remove('on') }
 addEventListener('keydown', e => { if (e.key === 'Escape' && open()) toggle(false) })
 if (location.hash === '#chat') setTimeout(() => toggle(true), 600)
 
@@ -118,6 +136,48 @@ $('.mn input').onchange = async e => {
 }
 $('.mn [data-k=rm]').onclick = async () => { $('.mn').classList.remove('on'); setBg(''); try { if (store.db) await store.db.collection('chat_fond').doc('fond').set({ img: '', by: me, at: Date.now() }); else ls('nj-chat-fond', '') } catch (e) { } }
 
+/* ---------- quand s'appeler : les heures libres de chacun, et où elles se croisent ---------- */
+const DAYS = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam']
+let CR = {}, crTab = 'sem'
+const myTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || TZ[me] } catch (e) { return TZ[me] } }
+// jour de la semaine (0 = dimanche) et heure, à un instant donné, dans un fuseau
+const wh = (t, tz) => { const p = new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'numeric', hourCycle: 'h23', timeZone: tz }).formatToParts(new Date(t)); const w = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.find(x => x.type === 'weekday').value); return [w, +p.find(x => x.type === 'hour').value % 24] }
+const free = (who, t) => { const c = CR[who]; if (!c) return false; const [w, h] = wh(t, c.tz || TZ[who]); const set = c[w === 0 || w === 6 ? 'we' : 'sem'] || []; return set.includes(h) }
+const lui = them === 'evan' ? 'lui' : 'elle'
+const hh = (t, tz) => new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', timeZone: tz }).format(new Date(t)).replace(' ', '')
+const quand = t => { const tz = (CR[me] && CR[me].tz) || TZ[me], d = n => new Intl.DateTimeFormat('fr-FR', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: tz }).format(new Date(n))
+  return d(t) === d(Date.now()) ? 'Aujourd’hui' : d(t) === d(Date.now() + 864e5) ? 'Demain' : new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', timeZone: tz }).format(new Date(t)).replace(/^./, c => c.toUpperCase()) }
+function communs() {
+  const out = [], H = 36e5, t0 = Math.floor(Date.now() / H) * H; let cur = null
+  for (let t = t0; t < t0 + 8 * 24 * H; t += H) { const ok = free(me, t) && free(them, t)
+    if (ok) { if (!cur) cur = { a: t, b: t + H }; else cur.b = t + H } else if (cur) { out.push(cur); cur = null } }
+  if (cur) out.push(cur); return out
+}
+function renderCr() {
+  const cv = $('.cv'), mine = CR[me] || { sem: [], we: [] }, set = mine[crTab] || [], tzM = mine.tz || TZ[me], tzT = (CR[them] && CR[them].tz) || TZ[them]
+  const c = communs(), now = c[0] && c[0].a <= Date.now()
+  let h = `<h4>Vos moments en commun</h4>`
+  if (!CR[them] || !((CR[them].sem || []).length + (CR[them].we || []).length)) h += `<p>${NAME[them]} n’a pas encore mis ses heures libres. Dès qu’${them === 'evan' ? 'il' : 'elle'} le fait, vos créneaux communs s’affichent ici.</p>`
+  else if (!set.length && !(mine.sem || []).length && !(mine.we || []).length) h += `<p>Mets tes heures libres en dessous, et vos créneaux communs s’affichent ici.</p>`
+  else if (!c.length) h += `<p>Aucun créneau commun cette semaine. Ajoute des heures en dessous.</p>`
+  else { if (now) h += `<div class="now">Vous êtes libres tous les deux en ce moment, jusqu’à ${hh(c[0].b, tzM)}.</div>`
+    h += c.slice(0, 6).map((x, i) => `<div class="sl"><div><b>${quand(x.a)} · ${hh(x.a, tzM)} – ${hh(x.b, tzM)}</b><small>${hh(x.a, tzT)} – ${hh(x.b, tzT)} chez ${lui} · ${Math.round((x.b - x.a) / 36e5)} h</small></div><button type="button" data-i="${i}">PROPOSER</button></div>`).join('') }
+  h += `<h4>Mes heures libres (heure de chez moi)</h4><div class="tb"><button type="button" data-t="sem" class="${crTab === 'sem' ? 'on' : ''}">EN SEMAINE</button><button type="button" data-t="we" class="${crTab === 'we' ? 'on' : ''}">LE WEEK-END</button></div>
+    <div class="hs">${Array.from({ length: 24 }, (_, i) => `<button type="button" data-h="${i}" class="${set.includes(i) ? 'on' : ''}">${i} h</button>`).join('')}</div>
+    <p style="margin-top:8px;font-size:12px">Touche les heures où tu es libre pour t’appeler. Ça se règle une fois, ${NAME[them]} voit les vôtres en commun.</p>`
+  cv.innerHTML = h
+  cv.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { crTab = b.dataset.t; renderCr() })
+  cv.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { const n = +b.dataset.h, m = { sem: [], we: [], ...(CR[me] || {}) }; const s2 = new Set(m[crTab] || []); s2.has(n) ? s2.delete(n) : s2.add(n)
+    m[crTab] = [...s2].sort((x, y) => x - y); m.tz = myTz(); m.who = me; m.at = Date.now(); CR[me] = m; renderCr(); saveCr() })
+  cv.querySelectorAll('[data-i]').forEach(b => b.onclick = async () => { const x = c[+b.dataset.i]
+    const text = `On s’appelle ${quand(x.a).toLowerCase()} à ${hh(x.a, tzM)} ? (${hh(x.a, tzT)} chez toi)`
+    b.textContent = 'ENVOYÉ'; b.disabled = true
+    try { await add('chat', { by: me, text, at: Date.now() }); notify({ title: '📞 ' + NAME[me], message: text, tags: ['telephone_receiver'], page: (location.pathname.split('/').pop() || 'index.html') + '#chat' }) } catch (e) { } })
+}
+let crT = 0
+function saveCr() { clearTimeout(crT); crT = setTimeout(async () => { try { if (store.db) await store.db.collection('creneaux').doc(me).set(CR[me]); else ls('nj-creneaux', JSON.stringify(CR)) } catch (e) { } }, 600) }
+$('.cr').onclick = () => { const on = !box.classList.contains('cren'); box.classList.toggle('cren', on); $('.cr').classList.toggle('on', on); if (on) renderCr(); else { render(); MS.scrollTop = MS.scrollHeight } }
+
 /* ---------- présence ---------- */
 const AGO = t => { const s = (Date.now() - t) / 1000; return s < 90 ? 'en ligne' : s < 3600 ? 'vu il y a ' + Math.round(s / 60) + ' min' : s < 86400 ? 'vu il y a ' + Math.round(s / 3600) + ' h' : 'vu le ' + new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(t)) }
 function presence() { const p = PRES[them], on = p && Date.now() - p.at < 90e3
@@ -130,6 +190,8 @@ async function beat() { if (document.hidden || !store.db) return; try { await st
   try { await store.ready } catch (e) { }
   watch('chat', a => { MSG = a.filter(m => m && m.text && m.at && !m.hidden).sort((x, y) => x.at - y.at); render(); badge() })
   if (store.db) store.db.collection('chat_fond').onSnapshot(s => { const d = s.docs.find(x => x.id === 'fond'); setBg(d ? d.data().img : '') }, () => { }); else setBg(ls('nj-chat-fond') || '')
+  if (store.db) store.db.collection('creneaux').onSnapshot(s => { s.docs.forEach(d => { const x = d.data(); if (x && x.who && !(x.who === me && crT && CR[me] && CR[me].at > x.at)) CR[x.who] = x }); if (box.classList.contains('cren')) renderCr() }, () => { })
+  else { try { CR = JSON.parse(ls('nj-creneaux') || '{}') } catch (e) { } }
   if (store.db) { store.db.collection('presence').onSnapshot(s => { PRES = {}; s.docs.forEach(d => { const x = d.data(); if (x && x.who) PRES[x.who] = x }); presence() }, () => { }) }
   beat(); setInterval(beat, 45e3); setInterval(presence, 30e3); document.addEventListener('visibilitychange', beat)
   box.querySelector('.fab').addEventListener('click', () => setTimeout(beat, 100))
