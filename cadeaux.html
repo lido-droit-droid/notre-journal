@@ -38,7 +38,7 @@ textarea:focus{border-color:var(--vio2)}
 <main id="m"></main>
 <script type="module">
 import { store, watch, who, NAME } from './lib.js?v=11'
-import { SECRETS, DEFAUT } from './secrets.js?v=2'
+import { SECRETS, DEFAUT } from './secrets.js?v=3'
 import { compress } from './photos-lib.js?v=3'
 const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const me = who(), M = $('#m')
@@ -57,7 +57,7 @@ function evan() {
   const opened = SECRETS.filter(s => s.id !== 'filante' && mine.some(f => f.sid === s.id)), fil = mine.filter(f => f.sid === 'filante')
   const pool = text('filante').split('\n').map(x => x.trim()).filter(Boolean)
   M.innerHTML = `<div class="k">宝 · LE COFFRE</div><h1>TES CADEAUX</h1>
-  <p class="lead">Il y a des étoiles et des énigmes cachées un peu partout dans le site. Chaque fois que tu en trouves une, un cadeau s’ouvre et vient se ranger ici. Certaines ne se montrent qu’à des moments précis. Regarde bien le ciel.</p>
+  <p class="lead">Il y a des étoiles et des énigmes cachées un peu partout dans le site. Chaque fois que tu en trouves une, tu gagnes un vrai cadeau : il t’attend dans ta boîte, à ton retour. Ici, tu gardes la liste. Certaines ne se montrent qu’à des moments précis. Regarde bien le ciel.</p>
   <div class="k">${n7} / 7 ÉTOILES · ${opened.length + fil.length} CADEAU${opened.length + fil.length > 1 ? 'X' : ''} OUVERT${opened.length + fil.length > 1 ? 'S' : ''}</div>${cons(me)}
   <div class="grid">${opened.map(s => { const f = mine.find(x => x.sid === s.id); return `<div class="g"><div class="k">${esc(s.nom)}</div><div class="t">${esc(text(s.id))}</div>${G[s.id] && G[s.id].img ? `<img src="${G[s.id].img}" alt="">` : ''}<div class="d">TROUVÉ LE ${esc(date(f.at))}</div></div>` }).join('')}
   ${fil.map(f => `<div class="g"><div class="k">ÉTOILE FILANTE</div><div class="t">${esc(pool.length ? pool[(f.gift || 0) % pool.length] : '')}</div><div class="d">ATTRAPÉE LE ${esc(date(f.at))}</div></div>`).join('')}
@@ -66,13 +66,13 @@ function evan() {
 function lina() {
   const ev = F.filter(f => f.by === 'evan')
   M.innerHTML = `<div class="k">宝 · LE COFFRE · CÔTÉ LINA</div><h1>TES CADEAUX CACHÉS</h1>
-  <p class="lead">Écris ici le cadeau que chaque secret ouvre. Tant que tu n’as rien écrit, c’est la proposition en gris qui s’affiche. Evan ne voit cette page que de son côté, avec seulement les cadeaux qu’il a trouvés.</p>
+  <p class="lead">Pour chaque secret, écris quel paquet de sa boîte de retour il gagne (un numéro, un indice, un petit mot). Tant que tu n’as rien écrit, c’est la phrase en gris qui s’affiche : numérote tes paquets de 1 à 11, plus un paquet étoile filante. Evan ne voit cette page que de son côté, avec seulement les cadeaux qu’il a trouvés.</p>
   <div class="k">CE QU’EVAN A TROUVÉ</div>${cons('evan')}
   <div class="grid">${SECRETS.map(s => { const f = ev.filter(x => x.sid === s.id), g = G[s.id] || {}
     return `<div class="g" data-s="${s.id}"><div class="k">${esc(s.nom)}${f.length ? ` · <span class="ok">TROUVÉ${s.id === 'filante' ? ' ' + f.length + '×' : ' LE ' + esc(date(f[0].at))}</span>` : ''}</div>
       <div class="d" style="text-transform:none;font:400 13px Archivo;letter-spacing:0">Où : ${esc(s.ou)}</div>
       <textarea rows="${s.id === 'filante' ? 5 : 3}" placeholder="${esc(DEFAUT[s.id] || '')}">${esc(g.text || '')}</textarea>
-      ${s.id === 'filante' ? '<div class="d" style="text-transform:none;font:400 12px Archivo;letter-spacing:0">Un cadeau par ligne : chaque étoile filante attrapée ouvre le suivant.</div>' : ''}
+      ${s.id === 'filante' ? '<div class="d" style="text-transform:none;font:400 12px Archivo;letter-spacing:0">Une phrase par ligne : chaque étoile filante attrapée affiche la suivante.</div>' : ''}
       ${g.img ? `<img src="${g.img}" alt="">` : ''}
       <div class="row"><button class="btn red" data-save type="button">ENREGISTRER</button><label class="btn">${g.img ? 'CHANGER LA PHOTO' : '+ UNE PHOTO'}<input type="file" accept="image/*" hidden data-img></label><span class="ok" data-msg></span></div></div>` }).join('')}</div>
   <div class="sec"><div class="k">LES VŒUX D’EVAN</div>${V.filter(v => v.by === 'evan').sort((a, b) => b.at - a.at).map(v => `<div class="v">${esc(v.text)}<small>${esc(v.event || '')} · ${esc(date(v.at))}</small></div>`).join('') || '<p class="lead" style="margin-top:10px">Pas encore de vœu. Il pourra en faire un chaque fois qu’il attrape une étoile filante.</p>'}</div>`
@@ -90,6 +90,6 @@ store.ready.then(() => {
   watch('voeux', a => { V = a.filter(v => v && v.text); render() })
 })
 </script>
-<script type="module" src="cosmos.js?v=18"></script>
+<script type="module" src="cosmos.js?v=19"></script>
 </body>
 </html>

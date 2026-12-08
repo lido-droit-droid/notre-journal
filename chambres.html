@@ -171,31 +171,61 @@ const posterTex = i => canvasTex(300, 420, (g, w, h) => {
   if (i % 3 === 2) { for (let k = 0; k < 40; k++) { g.fillStyle = P[0]; g.fillRect(30 + Math.random() * 240, 40 + Math.random() * 250, 3, 3) } g.fillRect(40, 300, 220, 4) }
   g.fillStyle = P[0]; g.font = '900 54px Archivo, sans-serif'; g.fillText(P[2], 26, 390)
 })
-function skyTex(city, h, wx) {
+/* le vrai ciel : position du soleil et de la lune calculées pour la ville, à la minute près */
+const RADg = Math.PI / 180
+const DECAL = (+new URLSearchParams(location.search).get('decal') || 0) * 36e5  // ?decal=6 : voir le ciel 6 h plus tard
+function astro(w, t = Date.now() + DECAL) {
+  const [lat, lon] = GEO[w], d = t / 864e5 - 10957.5
+  const gM = (357.529 + .98560028 * d) * RADg, q = 280.459 + .98564736 * d, L = (q + 1.915 * Math.sin(gM) + .02 * Math.sin(2 * gM)) * RADg, e = (23.439 - 3.6e-7 * d) * RADg
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L))
+  const gmst = ((18.697374558 + 24.06570982441908 * d) % 24) * 15, ha = ((gmst + lon) * RADg - ra)
+  const alt = (h, de) => Math.asin(Math.sin(lat * RADg) * Math.sin(de) + Math.cos(lat * RADg) * Math.cos(de) * Math.cos(h)) / RADg
+  const phase = (((t - 947182440000) / 864e5 / 29.530588) % 1 + 1) % 1, mha = ha - phase * 2 * Math.PI
+  const norm = a => Math.atan2(Math.sin(a), Math.cos(a))
+  return { sun: alt(ha, dec), sunH: norm(ha), moon: alt(mha, 0), moonH: norm(mha), phase }
+}
+const mix = (a, b, k) => { const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join('') }
+// palettes selon la hauteur du soleil (haut, milieu, horizon)
+const SKY = [[-90, '#03020f', '#0a0724', '#160f3a'], [-18, '#04031a', '#0f0b34', '#25185a'], [-10, '#0e0b3a', '#2a1f66', '#5a3a86'], [-4, '#23205e', '#6a3f8e', '#e0708a'], [0, '#34307a', '#a2589a', '#ff8a5c'], [5, '#4a5ab8', '#c48aa8', '#ffb27a'], [14, '#5d78d8', '#a4b0ee', '#f4d8c4'], [35, '#4f7fe6', '#93b2f4', '#dfe6ff'], [90, '#4677e4', '#8eaef2', '#dbe4ff']]
+function skyCols(el) { let i = 0; while (i < SKY.length - 2 && el > SKY[i + 1][0]) i++; const a = SKY[i], b = SKY[i + 1], k = Math.max(0, Math.min(1, (el - a[0]) / (b[0] - a[0]))); return [1, 2, 3].map(j => mix(a[j], b[j], k)) }
+function moment(el, h) { const am = h < 0; return el > 10 ? (am ? 'MATIN' : 'APRÈS-MIDI') : el > 0 ? (am ? 'LE SOLEIL SE LÈVE' : 'LE SOLEIL SE COUCHE') : el > -6 ? (am ? 'L’AUBE' : 'LE CRÉPUSCULE') : el > -12 ? (am ? 'AVANT L’AUBE' : 'LA NUIT TOMBE') : 'LA NUIT' }
+function skyTex(w, wx) {
+  const city = CITY[w], A = astro(w), el = A.sun, [c0, c1, c2] = skyCols(el), grey = wx && wx.cloud > 75
+  const dark = Math.max(0, Math.min(1, (2 - el) / 14))  // 0 en plein jour, 1 la nuit
+  let seed = city === 'Paris' ? 7 : 19; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280
   return canvasTex(512, 384, g => {
-    const night = h < 6 || h >= 20, dusk = (h >= 6 && h < 8) || (h >= 17 && h < 20), grey = wx && wx.cloud > 75
-    const gr = g.createLinearGradient(0, 0, 0, 384)
-    if (night) { gr.addColorStop(0, '#05041a'); gr.addColorStop(.7, '#1b0f45'); gr.addColorStop(1, '#3a1f6a') }
-    else if (dusk) { gr.addColorStop(0, '#2a1a6a'); gr.addColorStop(.6, '#a24a9a'); gr.addColorStop(1, '#ff8a5c') }
-    else if (grey) { gr.addColorStop(0, '#6a6890'); gr.addColorStop(1, '#a9a5c4') }
-    else { gr.addColorStop(0, '#6f7fe0'); gr.addColorStop(.7, '#b8b2f2'); gr.addColorStop(1, '#e8dcff') }
+    const gr = g.createLinearGradient(0, 0, 0, 384); gr.addColorStop(0, grey ? mix(c0, '#6a6890', .6 * (1 - dark)) : c0); gr.addColorStop(.62, grey ? mix(c1, '#8c88aa', .6 * (1 - dark)) : c1); gr.addColorStop(1, grey ? mix(c2, '#a9a5c4', .5 * (1 - dark)) : c2)
     g.fillStyle = gr; g.fillRect(0, 0, 512, 384)
-    if (night && !grey) { for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .8})`; g.fillRect(Math.random() * 512, Math.random() * 220, 1.5, 1.5) } g.fillStyle = '#f4efff'; g.beginPath(); g.arc(400, 70, 18, 0, 6.283); g.fill() }
-    else if (!night && !grey) { g.fillStyle = dusk ? 'rgba(255,200,150,.9)' : 'rgba(255,255,240,.9)'; g.beginPath(); g.arc(120, dusk ? 250 : 80, 24, 0, 6.283); g.fill() }
-    if (wx && wx.cloud > 40) for (let i = 0; i < 7; i++) { g.fillStyle = night ? 'rgba(60,50,110,.55)' : 'rgba(255,255,255,.45)'; g.beginPath(); g.ellipse(Math.random() * 512, 40 + Math.random() * 120, 70 + Math.random() * 60, 18 + Math.random() * 10, 0, 0, 6.283); g.fill() }
-    const base = night ? '#0a0718' : dusk ? '#2b1640' : '#4a3f86'
-    let seed = city === 'Paris' ? 3 : 11; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280
+    // les étoiles apparaissent peu à peu
+    const sa = Math.max(0, Math.min(1, (-el - 3) / 9)) * (grey ? .25 : 1)
+    for (let i = 0; i < 140; i++) { const x = r() * 512, y = r() * 260, b = r(); if (sa > 0) { g.fillStyle = `rgba(255,255,255,${b * .9 * sa})`; g.fillRect(x, y, b > .85 ? 2.2 : 1.4, b > .85 ? 2.2 : 1.4) } }
+    // le soleil suit sa course : de gauche (matin) à droite (soir)
+    const px = h => 256 + (h / Math.PI) * 330, py = a => 330 - a * 5.2
+    if (el > -3 && !grey) { const x = px(A.sunH), y = py(el), low = Math.max(0, 1 - el / 15)
+      const halo = g.createRadialGradient(x, y, 4, x, y, 90); halo.addColorStop(0, `rgba(255,${200 - low * 60},${150 - low * 60},.55)`); halo.addColorStop(1, 'rgba(255,180,120,0)'); g.fillStyle = halo; g.fillRect(0, 0, 512, 384)
+      g.fillStyle = mix('#fffbe8', '#ff9a5a', low); g.beginPath(); g.arc(x, y, 22, 0, 6.283); g.fill() }
+    // la lune, avec sa vraie phase
+    if (A.moon > -2 && !grey) { const x = px(A.moonH), y = py(A.moon), R2 = 17, ph = A.phase, lit = (1 - Math.cos(ph * 2 * Math.PI)) / 2
+      if (lit > .03) { g.save(); g.globalAlpha = .35 + .65 * dark; g.fillStyle = '#f4efff'; g.beginPath(); g.arc(x, y, R2, 0, 6.283); g.fill()
+        g.globalCompositeOperation = 'destination-out'; const off = (ph < .5 ? -1 : 1) * R2 * 2 * lit; g.beginPath(); g.arc(x + off, y, R2 * 1.02, 0, 6.283); if (lit < .97) g.fill(); g.restore() } }
+    if (wx && wx.cloud > 40) for (let i = 0; i < 7; i++) { g.fillStyle = mix(mix('#ffffff', '#ffb08a', Math.max(0, 1 - Math.abs(el) / 8) * .6), '#3c326e', dark) + '88'; g.beginPath(); g.ellipse(r() * 512, 40 + r() * 120, 70 + r() * 60, 18 + r() * 10, 0, 0, 6.283); g.fill() }
+    // la ville, dont les fenêtres s'allument à la nuit
+    const base = mix('#4a3f86', '#0a0718', dark)
     for (let x = 0; x < 512;) {
-      const w = 24 + r() * 40, hh = city === 'Paris' ? 70 + r() * 40 : 60 + r() * 150
-      g.fillStyle = base; g.fillRect(x, 384 - hh, w, hh)
-      if (city === 'Paris') { g.beginPath(); g.moveTo(x - 2, 384 - hh); g.lineTo(x + w / 2, 384 - hh - 16); g.lineTo(x + w + 2, 384 - hh); g.fill() }
-      for (let yy = 384 - hh + 10; yy < 380; yy += 12) for (let xx = x + 5; xx < x + w - 5; xx += 9) if (r() < (night ? .35 : .08)) { g.fillStyle = night ? (r() < .5 ? '#ffd38a' : '#ffefc7') : 'rgba(255,255,255,.35)'; g.fillRect(xx, yy, 4, 6) }
-      x += w + 2
+      const bw = 24 + r() * 40, hh = city === 'Paris' ? 70 + r() * 40 : 60 + r() * 150
+      g.fillStyle = base; g.fillRect(x, 384 - hh, bw, hh)
+      if (city === 'Paris') { g.beginPath(); g.moveTo(x - 2, 384 - hh); g.lineTo(x + bw / 2, 384 - hh - 16); g.lineTo(x + bw + 2, 384 - hh); g.fill() }
+      for (let yy = 384 - hh + 10; yy < 380; yy += 12) for (let xx = x + 5; xx < x + bw - 5; xx += 9) { const k = r(), c = r(); if (k < .08 + .3 * dark) { g.fillStyle = dark > .4 ? (c < .5 ? '#ffd38a' : '#ffefc7') : 'rgba(255,255,255,.35)'; g.fillRect(xx, yy, 4, 6) } }
+      x += bw + 2
     }
-    if (city === 'Paris') { g.fillStyle = base; g.beginPath(); g.moveTo(300, 384); g.lineTo(326, 150); g.lineTo(330, 150); g.lineTo(356, 384); g.fill(); g.fillRect(326, 135, 4, 18); if (night) { g.fillStyle = '#ffd38a'; for (let i = 0; i < 18; i++) g.fillRect(310 + Math.random() * 36, 190 + Math.random() * 190, 2, 2) } }
-    else { g.fillStyle = night ? '#ff4a3a' : '#e0503e'; g.beginPath(); g.moveTo(296, 384); g.lineTo(326, 120); g.lineTo(356, 384); g.fill(); g.fillStyle = base; g.fillRect(312, 250, 28, 6); g.fillRect(318, 190, 16, 5) }
+    if (city === 'Paris') { g.fillStyle = base; g.beginPath(); g.moveTo(300, 384); g.lineTo(326, 150); g.lineTo(330, 150); g.lineTo(356, 384); g.fill(); g.fillRect(326, 135, 4, 18); if (dark > .5) { g.fillStyle = '#ffd38a'; for (let i = 0; i < 18; i++) g.fillRect(310 + r() * 36, 190 + r() * 190, 2, 2) } }
+    else { g.fillStyle = mix('#e0503e', '#ff4a3a', dark); g.beginPath(); g.moveTo(296, 384); g.lineTo(326, 120); g.lineTo(356, 384); g.fill(); g.fillStyle = base; g.fillRect(312, 250, 28, 6); g.fillRect(318, 190, 16, 5) }
   })
 }
+// la lumière du hublot entre dans la chambre
+function skyLight(w) { const r = rooms[w]; if (!r || !r.skyL) return; const el = astro(w).sun, [, c1, c2] = skyCols(el), day = Math.max(0, Math.min(1, (el + 6) / 16)); r.skyL.color.set(mix(c1, c2, .5)); r.skyL.intensity = .6 + day * 5 }
+function refreshSky() { for (const w in rooms) { const r = rooms[w]; r.sky.material.map.dispose(); r.sky.material.map = skyTex(w, r.weather); r.sky.material.needsUpdate = true; skyLight(w) } }
+setInterval(refreshSky, 60e3)
 const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, ...o })
 const rbox = (w, h, d, r, mat) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), mat)
 const TL = new THREE.TextureLoader(); TL.setCrossOrigin('anonymous')
@@ -220,7 +250,7 @@ function buildRoom(w) {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(W - .6, D), std('#ffffff', { map: carpetTex(warm ? '#3a2a4e' : '#2c2a4e'), roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = .01; floor.receiveShadow = true; g.add(floor)
   // le hublot, au-dessus du lit
   const winX = o * .9, winY = 2.15, WR = .72
-  const sky = new THREE.Mesh(new THREE.CircleGeometry(WR, 64), new THREE.MeshBasicMaterial({ map: skyTex(CITY[w], hourIn(TZ[w])), toneMapped: false })); sky.position.set(winX, winY, -D / 2 + .01); g.add(sky)
+  const sky = new THREE.Mesh(new THREE.CircleGeometry(WR, 64), new THREE.MeshBasicMaterial({ map: skyTex(w), toneMapped: false })); sky.position.set(winX, winY, -D / 2 + .01); g.add(sky)
   const ringM = std('#f2efff', { roughness: .25, metalness: .3 })
   const ring1 = new THREE.Mesh(new THREE.TorusGeometry(WR + .05, .07, 20, 80), ringM); ring1.position.set(winX, winY, -D / 2 + .05); g.add(ring1)
   const ring2 = new THREE.Mesh(new THREE.TorusGeometry(WR + .2, .025, 12, 80), std('#cfc6ee', { roughness: .4 })); ring2.position.set(winX, winY, -D / 2 + .03); g.add(ring2)
@@ -274,9 +304,10 @@ function buildRoom(w) {
   const fill = new THREE.PointLight(warm ? '#ffcf9a' : '#ffb8d8', 1.5, 7, 1.6); fill.position.set(0, H - .35, -.4); g.add(fill)
   const top = new THREE.PointLight('#8a6dff', 1.6, 8, 1.4); top.position.set(0, H - .5, 1.2); g.add(top)
   const books = new THREE.Group(), phrases = new THREE.Group(), shared = new THREE.Group(); g.add(books, phrases, shared)
-  rooms[w] = { g, books, phrases, shared, sky, wx, wxP, reels, tv, win: { x: winX, y: winY, r: WR }, lamp: { L: lampL, shadeM }, list: [], weather: null, ns: { x: bedX - o * .15, z: bedZ + .1, y: .52 }, lampObj: shade }
+  const skyL = new THREE.PointLight('#a4b0ee', 1, 6, 1.5); skyL.position.set(winX, winY - .2, -D / 2 + .6); g.add(skyL)
+  rooms[w] = { skyL, g, books, phrases, shared, sky, wx, wxP, reels, tv, win: { x: winX, y: winY, r: WR }, lamp: { L: lampL, shadeM }, list: [], weather: null, ns: { x: bedX - o * .15, z: bedZ + .1, y: .52 }, lampObj: shade }
 }
-buildRoom('lina'); buildRoom('evan')
+buildRoom('lina'); buildRoom('evan'); skyLight('lina'); skyLight('evan')
 // le noyau de la tour entre les deux capsules, que traverse le fil rouge
 let THREAD
 { const core = new THREE.Mesh(new THREE.BoxGeometry(GAP - .46, H + 1.2, D - .2), std('#5a5570', { roughness: .95 })); core.position.set(0, H / 2, -.1); S.add(core)
@@ -368,7 +399,7 @@ async function weather() {
   for (const w of ['lina', 'evan']) {
     const r = rooms[w]
     try { const [la, lo] = GEO[w], j = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=weather_code,cloud_cover,temperature_2m`)).json(), c = j.current; r.weather = { code: c.weather_code, cloud: c.cloud_cover, temp: Math.round(c.temperature_2m), name: WXN(c.weather_code) } } catch (e) { r.weather = null }
-    const x = r.weather; r.sky.material.map.dispose(); r.sky.material.map = skyTex(CITY[w], hourIn(TZ[w]), x); r.sky.material.needsUpdate = true
+    const x = r.weather; r.sky.material.map.dispose(); r.sky.material.map = skyTex(w, x); r.sky.material.needsUpdate = true; skyLight(w)
     const k = x ? (x.name === 'NEIGE' ? 'snow' : x.name === 'PLUIE' || x.name === 'ORAGE' ? 'rain' : '') : ''
     r.wx.visible = !!k; r.wx.userData.k = k; r.wx.material.size = k === 'snow' ? .03 : .014; r.wx.material.color.set(k === 'snow' ? '#ffffff' : '#c9d4ff')
   }
@@ -407,7 +438,7 @@ function labels() {
   for (const [id, w] of [['#labL', 'lina'], ['#labR', 'evan']]) {
     const e = $(id), n = rooms[w].list.length, x = rooms[w].weather; e.classList.toggle('off', !!inside)
     e.querySelector('b').textContent = roomName(w)
-    e.querySelector('span').innerHTML = esc(CITY[w].toUpperCase() + ' · ' + hm(TZ[w])) + (x ? '<br>' + esc(x.name + ' · ' + x.temp + '°') : '') + '<br>' + (n ? n + (n > 1 ? ' LIVRES' : ' LIVRE') : 'PAS ENCORE DE LIVRE')
+    e.querySelector('span').innerHTML = esc(CITY[w].toUpperCase() + ' · ' + hm(TZ[w])) + '<br>' + esc(moment(astro(w).sun, astro(w).sunH)) + (x ? '<br>' + esc(x.name + ' · ' + x.temp + '°') : '') + '<br>' + (n ? n + (n > 1 ? ' LIVRES' : ' LIVRE') : 'PAS ENCORE DE LIVRE')
     e.querySelector('em').textContent = reading(w) ? NAME[w].toUpperCase() + ' LIT EN CE MOMENT' : ''
     e.querySelector('.btn').textContent = 'ENTRER CHEZ ' + NAME[w].toUpperCase()
   }
@@ -675,6 +706,6 @@ if (startHash === 'lina' || startHash === 'evan') setTimeout(() => enter(startHa
 setTimeout(() => $('#load').classList.add('out'), 600)
 </script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script type="module" src="cosmos.js?v=18"></script>
+<script type="module" src="cosmos.js?v=19"></script>
 </body>
 </html>

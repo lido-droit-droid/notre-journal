@@ -17,18 +17,18 @@ export const SECRETS = [
   { id: 'filante', nom: 'Les étoiles filantes', ou: 'Pleine lune, pluies d’étoiles filantes, et à 11 h 11 : une étoile traverse l’écran. Un cadeau par étoile attrapée' },
 ]
 export const DEFAUT = {
-  'etoile-1': 'Bon pour un appel vidéo sans regarder l’heure.',
-  'etoile-2': 'Bon pour un colis de Paris. Tu me dis ce qui te manque, je te l’envoie.',
-  'etoile-3': 'Bon pour choisir le film de notre prochaine séance.',
-  'etoile-4': 'Bon pour une playlist faite pour toi.',
-  'etoile-5': 'Bon pour une vraie lettre, sur papier, par la poste.',
-  'etoile-6': 'Bon pour un dîner à ton retour. Tu choisis l’endroit.',
-  'etoile-7': 'Bon pour une journée où tu décides de tout, à ton retour.',
-  constellation: 'Tu as trouvé les sept étoiles. Le cadeau qui va avec t’attend à ton retour.',
-  morse: 'Bon pour une photo de moi, prise exprès pour toi, quand tu la demandes.',
-  altair: 'Bon pour un message vocal quand tu veux, même à 3 h du matin chez moi.',
-  tanabata: 'Bon pour un vœu que je réalise.',
-  filante: 'Bon pour un câlin en retard, à récupérer en juillet.\nBon pour un appel surprise.\nBon pour une recette de chez nous, racontée pas à pas.\nBon pour une chanson que je te chante.',
+  'etoile-1': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 1.',
+  'etoile-2': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 2.',
+  'etoile-3': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 3.',
+  'etoile-4': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 4.',
+  'etoile-5': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 5.',
+  'etoile-6': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 6.',
+  'etoile-7': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 7.',
+  'constellation': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 8.',
+  'morse': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 9.',
+  'altair': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 10.',
+  'tanabata': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 11.',
+  filante: 'Un vœu de plus. Le paquet marqué d’une étoile filante t’attend dans ta boîte, à ton retour.',
 }
 // où se cache chaque étoile, en pourcentage de l'écran
 const SPOT = { 'etoile-1': 'top:31%;right:9%', 'etoile-2': 'bottom:24%;left:7%', 'etoile-3': 'top:19%;right:4%', 'etoile-4': 'top:47%;left:3.5%', 'etoile-5': 'bottom:9%;left:49%', 'etoile-6': 'top:33%;right:2.2%', 'etoile-7': 'bottom:96px;left:22px' }
