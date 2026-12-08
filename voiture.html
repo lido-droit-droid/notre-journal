@@ -183,7 +183,7 @@ const DG = drops.getContext('2d'), DR = []
 function dropsFrame(dt) {
   if (drops.style.display === 'none') return
   const W = Math.round(innerWidth * .75), H = Math.round(innerHeight * .75); if (drops.width !== W || drops.height !== H) { drops.width = W; drops.height = H }
-  const on = !orbit && !window.__cxMenu, k = WX.kind
+  const on = !orbit && !window.__cxMenu && !$('#pan').classList.contains('on'), k = WX.kind
   DG.clearRect(0, 0, W, H); if (!on) return
   const max = Math.round((MOBILE ? 50 : 90) * Math.max(.4, WX.fort))
   while (DR.length < max && Math.random() < (k === 'neige' ? .2 : .5)) DR.push({ x: Math.random() * W, y: Math.random() * H * .6, r: (k === 'neige' ? 1.5 : 1) + Math.random() * (k === 'neige' ? 3 : 3.5), v: 0, life: 4 + Math.random() * 6 })
@@ -620,11 +620,12 @@ function openBudget() {
   const list = ofDest(DEP).sort((a, b) => b.at - a.at), R = INFO.rate || 0, cur = INFO.cur || ''
   const toEur = d => d.devise === 'EUR' || !d.devise ? d.montant : (d.devise === cur && R ? d.montant / R : d.devise === 'JPY' && INFO.jpy ? d.montant / INFO.jpy : d.montant)
   let tot = 0, paid = { lina: 0, evan: 0 }, owe = { lina: 0, evan: 0 }
-  for (const d of list) { const v = toEur(d); tot += v; paid[d.paye] = (paid[d.paye] || 0) + v; if (d.pour === 'deux') { owe.lina += v / 2; owe.evan += v / 2 } else owe[d.pour] = (owe[d.pour] || 0) + v }
+  let vu = { lina: 0, evan: 0 }
+  for (const d of list) { const v = toEur(d); if (!d.rembourse) { tot += v; vu[d.paye] = (vu[d.paye] || 0) + v } paid[d.paye] = (paid[d.paye] || 0) + v; if (d.pour === 'deux') { owe.lina += v / 2; owe.evan += v / 2 } else owe[d.pour] = (owe[d.pour] || 0) + v }
   const bal = paid.lina - owe.lina, txt = Math.abs(bal) < .5 ? 'Vous êtes à égalité.' : (bal > 0 ? NAME.evan + ' doit ' + eur(bal) + ' à ' + NAME.lina : NAME.lina + ' doit ' + eur(-bal) + ' à ' + NAME.evan) + '.'
   const devs = ['EUR'].concat(cur && cur !== 'EUR' ? [cur] : []).concat(cur !== 'JPY' ? ['JPY'] : [])
   panel('budget', 'COMPTEUR · ' + DEST.nom.toUpperCase(), 'LE BUDGET', `<div class="grid2"><div class="box"><div class="big">${eur(tot)}</div><div class="sub">dépensé en tout</div></div><div class="box"><div class="big" style="font-size:clamp(18px,4.6vw,24px);line-height:1.15">${esc(txt)}</div><div class="sub">pour être quittes</div>${Math.abs(bal) >= .5 ? '<button type="button" id="bR" style="margin-top:10px;width:100%;padding:10px;border-radius:10px;border:1px solid rgba(127,209,192,.6);background:none;color:#7fd1c0;font:700 11px IBM Plex Mono,monospace;letter-spacing:.06em">C’EST REMBOURSÉ</button>' : ''}</div></div>
-    <p class="leg" style="margin:0 0 6px">${NAME.lina} a payé ${eur(paid.lina)} · ${NAME.evan} a payé ${eur(paid.evan)}${R && cur && cur !== 'EUR' ? ' · 1 € = ' + R.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' ' + cur : ''}</p>
+    <p class="leg" style="margin:0 0 6px">${NAME.lina} a payé ${eur(vu.lina)} · ${NAME.evan} a payé ${eur(vu.evan)}${R && cur && cur !== 'EUR' ? ' · 1 € = ' + R.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' ' + cur : ''}</p>
     ${list.map(d => d.rembourse ? `<div class="row" data-id="${d.id}"><div class="t"><b>✓ Remboursement</b><small>${esc(NAME[d.paye] || '')} a rendu ${eur(d.montant)} à ${esc(NAME[d.pour] || '')} · ${fmtD(new Date(d.at).toISOString().slice(0, 10))}</small></div>${d.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>` : `<div class="row" data-id="${d.id}"><div class="t"><b>${esc(d.label)}</b><small>${esc(NAME[d.paye] || '')} a payé ${esc(d.montant.toLocaleString('fr-FR'))} ${esc(d.devise || 'EUR')}${d.devise && d.devise !== 'EUR' ? ' (' + eur(toEur(d)) + ')' : ''} · ${d.pour === 'deux' ? 'pour les deux' : 'pour ' + esc(NAME[d.pour] || '')}</small></div>${d.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>`).join('') || '<p class="d">Aucune dépense pour l’instant.</p>'}
     <div class="add"><input id="bL" placeholder="Billets d’avion, dîner, ryokan…" autocomplete="off"><input type="number" id="bM" inputmode="decimal" min="0" step="0.01" placeholder="Montant"><select id="bC" aria-label="Devise">${devs.map(c => `<option>${c}</option>`).join('')}</select></div>
     <div class="add"><select id="bP" aria-label="Qui a payé"><option value="${me}">Payé par moi</option><option value="${them}">Payé par ${NAME[them]}</option></select><select id="bF" aria-label="Pour qui"><option value="deux">Pour nous deux</option><option value="${me}">Pour moi</option><option value="${them}">Pour ${NAME[them]}</option></select><button type="button" id="bS">AJOUTER</button></div>`)
