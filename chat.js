@@ -31,6 +31,14 @@ const st = document.createElement('style'); st.textContent = `
 #nj-chat .m.me{align-self:flex-end;background:#c4121f;border-bottom-right-radius:5px}
 #nj-chat .m.th{align-self:flex-start;background:#251c4e;border-bottom-left-radius:5px}
 #nj-chat .m i{display:block;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.08em;opacity:.65;margin-top:3px;font-style:normal;text-align:right}
+#nj-chat .m.ph{padding:4px;background:none!important;max-width:72%}
+#nj-chat .m.ph img{display:block;width:100%;max-width:240px;border-radius:13px;cursor:zoom-in;background:#251c4e;min-height:60px}
+#nj-chat .m.ph i{padding:0 6px 2px}
+#nj-chat .m.ph span{display:block;padding:6px 8px 0}
+#nj-chat form .pj{background:none;border:1px solid rgba(184,172,236,.3);color:#b8acec;width:42px;height:42px;border-radius:50%}
+#nj-zoom{position:fixed;inset:0;z-index:2147483600;background:rgba(4,3,12,.94);display:none;place-items:center;padding:16px}
+#nj-zoom.on{display:grid}#nj-zoom img{max-width:100%;max-height:calc(100vh - 80px);border-radius:10px}
+#nj-zoom button{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;background:none;border:1px solid rgba(236,232,255,.4);color:#fff;border-radius:50%;width:40px;height:40px;font:500 18px Archivo;cursor:pointer}
 #nj-chat .vide{margin:auto;text-align:center;color:#b8acec;font:400 14px Archivo;padding:20px}
 #nj-chat .mn{position:absolute;top:58px;right:10px;background:#1a1236;border:1px solid rgba(184,172,236,.3);border-radius:12px;padding:6px;display:none;flex-direction:column;z-index:2;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #nj-chat .mn.on{display:flex}
@@ -69,10 +77,12 @@ box.innerHTML = `<div class="pan" role="dialog" aria-label="Messages avec ${NAME
   <div class="mn" role="menu"><label>Choisir une photo de fond<input type="file" accept="image/*" hidden></label><button type="button" data-k="rm">Enlever le fond</button></div>
   <div class="ms"></div>
   <div class="cv"></div>
-  <form><textarea rows="1" placeholder="Écris à ${NAME[them]}…" aria-label="Message" maxlength="2000"></textarea><button type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+  <form><button class="pj" type="button" aria-label="Envoyer une photo" title="Envoyer une photo"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M8.5 6l1.5-2.5h4L15.5 6"/><circle cx="12" cy="13" r="3.5"/></svg></button><input type="file" accept="image/*" class="pf" hidden><textarea rows="1" placeholder="Écris à ${NAME[them]}…" aria-label="Message" maxlength="2000"></textarea><button type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
 </div>
 <button class="fab" type="button" aria-label="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h-.5A1 1 0 0 1 4 15z"/><path d="M8.5 9.5h7M8.5 12.5h4" stroke="#ff5a68"/></svg><span class="n"></span><span class="dot"></span></button>`
 document.body.appendChild(box)
+const zoom = document.createElement('div'); zoom.id = 'nj-zoom'; zoom.innerHTML = '<img alt=""><button type="button" aria-label="Fermer">✕</button>'; document.body.appendChild(zoom)
+zoom.onclick = () => { zoom.classList.remove('on'); zoom.querySelector('img').src = '' }
 const $ = s => box.querySelector(s), MS = $('.ms'), TA = $('textarea')
 let MSG = [], PRES = {}
 
@@ -91,8 +101,9 @@ function render() {
   if (!MSG.length) { MS.innerHTML = `<div class="vide">Rien encore. Le premier mot est pour toi.</div>`; return }
   let last = '', html = ''
   for (const m of MSG.slice(-300)) { const d = day(m.at); if (d !== last) { html += `<div class="d">${esc(d)}</div>`; last = d }
+    if (m.ph) { html += `<div class="m ph ${m.by === me ? 'me' : 'th'}"><img src="${m.ph}" data-full="${esc(m.img || '')}" alt="Photo" loading="lazy">${m.text ? `<span>${esc(m.text)}</span>` : ''}<i>${hm(m.at, TZ[me])}${m.by !== me ? ' · ' + hm(m.at, TZ[them]) + ' chez ' + (them === 'evan' ? 'lui' : 'elle') : ''}</i></div>`; continue }
     html += `<div class="m ${m.by === me ? 'me' : 'th'}">${esc(m.text)}<i>${hm(m.at, TZ[me])}${m.by !== me ? ' · ' + hm(m.at, TZ[them]) + ' chez ' + (them === 'evan' ? 'lui' : 'elle') : ''}</i></div>` }
-  MS.innerHTML = html; if (atBottom || MS.dataset.first !== '1') { MS.scrollTop = MS.scrollHeight; MS.dataset.first = '1' }
+  MS.innerHTML = html; MS.querySelectorAll('.m.ph img').forEach(im => { im.onload = () => { if (MS.scrollHeight - MS.scrollTop - MS.clientHeight < 400) MS.scrollTop = MS.scrollHeight }; im.onclick = () => voir(im) }); if (atBottom || MS.dataset.first !== '1') { MS.scrollTop = MS.scrollHeight; MS.dataset.first = '1' }
   markRead()
 }
 
@@ -106,6 +117,27 @@ $('form').onsubmit = async e => {
   try { await add('chat', m) } catch (err) { TA.value = text; MSG = MSG.filter(x => x.id !== 'tmp'); render() }
   // pas de notification si l'autre est déjà là, la bulle ouverte
   const p = PRES[them]; if (!(p && Date.now() - p.at < 90e3 && p.chat)) notify({ title: '💬 ' + NAME[me], message: text, tags: ['speech_balloon'], page: (location.pathname.split('/').pop() || 'index.html') + '#chat' })
+}
+
+/* ---------- les photos dans la conversation : une vignette dans le message, la photo entière à part ---------- */
+async function voir(im) {
+  const z = zoom.querySelector('img'); z.src = im.src; zoom.classList.add('on')
+  const id = im.dataset.full; if (!id || !store.db) return
+  try { const d = await store.db.collection('chat_img').doc(id).get(); if (d && d.img && zoom.classList.contains('on')) z.src = d.img } catch (e) { }
+}
+const shrink = (src, max, q) => new Promise(r => { const i = new Image(); i.onload = () => { const k = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); r(c.toDataURL('image/jpeg', q)) }; i.onerror = () => r(''); i.src = src })
+$('.pj').onclick = () => $('.pf').click()
+$('.pf').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return
+  const text = TA.value.trim().slice(0, 2000); TA.value = ''; TA.style.height = '42px'
+  try {
+    const { compress } = await import('./photos-lib.js?v=5'); const { img } = await compress(f), ph = await shrink(img, 520, .72)
+    const m = { by: me, text, ph, at: Date.now() }
+    MSG.push({ ...m, id: 'tmp' }); render(); MS.scrollTop = MS.scrollHeight
+    if (store.db) { const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await store.db.collection('chat_img').doc(id).set({ img, by: me, at: Date.now() }); m.img = id }
+    await add('chat', m)
+    const p = PRES[them]; if (!(p && Date.now() - p.at < 90e3 && p.chat)) notify({ title: '💬 ' + NAME[me], message: text ? '📷 ' + text : '📷 Photo', tags: ['camera'], page: (location.pathname.split('/').pop() || 'index.html') + '#chat' })
+  } catch (err) { MSG = MSG.filter(x => x.id !== 'tmp'); render(); TA.value = text }
 }
 
 // la bulle se pose au-dessus des boutons de la page qui occupent le coin en bas à droite
@@ -189,7 +221,7 @@ async function beat() { if (document.hidden || !store.db) return; try { await st
 
 ;(async () => {
   try { await store.ready } catch (e) { }
-  watch('chat', a => { MSG = a.filter(m => m && m.text && m.at && !m.hidden).sort((x, y) => x.at - y.at); render(); badge() })
+  watch('chat', a => { MSG = a.filter(m => m && (m.text || m.ph) && m.at && !m.hidden).sort((x, y) => x.at - y.at); render(); badge() })
   if (store.db) store.db.collection('chat_fond').onSnapshot(s => { const d = s.docs.find(x => x.id === 'fond'); setBg(d ? d.data().img : '') }, () => { }); else setBg(ls('nj-chat-fond') || '')
   if (store.db) store.db.collection('creneaux').onSnapshot(s => { s.docs.forEach(d => { const x = d.data(); if (x && x.who && !(x.who === me && crT && CR[me] && CR[me].at > x.at)) CR[x.who] = x }); if (box.classList.contains('cren')) renderCr() }, () => { })
   else { try { CR = JSON.parse(ls('nj-creneaux') || '{}') } catch (e) { } }
