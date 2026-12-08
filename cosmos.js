@@ -16,6 +16,7 @@ const PAGES = [
   ['titan.html', 'TITAN', '聴'],
   ['photos.html', 'NOS PHOTOS', '写真'],
   ['voiture.html', 'LA TERRE', '地球'],
+  ['cabine.html', 'LA CABINE', '風の電話'],
   ['cadeaux.html', 'LE COFFRE', '宝']
 ]
 const here = ({ 'interstellar.html': 'musique.html', 'comptoir.html': 'musique.html', 'musique-kissa.html': 'musique.html', 'ecrire.html': 'journal.html' })[location.pathname.split('/').pop()] || (location.pathname.split('/').pop() || 'index.html')
@@ -94,7 +95,8 @@ const SKY = [
   ['vues.html', 'LES DEUX VUES', '景色', .7, 62, 'double'],
   ['photos.html', 'NOS PHOTOS', '写真', .9, 205, 'nebuleuse'],
   ['carnet.html', 'LES CONSTELLATIONS', '星座', .92, -40, 'constellation'],
-  ['cadeaux.html', 'LE COFFRE', '宝', .9, 110, 'coffre']
+  ['cadeaux.html', 'LE COFFRE', '宝', .9, 110, 'coffre'],
+  ['cabine.html', 'LA CABINE', '風の電話', .6, 0, 'cabine']
 ]
 const sky = document.createElement('div'); sky.id = 'cx-sky'; sky.setAttribute('role', 'dialog'); sky.setAttribute('aria-label', 'La carte du ciel')
 sky.innerHTML = `<svg aria-hidden="false"></svg><div class="top"><div><b>LA CARTE DU CIEL</b><div style="margin-top:6px;opacity:.7">ESPACE ${(() => { try { return (localStorage.getItem('nj-cle') || '').slice(0, 4).toUpperCase() || '—' } catch (e) { return '—' } })()}</div></div><button type="button" aria-label="Fermer">FERMER</button></div><div class="foot">TOUCHE UN ASTRE POUR T’Y POSER</div>`
@@ -112,6 +114,7 @@ function bodySvg(kind, r) {
     double: `<circle cx="${-r * .9}" r="${r * .6}" fill="#fff"/><circle cx="${r * .9}" r="${r * .45}" fill="#b49bff"/><circle r="${r * 2}" fill="url(#cx-glow2)"/>`,
     nebuleuse: `<ellipse rx="${r * 2.2}" ry="${r * 1.3}" fill="url(#cx-neb)" transform="rotate(-25)"/><ellipse rx="${r * 1.2}" ry="${r * .8}" fill="url(#cx-neb2)" transform="rotate(30)"/>`,
     constellation: `<polyline points="${[[-1.6, .4], [-.8, -.5], [0, -.1], [.9, -.8], [1.6, .2], [.6, .9]].map(([x, y]) => x * r + ',' + y * r).join(' ')}" fill="none" stroke="rgba(180,155,255,.6)" stroke-width="1"/>${[[-1.6, .4], [-.8, -.5], [0, -.1], [.9, -.8], [1.6, .2], [.6, .9]].map(([x, y]) => `<circle cx="${x * r}" cy="${y * r}" r="${r * .16}" fill="#fff"/>`).join('')}`,
+    cabine: `<path d="M${-r * 1.3} ${r * .2} q${r * .2} ${-r * .9} ${r * 1.1} ${-r * .8} q${r * .9} ${-r * .3} ${r * 1.4} ${r * .4} q${r * .2} ${r * .8} ${-r * .6} ${r * .9} q${-r * 1.2} ${r * .3} ${-r * 1.9} ${-r * .5}z" fill="#5d5a6e"/><circle cy="${-r * .95}" r="${r * 1.2}" fill="url(#cx-glow3)"/><rect x="${-r * .22}" y="${-r * 1.45}" width="${r * .44}" height="${r * .8}" fill="#fff6e0" stroke="#eef0ea" stroke-width="1"/>`,
     coffre: `<circle r="${r * 2}" fill="url(#cx-glow3)"/><path d="${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * .45 : r; return (i ? 'L' : 'M') + (Math.cos(a) * rr).toFixed(1) + ' ' + (Math.sin(a) * rr).toFixed(1) }).join(' ')}Z" fill="#ffcf7a"/>` }
   return g[kind] || ''
 }
@@ -135,7 +138,7 @@ function drawSky() {
   const sy = 110 + (H - 160) * (W / H < 1.05 ? .53 : .5)
   for (const k of [.3, .55, .8, 1.05]) html += `<ellipse class="orb" cx="${cx}" cy="${sy}" rx="${W * .47 * k}" ry="${(H - 160) * .5 * k}"/>`
   html += `<ellipse class="orb" cx="${W * (W / H < 1.05 ? .3 : .28)}" cy="${110 + (H - 160) * (W / H < 1.05 ? .38 : .4)}" rx="${Math.min(W, H) * .2}" ry="${Math.min(W, H) * .12}" style="stroke:rgba(110,170,255,.2)"/>`
-  const size = { soleil: .055, terre: .03, saturne: .026, lune: .012, titan: .011, satellite: .01, station: .018, comete: .012, double: .012, nebuleuse: .02, constellation: .022, coffre: .013 }
+  const size = { soleil: .055, terre: .03, saturne: .026, lune: .012, titan: .011, satellite: .01, station: .018, comete: .012, double: .012, nebuleuse: .02, constellation: .022, coffre: .013, cabine: .013 }
   for (const [h, name, kj, , , kind] of SKY) {
     const r = Math.max(5, M * size[kind]), dy = r * (kind === 'saturne' ? 1.2 : 1) + 18
     html += `<a class="bd${h === here ? ' cur' : ''}" href="${h}" data-h="${h}" data-r="${r}" aria-label="${name}"><g class="mv"><circle class="hit" cy="10" r="${Math.max(28, r * 2)}"/>${bodySvg(kind, r)}${h === here ? `<circle r="${r * 1.9}" fill="none" stroke="#ff2a3a" stroke-width="1.5" stroke-dasharray="3 4"/>` : ''}<text y="${dy}">${name}</text><text class="k" y="${dy + 14}">${kj}</text></g></a>`
@@ -145,8 +148,8 @@ function drawSky() {
 }
 // des places choisies à la main, pour que rien ne se chevauche (portrait et paysage)
 const SPOTS = {
-  v: { 'index.html': [50, 53], 'journal.html': [80, 64], 'voiture.html': [30, 38], 'salle.html': [12, 27], 'carte.html': [50, 27], 'chambres.html': [78, 41], 'musique.html': [72, 15], 'titan.html': [28, 12], 'vues.html': [22, 70], 'photos.html': [56, 77], 'carnet.html': [78, 87], 'cadeaux.html': [24, 88] },
-  h: { 'index.html': [50, 50], 'journal.html': [62, 72], 'voiture.html': [28, 40], 'salle.html': [13, 30], 'carte.html': [40, 22], 'chambres.html': [72, 58], 'musique.html': [80, 26], 'titan.html': [62, 16], 'vues.html': [36, 76], 'photos.html': [14, 64], 'carnet.html': [88, 76], 'cadeaux.html': [52, 90] }
+  v: { 'index.html': [50, 53], 'journal.html': [80, 64], 'voiture.html': [30, 38], 'salle.html': [12, 27], 'carte.html': [50, 27], 'chambres.html': [78, 41], 'musique.html': [72, 15], 'titan.html': [28, 12], 'vues.html': [22, 70], 'photos.html': [56, 77], 'carnet.html': [78, 87], 'cadeaux.html': [24, 88], 'cabine.html': [12, 52] },
+  h: { 'index.html': [50, 50], 'journal.html': [62, 72], 'voiture.html': [28, 40], 'salle.html': [13, 30], 'carte.html': [40, 22], 'chambres.html': [72, 58], 'musique.html': [80, 26], 'titan.html': [62, 16], 'vues.html': [36, 76], 'photos.html': [14, 64], 'carnet.html': [88, 76], 'cadeaux.html': [52, 90], 'cabine.html': [90, 46] }
 }
 function moveSky() {
   const W = innerWidth, H = innerHeight, L = SPOTS[W / H < 1.05 ? 'v' : 'h'], top = 110, bot = 50
