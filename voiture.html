@@ -70,11 +70,13 @@ button{cursor:pointer;text-transform:inherit}
 .ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
 .cred{position:fixed;z-index:9;left:10px;bottom:6px;font-size:9px;color:rgba(236,232,255,.4);text-transform:none;letter-spacing:0}
 .cred a{color:inherit}
+body.intro .seats,body.intro .hint,body.intro #chips,body.intro .cred,body.intro #nj-chat{opacity:0;pointer-events:none}
+body.intro .dest{opacity:.9}
 @media(max-width:560px){.dest{top:56px;right:12px}.seats button{padding:8px 11px}.cred{display:none}}
 @media(max-height:500px) and (orientation:landscape){.dest{top:52px}.hint{top:54px}#pan{max-height:88vh;width:min(520px,70vw)}.seats{bottom:8px}}
 </style>
 </head>
-<body data-page="voiture">
+<body data-page="voiture" class="intro">
 <canvas id="c" aria-label="L'intérieur du 4x4"></canvas>
 <div id="load"><div><b>LA TERRE · 地球</b><span>On approche…</span><i><u></u></i></div></div>
 <div id="flash" style="position:fixed;inset:0;z-index:39;background:#fff;opacity:0;pointer-events:none;transition:opacity .6s"></div>
@@ -488,7 +490,7 @@ const IN = { on: true, t: 0, dur: 5.2, S: new THREE.Scene(), cam: new THREE.Pers
   IN.atm = new THREE.Mesh(new THREE.SphereGeometry(1.06, 64, 48), new THREE.ShaderMaterial({ transparent: true, side: THREE.BackSide, depthWrite: false, uniforms: {},
     vertexShader: 'varying vec3 n; varying vec3 v; void main(){ n = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.); v = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
     fragmentShader: 'varying vec3 n; varying vec3 v; void main(){ float f = pow(1. - abs(dot(n, v)), 2.2); gl_FragColor = vec4(.35,.6,1., 1.) * f * 1.6; }' })); IN.S.add(IN.atm)
-  const L1 = new THREE.DirectionalLight('#ffffff', 3.2); L1.position.set(-3, 1.5, 4); IN.S.add(L1, new THREE.AmbientLight('#3a3a66', .5))
+  IN.L = new THREE.DirectionalLight('#ffffff', 3.4); IN.S.add(IN.L, new THREE.AmbientLight('#5a5a88', .8))
   const st = new THREE.BufferGeometry(), p = new Float32Array(3000 * 3); for (let i = 0; i < 3000; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(60); p.set([v.x, v.y, v.z], i * 3) } st.setAttribute('position', new THREE.BufferAttribute(p, 3))
   IN.S.add(new THREE.Points(st, new THREE.PointsMaterial({ color: '#fff', size: 1.4, sizeAttenuation: false }))) }
 const geoV = (lat, lng, r) => { const ph = (90 - lat) * RAD, th = (lng + 180) * RAD; return new THREE.Vector3(-r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)) }
@@ -498,12 +500,12 @@ function introFrame(dt) {
   const k = Math.min(1, IN.t / IN.dur), e = k * k * (3 - 2 * k), dist = 4.2 - 3.13 * Math.pow(e, 1.6)
   const from = geoV(HOME[me][0], HOME[me][1], 1), to = geoV(DEST.lat, DEST.lng, 1), dir = from.clone().lerp(to, Math.min(1, e * 1.4)).normalize()
   IN.cam.position.copy(dir.clone().multiplyScalar(dist)); IN.cam.up.set(0, 1, 0); IN.cam.lookAt(dir.clone().multiplyScalar(k > .8 ? (k - .8) * 2.5 : 0))
-  IN.cl.rotation.y += dt * .01; IN.cam.aspect = innerWidth / innerHeight; IN.cam.updateProjectionMatrix()
+  IN.L.position.copy(IN.cam.position).add(new THREE.Vector3(-.8, .6, 0)); IN.cl.rotation.y += dt * .01; IN.cam.aspect = innerWidth / innerHeight; IN.cam.updateProjectionMatrix()
   R.render(IN.S, IN.cam)
   if (k > .82) $('#flash').style.opacity = Math.min(1, (k - .82) / .14)
   if (k >= 1 && car) endIntro()
 }
-function endIntro() { if (!IN.on) return; IN.on = false; $('#skip').style.display = 'none'; setTimeout(() => { $('#flash').style.opacity = 0; setTimeout(() => $('#hint').classList.add('off'), 6000) }, 250) }
+function endIntro() { if (!IN.on) return; IN.on = false; document.body.classList.remove('intro'); $('#skip').style.display = 'none'; setTimeout(() => { $('#flash').style.opacity = 0; setTimeout(() => $('#hint').classList.add('off'), 6000) }, 250) }
 $('#skip').onclick = () => { if (car) { IN.t = IN.dur; $('#flash').style.opacity = 1; endIntro() } }
 
 /* ======================= démarrage ======================= */
