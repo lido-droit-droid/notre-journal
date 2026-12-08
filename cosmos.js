@@ -25,7 +25,7 @@ const css = `
 .cx-bar>*{pointer-events:auto}
 .cx-bar a{color:inherit;text-decoration:none}
 .cx-bar .cx-brand{display:flex;align-items:center;gap:10px;font-weight:700}
-.cx-bar .cx-brand i{width:7px;height:7px;border-radius:50%;background:var(--cx-red);box-shadow:0 0 8px var(--cx-red)}
+.cx-bar .cx-brand i{width:22px;height:22px;background:url(sceau-96.png?v=1) center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(255,42,58,.35))}
 .cx-bar nav{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 .cx-bar nav a{opacity:.62;transition:opacity .2s,color .2s;padding:4px 0;border-bottom:1px solid transparent}
 .cx-bar nav a:hover{opacity:1;color:var(--cx-vio2)}
