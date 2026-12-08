@@ -121,7 +121,7 @@ function dodge() {
     lift = Math.max(lift, innerHeight - r.top + 10 - base)
   }
   const b = base + Math.min(lift, innerHeight * .4); box.style.bottom = b + 'px'
-  if (innerWidth > 560 && innerHeight > 500) $('.pan').style.height = Math.max(260, Math.min(520, innerHeight - b - 72 - 64)) + 'px'
+  if (innerWidth > 560 && innerHeight > 500) $('.pan').style.height = Math.max(260, Math.min(520, innerHeight - b - 72 - 64)) + 'px'; else $('.pan').style.height = ''
 }
 setTimeout(dodge, 800); setInterval(dodge, 1500); addEventListener('resize', dodge)
 
