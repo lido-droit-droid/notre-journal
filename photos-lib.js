@@ -33,7 +33,7 @@ function readTiff(b, t) {
   const rats = en => { const p = val(en), r = []; for (let i = 0; i < en.count; i++) r.push(u32(p + i * 8) / (u32(p + i * 8 + 4) || 1)); return r }
   const str = en => { const p = val(en); let s = ''; for (let i = 0; i < en.count - 1; i++) s += String.fromCharCode(b.getUint8(p + i)); return s }
   const out = {}, I0 = ifd(t + u32(t + 4))
-  if (I0[0x8769]) { const E = ifd(t + u32(I0[0x8769].at)); if (E[0x9003]) { const m = str(E[0x9003]).match(/(\d{4}):(\d\d):(\d\d)/); if (m) out.date = `${m[1]}-${m[2]}-${m[3]}` } }
+  if (I0[0x8769]) { const E = ifd(t + u32(I0[0x8769].at)); if (E[0x9003]) { const m = str(E[0x9003]).match(/(\d{4}):(\d\d):(\d\d)[ T](\d\d):(\d\d):?(\d\d)?/); if (m) { out.date = `${m[1]}-${m[2]}-${m[3]}`; out.ts = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)).getTime() } } }
   if (I0[0x8825]) {
     const G = ifd(t + u32(I0[0x8825].at))
     if (G[2] && G[4]) {
@@ -73,7 +73,7 @@ export async function save(p) {
   if (!store.db) throw new Error('hors ligne')
   const id = rid()
   await store.db.collection('photos_img').doc(id).set({ img: p.img, by: who(), at: Date.now() })
-  await store.db.collection('photos').doc(id).set({ by: who(), lat: +p.lat.toFixed(7), lng: +p.lng.toFixed(7), th: p.th, cap: (p.cap || '').slice(0, 300), place: (p.place || '').slice(0, 160), date: p.date || '', lieu: p.lieu || '', w: p.w || 0, h: p.h || 0, at: Date.now() })
+  await store.db.collection('photos').doc(id).set({ by: who(), lat: +p.lat.toFixed(7), lng: +p.lng.toFixed(7), th: p.th, cap: (p.cap || '').slice(0, 300), place: (p.place || '').slice(0, 160), date: p.date || '', ts: p.ts || Date.now(), lieu: p.lieu || '', w: p.w || 0, h: p.h || 0, at: Date.now() })
   return id
 }
 const full = {}
