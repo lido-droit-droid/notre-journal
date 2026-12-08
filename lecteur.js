@@ -97,7 +97,14 @@ class Track {
     else ytp.playVideo()
     return new Promise((res, rej) => {
       this._res = res; this._rej = rej
-      clearTimeout(this._to); this._to = setTimeout(() => { if (this._rej) { const r = this._rej; this._res = this._rej = null; this.paused = true; this.onblocked && this.onblocked(); r(new Error('bloqué')) } }, 5000)
+      clearTimeout(this._to); let last = -1, tries = 0
+      const check = () => {
+        if (!this._rej) return
+        const t = ytp.getCurrentTime ? ytp.getCurrentTime() : 0
+        if (t > last + .3 && tries < 12) { last = t; tries++; this._to = setTimeout(check, 2500); return }   // ça avance : une pub passe avant le morceau, on attend
+        const r = this._rej; this._res = this._rej = null; this.paused = true; this.onblocked && this.onblocked(); r(new Error('bloqué'))
+      }
+      this._to = setTimeout(check, 4000)
     })
   }
   pause() { if (cur === this && ytp) ytp.pauseVideo(); this.paused = true }
