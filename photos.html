@@ -21,9 +21,9 @@ button{cursor:pointer;text-transform:inherit;background:none;border:0;padding:0}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid var(--line);border-radius:999px;background:rgba(14,10,34,.7);font-weight:700;letter-spacing:.1em;white-space:nowrap}
 .btn.on{background:var(--fg);color:#04030c;border-color:var(--fg)}
 .btn.red{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 8px 26px rgba(255,42,58,.35)}
-.top{position:fixed;left:16px;top:58px;z-index:5;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 32px)}
-.top h1{margin:0;font:900 clamp(22px,3.4vw,40px)/.95 'Archivo';font-stretch:125%;letter-spacing:-.03em;color:#fff}
-.top .k{color:var(--vio2);letter-spacing:.14em}
+.ptop{position:fixed;left:16px;top:58px;z-index:5;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 32px)}
+.ptop h1{margin:0;font:900 clamp(22px,3.4vw,40px)/.95 'Archivo';font-stretch:125%;letter-spacing:-.03em;color:#fff}
+.ptop .k{color:var(--vio2);letter-spacing:.14em}
 .row{display:flex;gap:6px;flex-wrap:wrap}
 .add{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6}
 .count{color:var(--dim)}
@@ -40,7 +40,7 @@ button{cursor:pointer;text-transform:inherit;background:none;border:0;padding:0}
 body.placing .cross{display:block}
 .place{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:7;width:min(560px,calc(100vw - 24px));padding:12px;border-radius:16px;display:none}
 body.placing .place{display:block}
-body.placing .top,body.placing .add{display:none}
+body.placing .ptop,body.placing .add{display:none}
 .place .hd{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center}
 .place .th{width:56px;height:56px;border-radius:8px;background:#111 center/cover}
 .place .co{color:var(--dim);font-size:11px;margin-top:3px;text-transform:none}
@@ -66,10 +66,10 @@ body.placing .form{display:block}
 .maplibregl-ctrl-bottom-right{bottom:70px}
 @media(max-width:760px){
   .sheet{align-items:flex-start;padding:14px}.sheet .box{grid-template-columns:1fr;gap:12px}.sheet img{max-height:58vh}
-  .top{top:54px}.top p{display:none}
+  .ptop{top:54px}
 }
 @media(max-height:500px) and (orientation:landscape){
-  .top{top:50px}.top h1{font-size:20px}
+  .top{top:50px}.ptop h1{font-size:20px}
   .form{left:auto;right:12px;transform:none;width:min(360px,46vw);bottom:10px}.place{left:12px;transform:none;width:min(360px,46vw);top:50px}
   .form textarea{min-height:40px}
   .sheet .box{grid-template-columns:1.3fr 1fr}.sheet img{max-height:80vh}
@@ -79,7 +79,7 @@ body.placing .form{display:block}
 <body>
 <div id="map" role="application" aria-label="Carte de nos photos"></div>
 
-<div class="top">
+<div class="ptop">
   <div class="k">写真 · LÀ OÙ ON ÉTAIT</div>
   <h1>NOS PHOTOS</h1>
   <div class="row" id="cities"><button class="btn on" data-c="paris" type="button">PARIS</button><button class="btn" data-c="tokyo" type="button">TOKYO</button><button class="btn" data-c="all" type="button">TOUT</button></div>
