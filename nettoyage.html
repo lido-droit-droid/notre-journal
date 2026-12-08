@@ -47,7 +47,8 @@ if (has) {
     const by = {}; items.forEach(i => (by[i.col] = by[i.col] || []).push(i))
     const vis = items.filter(i => !i.hidden).length
     $('#msg').textContent = items.length ? `${vis} ÉLÉMENT${vis > 1 ? 'S' : ''} VISIBLE${vis > 1 ? 'S' : ''} AJOUTÉ${vis > 1 ? 'S' : ''} PAR ${me.toUpperCase()}` : 'RIEN À RETIRER.'
-    $('#list').innerHTML = Object.entries(by).map(([c, a]) => `<div class="grp"><b>${NOMS[c] || c} · ${a.length}</b>${a.slice(0, 40).map(i => `<div class="it${i.hidden ? ' h' : ''}">${(i.label || '—').replace(/[<>&]/g, '')}</div>`).join('')}${a.length > 40 ? `<div class="it">… et ${a.length - 40} de plus</div>` : ''}</div>`).join('')
+    $('#list').innerHTML = Object.entries(by).map(([c, a]) => `<div class="grp"><b>${NOMS[c] || c} · ${a.length}</b>${a.some(i => !i.hidden) ? ` <button class="btn" type="button" data-col="${c}" style="margin:6px 0 8px;padding:6px 10px;font-size:10px">RETIRER SEULEMENT ÇA</button>` : ''}${a.slice(0, 40).map(i => `<div class="it${i.hidden ? ' h' : ''}">${(i.label || '—').replace(/[<>&]/g, '')}</div>`).join('')}${a.length > 40 ? `<div class="it">… et ${a.length - 40} de plus</div>` : ''}</div>`).join('')
+    $('#list').querySelectorAll('[data-col]').forEach(b => b.onclick = async () => { const a = items.filter(i => i.col === b.dataset.col && !i.hidden); b.disabled = true; await L.setHidden(a, true, n => $('#msg').textContent = `RETRAIT… ${n} / ${a.length}`); await load() })
     $('#go').disabled = !vis; $('#back').disabled = !items.some(i => i.hidden)
   }
   const load = async () => { try { items = await L.inventory(me); draw() } catch (e) { $('#msg').textContent = 'LECTURE IMPOSSIBLE : ' + e.message } }

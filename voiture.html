@@ -98,6 +98,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { store, watch, add, update, remove, who, otherWho, NAME, notify } from './lib.js?v=12'
 import { geocode } from './photos-lib.js?v=4'
 import * as LEC from './lecteur.js?v=10'
+import { NANA } from './nana.js'
 
 const $ = s => document.querySelector(s)
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
@@ -364,9 +365,9 @@ function open(id) {
 // GPS : nos voyages
 function openGPS() {
   const live = VOY.filter(v => !v.hidden).sort((a, b) => (a.statut === b.statut ? (a.date || '9').localeCompare(b.date || '9') : a.statut === 'prevu' ? -1 : 1))
-  panel('gps', 'GPS · 旅', 'NOS VOYAGES', `<p class="d">Ajoutez les endroits où vous voulez aller. Un voyage « rêvé » devient « prévu » quand vous avez une date. Celui que vous choisissez s’affiche devant le 4x4, avec le ciel de là-bas.</p>
+  panel('gps', 'GPS · 旅', 'NOS VOYAGES', `<p class="d">Ajoute les endroits où tu veux aller. Un voyage « rêvé » devient « prévu » quand on a une date. Celui que tu choisis s’affiche devant le 4x4, avec le ciel de là-bas, à l’heure de là-bas.</p>
     ${live.map(v => `<div class="row" data-id="${v.id}"><div class="t"><b>${esc(v.nom)}</b><small>${esc([v.lieu, v.date ? new Date(v.date + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '', 'ajouté par ' + (NAME[v.by] || '')].filter(Boolean).join(' · '))}</small></div>
-      <button class="tag ${v.statut}" data-k="st" type="button">${v.statut === 'prevu' ? 'PRÉVU' : 'RÊVÉ'}</button>${DEST.id === v.id ? '<span class="tag go">EN ROUTE</span>' : '<button class="sm" data-k="go" type="button">Y ALLER</button>'}${v.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>`).join('') || '<p class="d">Pas encore de voyage. Le premier ?</p>'}
+      <button class="tag ${v.statut}" data-k="st" type="button">${v.statut === 'prevu' ? 'PRÉVU' : 'RÊVÉ'}</button>${DEST.id === v.id ? '<span class="tag go">EN ROUTE</span>' : '<button class="sm" data-k="go" type="button">Y ALLER</button>'}${v.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>`).join('') || '<p class="d">Pas encore de voyage. Tu commences ?</p>'}
     <div class="add"><input id="vQ" placeholder="Une ville, un lieu… (Kyoto, Lisbonne)" autocomplete="off"><button type="button" id="vS">CHERCHER</button></div><ul class="sugg" id="vL"></ul>`)
   const B = $('#pB')
   B.querySelectorAll('.row').forEach(r => { const v = VOY.find(x => x.id === r.dataset.id)
@@ -380,29 +381,49 @@ function openGPS() {
 }
 // Autoradio : la playlist de la route
 let player = null
+let RTAB = 'route', SONS = NANA.map(n => ({ id: 'n' + n.id, title: n.title, artist: n.artist }))
 function openRadio() {
+  if (RTAB === 'sons') return openSons()
   const list = ROUTE.filter(s => (s.voyage || '') === (DEST.id || '')).sort((a, b) => a.at - b.at)
-  panel('radio', 'AUTORADIO · ' + DEST.nom.toUpperCase(), 'LA ROUTE', `<p class="d">La playlist de ce voyage. Chacun ajoute ses morceaux pour la route.</p>
+  panel('radio', 'AUTORADIO · ' + DEST.nom.toUpperCase(), 'LA ROUTE', `${TABS()}<p class="d">La playlist de ce voyage. Ajoute tes morceaux pour la route.</p>
     ${list.map(s => `<div class="row" data-id="${s.id}"><button class="sm" data-k="play" type="button">${NOW && NOW.id === s.id ? '❚❚' : '▶'}</button><div class="t"><b>${esc(s.title)}</b><small>${esc(s.artist)} · ${esc(NAME[s.by] || '')}</small></div>${s.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>`).join('') || '<p class="d">Pas encore de morceau pour cette route.</p>'}
     <div class="add"><input id="rT" placeholder="Titre" autocomplete="off"><input id="rA" placeholder="Artiste" autocomplete="off"><button type="button" id="rS">AJOUTER</button></div>`)
-  const B = $('#pB')
+  tabs(); const B = $('#pB')
   B.querySelectorAll('.row').forEach(r => { const s = ROUTE.find(x => x.id === r.dataset.id)
     r.querySelector('[data-k=play]').onclick = () => play(s, list)
     const rm = r.querySelector('[data-k=rm]'); if (rm) rm.onclick = () => remove('route', s.id) })
   $('#rS').onclick = async () => { const title = $('#rT').value.trim(), artist = $('#rA').value.trim(); if (!title || !artist) return; await add('route', { title, artist, voyage: DEST.id || '', by: me, at: Date.now() }); notify({ title: '🎶 ' + NAME[me] + ' a mis un morceau pour la route', message: title + ' · ' + artist, tags: ['notes'], page: 'voiture.html' }) }
 }
+const TABS = () => `<div style="display:flex;gap:6px;margin:0 0 14px"><button class="tag ${RTAB === 'route' ? 'go' : 'reve'}" data-t="route" type="button">LA ROUTE</button><button class="tag ${RTAB === 'sons' ? 'go' : 'reve'}" data-t="sons" type="button">NOS SONS</button><button class="tag ${AMB.on ? 'prevu' : 'reve'}" data-t="amb" type="button">${AMB.on ? 'BRUIT DE LA ROUTE · ON' : 'BRUIT DE LA ROUTE · OFF'}</button></div>`
+function tabs() { $('#pB').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { if (b.dataset.t === 'amb') { AMB.toggle(); openRadio(); return } RTAB = b.dataset.t; openRadio() }) }
+// toute notre musique du site (Saturne), à écouter dans le 4x4
+function openSons() {
+  panel('radio', 'AUTORADIO', 'NOS SONS', `${TABS()}<p class="d">Toute notre musique du site, à écouter en roulant.</p>${SONS.map(s => `<div class="row" data-id="${s.id}"><button class="sm" data-k="play" type="button">${NOW && NOW.id === s.id ? '❚❚' : '▶'}</button><div class="t"><b>${esc(s.title)}</b><small>${esc(s.artist)}</small></div></div>`).join('')}`)
+  tabs(); $('#pB').querySelectorAll('.row').forEach(r => { const s = SONS.find(x => x.id === r.dataset.id); r.querySelector('[data-k=play]').onclick = () => play(s, SONS) })
+}
+// le bruit du moteur et de la route, fabriqué en direct (pas de fichier)
+const AMB = { on: ls('nj-4x4-son') !== 'off', ctx: null, g: null,
+  start() { if (this.ctx || !this.on) return; try { const C = this.ctx = new (window.AudioContext || window.webkitAudioContext)(), g = this.g = C.createGain(); g.gain.value = 0; g.connect(C.destination)
+    const n = C.createBuffer(1, C.sampleRate * 2, C.sampleRate), d = n.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = (b + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = b * 3.5 }
+    const road = C.createBufferSource(); road.buffer = n; road.loop = true; const lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; road.connect(lp); lp.connect(g); road.start()
+    const eng = C.createOscillator(); eng.type = 'sawtooth'; eng.frequency.value = 38; const el = C.createBiquadFilter(); el.type = 'lowpass'; el.frequency.value = 120; const eg = C.createGain(); eg.gain.value = .25; eng.connect(el); el.connect(eg); eg.connect(g); eng.start()
+    const wob = C.createOscillator(); wob.frequency.value = .35; const wg = C.createGain(); wg.gain.value = 2.5; wob.connect(wg); wg.connect(eng.frequency); wob.start()
+    this.level() } catch (e) { } },
+  level() { if (this.g) this.g.gain.setTargetAtTime(this.on ? (NOW ? .05 : .16) : 0, this.ctx.currentTime, .4) },
+  toggle() { this.on = !this.on; ls('nj-4x4-son', this.on ? 'on' : 'off'); if (this.on) this.start(); this.level() } }
+addEventListener('pointerdown', () => { AMB.start(); if (AMB.ctx && AMB.ctx.state === 'suspended') AMB.ctx.resume() }, { once: false })
 async function play(s, list) {
-  if (NOW && NOW.id === s.id && player) { if (player.paused) player.play().catch(() => { }); else { player.pause(); NOW = null; drawRadio(); PANEL === 'radio' && openRadio(); return } }
-  if (player) player.stop(); NOW = s; drawRadio(); PANEL === 'radio' && openRadio()
+  if (NOW && NOW.id === s.id && player) { if (player.paused) player.play().catch(() => { }); else { player.pause(); NOW = null; drawRadio(); AMB.level(); PANEL === 'radio' && openRadio(); return } }
+  if (player) player.stop(); NOW = s; drawRadio(); AMB.level(); PANEL === 'radio' && openRadio()
   await LEC.mount($('#yt')); player = await LEC.track({ title: s.title, artist: s.artist }).catch(() => null)
-  if (!player) { toast('Morceau introuvable'); NOW = null; drawRadio(); return }
-  player.onended = () => { const i = list.findIndex(x => x.id === s.id); if (list[i + 1]) play(list[i + 1], list); else { NOW = null; drawRadio() } }
+  if (!player) { toast('Morceau introuvable'); NOW = null; drawRadio(); AMB.level(); return }
+  player.onended = () => { const i = list.findIndex(x => x.id === s.id); if (list[i + 1]) play(list[i + 1], list); else { NOW = null; drawRadio(); AMB.level() } }
   player.play().catch(() => toast('Touche ▶ encore une fois'))
 }
 // Boîte à gants : la valise
 function openValise() {
   const list = VALISE.filter(s => (s.voyage || '') === (DEST.id || '')).sort((a, b) => a.at - b.at), done = list.filter(x => x.fait).length
-  panel('valise', 'BOÎTE À GANTS · ' + DEST.nom.toUpperCase(), 'LA VALISE', `<p class="d">${list.length ? done + ' sur ' + list.length + ' prêt' + (done > 1 ? 's' : '') + '. ' : ''}Ce qu’il ne faut pas oublier. Chacun peut cocher.</p>
+  panel('valise', 'BOÎTE À GANTS · ' + DEST.nom.toUpperCase(), 'LA VALISE', `<p class="d">${list.length ? done + ' sur ' + list.length + ' prêt' + (done > 1 ? 's' : '') + '. ' : ''}Ce qu’il ne faut pas oublier. On coche tous les deux.</p>
     ${list.map(s => `<div class="row ${s.fait ? 'fait' : ''}" data-id="${s.id}"><button class="chk ${s.fait ? 'on' : ''}" data-k="ck" type="button" aria-label="Cocher">${s.fait ? '✓' : ''}</button><div class="t"><b>${esc(s.text)}</b><small>${esc(NAME[s.by] || '')}</small></div>${s.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>`).join('')}
     <div class="add"><input id="kT" placeholder="Passeport, adaptateur, pellicules…" autocomplete="off"><button type="button" id="kS">AJOUTER</button></div>`)
   $('#pB').querySelectorAll('.row').forEach(r => { const s = VALISE.find(x => x.id === r.dataset.id); r.querySelector('[data-k=ck]').onclick = () => update('valise', s.id, { fait: !s.fait }); const rm = r.querySelector('[data-k=rm]'); if (rm) rm.onclick = () => remove('valise', s.id) })
@@ -428,6 +449,7 @@ function liveData() {
   watch('voyages', a => { VOY = a.filter(v => v && v.nom && !v.hidden); pickDest(); if (PANEL === 'gps') openGPS() })
   watch('route', a => { ROUTE = a.filter(s => s && s.title && !s.hidden); drawRadio(); if (PANEL === 'radio') openRadio() })
   watch('valise', a => { VALISE = a.filter(s => s && s.text && !s.hidden); if (PANEL === 'valise') openValise() })
+  watch('songs', a => { SONS = NANA.map(n => ({ id: 'n' + n.id, title: n.title, artist: n.artist })).concat(a.filter(x => x && x.title && !x.hidden).map(x => ({ id: 's' + x.id, title: x.title, artist: x.artist || '' }))); if (PANEL === 'radio' && RTAB === 'sons') openSons() })
   watch('paresoleil', a => { NOTES = a.filter(s => s && s.text && !s.hidden); drawNote() })
   watch('photos', a => { PHOTOS = a.filter(p => p && p.th && !p.hidden).sort((x, y) => (y.ts || y.at || 0) - (x.ts || x.at || 0)); Promise.all(PHOTOS.slice(0, 3).map(p => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = p.th }))).then(ims => drawMirror(ims.filter(Boolean))) })
 }
