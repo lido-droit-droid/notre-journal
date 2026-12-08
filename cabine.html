@@ -528,8 +528,8 @@ const JAPON = [['Ambassade de France à Tokyo', '+81 3 5798 6000', 'standard et 
 const telH = n => 'tel:' + String(n).replace(/[^\d+]/g, '')
 function openAnnuaire() {
   const row = (n, num, note, id, by) => `<div class="row"${id ? ` data-id="${id}"` : ''}><div class="t"><b>${esc(n)}</b><small>${esc(num)}${note ? ' · ' + esc(note) : ''}</small></div><a class="sm" href="${esc(telH(num))}">APPELER</a>${id && by === me ? '<button class="sm" type="button" data-k="rm" aria-label="Retirer">✕</button>' : ''}</div>`
-  panel('annuaire', 'L’ANNUAIRE · 電話帳', 'LES NUMÉROS UTILES', `<div class="grp">Nos numéros</div>${REP.map(r => row(r.nom, r.num, r.note, r.id, r.by)).join('') || '<p class="d" style="margin:8px 0">Ajoute ici ce qu’on doit pouvoir retrouver vite : ton logement, l’école, l’assurance…</p>'}
-    <div class="add"><input id="rN" placeholder="Nom (école, logement, assurance…)" autocomplete="off"><input id="rT" type="tel" inputmode="tel" placeholder="Numéro" autocomplete="off" style="flex:0 1 160px"></div>
+  panel('annuaire', 'L’ANNUAIRE · 電話帳', 'LES NUMÉROS UTILES', `<div class="grp">Nos numéros</div>${REP.map(r => row(r.nom, r.num, r.note, r.id, r.by)).join('') || '<p class="d" style="margin:8px 0">Ajoute ici ce qu’on doit pouvoir retrouver.</p>'}
+    <div class="add"><input id="rN" placeholder="Nom" autocomplete="off"><input id="rT" type="tel" inputmode="tel" placeholder="Numéro" autocomplete="off" style="flex:0 1 160px"></div>
     <div class="add" style="margin-top:0"><input id="rO" placeholder="Note (facultatif)" autocomplete="off"><button type="button" id="rS">AJOUTER</button></div>
     <div class="grp">Au Japon</div>${JAPON.map(r => row(...r)).join('')}
     <p class="d" style="margin-top:12px;font-size:12px">Numéros publiés par France Diplomatie et l’office du tourisme japonais (JNTO).</p>`)
