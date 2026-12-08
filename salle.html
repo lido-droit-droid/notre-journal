@@ -191,7 +191,7 @@ $('#lQ').oninput = () => { clearTimeout(lqT); lqT = setTimeout(async () => {
   const q = $('#lQ').value.trim(), R = $('#lR'); if (q.length < 2) { R.textContent = ''; return }
   try { const r = await search(q); if ($('#lQ').value.trim() !== q) return; R.textContent = ''; r.forEach(m => R.append(card({ title: m.title, year: +m.year || null, poster: m.poster, tmdbId: m.id, src: 'search' }))) } catch (e) { R.textContent = 'La recherche ne répond pas, réessaie.' }
 }, 300) }
-import('./evan.js?v=3').then(m => { m.initEvan({}); $('#bEvan').onclick = () => document.querySelector('.ev-btn')?.click() })
+import('./evan.js?v=4').then(m => { m.initEvan({}); $('#bEvan').onclick = () => document.querySelector('.ev-btn')?.click() })
 $('#bRandom').onclick = () => { const a = ours.filter(f => f.status === 'avoir'); const l = a.length ? a : evanWant; openSheet(l[Math.floor(Math.random() * l.length)]) }
 
 /* nos films (même liste que la salle actuelle) */

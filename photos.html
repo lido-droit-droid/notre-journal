@@ -119,7 +119,7 @@ body.placing .form{display:block}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script type="module">
 import { store, watch, who, NAME, notify, add } from './lib.js?v=12'
-import { compress, exif, placeName, geocode, save, fullImage, hide } from './photos-lib.js?v=3'
+import { compress, exif, placeName, geocode, save, fullImage, hide } from './photos-lib.js?v=4'
 const $ = s => document.querySelector(s)
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600) }
 const CITIES = { paris: { center: [2.345, 48.8625], zoom: 12.6 }, tokyo: { center: [139.74, 35.68], zoom: 11.6 } }

@@ -39,7 +39,7 @@ textarea:focus{border-color:var(--vio2)}
 <script type="module">
 import { store, watch, who, NAME } from './lib.js?v=12'
 import { SECRETS, DEFAUT } from './secrets.js?v=4'
-import { compress } from './photos-lib.js?v=3'
+import { compress } from './photos-lib.js?v=4'
 const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const me = who(), M = $('#m')
 let F = [], G = {}, V = [], T = []
