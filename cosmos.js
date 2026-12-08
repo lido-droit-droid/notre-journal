@@ -13,7 +13,8 @@ const PAGES = [
   ['carte.html', 'NOS COORDONNÉES', '地図'],
   ['chambres.html', 'NOS CHAMBRES', '部屋'],
   ['vues.html', 'LES DEUX VUES', '景色'],
-  ['titan.html', 'TITAN', '聴']
+  ['titan.html', 'TITAN', '聴'],
+  ['photos.html', 'NOS PHOTOS', '写真']
 ]
 const here = ({ 'interstellar.html': 'musique.html', 'comptoir.html': 'musique.html', 'musique-kissa.html': 'musique.html', 'ecrire.html': 'journal.html' })[location.pathname.split('/').pop()] || (location.pathname.split('/').pop() || 'index.html')
 const css = `

@@ -125,6 +125,7 @@ body.nophotos .ph{display:none}
 .lbT{width:min(300px,30vw)}.lbT b{display:block;font:800 20px/1.15 'Archivo';color:#fff;text-transform:none}.lbT span{display:block;margin:6px 0 12px;color:#b49bff;font-size:11px;letter-spacing:.08em}
 .lbT p{text-transform:none;font:400 15px/1.5 'Archivo';color:#ece8ff;margin:0 0 14px}
 @media(max-width:760px),(orientation:portrait){.lb{flex-direction:column;overflow:auto;justify-content:flex-start}.lb img{max-width:100%;max-height:60vh}.lbT{width:100%}}
+.cph{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}.cph button{width:64px;height:64px;border-radius:8px;background:#111 center/cover;border:1px solid rgba(255,255,255,.18);padding:0}.cph .plus{display:grid;place-items:center;font-size:11px;letter-spacing:.06em;background:rgba(255,43,43,.12);border-color:rgba(255,43,43,.5);color:#fff;line-height:1.2;text-align:center}
 </style>
 </head>
 <body data-page="carte">
@@ -143,6 +144,7 @@ body.nophotos .ph{display:none}
   <div class="hd"><span class="k" id="cT"></span><h1 id="cN"></h1><div class="ad" id="cA"></div><button class="x" id="cx" type="button" aria-label="Fermer">FERMER ×</button></div>
   <div class="bd">
     <p class="lab">NOS NOTES</p><div class="rate" id="cR"></div>
+    <p class="lab">NOS PHOTOS D’ICI</p><div class="cph" id="cPh"></div>
     <p class="lab">NOS ANECDOTES</p><div id="cNotes"></div>
     <form class="say" id="say"><textarea id="sayT" maxlength="500" placeholder="Un souvenir, un plat à reprendre, ce qu’on s’est dit ce soir-là…" required aria-label="Une anecdote"></textarea>
       <div class="r"><select id="sayK" aria-label="Type"><option value="anecdote">ANECDOTE</option><option value="plat">PLAT À REPRENDRE</option><option value="souvenir">SOUVENIR</option><option value="envie">ENVIE D’Y ALLER</option></select><button class="bar" type="submit" style="flex:0 0 auto">AJOUTER</button></div></form>
@@ -168,7 +170,7 @@ body.nophotos .ph{display:none}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script type="module">
-import { store, watch, add, update, who, NAME, notify } from './lib.js?v=8'
+import { store, watch, add, update, who, NAME, notify } from './lib.js?v=9'
 const $ = s => document.querySelector(s)
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600) }
@@ -282,7 +284,7 @@ function list() {
 /* fiche */
 function open(p, fly) {
   cur = p; $('#cN').textContent = p.name; $('#cA').textContent = p.addr; $('#cT').textContent = (CAT[p.cat] || 'LIEU') + ' — ' + (p.city || '').toUpperCase()
-  rateUI(); notesUI()
+  rateUI(); notesUI(); photosHere()
   routeUI(p)
   $('#card').classList.add('on'); drawPins(); list()
   if (map && fly !== false) map.flyTo({ center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 16), pitch: 60, offset: [innerWidth > 760 ? -170 : 0, innerWidth > 760 ? 0 : -120], duration: 1600 })
@@ -384,6 +386,16 @@ $('#aOk').onclick = async () => {
 }
 
 
+
+/* photos d'une adresse : celles prises à moins de 60 m, et un bouton pour en ajouter une directement ici */
+let phPreset = null
+function photosHere() {
+  const el = $('#cPh'); if (!el || !cur) return; el.innerHTML = ''
+  PH.filter(x => x.lieu === cur.id || km([x.lng, x.lat], [cur.lng, cur.lat]) < .06).forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.style.backgroundImage = `url(${x.thumb || x.th || x.img})`; b.setAttribute('aria-label', 'Photo'); b.onclick = () => openPhoto(x); el.appendChild(b) })
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'plus'; b.textContent = '+ PHOTO'
+  b.onclick = () => { const p = cur; resetPh(); phPreset = { lat: p.lat, lng: p.lng, place: p.name, city: p.city || '', id: p.id }; $('#mPh').classList.add('on') }
+  el.appendChild(b)
+}
 /* ---------- photos géolocalisées ---------- */
 let PH = [], phOn = true, phData = null, phPos = null
 const phMk = {}
@@ -393,15 +405,15 @@ function drawPhotos() {
   for (const k in phMk) { if (!PH.some(p => p.id === k)) { phMk[k].remove(); delete phMk[k] } }
   for (const p of PH) {
     if (phMk[p.id]) continue
-    const el = document.createElement('button'); el.type = 'button'; el.className = 'ph'; el.style.backgroundImage = `url(${p.thumb || p.img})`; el.setAttribute('aria-label', p.place || 'Photo')
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'ph'; el.style.backgroundImage = `url(${p.thumb || p.th || p.img})`; el.setAttribute('aria-label', p.place || 'Photo')
     el.onclick = e => { e.stopPropagation(); openPhoto(p) }
     phMk[p.id] = new maplibregl.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(map)
   }
 }
 let lbCur = null
 function openPhoto(p) {
-  lbCur = p; $('#lbI').src = p.img; $('#lbP').textContent = p.place || 'Sans nom'
-  const d = new Date(p.taken || p.at)
+  lbCur = p; $('#lbI').src = p.img || p.th; if (!p.img && store.db) store.db.collection('photos_img').doc(p.id).get().then(d => { if (lbCur === p && d && d.img) $('#lbI').src = d.img }).catch(() => { }); $('#lbP').textContent = p.place || 'Sans nom'
+  const d = new Date(p.taken || (p.date ? p.date + 'T12:00:00' : p.at))
   $('#lbM').textContent = [NAME[p.by] ? NAME[p.by].toUpperCase() : '', d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase(), p.lat.toFixed(5) + ', ' + p.lng.toFixed(5)].filter(Boolean).join(' · ')
   $('#lbC').textContent = p.cap || ''; $('#lbDel').hidden = p.by !== me
   $('#lb').classList.add('on')
@@ -455,7 +467,7 @@ const place = async (lat, lng) => {
   $('#phWhere').textContent = 'POSITION : ' + (phPos.place ? phPos.place + (phPos.city && phPos.city !== phPos.place ? ', ' + phPos.city : '') + ' · ' : '') + lat.toFixed(5) + ', ' + lng.toFixed(5)
 }
 const resetPh = () => { phData = null; phPos = null; $('#phF').value = ''; $('#phPrev').hidden = true; $('#phLoc').hidden = true; $('#phCap').hidden = true; $('#phCap').value = ''; $('#phOk').disabled = true; $('#phPickT').textContent = 'CHOISIR UNE PHOTO'; $('#phRes').innerHTML = ''; $('#phQ').value = '' }
-$('#addP').onclick = () => { resetPh(); $('#mPh').classList.add('on') }
+$('#addP').onclick = () => { resetPh(); phPreset = null; $('#mPh').classList.add('on') }
 $('#phX').onclick = () => $('#mPh').classList.remove('on')
 $('#phF').onchange = async () => {
   const f = $('#phF').files[0]; if (!f) return
@@ -465,7 +477,8 @@ $('#phF').onchange = async () => {
     const img = await shrink(f, 1600, .82), thumb = await shrink(f, 160, .7)
     phData = { img, thumb, taken: ex.taken || f.lastModified || Date.now() }
     $('#phImg').src = img; $('#phPrev').hidden = false; $('#phLoc').hidden = false; $('#phCap').hidden = false; $('#phPickT').textContent = 'CHANGER DE PHOTO'
-    if (ex.lat != null) { $('#phWhere').textContent = ''; await place(ex.lat, ex.lng); $('#phWhere').textContent = 'TROUVÉ DANS LA PHOTO — ' + $('#phWhere').textContent }
+    if (phPreset) { phPos = { ...phPreset }; $('#phWhere').className = 'phWhere ok'; $('#phWhere').textContent = 'POSITION : ' + phPreset.place; $('#phOk').disabled = false }
+    else if (ex.lat != null) { $('#phWhere').textContent = ''; await place(ex.lat, ex.lng); $('#phWhere').textContent = 'TROUVÉ DANS LA PHOTO — ' + $('#phWhere').textContent }
     else { $('#phWhere').className = 'phWhere'; $('#phWhere').textContent = 'LA PHOTO NE DIT PAS OÙ ELLE A ÉTÉ PRISE : CHOISIS LE LIEU CI-DESSOUS' }
   } catch (e) { $('#phPickT').textContent = 'CE FORMAT NE PASSE PAS, ESSAIE UNE AUTRE PHOTO' }
 }
@@ -486,14 +499,14 @@ $('#plOk').onclick = () => { const c = map.getCenter(); $('#placer').classList.r
 $('#phOk').onclick = async () => {
   if (!phData || !phPos) return; $('#phOk').disabled = true; $('#phOk').textContent = 'ENVOI…'
   try {
-    await add('photos', { by: me, img: phData.img, thumb: phData.thumb, lat: phPos.lat, lng: phPos.lng, place: (phPos.place || '').slice(0, 120), city: (phPos.city || '').slice(0, 60), cap: $('#phCap').value.trim().slice(0, 300), taken: phData.taken, at: Date.now() })
+    await add('photos', { by: me, img: phData.img, thumb: phData.thumb, lat: phPos.lat, lng: phPos.lng, place: (phPos.place || '').slice(0, 120), city: (phPos.city || '').slice(0, 60), cap: $('#phCap').value.trim().slice(0, 300), taken: phData.taken, lieu: phPreset ? phPreset.id : '', at: Date.now() })
     $('#mPh').classList.remove('on'); toast('PHOTO POSÉE SUR LA CARTE')
     if (map) map.flyTo({ center: [phPos.lng, phPos.lat], zoom: 17.5, duration: 2000 })
     notify({ title: '📷 ' + NAME[me] + ' a posé une photo sur la carte', message: phPos.place || 'Un nouvel endroit', tags: ['camera'], page: 'carte.html' })
   } catch (e) { toast('ÇA N’A PAS MARCHÉ, LA PHOTO EST PEUT-ÊTRE TROP LOURDE') }
   $('#phOk').textContent = 'LA POSER SUR LA CARTE'; $('#phOk').disabled = false
 }
-store.ready.then(() => watch('photos', a => { PH = a.filter(p => p && !p.gone && isFinite(p.lat) && isFinite(p.lng) && p.img); drawPhotos() }))
+store.ready.then(() => watch('photos', a => { PH = a.filter(p => p && !p.gone && isFinite(p.lat) && isFinite(p.lng) && (p.img || p.th)); drawPhotos(); if (cur) photosHere() }))
 
 /* données partagées */
 const refresh = () => { cats(); list(); drawPins(); if (cur) { const p = all().find(x => x.id === cur.id); if (p) { cur = p; rateUI(); notesUI() } } }
@@ -503,6 +516,6 @@ store.ready.then(() => {
 })
 refresh()
 </script>
-<script type="module" src="cosmos.js?v=15"></script>
+<script type="module" src="cosmos.js?v=16"></script>
 </body>
 </html>

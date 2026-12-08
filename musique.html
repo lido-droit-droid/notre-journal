@@ -76,7 +76,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 <script type="module">
 import { NANA, preview } from './nana.js'
 import * as L from './lecteur.js?v=8'
-import { store, watch, add, who, NAME, notify } from './lib.js?v=8'
+import { store, watch, add, who, NAME, notify } from './lib.js?v=9'
 const $ = s => document.querySelector(s)
 /* ciel */
 const c = $('#sky'), g = c.getContext('2d'); let W, H, stars = []
@@ -173,6 +173,6 @@ $('#paOk').onclick = async () => {
 $('#enter').onclick = e => { e.preventDefault(); if (audio) audio.pause(); const p = $('#planet'); p.style.transition = 'transform 1.2s cubic-bezier(.6,0,.3,1)'; p.style.transform = 'scale(9)'; p.style.zIndex = 50; document.querySelectorAll('.cov').forEach(c => { c.style.transition = 'opacity .6s'; c.style.opacity = 0 }); setTimeout(() => location.href = 'interstellar.html', 1100) }
 $('#cNext').onclick = () => pick((cur + 1) % SONGS.length)
 </script>
-<script type="module" src="cosmos.js?v=15"></script>
+<script type="module" src="cosmos.js?v=16"></script>
 </body>
 </html>

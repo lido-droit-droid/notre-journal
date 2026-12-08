@@ -99,7 +99,7 @@ a{color:inherit}
 </div></section>
 <div id="toast" role="status"></div>
 <script type="module">
-import { store, watch, add, who, NAME, notify } from './lib.js?v=8'
+import { store, watch, add, who, NAME, notify } from './lib.js?v=9'
 import { search, details, IMG } from './tmdb.js'
 import { SEEN_FILMS, WATCHLIST, lbLink } from './evan-films.js'
 const E = who() === 'evan', TA = E ? 'TA NOTE ' : 'SA NOTE '
@@ -199,6 +199,6 @@ store.ready.then(() => watch('films', list => {
   buildPool(); if (!items.length) { build(); requestAnimationFrame(frame) }
 }))
 </script>
-<script type="module" src="cosmos.js?v=15"></script>
+<script type="module" src="cosmos.js?v=16"></script>
 </body>
 </html>

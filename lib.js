@@ -83,14 +83,14 @@ async function firebaseDB() {
       const ref = F.collection(db, 'espaces', key, col)
       return {
         onSnapshot: (cb, err) => F.onSnapshot(ref, s => cb({ docs: s.docs.map(d => ({ id: d.id, data: () => d.data() })) }), err),
-        doc: id => { const r = id ? F.doc(ref, id) : F.doc(ref); return { set: o => F.setDoc(r, clean(o)), update: p => F.updateDoc(r, clean(p)) } }
+        doc: id => { const r = id ? F.doc(ref, id) : F.doc(ref); return { id: r.id, set: o => F.setDoc(r, clean(o)), update: p => F.updateDoc(r, clean(p)), get: () => F.getDoc(r).then(d => d.exists() ? d.data() : null) } }
       }
     }
   }
 }
 
 /* changer le mot de passe : tout est recopié dans le nouvel espace, puis cet appareil passe dessus */
-const COLS = ['anneaux','answers','attente','avis','capsules','cassettes','clips','details','ecoutes','ensemble','ensemble_mots','ensemble_pos','exquis','fav4','films','gift','goodnights','kissa_cartes','kissa_rdv','kissa_soir','lecture','letters','lieux','livres','marques','moods','pings','places','planes','plays','polaroids','portrait','prefs','skies','songs','soulignes','sounds','strips','theirs','vhs','vues','vues_rep','yt','yt2']
+const COLS = ['anneaux','answers','attente','avis','capsules','cassettes','clips','details','ecoutes','ensemble','ensemble_mots','ensemble_pos','exquis','fav4','films','gift','goodnights','kissa_cartes','kissa_rdv','kissa_soir','lecture','letters','lieux','livres','marques','moods','pings','places','planes','plays','polaroids','portrait','prefs','skies','songs','soulignes','sounds','strips','theirs','vhs','vues','vues_rep','yt','yt2','photos','photos_img','kissa_platine']
 export async function changePassword(pw, step) {
   const old = ls2('nj-cle'); if (!old) throw new Error('ici, le site n’est pas ouvert')
   const nk = await derive(pw), { F, db } = await fs()
