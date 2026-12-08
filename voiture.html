@@ -500,35 +500,58 @@ function rappels() {
     const msg = { title: '⏰ Demain : ' + s.text, message: 'Pour le voyage à ' + DEST.nom + '.', tags: ['alarm_clock'], page: 'voiture.html', at: Math.max(at, Date.now() + 60e3) }
     notify({ ...msg, to: 'lina' }); notify({ ...msg, to: 'evan' }); update('afaire', s.id, { rappel: true }).catch(() => { }) }
 }
-// Carte pliée : les étapes du voyage, dans l'ordre, sur une vraie carte
+// Carte pliée : les étapes du voyage dans l'ordre, et l'itinéraire réel entre deux étapes
+// (en voiture : la vraie route, calculée par OSRM ; en train, en avion, à pied : une estimation)
 let tmap = null
-async function openCarte() {
-  if (tmap) { try { tmap.remove() } catch (e) { } tmap = null }
+const MODES = [['voiture', '🚙', 'driving'], ['train', '🚆', 'transit'], ['avion', '✈', 'transit'], ['pied', '🚶', 'walking']]
+const ROUTES = {}   // itinéraires déjà calculés : « lng,lat;lng,lat » → { km, h, line }
+const est = (d, m) => m === 'avion' ? d / 750 + 2.5 : m === 'train' ? d / 110 + .4 : m === 'pied' ? d * 1.25 / 4.5 : d * 1.3 / 75
+const dur = h => h < 1 ? Math.max(5, Math.round(h * 12) * 5) + ' min' : (Math.floor(h) + ' h' + (Math.round((h % 1) * 60) >= 5 ? ' ' + String(Math.round((h % 1) * 60)).padStart(2, '0') : ''))
+async function routeEntre(a, b) {
+  const k = `${a.lng},${a.lat};${b.lng},${b.lat}`; if (ROUTES[k]) return ROUTES[k]
+  try { const j = await (await fetch(`https://router.project-osrm.org/route/v1/driving/${k}?overview=simplified&geometries=geojson`)).json(); const r = j.routes && j.routes[0]
+    if (r) return ROUTES[k] = { km: Math.round(r.distance / 1000), h: r.duration / 3600, line: r.geometry.coordinates } } catch (e) { }
+  return ROUTES[k] = null
+}
+function seg(a, b) {   // ce qu'on sait du trajet entre a et b
+  const m = b.mode || 'voiture', d = km([a.lat, a.lng], [b.lat, b.lng]), r = m === 'voiture' ? ROUTES[`${a.lng},${a.lat};${b.lng},${b.lat}`] : null
+  return r ? { m, km: r.km, h: r.h, real: true, line: r.line } : { m, km: d, h: est(d, m), real: false, line: [[a.lng, a.lat], [b.lng, b.lat]] }
+}
+const gmaps = (a, b) => `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${b.lat},${b.lng}&travelmode=${(MODES.find(x => x[0] === (b.mode || 'voiture')) || MODES[0])[2]}`
+async function openCarte(keepMap) {
   const list = ofDest(ETAPES).sort((a, b) => (a.ordre || 0) - (b.ordre || 0))
-  let tot = 0; for (let i = 1; i < list.length; i++) tot += km([list[i - 1].lat, list[i - 1].lng], [list[i].lat, list[i].lng])
+  // la vraie route en voiture, calculée une fois puis gardée
+  const need = []; for (let i = 1; i < list.length; i++) if ((list[i].mode || 'voiture') === 'voiture' && !(`${list[i - 1].lng},${list[i - 1].lat};${list[i].lng},${list[i].lat}` in ROUTES)) need.push(routeEntre(list[i - 1], list[i]))
+  if (need.length) Promise.all(need).then(() => PANEL === 'carte' && openCarte())
+  if (tmap) { try { tmap.remove() } catch (e) { } tmap = null }
+  let tk = 0, th = 0; const S2 = []; for (let i = 1; i < list.length; i++) { const x = seg(list[i - 1], list[i]); S2[i] = x; tk += x.km; th += x.h }
   panel('carte', 'CARTE ROUTIÈRE · ' + DEST.nom.toUpperCase(), 'LE TRAJET', `<div id="tmap"></div>
-    <p class="leg">${list.length} étape${list.length > 1 ? 's' : ''}${tot ? ' · ' + tot.toLocaleString('fr-FR') + ' km à vol d’oiseau' : ''}</p>
-    ${list.map((e, i) => { const d = i ? km([list[i - 1].lat, list[i - 1].lng], [e.lat, e.lng]) : 0; return `<div class="row" data-id="${e.id}"><span class="tag go" style="min-width:30px;text-align:center">${i + 1}</span><div class="t"><b>${esc(e.nom)}</b><small>${[e.du && e.au ? fmtD(e.du) + ' → ' + fmtD(e.au) : fmtD(e.du), d ? '+ ' + d + ' km · ≈ ' + Math.max(1, Math.round(d * 1.3 / 70 * 2) / 2) + ' h de route' : ''].filter(Boolean).map(esc).join(' · ')}</small></div>${i ? '<button class="sm" data-k="up" type="button" aria-label="Monter">↑</button>' : ''}${e.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>` }).join('') || '<p class="d">Ajoute la première étape du voyage.</p>'}
-    <div class="add"><input id="eQ" placeholder="Une ville, un lieu…" autocomplete="off"><button type="button" id="eS">CHERCHER</button></div>
-    <div class="add"><label class="leg" style="align-self:center">Du</label><input type="date" id="eD"><label class="leg" style="align-self:center">au</label><input type="date" id="eA"></div><ul class="sugg" id="eL"></ul>`)
+    <p class="leg">${list.length} étape${list.length > 1 ? 's' : ''}${tk ? ' · ' + tk.toLocaleString('fr-FR') + ' km · ' + dur(th) + ' de trajet en tout' : ''}</p>
+    ${list.map((e, i) => { const x = S2[i]; return `${x ? `<div class="row" style="border:0;padding:4px 0 4px 38px;gap:8px"><select class="sm" data-k="mode" data-id="${e.id}" aria-label="Moyen de transport" style="padding:5px 6px">${MODES.map(([k, ic]) => `<option value="${k}"${k === x.m ? ' selected' : ''}>${ic} ${k.toUpperCase()}</option>`).join('')}</select><span class="leg" style="flex:1">${x.km.toLocaleString('fr-FR')} km · ${x.real ? '' : '≈ '}${dur(x.h)}</span><a class="sm" href="${gmaps(list[i - 1], e)}" target="_blank" rel="noopener">ITINÉRAIRE</a></div>` : ''}
+      <div class="row" data-id="${e.id}"><span class="tag go" style="min-width:30px;text-align:center">${i + 1}</span><div class="t"><b>${esc(e.nom)}</b><small>${esc(e.du && e.au ? fmtD(e.du) + ' → ' + fmtD(e.au) : fmtD(e.du) || 'dates à choisir')}</small></div>${i ? '<button class="sm" data-k="up" type="button" aria-label="Monter">↑</button>' : ''}${e.by === me ? '<button class="sm" data-k="rm" type="button" aria-label="Retirer">✕</button>' : ''}</div>` }).join('') || '<p class="d">Ajoute la première étape du voyage, puis les suivantes dans l’ordre.</p>'}
+    <div class="add"><input id="eQ" placeholder="${list.length ? 'Étape suivante : une ville, un lieu…' : 'Première étape : une ville, un lieu…'}" autocomplete="off"><button type="button" id="eS">CHERCHER</button></div>
+    <div class="add"><select id="eM" aria-label="Pour y aller">${MODES.map(([k, ic]) => `<option value="${k}">${ic} ${k}</option>`).join('')}</select><label class="leg" style="align-self:center">du</label><input type="date" id="eD"><label class="leg" style="align-self:center">au</label><input type="date" id="eA"></div><ul class="sugg" id="eL"></ul>`)
   const B = $('#pB')
-  B.querySelectorAll('.row').forEach(r => { const e = ETAPES.find(x => x.id === r.dataset.id), i = list.indexOf(e)
+  B.querySelectorAll('.row[data-id]').forEach(r => { const e = ETAPES.find(x => x.id === r.dataset.id), i = list.indexOf(e)
     const up = r.querySelector('[data-k=up]'); if (up) up.onclick = async () => { const p = list[i - 1]; await update('etapes', e.id, { ordre: p.ordre || 0 }); await update('etapes', p.id, { ordre: e.ordre || 0 }) }
     const rm = r.querySelector('[data-k=rm]'); if (rm) rm.onclick = () => remove('etapes', e.id) })
+  B.querySelectorAll('[data-k=mode]').forEach(sel => sel.onchange = () => update('etapes', sel.dataset.id, { mode: sel.value }))
   const find = async () => { const q = $('#eQ').value.trim(); if (!q) return; $('#eL').innerHTML = '<li>…</li>'; const res = await geocode(q, [DEST.lng, DEST.lat]).catch(() => []); const all = res && res.length ? res : await geocode(q).catch(() => [])
     $('#eL').innerHTML = (all || []).slice(0, 5).map((r, i) => `<li data-i="${i}">${esc(r.name.split(',')[0])}<small>${esc(r.name.split(',').slice(1).join(','))}</small></li>`).join('') || '<li>Rien trouvé.</li>'
     $('#eL').querySelectorAll('li[data-i]').forEach(li => li.onclick = async () => { const r = all[+li.dataset.i]; const max = list.reduce((m, x) => Math.max(m, x.ordre || 0), 0)
-      await add('etapes', { nom: r.name.split(',')[0].trim(), lat: r.lat, lng: r.lng, du: $('#eD').value || '', au: $('#eA').value || '', ordre: max + 1, voyage: DEST.id || '', by: me, at: Date.now() }); $('#eQ').value = '' }) }
+      await add('etapes', { nom: r.name.split(',')[0].trim(), lat: r.lat, lng: r.lng, mode: $('#eM').value, du: $('#eD').value || '', au: $('#eA').value || '', ordre: max + 1, voyage: DEST.id || '', by: me, at: Date.now() }); $('#eQ').value = '' }) }
   $('#eS').onclick = find; $('#eQ').onkeydown = e => { if (e.key === 'Enter') find() }
-  // la carte elle-même
+  // la carte : les vraies routes en trait plein, les estimations en pointillés
   if (!window.maplibregl) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc) }).catch(() => { })
   if (!window.maplibregl || PANEL !== 'carte' || !$('#tmap')) return
   const pts = list.length ? list : [{ lat: DEST.lat, lng: DEST.lng }]
   tmap = new maplibregl.Map({ container: 'tmap', style: 'https://tiles.openfreemap.org/styles/liberty', center: [pts[0].lng, pts[0].lat], zoom: 5, attributionControl: { compact: true } })
   tmap.on('load', () => { if (!tmap) return
-    if (list.length > 1) { tmap.addSource('r', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: list.map(e => [e.lng, e.lat]) } } }); tmap.addLayer({ id: 'r', type: 'line', source: 'r', paint: { 'line-color': '#ff2a3a', 'line-width': 3, 'line-dasharray': [2, 1.5] } }) }
+    const feat = (real) => ({ type: 'FeatureCollection', features: S2.filter(x => x && x.real === real).map(x => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: x.line } })) })
+    tmap.addSource('vraie', { type: 'geojson', data: feat(true) }); tmap.addLayer({ id: 'vraie', type: 'line', source: 'vraie', paint: { 'line-color': '#ff2a3a', 'line-width': 4 } })
+    tmap.addSource('est', { type: 'geojson', data: feat(false) }); tmap.addLayer({ id: 'est', type: 'line', source: 'est', paint: { 'line-color': '#ff2a3a', 'line-width': 3, 'line-dasharray': [2, 1.5] } })
     list.forEach((e, i) => { const el = document.createElement('div'); el.className = 'pin'; el.innerHTML = `<b>${i + 1}</b>`; new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([e.lng, e.lat]).addTo(tmap) })
-    if (list.length > 1) { const b = new maplibregl.LngLatBounds(); list.forEach(e => b.extend([e.lng, e.lat])); tmap.fitBounds(b, { padding: 50, maxZoom: 10, duration: 0 }) } else tmap.jumpTo({ center: [pts[0].lng, pts[0].lat], zoom: 8 }) })
+    if (list.length > 1) { const bb = new maplibregl.LngLatBounds(); S2.forEach(x => x && x.line.forEach(c => bb.extend(c))); tmap.fitBounds(bb, { padding: 50, maxZoom: 11, duration: 0 }) } else tmap.jumpTo({ center: [pts[0].lng, pts[0].lat], zoom: 8 }) })
 }
 // Pochette de portière : les réservations
 const RTYPES = [['vol', '✈ VOL'], ['train', '🚆 TRAIN'], ['hotel', '🏨 HÔTEL'], ['voiture', '🚙 VOITURE'], ['activite', '🎟 ACTIVITÉ'], ['autre', '📄 AUTRE']]
