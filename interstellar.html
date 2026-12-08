@@ -248,7 +248,7 @@ addEventListener('pointermove', e => {
 addEventListener('pointerdown', e => {
   if (e.target.id !== 'c') return; pick(e); const h = ray.intersectObjects(targets(), false)[0]; if (!h) return
   const o = h.object
-  if (o.userData.rec) { o.userData.it.busy = true; drag = { m: o, x: e.clientX, y: e.clientY, moved: false }; dragPlane.constant = -wp.z * 0 - .9; G.to(o.scale, { x: 1.3, y: 1.3, z: 1.3, duration: .3 }); tip.classList.remove('on') }
+  if (o.userData.rec) { o.userData.it.busy = true; drag = { m: o, x: e.clientX, y: e.clientY, moved: false }; dragPlane.constant = -.9; G.to(o.scale, { x: 1.3, y: 1.3, z: 1.3, duration: .3 }); tip.classList.remove('on') }
   else if (cards.children.includes(o)) openModal('cartes')
   else if (stools.some(x => x.seat === o)) openModal('rdv')
   else if (o === rBody || o === rScr) toggleRadio()
