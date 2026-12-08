@@ -320,6 +320,7 @@ const outPos = (y, p) => new THREE.Vector3(Math.sin(y) * 5.2, 1.5 + B.position.y
 function setMode(m) {
   if (m === mode && !trans) return; const from = cam.position.clone(); mode = m
   document.querySelectorAll('.seats button').forEach(b => b.classList.toggle('on', b.dataset.s === m))
+  toast(m === 'dedans' ? 'Glisse pour regarder autour · touche les objets' : 'Glisse pour tourner autour de la cabine', 3000)
   if (m === 'dedans') { tYaw = yaw = 0; tPitch = pitch = -.42; trans = { t: 0, dur: 1.4, from, to: IN_POS.clone().add(B.position), door: 1 }; inside(true) }
   else { tYaw = yaw = .55; tPitch = pitch = -.08; trans = { t: 0, dur: 1.2, from, to: outPos(.55, -.08), door: 1 }; inside(false) }
   if (SND.ctx) doorSound()
