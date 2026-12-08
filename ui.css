@@ -42,8 +42,8 @@ button{cursor:pointer}
 .stars{display:flex;gap:4px}
 .stars button{border:0;background:none;padding:2px;font-size:24px;line-height:1;color:#d4ccc0}
 .stars button.on{color:var(--red)}
-.seg{display:flex;gap:6px}
-.seg button{flex:1;min-height:42px;border-radius:21px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.85)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;white-space:nowrap;padding:8px 14px;min-height:42px;border-radius:21px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.85)}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .toast{position:fixed;left:50%;top:92px;transform:translate(-50%,-140px);z-index:50;padding:12px 20px;border-radius:22px;font-size:14px;transition:transform .5s}
 .toast.on{transform:translate(-50%,0)}
