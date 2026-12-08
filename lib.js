@@ -94,7 +94,7 @@ async function firebaseDB() {
 }
 
 /* changer le mot de passe : tout est recopié dans le nouvel espace, puis cet appareil passe dessus */
-const COLS = ['anneaux','answers','attente','avis','capsules','cassettes','clips','details','ecoutes','ensemble','ensemble_mots','ensemble_pos','exquis','fav4','films','gift','goodnights','kissa_cartes','kissa_rdv','kissa_soir','lecture','letters','lieux','livres','marques','moods','pings','places','planes','plays','polaroids','portrait','prefs','skies','songs','soulignes','sounds','strips','theirs','vhs','vues','vues_rep','yt','yt2','photos','photos_img','kissa_platine']
+const COLS = ['anneaux','answers','attente','avis','capsules','cassettes','clips','details','ecoutes','ensemble','ensemble_mots','ensemble_pos','exquis','fav4','films','gift','goodnights','kissa_cartes','kissa_rdv','kissa_soir','lecture','letters','lieux','livres','marques','moods','pings','places','planes','plays','polaroids','portrait','prefs','skies','songs','soulignes','sounds','strips','theirs','vhs','vues','vues_rep','yt','yt2','photos','photos_img','kissa_platine','chat','trouvailles','cadeaux','voeux','tanzaku']
 export async function changePassword(pw, step) {
   const old = ls2('nj-cle'); if (!old) throw new Error('ici, le site n’est pas ouvert')
   const nk = await derive(pw), { F, db } = await fs()

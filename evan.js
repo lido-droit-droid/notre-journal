@@ -3,7 +3,7 @@ import { SEEN_FILMS, WATCHLIST, LETTERBOXD, lbLink } from './evan-films.js'
 import { search, IMG } from './tmdb.js'
 const G = window.gsap || { fromTo: (el, a, b) => { el.style.transition = 'none'; el.style.opacity = a.opacity; requestAnimationFrame(() => { el.style.transition = 'opacity ' + (b.duration || .4) + 's'; el.style.opacity = b.opacity }) }, to: (el, b) => { el.style.transition = 'opacity ' + (b.duration || .3) + 's'; el.style.opacity = b.opacity; setTimeout(() => b.onComplete && b.onComplete(), (b.duration || .3) * 1000) } }
 
-import { who, watch, add } from './lib.js?v=11'
+import { who, watch, add } from './lib.js?v=12'
 const E = who() === 'evan'
 const T = (mine, his) => E ? mine : his
 // ses quatre films préférés, tels qu’il les a choisis sur Letterboxd

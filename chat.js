@@ -1,0 +1,100 @@
+// La bulle de chat : toujours là, en bas à droite, sur toutes les pages.
+// Messages dans « chat », présence dans « presence » (qui est connecté en ce moment).
+import { store, watch, add, who, otherWho, NAME, notify } from './lib.js?v=12'
+
+const me = who(), them = otherWho()
+const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v) } catch (e) { } }
+const TZ = { lina: 'Europe/Paris', evan: 'Asia/Tokyo' }
+const hm = (t, tz) => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date(t))
+const day = t => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ[me] }).format(new Date(t))
+
+const st = document.createElement('style'); st.textContent = `
+#nj-chat{position:fixed;right:18px;bottom:18px;z-index:54;font-family:Archivo,sans-serif}
+#nj-chat .fab{width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,90,104,.6);background:#140c2c;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 0 4px rgba(255,42,58,.12);position:relative;transition:transform .2s}
+#nj-chat .fab:active{transform:scale(.94)}
+#nj-chat .fab svg{width:26px;height:26px}
+#nj-chat .fab .n{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#ff2a3a;color:#fff;font:700 12px/22px 'IBM Plex Mono',monospace;text-align:center;display:none}
+#nj-chat .fab .dot{position:absolute;bottom:3px;right:3px;width:12px;height:12px;border-radius:50%;background:#7fd1c0;border:2px solid #140c2c;display:none}
+#nj-chat .pan{position:absolute;right:0;bottom:72px;width:min(360px,calc(100vw - 28px));height:min(520px,calc(100vh - 120px));background:#0d0820;border:1px solid rgba(184,172,236,.25);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden}
+#nj-chat.on .pan{display:flex}
+#nj-chat .hd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(184,172,236,.15)}
+#nj-chat .hd b{font:900 15px Archivo;letter-spacing:.02em;color:#fff}
+#nj-chat .hd span{display:block;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#b8acec;text-transform:uppercase;margin-top:2px}
+#nj-chat .hd .on{color:#7fd1c0}
+#nj-chat .hd .av{width:34px;height:34px;border-radius:50%;background:#2a1f5e center/cover;flex:none;display:grid;place-items:center;font:900 14px Archivo;color:#fff}
+#nj-chat .hd .x{margin-left:auto;background:none;border:0;color:#b8acec;font:500 20px Archivo;cursor:pointer;padding:4px 8px}
+#nj-chat .ms{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
+#nj-chat .d{align-self:center;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:rgba(184,172,236,.6);text-transform:uppercase;margin:8px 0 2px}
+#nj-chat .m{max-width:80%;padding:8px 12px;border-radius:16px;font:400 15px/1.4 Archivo;color:#fff;word-wrap:break-word;white-space:pre-wrap}
+#nj-chat .m.me{align-self:flex-end;background:#c4121f;border-bottom-right-radius:5px}
+#nj-chat .m.th{align-self:flex-start;background:#251c4e;border-bottom-left-radius:5px}
+#nj-chat .m i{display:block;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.08em;opacity:.65;margin-top:3px;font-style:normal;text-align:right}
+#nj-chat .vide{margin:auto;text-align:center;color:#b8acec;font:400 14px Archivo;padding:20px}
+#nj-chat form{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(184,172,236,.15)}
+#nj-chat textarea{flex:1;resize:none;height:42px;max-height:110px;border-radius:21px;border:1px solid rgba(184,172,236,.3);background:#140c2c;color:#fff;padding:10px 14px;font:400 15px/1.4 Archivo;outline:none}
+#nj-chat textarea:focus{border-color:#ff5a68}
+#nj-chat form button{width:42px;height:42px;border-radius:50%;border:0;background:#ff2a3a;color:#fff;cursor:pointer;flex:none;display:grid;place-items:center}
+@media(max-width:560px){#nj-chat{right:12px;bottom:12px}#nj-chat .fab{width:52px;height:52px}#nj-chat.on .pan{position:fixed;inset:auto 8px 76px 8px;width:auto;height:min(70vh,calc(100vh - 100px))}}
+@media(max-height:500px) and (orientation:landscape){#nj-chat .fab{width:46px;height:46px}#nj-chat .pan{height:calc(100vh - 80px);bottom:58px}}
+`
+document.head.appendChild(st)
+
+const box = document.createElement('div'); box.id = 'nj-chat'
+box.innerHTML = `<div class="pan" role="dialog" aria-label="Messages avec ${NAME[them]}">
+  <div class="hd"><div class="av" data-av="${them}">${NAME[them][0]}</div><div><b>${NAME[them]}</b><span class="pr">…</span></div><button class="x" type="button" aria-label="Fermer">✕</button></div>
+  <div class="ms"></div>
+  <form><textarea rows="1" placeholder="Écris à ${NAME[them]}…" aria-label="Message" maxlength="2000"></textarea><button type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+</div>
+<button class="fab" type="button" aria-label="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h-.5A1 1 0 0 1 4 15z"/><path d="M8.5 9.5h7M8.5 12.5h4" stroke="#ff5a68"/></svg><span class="n"></span><span class="dot"></span></button>`
+document.body.appendChild(box)
+const $ = s => box.querySelector(s), MS = $('.ms'), TA = $('textarea')
+let MSG = [], PRES = {}
+
+const open = () => box.classList.contains('on')
+function toggle(on = !open()) { box.classList.toggle('on', on); if (on) { markRead(); render(); setTimeout(() => { MS.scrollTop = MS.scrollHeight; if (matchMedia('(pointer:fine)').matches) TA.focus() }, 30) } }
+$('.fab').onclick = () => toggle(); $('.x').onclick = () => toggle(false)
+addEventListener('keydown', e => { if (e.key === 'Escape' && open()) toggle(false) })
+if (location.hash === '#chat') setTimeout(() => toggle(true), 600)
+
+function markRead() { ls('nj-chat-lu', String(Date.now())); badge() }
+function badge() { const lu = +ls('nj-chat-lu') || 0, n = MSG.filter(m => m.by === them && m.at > lu).length, e = $('.n'); e.textContent = n > 9 ? '9+' : n; e.style.display = n && !open() ? 'block' : 'none' }
+
+function render() {
+  if (!open()) return badge()
+  const atBottom = MS.scrollHeight - MS.scrollTop - MS.clientHeight < 80
+  if (!MSG.length) { MS.innerHTML = `<div class="vide">Rien encore. Le premier mot est pour toi.</div>`; return }
+  let last = '', html = ''
+  for (const m of MSG.slice(-300)) { const d = day(m.at); if (d !== last) { html += `<div class="d">${esc(d)}</div>`; last = d }
+    html += `<div class="m ${m.by === me ? 'me' : 'th'}">${esc(m.text)}<i>${hm(m.at, TZ[me])}${m.by !== me ? ' · ' + hm(m.at, TZ[them]) + ' chez ' + (them === 'evan' ? 'lui' : 'elle') : ''}</i></div>` }
+  MS.innerHTML = html; if (atBottom || MS.dataset.first !== '1') { MS.scrollTop = MS.scrollHeight; MS.dataset.first = '1' }
+  markRead()
+}
+
+TA.addEventListener('input', () => { TA.style.height = '42px'; TA.style.height = Math.min(110, TA.scrollHeight) + 'px' })
+TA.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('form').requestSubmit() } })
+$('form').onsubmit = async e => {
+  e.preventDefault(); const text = TA.value.trim().slice(0, 2000); if (!text) return
+  TA.value = ''; TA.style.height = '42px'
+  const m = { by: me, text, at: Date.now() }
+  MSG.push({ ...m, id: 'tmp' }); render(); MS.scrollTop = MS.scrollHeight
+  try { await add('chat', m) } catch (err) { TA.value = text; MSG = MSG.filter(x => x.id !== 'tmp'); render() }
+  // pas de notification si l'autre est déjà là, la bulle ouverte
+  const p = PRES[them]; if (!(p && Date.now() - p.at < 90e3 && p.chat)) notify({ title: '💬 ' + NAME[me], message: text, tags: ['speech_balloon'], page: (location.pathname.split('/').pop() || 'index.html') + '#chat' })
+}
+
+/* ---------- présence ---------- */
+const AGO = t => { const s = (Date.now() - t) / 1000; return s < 90 ? 'en ligne' : s < 3600 ? 'vu il y a ' + Math.round(s / 60) + ' min' : s < 86400 ? 'vu il y a ' + Math.round(s / 3600) + ' h' : 'vu le ' + new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(t)) }
+function presence() { const p = PRES[them], on = p && Date.now() - p.at < 90e3
+  $('.pr').textContent = p ? (on ? 'EN LIGNE · ' : AGO(p.at).toUpperCase() + ' · ') + hm(Date.now(), TZ[them]) + ' CHEZ ' + (them === 'evan' ? 'LUI' : 'ELLE') : hm(Date.now(), TZ[them]) + ' CHEZ ' + (them === 'evan' ? 'LUI' : 'ELLE')
+  $('.pr').classList.toggle('on', !!on); $('.dot').style.display = on ? 'block' : 'none'
+  window.dispatchEvent(new CustomEvent('nj-presence', { detail: PRES })) }
+async function beat() { if (document.hidden || !store.db) return; try { await store.db.collection('presence').doc(me).set({ who: me, at: Date.now(), page: location.pathname.split('/').pop() || 'index.html', chat: open() }) } catch (e) { } }
+
+;(async () => {
+  try { await store.ready } catch (e) { }
+  watch('chat', a => { MSG = a.filter(m => m && m.text && m.at && !m.hidden).sort((x, y) => x.at - y.at); render(); badge() })
+  if (store.db) { store.db.collection('presence').onSnapshot(s => { PRES = {}; s.docs.forEach(d => { const x = d.data(); if (x && x.who) PRES[x.who] = x }); presence() }, () => { }) }
+  beat(); setInterval(beat, 45e3); setInterval(presence, 30e3); document.addEventListener('visibilitychange', beat)
+  box.querySelector('.fab').addEventListener('click', () => setTimeout(beat, 100))
+})()
