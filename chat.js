@@ -59,7 +59,7 @@ const st = document.createElement('style'); st.textContent = `
 #nj-chat .cv .hs button.on{background:#7fd1c0;border-color:#7fd1c0;color:#0d0820;font-weight:700}
 #nj-chat .cv p{color:#b8acec;margin:0 0 6px}
 @media(max-width:560px){#nj-chat{right:12px;bottom:12px}#nj-chat .fab{width:52px;height:52px}#nj-chat.on .pan{position:fixed;inset:auto 8px 10px 8px;width:auto;height:min(78vh,calc(100vh - 80px))}#nj-chat.on .fab{display:none}}
-@media(max-height:500px) and (orientation:landscape){#nj-chat .fab{width:46px;height:46px}#nj-chat .pan{height:calc(100vh - 80px);bottom:58px}}
+@media(max-height:500px) and (orientation:landscape){#nj-chat .fab{width:46px;height:46px}#nj-chat.on .pan{position:fixed;top:8px;bottom:8px;right:70px;left:auto;height:auto;width:min(380px,calc(100vw - 90px))}#nj-chat.on .fab{display:grid}}
 `
 document.head.appendChild(st)
 
@@ -121,7 +121,7 @@ function dodge() {
     lift = Math.max(lift, innerHeight - r.top + 10 - base)
   }
   const b = base + Math.min(lift, innerHeight * .4); box.style.bottom = b + 'px'
-  if (innerWidth > 560) $('.pan').style.height = Math.max(260, Math.min(520, innerHeight - b - 72 - 64)) + 'px'
+  if (innerWidth > 560 && innerHeight > 500) $('.pan').style.height = Math.max(260, Math.min(520, innerHeight - b - 72 - 64)) + 'px'
 }
 setTimeout(dodge, 800); setInterval(dodge, 1500); addEventListener('resize', dodge)
 
