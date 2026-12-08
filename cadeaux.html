@@ -38,7 +38,7 @@ textarea:focus{border-color:var(--vio2)}
 <main id="m"></main>
 <script type="module">
 import { store, watch, who, NAME } from './lib.js?v=11'
-import { SECRETS, DEFAUT } from './secrets.js?v=1'
+import { SECRETS, DEFAUT } from './secrets.js?v=2'
 import { compress } from './photos-lib.js?v=3'
 const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const me = who(), M = $('#m')
@@ -90,6 +90,6 @@ store.ready.then(() => {
   watch('voeux', a => { V = a.filter(v => v && v.text); render() })
 })
 </script>
-<script type="module" src="cosmos.js?v=17"></script>
+<script type="module" src="cosmos.js?v=18"></script>
 </body>
 </html>

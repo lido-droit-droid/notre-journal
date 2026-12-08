@@ -61,7 +61,7 @@ css.textContent = `
 .sx-gift .l{position:absolute;left:0;right:0;top:20px;height:26px;border-radius:6px;background:linear-gradient(#8a6dff,#6b4dff);transition:transform .7s cubic-bezier(.3,1.6,.5,1);transform-origin:20% 100%}
 .sx-gift .r1{position:absolute;left:50%;top:20px;bottom:0;width:14px;margin-left:-7px;background:#ff2a3a}
 .sx-gift .r2{position:absolute;left:10px;right:10px;bottom:30px;height:12px;background:#ff2a3a}
-.sx-gift.open .l{transform:translateY(-46px) rotate(-24deg)}
+.sx-gift .l{transition:transform .7s cubic-bezier(.3,1.6,.5,1),opacity .5s .3s}.sx-gift.open .l{transform:translate(50px,-40px) rotate(28deg);opacity:0}
 .sx-k{color:#b49bff;letter-spacing:.16em;margin-bottom:10px}
 .sx-t{font:800 22px/1.2 Archivo,sans-serif;text-transform:none;letter-spacing:0;color:#fff;margin:0 0 12px;white-space:pre-wrap}
 .sx-p{max-width:100%;max-height:44vh;border-radius:8px;margin:0 auto 14px;display:block}
@@ -157,7 +157,7 @@ function tanabata() {
     o.querySelector('.sx-btn').onclick = async () => {
       const v = o.querySelector('input').value.trim(); if (!v) return
       try { await add('tanzaku', { by: me(), text: v.slice(0, 120), year, at: Date.now() }) } catch (e) { }
-      TZK.push({ by: me(), text: v, year }); o.querySelector('input').value = ''; draw()
+      o.querySelector('input').value = ''; setTimeout(draw, 900)
       if (!has('tanabata')) setTimeout(() => { o.remove(); reveal('tanabata', '七夕 · TANABATA'); found('tanabata', 'Tanabata') }, 900)
     }
   }
