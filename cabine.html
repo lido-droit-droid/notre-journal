@@ -99,7 +99,7 @@ body.intro .seats,body.intro .hint,body.intro #chips,body.intro #nj-chat,body.in
   <div class="k">D’OÙ VIENT LA CABINE</div><h2>Le téléphone du vent</h2>
   <p>En 2010, à Ōtsuchi, une petite ville au nord-est du Japon, Itaru Sasaki a installé une cabine blanche dans son jardin, sur une colline face au Pacifique. Dedans, un vieux téléphone noir relié à rien. Il venait de perdre son cousin et voulait continuer à lui parler. Ses mots, disait-il, seraient portés par le vent.</p>
   <p>Après le tsunami de 2011, il a ouvert la cabine à tout le monde. Plus de 30 000 personnes sont venues y parler à quelqu’un qu’elles avaient perdu. Un carnet attend à côté du téléphone.</p>
-  <p class="h">Ici, la cabine est entre Paris et Tokyo. On décroche pour dire ce qu’on n’arrive pas à dire autrement : un secret, une confession, ce qui pèse, ce qui fait du bien. On peut parler ou écrire. L’autre écoute quand il veut, et n’est pas obligé de répondre.</p>
+  <p class="h">Ici, la cabine est entre Paris et Tokyo. On décroche pour dire ce qu’on n’arrive pas à dire autrement : un secret, une confession, ce qui nous pèse, ce qui fait du bien. On peut parler ou écrire. L’autre écoute quand il veut, et n’est pas obligé de répondre.</p>
   <button type="button" id="storyGo">ENTRER</button>
 </div></div>
 <div class="dest" aria-live="polite"><b>LE TÉLÉPHONE DU VENT</b><span id="dT">風の電話</span></div>
@@ -116,7 +116,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import { store, watch, add, update, remove, who, otherWho, NAME, notify } from './lib.js?v=13'
+import { store, watch, add, update, remove, who, otherWho, NAME, topicOf, notifOn } from './lib.js?v=13'
 
 const $ = s => document.querySelector(s)
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
@@ -459,7 +459,7 @@ async function envoyerVoix() {
     for (let i = 0; i < data.length; i += 700000) parts.push(data.slice(i, i + 700000))
     if (store.db) { for (let i = 0; i < parts.length; i++) await store.db.collection('appels_son').doc(aid + '_' + i).set({ d: parts[i], i, by: me, at: Date.now() }) }
     await add('appels', { by: me, to: them, kind: 'voix', audio: aid, parts: parts.length, dur, at: Date.now(), ...(store.db ? {} : { data }) })
-    notify({ title: '📞 La cabine', message: NAME[me] + ' t’a laissé un message dans la cabine.', tags: ['telephone_receiver'], page: 'cabine.html' })
+    sonnerChezLui()
     sentUI()
   } catch (e) { toast('Le message n’a pas pu partir. Réessaie.'); openTel() }
 }
@@ -467,7 +467,7 @@ async function envoyerTexte() {
   const text = ($('#tT').value || '').trim(); if (!text) return toast('Écris quelque chose, ou raccroche.')
   $('#tS').disabled = true; raccrocher()
   try { await add('appels', { by: me, to: them, kind: 'texte', text: text.slice(0, 6000), at: Date.now() })
-    notify({ title: '📞 La cabine', message: NAME[me] + ' t’a laissé un message dans la cabine.', tags: ['telephone_receiver'], page: 'cabine.html' }); sentUI() }
+    sonnerChezLui(); sentUI() }
   catch (e) { toast('Le message n’a pas pu partir. Réessaie.') }
 }
 function raccrocher(silent) {
@@ -501,6 +501,14 @@ function playVoice(src, c) {
   try { const s = x.createMediaElementSource(a); s.connect(SND.line) } catch (e) { }
   PLAY = { a, iv: setInterval(() => { const d = a.duration && isFinite(a.duration) ? a.duration : (c.dur || 1); $('#pb') && ($('#pb').style.width = Math.min(100, a.currentTime / d * 100) + '%'); $('#pd') && ($('#pd').textContent = mmss(a.currentTime) + ' / ' + mmss(c.dur || d)) }, 200) }
   a.play().catch(() => { $('#pd') && ($('#pd').textContent = 'Touche « réécouter » pour lancer le son.') })
+}
+
+// la notification d'appel : priorité maximale dans ntfy, comme un vrai appel ; jamais le contenu du message
+async function sonnerChezLui() {
+  if (!notifOn()) return
+  const body = { topic: topicOf(them), title: '📞 Appel de la cabine', message: NAME[me] + ' t’a laissé un message dans la cabine. Décroche quand tu veux.', tags: ['telephone_receiver'], priority: 5 }
+  try { body.click = new URL('cabine.html', location.href).href } catch (e) { }
+  try { await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(body) }) } catch (e) { }
 }
 
 /* ---------- le carnet : tous les messages laissés ---------- */
