@@ -381,7 +381,7 @@ function openGPS() {
 }
 // Autoradio : la playlist de la route
 let player = null
-let RTAB = 'route', SONS = NANA.map(n => ({ id: 'n' + n.id, title: n.title, artist: n.artist }))
+let RTAB = 'route', SONS = NANA.map(n => ({ id: 'n' + n.id, trackId: n.id, title: n.title, artist: n.artist }))
 function openRadio() {
   if (RTAB === 'sons') return openSons()
   const list = ROUTE.filter(s => (s.voyage || '') === (DEST.id || '')).sort((a, b) => a.at - b.at)
@@ -415,7 +415,7 @@ addEventListener('pointerdown', () => { AMB.start(); if (AMB.ctx && AMB.ctx.stat
 async function play(s, list) {
   if (NOW && NOW.id === s.id && player) { if (player.paused) player.play().catch(() => { }); else { player.pause(); NOW = null; drawRadio(); AMB.level(); PANEL === 'radio' && openRadio(); return } }
   if (player) player.stop(); NOW = s; drawRadio(); AMB.level(); PANEL === 'radio' && openRadio()
-  await LEC.mount($('#yt')); player = await LEC.track({ title: s.title, artist: s.artist }).catch(() => null)
+  await LEC.mount($('#yt')); player = await LEC.track({ trackId: s.trackId || 0, title: s.title, artist: s.artist }).catch(() => null)
   if (!player) { toast('Morceau introuvable'); NOW = null; drawRadio(); AMB.level(); return }
   player.onended = () => { const i = list.findIndex(x => x.id === s.id); if (list[i + 1]) play(list[i + 1], list); else { NOW = null; drawRadio(); AMB.level() } }
   player.play().catch(() => toast('Touche ▶ encore une fois'))
@@ -449,7 +449,7 @@ function liveData() {
   watch('voyages', a => { VOY = a.filter(v => v && v.nom && !v.hidden); pickDest(); if (PANEL === 'gps') openGPS() })
   watch('route', a => { ROUTE = a.filter(s => s && s.title && !s.hidden); drawRadio(); if (PANEL === 'radio') openRadio() })
   watch('valise', a => { VALISE = a.filter(s => s && s.text && !s.hidden); if (PANEL === 'valise') openValise() })
-  watch('songs', a => { SONS = NANA.map(n => ({ id: 'n' + n.id, title: n.title, artist: n.artist })).concat(a.filter(x => x && x.title && !x.hidden).map(x => ({ id: 's' + x.id, title: x.title, artist: x.artist || '' }))); if (PANEL === 'radio' && RTAB === 'sons') openSons() })
+  watch('songs', a => { SONS = NANA.map(n => ({ id: 'n' + n.id, trackId: n.id, title: n.title, artist: n.artist })).concat(a.filter(x => x && x.title && !x.hidden).map(x => ({ id: 's' + x.id, trackId: x.trackId || 0, title: x.title, artist: x.artist || '' }))); if (PANEL === 'radio' && RTAB === 'sons') openSons() })
   watch('paresoleil', a => { NOTES = a.filter(s => s && s.text && !s.hidden); drawNote() })
   watch('photos', a => { PHOTOS = a.filter(p => p && p.th && !p.hidden).sort((x, y) => (y.ts || y.at || 0) - (x.ts || x.at || 0)); Promise.all(PHOTOS.slice(0, 3).map(p => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = p.th }))).then(ims => drawMirror(ims.filter(Boolean))) })
 }
@@ -482,6 +482,7 @@ function loop() {
   drawGPS(); drawRadio(); drawMirror([]); drawNote()
   try { fitOut(await loadCar()) } catch (e) { $('#load span').textContent = 'Le 4x4 n’a pas pu se charger. Recharge la page.'; return }
   chips(); refreshSky(); landscape(); setSeat(seat === 'dehors' ? 'conducteur' : seat); camPos.copy(tPos); liveData()
+  LEC.mount($('#yt')); setTimeout(() => LEC.prefetch(SONS.slice(0, 40).map(x => ({ trackId: x.trackId, title: x.title, artist: x.artist }))), 4000)
   loop(); setTimeout(() => { $('#load').classList.add('off'); setTimeout(() => $('#hint').classList.add('off'), 6000) }, 400)
   if (location.hash === '#gps') setTimeout(() => open('gps'), 1200)
 })()
