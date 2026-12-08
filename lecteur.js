@@ -97,7 +97,7 @@ class Track {
     else ytp.playVideo()
     return new Promise((res, rej) => {
       this._res = res; this._rej = rej
-      clearTimeout(this._to); let last = -1, tries = 0
+      clearTimeout(this._to); let last = .2, tries = 0
       const check = () => {
         if (!this._rej) return
         const t = ytp.getCurrentTime ? ytp.getCurrentTime() : 0
