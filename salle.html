@@ -89,7 +89,7 @@ a{color:inherit}
 <div class="mark">LA LUNE</div><div class="moonbg" aria-hidden="true"></div>
 <div class="count" id="count"></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Film"><button class="x" id="sx" type="button">FERMER ✕</button><div class="p" id="sp"></div><div class="i"><div class="k" id="sk"></div><h1 id="st"></h1><div class="m" id="sm"></div><div class="o" id="so"></div>
-  <button class="bar" id="sAdd" type="button">+ À VOIR ENSEMBLE</button><a class="bar" id="sTr" target="_blank" rel="noopener">BANDE-ANNONCE ↗</a><a class="bar" id="sLb" target="_blank" rel="noopener">LETTERBOXD D’EVAN ↗</a></div></section>
+  <button class="bar" id="sAdd" type="button">+ À VOIR ENSEMBLE</button><button class="bar" id="sDel" type="button" hidden>RETIRER DE NOTRE LISTE</button><a class="bar" id="sTr" target="_blank" rel="noopener">BANDE-ANNONCE ↗</a><a class="bar" id="sLb" target="_blank" rel="noopener">LETTERBOXD D’EVAN ↗</a></div></section>
 <section class="lst" id="lst" aria-label="Notre liste"><div class="in">
   <div class="hd"><div><div class="k" style="margin:0">LA LUNE · 月</div><h2>NOTRE LISTE</h2></div><button class="x" id="lX" type="button">FERMER ✕</button></div>
   <input id="lQ" type="search" placeholder="Ajouter un film : tape son titre…" autocomplete="off">
@@ -99,7 +99,7 @@ a{color:inherit}
 </div></section>
 <div id="toast" role="status"></div>
 <script type="module">
-import { store, watch, add, who, NAME, notify } from './lib.js?v=10'
+import { store, watch, add, who, NAME, notify, remove } from './lib.js?v=10'
 import { search, details, IMG } from './tmdb.js'
 import { SEEN_FILMS, WATCHLIST, lbLink } from './evan-films.js'
 const E = who() === 'evan', TA = E ? 'TA NOTE ' : 'SA NOTE '
@@ -161,9 +161,14 @@ async function openSheet(f) {
   $('#sp').style.backgroundImage = f.poster ? `url(${IMG(f.poster, 'w500')})` : ''
   $('#sk').textContent = f.src === 'search' ? 'UN FILM' : f.src === 'ours' ? (f.status === 'avoir' ? 'NOTRE LISTE · À VOIR ENSEMBLE' : 'NOTRE LISTE · VU ENSEMBLE') : f.src === 'avoir' ? (E ? 'DANS TA LISTE À VOIR' : 'DANS LA LISTE À VOIR D’EVAN') : (E ? 'TON COUP DE CŒUR' : 'COUP DE CŒUR D’EVAN')
   $('#st').textContent = f.title; $('#sm').textContent = [f.year, f.rating ? TA + (f.rating / 2).toString().replace('.', ',') + '/5' : '', f.liked ? '♥' : ''].filter(Boolean).join(' — '); $('#so').textContent = ''
-  $('#sLb').href = lbLink(f); $('#sTr').style.display = 'none'
+  $('#sLb').href = lbLink(f); $('#sTr').style.display = 'none'; $('#sDel').hidden = !(f.src === 'ours' && f.id); $('#sDel').textContent = 'RETIRER DE NOTRE LISTE'
   const id = f.tmdbId || (PC[f.title + '|' + (f.year || '')] || {}).id
   if (id) try { const d = await details(id); if (cur !== f) return; $('#st').textContent = d.title || f.title; $('#sm').textContent = [d.year || f.year, d.director, d.runtime ? d.runtime + ' MIN' : '', f.rating ? TA + (f.rating / 2).toString().replace('.', ',') + '/5' : ''].filter(Boolean).join(' — '); $('#so').textContent = d.overview || ''; if (d.trailer) { $('#sTr').href = d.trailer; $('#sTr').style.display = '' } if (!f.poster && d.poster) $('#sp').style.backgroundImage = `url(${IMG(d.poster, 'w500')})` } catch (e) { }
+}
+$('#sDel').onclick = async () => {
+  if (!cur || !cur.id) return
+  if ($('#sDel').textContent !== 'SÛR ? APPUIE ENCORE') { $('#sDel').textContent = 'SÛR ? APPUIE ENCORE'; return }
+  await remove('films', cur.id).catch(() => { }); closeSheet()
 }
 function closeSheet() { $('#sheet').classList.remove('on'); $('#bars').style.opacity = 1; paused = false; cur = null }
 $('#sx').onclick = closeSheet; addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet() })
@@ -191,7 +196,7 @@ $('#bRandom').onclick = () => { const a = ours.filter(f => f.status === 'avoir')
 
 /* nos films (même liste que la salle actuelle) */
 store.ready.then(() => watch('films', list => {
-  ours = list.filter(f => f && f.title).map(f => ({ title: f.title, year: +f.year || null, poster: f.poster || '', tmdbId: f.tmdbId || 0, status: f.status, src: 'ours' }))
+  ours = list.filter(f => f && f.title).map(f => ({ title: f.title, year: +f.year || null, poster: f.poster || '', tmdbId: f.tmdbId || 0, status: f.status, src: 'ours', id: f.id }))
   const n = ours.filter(f => f.status === 'avoir').length
   $('#bNext').innerHTML = n ? `NOTRE LISTE — <b>${n} FILM${n > 1 ? 'S' : ''} À VOIR ENSEMBLE</b>` : `NOTRE LISTE EST VIDE — <b>AJOUTER UN FILM</b>`
   $('#bNext').onclick = openList; if ($('#lst').classList.contains('on')) drawList()

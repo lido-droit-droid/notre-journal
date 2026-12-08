@@ -57,6 +57,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 #pa .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 @media(max-width:760px){.mark,.kanji{display:none}.old,.add{top:auto;bottom:calc(18px + env(safe-area-inset-bottom));padding:13px 16px;font-size:12px}.old{left:22px;right:auto;background:rgba(14,10,34,.7)}.old .lg{display:none}.add{right:22px}.card{bottom:calc(80px + env(safe-area-inset-bottom));left:16px;width:calc(100vw - 32px);gap:12px}.card h2{font-size:18px}.cov{width:116px;height:116px;margin:-58px 0 0 -58px}.card{grid-template-columns:80px 1fr}.card .c{width:80px;height:80px}.head p{display:none}}
 @media(max-height:500px) and (orientation:landscape){.head p{display:none}.old,.add{top:auto;bottom:12px;padding:10px 14px;font-size:11px}.old{left:18px;right:auto;background:rgba(14,10,34,.7)}.old .lg{display:none}.add{right:18px}.card{bottom:62px;left:18px;width:min(380px,48vw);grid-template-columns:72px 1fr;gap:12px;padding:10px}.card .c{width:72px;height:72px}.card h2{font-size:17px}.cov{width:110px;height:110px;margin:-55px 0 0 -55px}}
+.card .row{flex-wrap:wrap}
 </style>
 </head>
 <body data-page="musique">
@@ -65,7 +66,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 <div class="planet" id="planet"></div>
 <div class="head"><b>SATURNE · NOTRE PLAYLIST « NANA »</b><div id="nRings" style="margin-top:6px;color:#ffb070"></div><p>Ses anneaux sont un disque : nos morceaux y tournent. Attrape une pochette pour l’écouter, fais glisser pour faire tourner les anneaux, ajoute les tiens.</p></div>
 <a class="old" id="enter" href="interstellar.html"><span class="lg">ENTRER DANS SATURNE · </span>LE KISSA →</a>
-<div class="card" id="card" aria-live="polite"><div class="c" id="cC"><div id="yt"></div></div><div><div class="m" id="cK"></div><h2 id="cT"></h2><div class="m" id="cA"></div><div class="row"><button class="btn red" id="cPlay" type="button">▶ ÉCOUTER</button><button class="btn" id="cNext" type="button">SUIVANT →</button></div><div class="bar"><i id="cBar"></i></div></div></div>
+<div class="card" id="card" aria-live="polite"><div class="c" id="cC"><div id="yt"></div></div><div><div class="m" id="cK"></div><h2 id="cT"></h2><div class="m" id="cA"></div><div class="row"><button class="btn red" id="cPlay" type="button">▶ ÉCOUTER</button><button class="btn" id="cNext" type="button">SUIVANT →</button><button class="btn" id="cDel" type="button" hidden>RETIRER</button></div><div class="bar"><i id="cBar"></i></div></div></div>
 <button class="add" id="bAdd" type="button">+ AJOUTER UN SON</button>
 <div id="pa" role="dialog" aria-label="Ajouter un son"><div class="box"><h2>AJOUTER UN SON</h2><p>Tape le titre ou l’artiste, choisis le bon morceau : il rejoint nos anneaux, avec sa pochette et son extrait. Tu peux y laisser un mot.</p>
   <input id="paQ" placeholder="ex. Naima John Coltrane" autocomplete="off" aria-label="Titre ou artiste"><div class="res" id="paR"></div>
@@ -76,7 +77,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 <script type="module">
 import { NANA, preview } from './nana.js'
 import * as L from './lecteur.js?v=8'
-import { store, watch, add, who, NAME, notify } from './lib.js?v=10'
+import { store, watch, add, who, NAME, notify, remove } from './lib.js?v=10'
 const $ = s => document.querySelector(s)
 /* ciel */
 const c = $('#sky'), g = c.getContext('2d'); let W, H, stars = []
@@ -93,7 +94,7 @@ build()
 L.mount($('#yt')); store.ready.then(() => setTimeout(() => L.prefetch(SONGS.map(x => ({ trackId: x.id, title: x.title, artist: x.artist }))), 1500))
 // les sons qu'on ajoute (collection « songs », la même que l'ancienne page musique)
 store.ready.then(() => watch('songs', a => { const svgCover = x => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><radialGradient id="g" cx=".35" cy=".3"><stop offset="0" stop-color="#e7dcff"/><stop offset=".5" stop-color="#6b4dff"/><stop offset="1" stop-color="#140a3a"/></radialGradient></defs><rect width="300" height="300" fill="url(#g)"/><text x="20" y="250" fill="#fff" font-family="Arial" font-weight="900" font-size="26">${String(x.title).replace(/[<&]/g, '').slice(0, 22).toUpperCase()}</text><text x="20" y="278" fill="#ece8ff" font-family="monospace" font-size="14">${String(x.artist || '').replace(/[<&]/g, '').slice(0, 30).toUpperCase()}</text></svg>`)
-    const extra = a.filter(x => x && x.title).map(x => ({ ...x, art: x.art || svgCover(x) })).sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => ({ id: x.trackId || 0, title: x.title, artist: x.artist || '', album: x.album || '', year: x.year || '', art: x.art, added: true, note: x.note || '', by: x.byWho || '' })); SONGS = NANA.concat(extra); build(); if (cur >= SONGS.length) cur = -1 }))
+    const extra = a.filter(x => x && x.title).map(x => ({ ...x, art: x.art || svgCover(x) })).sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => ({ id: x.trackId || 0, title: x.title, artist: x.artist || '', album: x.album || '', year: x.year || '', art: x.art, added: true, note: x.note || '', by: x.byWho || '', doc: x.id })); SONGS = NANA.concat(extra); build(); if (cur >= SONGS.length) cur = -1 }))
 let spin = 0, drag = null, cur = -1, audio = null
 addEventListener('pointerdown', e => { if (e.target.closest('.card,.cx-bar,a')) return; drag = { x: e.clientX, s: spin, moved: false } })
 addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; spin = drag.s + dx * .005 })
@@ -129,7 +130,14 @@ requestAnimationFrame(frame)
 function pick(i) {
   cur = i; const s = SONGS[i]; covs.forEach((b, k) => b.classList.toggle('on', k === i))
   $('#cC').style.backgroundImage = `url("${s.art}")`; $('#cK').textContent = `${String(i + 1).padStart(2, '0')} / ${SONGS.length} · ${s.year}`; $('#cT').textContent = s.title; $('#cA').textContent = s.artist + (s.album ? ' · ' + s.album : '') + (s.added ? ' · ajouté' + (s.by && NAME[s.by] ? ' par ' + NAME[s.by] : '') : '') + (s.note ? ' — « ' + s.note + ' »' : '')
+  $('#cDel').hidden = !(s.added && s.doc && (!s.by || s.by === who())); $('#cDel').textContent = 'RETIRER'
   $('#card').classList.add('on'); play()
+}
+$('#cDel').onclick = async () => {
+  const s = SONGS[cur]; if (!s || !s.doc) return
+  if ($('#cDel').textContent === 'RETIRER') { $('#cDel').textContent = 'SÛR ? APPUIE ENCORE'; return }
+  if (audio) { audio.pause(); audio = null }
+  await remove('songs', s.doc).catch(() => { }); $('#card').classList.remove('on', 'vid'); cur = -1
 }
 async function play() {
   if (cur < 0) return pick(0)

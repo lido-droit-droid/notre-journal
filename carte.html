@@ -150,6 +150,7 @@ body.nophotos .ph{display:none}
       <div class="r"><select id="sayK" aria-label="Type"><option value="anecdote">ANECDOTE</option><option value="plat">PLAT À REPRENDRE</option><option value="souvenir">SOUVENIR</option><option value="envie">ENVIE D’Y ALLER</option></select><button class="bar" type="submit" style="flex:0 0 auto">AJOUTER</button></div></form>
   </div>
   <div class="links" id="cL"></div>
+  <button class="bar" id="cDel" type="button" style="margin:10px 16px 16px;width:calc(100% - 32px)">RETIRER CETTE ADRESSE</button>
 </aside>
 <div class="modal" id="mAdd" role="dialog" aria-label="Ajouter une adresse"><div class="in glass"><h2>NOUVELLE ADRESSE</h2><p>Tape le nom ou l’adresse, puis choisis le bon résultat.</p>
   <input id="aQ" placeholder="ex. Café Kitsuné, Palais-Royal" autocomplete="off" aria-label="Nom ou adresse"><div class="res" id="aRes"></div>
@@ -196,7 +197,8 @@ const SEED = [
 ]
 let extra = [], notes = [], cur = null, filter = 'tout', city = 'paris'
 const me = who()
-const all = () => SEED.concat(extra)
+let hiddenSeed = new Set()
+const all = () => SEED.filter(p => !hiddenSeed.has(p.id)).concat(extra)
 
 /* plan filaire : tuiles vectorielles OpenFreeMap (OpenStreetMap), style écrit ici */
 const W = (a, b) => ['interpolate', ['exponential', 1.6], ['zoom'], 11, a, 18, b]
@@ -284,7 +286,7 @@ function list() {
 /* fiche */
 function open(p, fly) {
   cur = p; $('#cN').textContent = p.name; $('#cA').textContent = p.addr; $('#cT').textContent = (CAT[p.cat] || 'LIEU') + ' — ' + (p.city || '').toUpperCase()
-  rateUI(); notesUI(); photosHere()
+  rateUI(); notesUI(); photosHere(); $('#cDel').textContent = 'RETIRER CETTE ADRESSE'
   routeUI(p)
   $('#card').classList.add('on'); drawPins(); list()
   if (map && fly !== false) map.flyTo({ center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 16), pitch: 60, offset: [innerWidth > 760 ? -170 : 0, innerWidth > 760 ? 0 : -120], duration: 1600 })
@@ -355,6 +357,12 @@ $('#say').onsubmit = async e => {
   e.preventDefault(); const t = $('#sayT').value.trim(); if (!t || !cur) return
   await add('avis', { place: cur.id, kind: $('#sayK').value, who: me, text: t.slice(0, 500), at: Date.now() }); $('#sayT').value = ''; toast('ANECDOTE AJOUTÉE')
   notify({ title: NAME[me] + ' a écrit sur ' + cur.name, message: t.slice(0, 120), tags: ['pencil2'], page: 'carte.html' })
+}
+$('#cDel').onclick = async () => {
+  if (!cur) return
+  if ($('#cDel').textContent !== 'SÛR ? APPUIE ENCORE') { $('#cDel').textContent = 'SÛR ? APPUIE ENCORE'; return }
+  const p = cur; try { if (extra.some(x => x.id === p.id)) await update('lieux', p.id, { hidden: true }); else await add('lieux', { hideSeed: p.id, by: me, at: Date.now() }) } catch (e) { }
+  $('#cx').onclick(); toast('ADRESSE RETIRÉE')
 }
 $('#cx').onclick = () => { $('#card').classList.remove('on'); cur = null; clearRoute(); drawPins(); list() }
 
@@ -511,7 +519,7 @@ store.ready.then(() => watch('photos', a => { PH = a.filter(p => p && !p.gone &&
 /* données partagées */
 const refresh = () => { cats(); list(); drawPins(); if (cur) { const p = all().find(x => x.id === cur.id); if (p) { cur = p; rateUI(); notesUI() } } }
 store.ready.then(() => {
-  watch('lieux', a => { extra = a.filter(p => p && isFinite(p.lat) && isFinite(p.lng)).map(p => ({ ...p, lat: +p.lat, lng: +p.lng })); refresh() })
+  watch('lieux', a => { hiddenSeed = new Set(a.filter(p => p && p.hideSeed).map(p => p.hideSeed)); extra = a.filter(p => p && isFinite(p.lat) && isFinite(p.lng)).map(p => ({ ...p, lat: +p.lat, lng: +p.lng })); refresh() })
   watch('avis', a => { notes = a; refresh() })
 })
 refresh()

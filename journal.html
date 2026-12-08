@@ -56,7 +56,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 <div id="rd" role="dialog" aria-label="Lettre"><div class="box"><button class="x" id="rdX" type="button">FERMER ×</button><div id="rdIn"></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script type="module">
-import { store, myCity, NAME } from './lib.js?v=10'
+import { store, myCity, NAME, remove } from './lib.js?v=10'
 const $ = s => document.querySelector(s), G = window.gsap, LKEY = 'notre-journal-3d'
 const hm = (ms, tz) => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date(ms))
 const dd = (ms, tz) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: tz }).format(new Date(ms)).toUpperCase()
@@ -121,6 +121,11 @@ function read(l) {
     const tx = document.createElement('div'); tx.className = 'tx'; tx.textContent = l.text || ''; box.append(tx)
     if (l.photos && l.photos.length) { const ph = document.createElement('div'); ph.className = 'ph'; l.photos.forEach(s => { const i = new Image(); i.src = s; i.alt = 'Photo de la lettre'; ph.appendChild(i) }); box.append(ph) }
     if (!l.opened && l.toCity === myCity()) markOpened(l)
+  }
+  if (l.fromCity === myCity() && l.id) {
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'x'; del.style.cssText = 'position:static;margin-top:18px'; del.textContent = 'RETIRER CETTE LETTRE'
+    del.onclick = async () => { if (del.textContent !== 'SÛR ? APPUIE ENCORE') { del.textContent = 'SÛR ? APPUIE ENCORE'; return } await remove('letters', l.id).catch(() => { }); $('#rd').classList.remove('on') }
+    box.append(del)
   }
   $('#rd').classList.add('on'); G && G.fromTo('#rd .box', { y: 30, opacity: 0, scale: .96 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'power3.out' })
 }

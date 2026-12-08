@@ -120,6 +120,7 @@ export async function inventory(person) {
   }
   return out
 }
+export async function remove(col, id) { if (store.db) { await store.db.collection(col).doc(id).update({ hidden: true }); return } const k = 'nj-' + col; try { const a = JSON.parse(localStorage.getItem(k)) || []; localStorage.setItem(k, JSON.stringify(a.filter(x => x.id !== id))); watch._local && watch._local[col] && watch._local[col].cb(watch._local[col].read()) } catch (e) { } }
 export async function setHidden(items, hidden, step) {
   const { F, db } = await fs(), key = ls2('nj-cle'); let n = 0
   for (const it of items) { await F.updateDoc(F.doc(db, 'espaces', key, it.col, it.id), { hidden }).catch(() => { }); n++; step && step(n) }

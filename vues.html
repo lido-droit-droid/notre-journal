@@ -113,7 +113,7 @@ aside h2{margin:0 0 4px;font:900 22px/1 'Archivo';font-stretch:125%;color:#fff;l
 <div class="mark">DOUBLE EXPOSITION</div>
 
 <script type="module">
-import { store, watch, add, who, otherWho, NAME, notify } from './lib.js?v=10'
+import { store, watch, add, who, otherWho, NAME, notify, remove } from './lib.js?v=10'
 const $ = s => document.querySelector(s)
 const me = who(), them = otherWho()
 const CITY = { lina: 'PARIS', evan: 'TOKYO' }, TZ = { lina: 'Europe/Paris', evan: 'Asia/Tokyo' }
@@ -161,6 +161,9 @@ function acts() {
   const mustReply = cur && !repOf(cur.id) && cur.by !== me
   if (mustReply) bt('RÉPONDRE · LA DEUXIÈME EXPOSITION', 'red', () => openReply())
   bt('+ EXPOSER UNE PHOTO', mustReply ? '' : 'red', () => { replyMode = false; $('#file').click() })
+  const r = cur && repOf(cur.id)
+  if (cur && cur.by === me) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'RETIRER MA PHOTO'; b.onclick = async () => { if (b.textContent !== 'SÛR ? APPUIE ENCORE') { b.textContent = 'SÛR ? APPUIE ENCORE'; return } await remove('vues', cur.id).catch(() => { }) }; A.appendChild(b) }
+  if (r && r.by === me) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'RETIRER MA RÉPONSE'; b.onclick = async () => { if (b.textContent !== 'SÛR ? APPUIE ENCORE') { b.textContent = 'SÛR ? APPUIE ENCORE'; return } await remove('vues_rep', r.id).catch(() => { }) }; A.appendChild(b) }
 }
 function strip() {
   const S = $('#strip'); S.innerHTML = EXP.length ? '' : '<p class="none">Les expositions viendront se ranger ici, comme une bande de négatifs.</p>'
