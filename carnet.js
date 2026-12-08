@@ -243,11 +243,11 @@ function drawQuestion() {
   const d = dayKey(Date.now(), 'Europe/Paris'); $('#qDay').textContent = 'Question du ' + new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(Date.parse(d + 'T12:00:00Z')); $('#qText').textContent = QS[qIndex(d)]
   const a = w => answers.filter(x => x.day === d && x.by === w).sort(byAt).pop(), mine = a(me()), theirs = a(them())
   $('#qMine').hidden = !!mine; const box = $('#qAnsBox'); box.textContent = ''
-  for (const [w, x] of [[me(), mine], [them(), theirs]]) { const c = el('div', 'an' + (x && w === them() && !mine ? ' hidden' : '')); c.append(el('div', 'k', NAME[w]), el('p', '', x ? x.text : (w === me() ? 'pas encore répondu' : 'n’a pas encore répondu'))); if (x && w === them() && !mine) c.appendChild(el('div', 'lock', 'Réponds pour découvrir sa réponse')); box.appendChild(c) }
+  for (const [w, x] of [[me(), mine], [them(), theirs]]) { const c = el('div', 'an'); c.append(el('div', 'k', NAME[w]), el('p', '', x ? x.text : (w === me() ? 'pas encore répondu' : 'n’a pas encore répondu'))); box.appendChild(c) }
   if (mine && theirs) G.from(box.children, { rotateY: 90, opacity: 0, stagger: .15, duration: .8, ease: 'back.out(1.4)' })
   const past = $('#qPast'); past.textContent = ''
   const days = [...new Set(answers.map(x => x.day))].filter(x => x < d).sort().reverse().slice(0, 10)
-  for (const pd of days) { const A = answers.filter(x => x.day === pd), l = A.find(x => x.by === 'lina'), e = A.find(x => x.by === 'evan'); if (!l || !e) continue; const det = el('details'), s = el('summary', '', QS[qIndex(pd)]); det.append(s, el('p', '', 'Lina : ' + l.text), el('p', '', 'Evan : ' + e.text)); past.appendChild(det) }
+  for (const pd of days) { const A = answers.filter(x => x.day === pd), l = A.find(x => x.by === 'lina'), e = A.find(x => x.by === 'evan'); if (!l && !e) continue; const det = el('details'), s = el('summary', '', QS[qIndex(pd)]); det.append(s, el('p', '', 'Lina : ' + (l ? l.text : '—')), el('p', '', 'Evan : ' + (e ? e.text : '—'))); past.appendChild(det) }
 }
 
 /* ===== 10 cadavre exquis ===== */
