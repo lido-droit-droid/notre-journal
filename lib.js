@@ -71,8 +71,11 @@ function gate() {
 }
 async function firebaseDB() {
   let key = /[?&]nouveau\b/.test(location.search) ? null : ls2('nj-cle')
+  const stored = !!key
   if (!key) key = await gate()
   const { F, db } = await fs()
+  // si le mot de passe a été changé ailleurs, cet appareil redemande le nouveau
+  if (stored) F.getDocFromServer(F.doc(db, 'espaces', key, 'meta', 'cle')).then(d => { if (d.exists() && d.data().moved) { try { localStorage.removeItem('nj-cle') } catch (e) { } location.reload() } }).catch(() => { })
   const clean = o => JSON.parse(JSON.stringify(o))
   return {
     collection(col) {
@@ -83,6 +86,24 @@ async function firebaseDB() {
       }
     }
   }
+}
+
+/* changer le mot de passe : tout est recopié dans le nouvel espace, puis cet appareil passe dessus */
+const COLS = ['anneaux','answers','attente','avis','capsules','cassettes','clips','details','ecoutes','ensemble','ensemble_mots','ensemble_pos','exquis','fav4','films','gift','goodnights','kissa_cartes','kissa_rdv','kissa_soir','lecture','letters','lieux','livres','marques','moods','pings','places','planes','plays','polaroids','portrait','prefs','skies','songs','soulignes','sounds','strips','theirs','vhs','vues','vues_rep','yt']
+export async function changePassword(pw, step) {
+  const old = ls2('nj-cle'); if (!old) throw new Error('ici, le site n’est pas ouvert')
+  const nk = await derive(pw), { F, db } = await fs()
+  if (nk === old) throw new Error('c’est déjà le mot de passe actuel')
+  const ref = F.doc(db, 'espaces', nk, 'meta', 'cle')
+  const ex = await F.getDocFromServer(ref).catch(() => null); if (ex && ex.exists()) throw new Error('ce mot de passe est déjà pris')
+  let n = 0
+  for (const col of COLS) {
+    const s = await F.getDocsFromServer(F.collection(db, 'espaces', old, col)).catch(() => F.getDocs(F.collection(db, 'espaces', old, col)))
+    for (const d of s.docs) { await F.setDoc(F.doc(db, 'espaces', nk, col, d.id), d.data()); n++; step && step(n) }
+  }
+  await F.setDoc(ref, { creee: Date.now(), recopie: n })
+  await F.updateDoc(F.doc(db, 'espaces', old, 'meta', 'cle'), { moved: true }).catch(() => F.setDoc(F.doc(db, 'espaces', old, 'meta', 'cle'), { moved: true }))
+  ls2('nj-cle', nk); return n
 }
 /* who is on this device: Lina (Paris) or Evan (Tokyo). The shared version knows from the account; elsewhere it is chosen once in the bell panel */
 export const NAME = { lina: 'Lina', evan: 'Evan' }

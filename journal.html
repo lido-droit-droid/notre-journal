@@ -55,7 +55,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 <div id="rd" role="dialog" aria-label="Lettre"><div class="box"><button class="x" id="rdX" type="button">FERMER ×</button><div id="rdIn"></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script type="module">
-import { store, myCity, NAME } from './lib.js?v=4'
+import { store, myCity, NAME } from './lib.js?v=5'
 const $ = s => document.querySelector(s), G = window.gsap, LKEY = 'notre-journal-3d'
 const hm = (ms, tz) => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date(ms))
 const dd = (ms, tz) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: tz }).format(new Date(ms)).toUpperCase()

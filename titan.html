@@ -169,7 +169,7 @@ textarea.in{min-height:90px;resize:vertical}
 </div></div>
 
 <script type="module">
-import { store, watch, add, update, who, otherWho, NAME, notify } from './lib.js?v=4'
+import { store, watch, add, update, who, otherWho, NAME, notify } from './lib.js?v=5'
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const big = u => (u || '').replace(/\/\d+x\d+bb\./, '/600x600bb.')
 const stars = r => r ? '★'.repeat(Math.floor(r / 2)) + (r % 2 ? '½' : '') : ''

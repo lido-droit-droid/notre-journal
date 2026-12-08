@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png?v=2">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changer le mot de passe — Akai Ito</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 30%,#1a1040,#04030c 70%);color:#ece8ff;font:500 12px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em}
+main{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.b{width:min(400px,92vw);text-align:center}
+img{width:56px;height:56px;margin:0 auto 16px;display:block}
+h1{margin:0 0 10px;font:900 clamp(24px,6vw,34px)/1 Archivo,sans-serif;font-stretch:125%;letter-spacing:-.02em;color:#fff}
+p{margin:0 0 20px;color:rgba(236,232,255,.65);line-height:1.6;text-transform:none;font:400 15px/1.55 Archivo,sans-serif;letter-spacing:0}
+input{display:block;box-sizing:border-box;width:100%;margin:0 0 10px;padding:14px;background:rgba(255,255,255,.05);border:1px solid rgba(180,155,255,.45);color:#fff;font:400 16px Archivo,sans-serif;text-align:center}
+button{width:100%;padding:14px;border:0;background:linear-gradient(#ff4d5b,#ff2a3a);color:#fff;font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;cursor:pointer}
+button:disabled{opacity:.6}
+.e{min-height:20px;margin-top:14px;color:#ff8a94}.ok{color:#9fe3b0}
+a{color:#b49bff}
+</style>
+</head>
+<body><main><div class="b">
+<img src="sceau-96.png?v=1" alt="">
+<h1>CHANGER LE MOT DE PASSE</h1>
+<div id="in" hidden>
+  <p>Tout ce qui est déjà dans le site est recopié avec le nouveau mot de passe : lettres, musique, films, chambres, écoutes. Rien n'est perdu.</p>
+  <form id="f">
+    <input type="text" name="username" autocomplete="username" value="akai-ito" readonly tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none">
+    <input type="password" id="p1" name="password" autocomplete="new-password" placeholder="Nouveau mot de passe" required>
+    <input type="password" id="p2" autocomplete="new-password" placeholder="Encore une fois" required>
+    <button type="submit" id="go">CHANGER</button>
+  </form>
+</div>
+<div id="out" hidden>
+  <p>Sur cet appareil, le site ne s'ouvre pas tout seul : il n'y a rien à recopier d'ici. Essaie depuis le téléphone ou l'ordinateur où le site s'ouvre sans mot de passe.</p>
+  <p>Si le site te demande le mot de passe partout, crée-en un nouveau : <a href="index.html?nouveau">créer notre espace</a>. Le site repartira vide.</p>
+</div>
+<div class="e" id="e"></div>
+</div></main>
+<script type="module">
+const has = (() => { try { return !!localStorage.getItem('nj-cle') } catch (e) { return false } })()
+document.getElementById(has ? 'in' : 'out').hidden = false
+if (has) {
+  const { changePassword } = await import('./lib.js?v=5')
+  const e = document.getElementById('e'), go = document.getElementById('go')
+  document.getElementById('f').onsubmit = async ev => {
+    ev.preventDefault(); e.className = 'e'
+    const a = document.getElementById('p1').value, b = document.getElementById('p2').value
+    if (a !== b) return e.textContent = 'Les deux mots de passe sont différents.'
+    if (a.length < 8) return e.textContent = 'Au moins 8 caractères.'
+    go.disabled = true; go.textContent = 'RECOPIE EN COURS…'; e.textContent = ''
+    try {
+      const n = await changePassword(a, k => go.textContent = 'RECOPIE… ' + k)
+      e.className = 'e ok'; e.textContent = `C'est fait : ${n} élément${n > 1 ? 's' : ''} recopié${n > 1 ? 's' : ''}. Sur tes autres appareils, le site te demandera le nouveau mot de passe.`
+      go.textContent = 'TERMINÉ'
+      setTimeout(() => location.href = 'index.html', 4000)
+    } catch (x) { go.disabled = false; go.textContent = 'CHANGER'; e.textContent = 'Ça n’a pas marché : ' + (x.message || 'pas de connexion') + '.' }
+  }
+}
+</script>
+</body>
+</html>
