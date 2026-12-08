@@ -70,7 +70,7 @@ body{background:radial-gradient(ellipse at 50% 30%,#1c1048 0%,#04030c 65%)}
 <div class="stage" id="stage">
   <div class="env" id="env" aria-label="Une enveloppe pour toi">
     <div class="back"></div>
-    <div class="card" id="card" aria-label="La carte"><div class="face fr"><img src="postale-recto.jpg?v=3" alt="Un dessin : Paris et Tokyo reliés par un fil rouge sous un ciel d’aquarelle"></div><div class="face bk"><img src="postale-verso.jpg?v=3" alt=""></div></div>
+    <div class="card" id="card" aria-label="La carte"><div class="face fr"><img src="postale-recto.jpg?v=4" alt="Un dessin : Paris et Tokyo reliés par un fil rouge sous un ciel d’aquarelle"></div><div class="face bk"><img src="postale-verso.jpg?v=4" alt=""></div></div>
     <div class="pocket paper"><div class="to">Pour Evan<small>quelque part à Tokyo</small></div><div class="stamp"></div></div>
     <div class="flap"><div class="s out paper"></div><div class="s in"></div><button class="seal" id="seal" type="button" aria-label="Faire sauter le cachet"><i class="a"></i><i class="b"></i></button></div>
   </div>
@@ -104,7 +104,7 @@ function out() {
   setTimeout(() => {
     const r = card.getBoundingClientRect()
     free = document.createElement('div'); free.className = 'free'
-    free.innerHTML = '<div class="face fr"><img src="postale-recto.jpg?v=3" alt="Le dessin de la carte"><div class="shine"></div></div><div class="face bk"><img src="postale-verso.jpg?v=3" alt="Le mot au dos de la carte : Evan, je sais que tu préfères les choses qu’on peut tenir dans la main. Les vrais disques, les vraies lettres. Alors oui, c’est encore un écran. Mais je l’ai fait comme je dessine, petit à petit. C’est un endroit à nous pour cette année. La première fois, ouvre-le sur ton ordinateur. Le mot de passe, je te le donne à part. Lina"><div class="shine"></div></div>'
+    free.innerHTML = '<div class="face fr"><img src="postale-recto.jpg?v=4" alt="Le dessin de la carte"><div class="shine"></div></div><div class="face bk"><img src="postale-verso.jpg?v=4" alt="Le mot au dos de la carte : Evan, je sais que tu préfères les choses qu’on peut tenir dans la main. Les vrais disques, les vraies lettres. Alors oui, c’est encore un écran. Mais je l’ai fait comme je dessine, petit à petit. C’est un endroit à nous pour cette année. La première fois, ouvre-le sur ton ordinateur. Le mot de passe, je te le donne à part. Lina"><div class="shine"></div></div>'
     const fw = Math.min(880, innerWidth * .92, innerHeight * .84 * 1.5), s0 = r.width / fw
     free.style.transition = 'none'; free.style.transform = `translate(-50%,-50%) translate(${r.left + r.width / 2 - innerWidth / 2}px,${r.top + r.height / 2 - innerHeight / 2}px) scale(${s0})`
     document.body.appendChild(free); card.style.visibility = 'hidden'
