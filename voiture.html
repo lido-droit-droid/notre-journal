@@ -108,7 +108,8 @@ const toast = t => { $('#hint').textContent = t; $('#hint').classList.remove('of
 
 /* ======================= le soleil de là-bas ======================= */
 const RAD = Math.PI / 180
-function astro(lat, lon, t = Date.now()) {
+const DECAL = (+new URLSearchParams(location.search).get('decal') || 0) * 36e5   // ?decal=6 : voir le ciel 6 h plus tard
+function astro(lat, lon, t = Date.now() + DECAL) {
   const d = t / 864e5 - 10957.5, gM = (357.529 + .98560028 * d) * RAD, q = 280.459 + .98564736 * d, L = (q + 1.915 * Math.sin(gM) + .02 * Math.sin(2 * gM)) * RAD, e = (23.439 - 3.6e-7 * d) * RAD
   const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L))
   const gmst = ((18.697374558 + 24.06570982441908 * d) % 24) * 15, H = (gmst + lon) * RAD - ra, la = lat * RAD
@@ -169,7 +170,7 @@ function refreshSky() {
   const mv = new THREE.Vector3().setFromSphericalCoords(80000, (90 - Math.max(8, A.alt < 0 ? 35 : -20)) * RAD, -A.moonH + Math.PI)
   moon.position.copy(mv); moon.visible = NIGHT > .2; moonL.position.copy(mv); moonL.intensity = NIGHT * .6
   if (envRT) envRT.dispose(); envRT = pm.fromScene(envScene); S.environment = envRT.texture; S.environmentIntensity = .25 + (1 - NIGHT) * .75
-  heads.forEach(h => h.intensity = NIGHT > .3 ? 220 : 0)
+  heads.forEach(h => h.intensity = NIGHT > .3 ? 220 : 0); if (dome) { dome.intensity = NIGHT * 6; dash.intensity = .5 + NIGHT * 5 }
   $('#dT').textContent = (DEST.lieu ? DEST.lieu + ' · ' : '') + hereTime(DEST.lng) + ' LÀ-BAS'
 }
 
@@ -209,6 +210,7 @@ const forest = []
 /* ---------- le Defender ---------- */
 let car = null
 const heads = []
+let dome = null, dash = null
 const GLOW = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false })
 const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder)
 const loadCar = () => new Promise((res, rej) => L.load('modeles/defender.glb?v=1', res, e => { if (e.total) $('#load u').style.width = Math.round(e.loaded / e.total * 100) + '%' }, rej))
@@ -297,6 +299,9 @@ function fitOut(gl) {
   const card = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .75), new THREE.MeshStandardMaterial({ map: NOTE.t, roughness: .9 })); card.position.set(.4, -.7, -.07); card.rotation.y = Math.PI; visor.add(card)
   const tab = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), card.material); tab.position.set(.9, -1.45, -.07); tab.rotation.y = Math.PI; visor.add(tab)
   visor.rotation.x = -1.45; S.add(visor); hot('mot', 'PARE-SOLEIL', vb, P(-4.2, 11.0, .2))
+  // la nuit : veilleuse du plafonnier et éclairage du tableau de bord
+  dome = new THREE.PointLight('#ffd9a8', 0, 22, 2); dome.position.copy(P(-.3, 11.2, -3)); S.add(dome)
+  dash = new THREE.PointLight('#ff9a5a', 0, 10, 2); dash.position.copy(P(-3.5, 7.2, -1.8)); S.add(dash)
   // phares pour la nuit
   for (const x of [-5.3, 4.7]) { const h = new THREE.SpotLight('#fff3dc', 0, 900, .45, .5, 1.2); h.position.copy(P(x, 5.5, 11.5)); h.target.position.copy(P(x * .6, -1, 200)); S.add(h, h.target); heads.push(h) }
 }
