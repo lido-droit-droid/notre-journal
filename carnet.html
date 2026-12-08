@@ -264,6 +264,7 @@ textarea.t{font-size:22px!important;color:#2b2f63!important;background-image:lin
 #roomTitle span{font:500 10px 'Zen Kaku Gothic New',sans-serif;letter-spacing:.3em;text-transform:uppercase}
 #backRoom{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;color:var(--ink);background:rgba(244,237,227,.7);backdrop-filter:blur(10px)}
 body.inroom{overflow:hidden}
+@media(max-height:500px) and (min-width:761px){.hud{display:none!important}}
 </style>
 </head>
 <body data-page="carnet">
@@ -367,7 +368,7 @@ const openSky = () => { window.__orbit ? window.__orbit() : (window.__orbitWante
 setTimeout(openSky, 300)
 </script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script type="module" src="carnet-holo.js?v=21"></script>
+<script type="module" src="carnet-holo.js?v=22"></script>
 <script type="module" src="carnet.js?v=2"></script>
 <script type="module">if (!/[?&]nofx/.test(location.search)) import('./fx.js')</script>
 <script type="module" src="cosmos.js?v=14"></script>

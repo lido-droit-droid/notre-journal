@@ -21,7 +21,7 @@ body{background:radial-gradient(ellipse at 50% 30%,#1c1048 0%,#04030c 65%)}
 .hint{position:fixed;left:0;right:0;bottom:6vh;text-align:center;color:rgba(236,232,255,.75);transition:opacity .6s;pointer-events:none}
 .hint b{display:block;font:900 clamp(20px,3vw,30px)/1 'Archivo';font-stretch:125%;letter-spacing:-.01em;color:#fff;margin-bottom:6px}
 /* l'enveloppe */
-.env{--w:min(560px,86vw);--h:calc(var(--w)*.66);position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateX(14deg) rotateZ(-2deg);transition:transform 1.2s cubic-bezier(.3,.8,.3,1),opacity 1s;filter:drop-shadow(0 40px 50px rgba(0,0,0,.6))}
+.env{--w:min(560px,86vw,110vh);--h:calc(var(--w)*.66);position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateX(14deg) rotateZ(-2deg);transition:transform 1.2s cubic-bezier(.3,.8,.3,1),opacity 1s;filter:drop-shadow(0 40px 50px rgba(0,0,0,.6))}
 .env .back{position:absolute;inset:0;background:var(--paper2);border-radius:6px}
 .paper{background-color:var(--paper);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .4 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
 .pocket{position:absolute;inset:0;border-radius:6px;clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);z-index:3;box-shadow:inset 0 0 40px rgba(60,40,90,.12)}
@@ -63,6 +63,7 @@ body{background:radial-gradient(ellipse at 50% 30%,#1c1048 0%,#04030c 65%)}
 .btn{padding:13px 20px;border-radius:26px;border:1px solid rgba(236,232,255,.4);background:rgba(10,6,20,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#ece8ff;font:700 11px 'IBM Plex Mono';letter-spacing:.08em;cursor:pointer;text-decoration:none}
 .btn.red{background:linear-gradient(#ff4d5b,#ff2a3a);border-color:#ff4d5b;box-shadow:0 3px 0 #b3121f;color:#fff}
 .btn.hide{display:none}
+@media(max-height:500px){.hint{bottom:2vh}.hint b{font-size:16px;margin-bottom:2px}}
 </style>
 </head>
 <body>

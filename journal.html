@@ -71,7 +71,7 @@ const c = $('#sky'), g = c.getContext('2d'); let W, H, stars = []
 const size = () => { const d = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); stars = Array.from({ length: Math.round(W * H / 2400) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() ** 3 * 1.5 + .25, p: Math.random() * 6.28, v: .4 + Math.random() * 1.6 })) }
 size(); addEventListener('resize', () => { size(); place() })
 // le fil : une courbe douce de Paris (à gauche) à Tokyo (à droite), qui ondule un peu
-const ends = () => (H < 500 && W > H) ? ({ a: [W * .08, H * .72], b: [W * .58, H * .62] }) : W < 600 ? ({ a: [W * .2, H * .56], b: [W * .8, H * .46] }) : ({ a: [W * .1, H * .56], b: [W * .9, H * .46] })
+const ends = () => (H < 500 && W > H) ? ({ a: [W * .08, H * .72], b: [W * .5, H * .62] }) : W < 600 ? ({ a: [W * .2, H * .56], b: [W * .8, H * .46] }) : ({ a: [W * .1, H * .56], b: [W * .9, H * .46] })
 const fil = (t, T = 0) => { const { a, b } = ends(), x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t - Math.sin(Math.PI * t) * H * .18 + Math.sin(t * 9 + T * .8) * 5 * Math.sin(Math.PI * t); return [x, y] }
 function draw(t) {
   const T = t / 1000; g.clearRect(0, 0, W, H)
