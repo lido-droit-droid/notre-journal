@@ -58,7 +58,7 @@ const st = document.createElement('style'); st.textContent = `
 #nj-chat .cv .hs button{border:1px solid rgba(184,172,236,.25);background:#140c2c;color:#b8acec;border-radius:7px;padding:8px 0;font:500 12px 'IBM Plex Mono',monospace;cursor:pointer}
 #nj-chat .cv .hs button.on{background:#7fd1c0;border-color:#7fd1c0;color:#0d0820;font-weight:700}
 #nj-chat .cv p{color:#b8acec;margin:0 0 6px}
-@media(max-width:560px){#nj-chat{right:12px;bottom:12px}#nj-chat .fab{width:52px;height:52px}#nj-chat.on .pan{position:fixed;inset:auto 8px 76px 8px;width:auto;height:min(70vh,calc(100vh - 100px))}}
+@media(max-width:560px){#nj-chat{right:12px;bottom:12px}#nj-chat .fab{width:52px;height:52px}#nj-chat.on .pan{position:fixed;inset:auto 8px 10px 8px;width:auto;height:min(78vh,calc(100vh - 80px))}#nj-chat.on .fab{display:none}}
 @media(max-height:500px) and (orientation:landscape){#nj-chat .fab{width:46px;height:46px}#nj-chat .pan{height:calc(100vh - 80px);bottom:58px}}
 `
 document.head.appendChild(st)
