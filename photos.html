@@ -97,6 +97,7 @@ body.placing .form{display:block}
   <div class="res" id="res"></div>
 </div>
 <div class="form glass">
+  <input class="in" id="lieu" maxlength="160" placeholder="Le lieu : nom du resto, du parc, de la rue…" autocomplete="off" style="margin-bottom:8px">
   <textarea class="in" id="cap" maxlength="300" placeholder="Une légende, si tu veux."></textarea>
   <div class="row" style="margin-top:8px;align-items:center"><input class="in" id="date" type="date" style="width:auto;padding:8px 10px;font-size:13px"><span style="flex:1"></span><button class="btn" id="bCancel" type="button">ANNULER</button><button class="btn red" id="bSave" type="button">ÉPINGLER ICI</button></div>
 </div>
@@ -210,7 +211,7 @@ $('#file').onchange = async () => {
   const [c, x] = await Promise.all([compress(f).catch(() => null), exif(f)])
   if (!c) { toast('CETTE PHOTO NE PEUT PAS ÊTRE LUE'); return }
   draft = { ...c, date: x.date || new Date().toISOString().slice(0, 10) }
-  $('#pTh').style.backgroundImage = `url(${c.th})`; $('#cap').value = ''; $('#date').value = draft.date; $('#q').value = ''; $('#res').innerHTML = ''
+  $('#pTh').style.backgroundImage = `url(${c.th})`; $('#cap').value = ''; $('#lieu').value = ''; lieuTyped = false; $('#date').value = draft.date; $('#q').value = ''; $('#res').innerHTML = ''
   document.body.classList.add('placing')
   if (x.lat) { $('#pMsg').textContent = 'POSITION TROUVÉE DANS LA PHOTO. AJUSTE SI BESOIN'; map.jumpTo({ center: [x.lng, x.lat], zoom: 18.2, pitch: 0 }) }
   else { $('#pMsg').textContent = 'DÉPLACE LA CARTE : LA PHOTO SE POSE SOUS LE POINT ROUGE'; map.easeTo({ zoom: Math.max(map.getZoom(), 16.5), pitch: 0, duration: 600 }) }
@@ -218,6 +219,9 @@ $('#file').onchange = async () => {
 }
 function coords() { const c = map.getCenter(); $('#pCo').textContent = `${c.lat.toFixed(6)}, ${c.lng.toFixed(6)} · ZOOME AU MAXIMUM POUR ÊTRE PRÉCIS` }
 map.on('move', () => { if (document.body.classList.contains('placing')) coords() })
+let lieuTyped = false, rgT = 0
+$('#lieu').oninput = () => { lieuTyped = $('#lieu').value.trim() !== '' }
+map.on('moveend', () => { if (!document.body.classList.contains('placing') || lieuTyped) return; clearTimeout(rgT); rgT = setTimeout(async () => { const c = map.getCenter(); const n = await placeName(c.lat, c.lng); if (!lieuTyped && document.body.classList.contains('placing')) $('#lieu').value = n }, 700) })
 $('#bHere').onclick = () => {
   if (!navigator.geolocation) return toast('POSITION INDISPONIBLE')
   toast('RECHERCHE DE TA POSITION…')
@@ -229,12 +233,12 @@ $('#q').oninput = () => { clearTimeout(qt); qt = setTimeout(async () => {
   const c = map.getCenter(); found = await geocode(q, [c.lng, c.lat]); if ($('#q').value.trim() !== q) return
   $('#res').innerHTML = found.map((r, i) => `<button type="button" data-i="${i}">${r.name.replace(/[<>&]/g, '')}</button>`).join('') || '<span style="color:var(--dim);padding:8px 6px">Rien trouvé.</span>'
 }, 450) }
-$('#res').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const r = found[+b.dataset.i]; $('#res').innerHTML = ''; map.flyTo({ center: [r.lng, r.lat], zoom: 18.3, pitch: 0, duration: 1200 }) }
+$('#res').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const r = found[+b.dataset.i]; $('#res').innerHTML = ''; $('#lieu').value = r.name.split(',')[0]; lieuTyped = true; map.flyTo({ center: [r.lng, r.lat], zoom: 18.3, pitch: 0, duration: 1200 }) }
 $('#bCancel').onclick = () => { draft = null; document.body.classList.remove('placing') }
 $('#bSave').onclick = async () => {
   if (!draft) return; const c = map.getCenter(); $('#bSave').textContent = '…'; $('#bSave').disabled = true
   try {
-    const place = await placeName(c.lat, c.lng)
+    const place = $('#lieu').value.trim() || await placeName(c.lat, c.lng)
     await save({ ...draft, lat: c.lat, lng: c.lng, cap: $('#cap').value.trim(), date: $('#date').value, place })
     document.body.classList.remove('placing'); draft = null; toast('PHOTO ÉPINGLÉE')
     notify({ title: '📸 ' + NAME[who()] + ' a épinglé une photo', message: place || 'Sur notre carte des photos', tags: ['camera'], page: 'photos.html' })
