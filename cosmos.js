@@ -3,6 +3,15 @@
 //   Notre année (le Soleil, l'accueil) · Le fil rouge (nos lettres)
 //   La Lune (la salle de cinéma) · Saturne (la musique) · Les constellations (le carnet) · Nos adresses (la carte)
 // qui est devant l'écran : demandé une seule fois par appareil, pour que le site marche dans les deux sens
+// mises à jour : si le site a changé depuis la dernière visite, on recharge la page fraîche (l'app sur l'écran d'accueil garde sinon l'ancienne version un moment)
+;(() => { try {
+  const q = new URLSearchParams(location.search), ss = sessionStorage, until = +ss.getItem('nj-frais') || 0, ver = ss.getItem('nj-ver-frais')
+  if (until > Date.now() && ver && q.get('u') !== ver && !/claudeusercontent|claude\.ai/.test(location.hostname)) { q.set('u', ver); location.replace(location.pathname + '?' + q + location.hash); return }
+  const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (!v) return
+    const old = localStorage.getItem('nj-ver'); localStorage.setItem('nj-ver', v)
+    if (old && old !== v) { ss.setItem('nj-frais', String(Date.now() + 12 * 60e3)); ss.setItem('nj-ver-frais', v); const p = new URLSearchParams(location.search); p.set('u', v); location.replace(location.pathname + '?' + p + location.hash) } }).catch(() => { })
+  check(); document.addEventListener('visibilitychange', () => { if (!document.hidden) check() })
+} catch (e) { } })()
 const WHO = (() => { try { return localStorage.getItem('nj-who') } catch (e) { return null } })()
 const PAGES = [
   ['index.html', 'NOTRE ANNÉE', '年'],
