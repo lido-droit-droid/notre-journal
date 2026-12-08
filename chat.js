@@ -95,7 +95,8 @@ function dodge() {
     if (!(e.matches('button,a,input,textarea,select,[role=button]') || /fixed|sticky/.test(s.position))) continue
     lift = Math.max(lift, innerHeight - r.top + 10 - base)
   }
-  box.style.bottom = (base + Math.min(lift, innerHeight * .4)) + 'px'
+  const b = base + Math.min(lift, innerHeight * .4); box.style.bottom = b + 'px'
+  if (innerWidth > 560) $('.pan').style.height = Math.max(260, Math.min(520, innerHeight - b - 72 - 64)) + 'px'
 }
 setTimeout(dodge, 800); setInterval(dodge, 1500); addEventListener('resize', dodge)
 
