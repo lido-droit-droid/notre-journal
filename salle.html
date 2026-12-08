@@ -24,6 +24,22 @@ a{color:inherit}
 .it img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .8s}
 .it img.ok{opacity:1}
 .it .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:8px;font:700 11px/1.1 'IBM Plex Mono';background:#7d7d7d;color:#eee}
+
+/* notre liste : tous les films à voir ensemble, et une recherche pour en ajouter n'importe lequel */
+.lst{position:fixed;inset:0;z-index:7;display:none;overflow:auto;padding:84px 22px 40px;background:radial-gradient(ellipse 60% 50% at 70% 10%,rgba(107,77,255,.3),transparent 70%),#06041a;color:#ece8ff;font:500 12px 'IBM Plex Mono';text-transform:uppercase}
+.lst.on{display:block}
+.lst .in{max-width:1100px;margin:0 auto}
+.lst h2{margin:6px 0 18px;font:900 clamp(28px,5vw,56px)/.95 'Archivo';font-stretch:125%;letter-spacing:-.03em;color:#fff}
+.lst .k{color:#b49bff;letter-spacing:.14em;margin:28px 0 12px}
+.lst .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lst .x{padding:10px 14px;border:1px solid rgba(180,155,255,.35);border-radius:999px;background:rgba(14,10,34,.6);color:#fff;cursor:pointer;font:700 11px 'IBM Plex Mono';letter-spacing:.1em}
+.lst input{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:10px;border:1px solid rgba(180,155,255,.35);background:#120d26;color:#fff;font:400 16px 'Archivo';outline:none}
+.lst input:focus{border-color:#b49bff}
+.lst .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px}
+.lst .f{text-align:left;cursor:pointer;background:none;border:0;padding:0;color:inherit}
+.lst .f i{display:block;aspect-ratio:2/3;border-radius:6px;background:#1a1438 center/cover;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.lst .f b{display:block;margin-top:8px;font:700 13px/1.2 'Archivo';text-transform:none;color:#fff}.lst .f small{color:rgba(236,232,255,.6)}
+.lst .e{color:rgba(236,232,255,.6);text-transform:none;font:400 15px 'Archivo'}
 /* barres */
 .bars{position:fixed;left:18px;bottom:calc(min(10.6vw,200px) + 26px);width:min(370px,calc(100vw - 36px));display:flex;flex-direction:column;gap:6px;z-index:5;transition:opacity .5s}
 .bar{display:block;width:100%;padding:10px 12px;text-align:left;font-size:12px!important;background:var(--glass);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px);color:var(--bt);font:500 14px 'IBM Plex Mono';text-decoration:none;transition:background .25s,color .25s}
@@ -73,6 +89,13 @@ a{color:inherit}
 <div class="count" id="count"></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Film"><button class="x" id="sx" type="button">FERMER ✕</button><div class="p" id="sp"></div><div class="i"><div class="k" id="sk"></div><h1 id="st"></h1><div class="m" id="sm"></div><div class="o" id="so"></div>
   <button class="bar" id="sAdd" type="button">+ À VOIR ENSEMBLE</button><a class="bar" id="sTr" target="_blank" rel="noopener">BANDE-ANNONCE ↗</a><a class="bar" id="sLb" target="_blank" rel="noopener">LETTERBOXD D’EVAN ↗</a></div></section>
+<section class="lst" id="lst" aria-label="Notre liste"><div class="in">
+  <div class="hd"><div><div class="k" style="margin:0">LA LUNE · 月</div><h2>NOTRE LISTE</h2></div><button class="x" id="lX" type="button">FERMER ✕</button></div>
+  <input id="lQ" type="search" placeholder="Ajouter un film : tape son titre…" autocomplete="off">
+  <div class="g" id="lR" style="margin-top:14px"></div>
+  <div class="k">À VOIR ENSEMBLE</div><div class="g" id="lA"></div>
+  <div class="k">VUS ENSEMBLE</div><div class="g" id="lV"></div>
+</div></section>
 <div id="toast" role="status"></div>
 <script type="module">
 import { store, watch, add, who, NAME, notify } from './lib.js?v=7'
@@ -135,7 +158,7 @@ let cur = null
 async function openSheet(f) {
   if (!f) return; cur = f; paused = true; $('#sheet').classList.add('on'); $('#bars').style.opacity = 0
   $('#sp').style.backgroundImage = f.poster ? `url(${IMG(f.poster, 'w500')})` : ''
-  $('#sk').textContent = f.src === 'ours' ? (f.status === 'avoir' ? 'NOTRE LISTE · À VOIR ENSEMBLE' : 'NOTRE LISTE · VU ENSEMBLE') : f.src === 'avoir' ? (E ? 'DANS TA LISTE À VOIR' : 'DANS LA LISTE À VOIR D’EVAN') : (E ? 'TON COUP DE CŒUR' : 'COUP DE CŒUR D’EVAN')
+  $('#sk').textContent = f.src === 'search' ? 'UN FILM' : f.src === 'ours' ? (f.status === 'avoir' ? 'NOTRE LISTE · À VOIR ENSEMBLE' : 'NOTRE LISTE · VU ENSEMBLE') : f.src === 'avoir' ? (E ? 'DANS TA LISTE À VOIR' : 'DANS LA LISTE À VOIR D’EVAN') : (E ? 'TON COUP DE CŒUR' : 'COUP DE CŒUR D’EVAN')
   $('#st').textContent = f.title; $('#sm').textContent = [f.year, f.rating ? TA + (f.rating / 2).toString().replace('.', ',') + '/5' : '', f.liked ? '♥' : ''].filter(Boolean).join(' — '); $('#so').textContent = ''
   $('#sLb').href = lbLink(f); $('#sTr').style.display = 'none'
   const id = f.tmdbId || (PC[f.title + '|' + (f.year || '')] || {}).id
@@ -147,6 +170,21 @@ $('#sAdd').onclick = async () => {
   if (!cur) return
   try { await add('films', { title: cur.title.slice(0, 80), year: cur.year ? String(cur.year) : '', poster: cur.poster || '', tmdbId: cur.tmdbId || 0, status: 'avoir', note: '', trailer: $('#sTr').style.display === 'none' ? '' : $('#sTr').href, session: 0, ratings: {}, wants: { [who()]: true }, by: store.me, byWho: who(), at: Date.now() }); toast('AJOUTÉ À NOTRE LISTE'); notify({ title: '🍿 ' + NAME[who()] + ' a ajouté un film', message: '« ' + cur.title.slice(0, 80) + ' » rejoint notre liste à voir ensemble.', tags: ['movie_camera'], page: 'salle.html' }) } catch (e) { toast('IMPOSSIBLE POUR L’INSTANT') }
 }
+
+/* notre liste */
+const card = f => { const b = document.createElement('button'); b.type = 'button'; b.className = 'f'; const i = document.createElement('i'); if (f.poster) i.style.backgroundImage = `url(${IMG(f.poster, 'w342')})`; const t = document.createElement('b'); t.textContent = f.title; const y = document.createElement('small'); y.textContent = f.year || ''; b.append(i, t, y); b.onclick = () => openSheet(f); return b }
+function drawList() {
+  const fill = (el, a, empty) => { el.textContent = ''; if (!a.length) { const p = document.createElement('p'); p.className = 'e'; p.textContent = empty; el.append(p) } else a.forEach(f => el.append(card(f))) }
+  fill($('#lA'), ours.filter(f => f.status === 'avoir'), 'Rien pour l’instant. Cherche un film juste au-dessus, ou choisis une affiche dans le nuage.')
+  fill($('#lV'), ours.filter(f => f.status !== 'avoir'), 'Pas encore de film vu ensemble.')
+}
+function openList() { drawList(); $('#lst').classList.add('on'); $('#bars').style.opacity = 0; paused = true }
+$('#lX').onclick = () => { $('#lst').classList.remove('on'); $('#bars').style.opacity = 1; paused = false }
+let lqT = 0
+$('#lQ').oninput = () => { clearTimeout(lqT); lqT = setTimeout(async () => {
+  const q = $('#lQ').value.trim(), R = $('#lR'); if (q.length < 2) { R.textContent = ''; return }
+  try { const r = await search(q); if ($('#lQ').value.trim() !== q) return; R.textContent = ''; r.forEach(m => R.append(card({ title: m.title, year: +m.year || null, poster: m.poster, tmdbId: m.id, src: 'search' }))) } catch (e) { R.textContent = 'La recherche ne répond pas, réessaie.' }
+}, 300) }
 import('./evan.js?v=3').then(m => { m.initEvan({}); $('#bEvan').onclick = () => document.querySelector('.ev-btn')?.click() })
 $('#bRandom').onclick = () => { const a = ours.filter(f => f.status === 'avoir'); const l = a.length ? a : evanWant; openSheet(l[Math.floor(Math.random() * l.length)]) }
 
@@ -154,8 +192,8 @@ $('#bRandom').onclick = () => { const a = ours.filter(f => f.status === 'avoir')
 store.ready.then(() => watch('films', list => {
   ours = list.filter(f => f && f.title).map(f => ({ title: f.title, year: +f.year || null, poster: f.poster || '', tmdbId: f.tmdbId || 0, status: f.status, src: 'ours' }))
   const n = ours.filter(f => f.status === 'avoir').length
-  $('#bNext').innerHTML = n ? `NOTRE LISTE — <b>${n} FILM${n > 1 ? 'S' : ''} À VOIR ENSEMBLE</b>` : `NOTRE LISTE EST VIDE — <b>CHOISIS DANS LE NUAGE</b>`
-  $('#bNext').onclick = () => { const a = ours.filter(f => f.status === 'avoir'); if (a.length) openSheet(a[0]) }
+  $('#bNext').innerHTML = n ? `NOTRE LISTE — <b>${n} FILM${n > 1 ? 'S' : ''} À VOIR ENSEMBLE</b>` : `NOTRE LISTE EST VIDE — <b>AJOUTER UN FILM</b>`
+  $('#bNext').onclick = openList; if ($('#lst').classList.contains('on')) drawList()
   $('#count').textContent = `${ours.length} À NOUS — ${SEEN_FILMS.length} VUS PAR ${E ? 'TOI' : 'EVAN'} — ${WATCHLIST.length} À VOIR`
   buildPool(); if (!items.length) { build(); requestAnimationFrame(frame) }
 }))
