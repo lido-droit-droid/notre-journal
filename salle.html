@@ -147,7 +147,7 @@ $('#sAdd').onclick = async () => {
   if (!cur) return
   try { await add('films', { title: cur.title.slice(0, 80), year: cur.year ? String(cur.year) : '', poster: cur.poster || '', tmdbId: cur.tmdbId || 0, status: 'avoir', note: '', trailer: $('#sTr').style.display === 'none' ? '' : $('#sTr').href, session: 0, ratings: {}, wants: { [who()]: true }, by: store.me, byWho: who(), at: Date.now() }); toast('AJOUTÉ À NOTRE LISTE'); notify({ title: '🍿 ' + NAME[who()] + ' a ajouté un film', message: '« ' + cur.title.slice(0, 80) + ' » rejoint notre liste à voir ensemble.', tags: ['movie_camera'], page: 'salle.html' }) } catch (e) { toast('IMPOSSIBLE POUR L’INSTANT') }
 }
-import('./evan.js?v=2').then(m => { m.initEvan({}); $('#bEvan').onclick = () => document.querySelector('.ev-btn')?.click() })
+import('./evan.js?v=3').then(m => { m.initEvan({}); $('#bEvan').onclick = () => document.querySelector('.ev-btn')?.click() })
 $('#bRandom').onclick = () => { const a = ours.filter(f => f.status === 'avoir'); const l = a.length ? a : evanWant; openSheet(l[Math.floor(Math.random() * l.length)]) }
 
 /* nos films (même liste que la salle actuelle) */

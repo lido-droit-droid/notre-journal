@@ -1,7 +1,7 @@
 // Les films d’Evan : tout ce qu’il a vu (Letterboxd), sa liste à voir, et nos idées de séance.
 import { SEEN_FILMS, WATCHLIST, LETTERBOXD, lbLink } from './evan-films.js'
 import { search, IMG } from './tmdb.js'
-const G = window.gsap
+const G = window.gsap || { fromTo: (el, a, b) => { el.style.transition = 'none'; el.style.opacity = a.opacity; requestAnimationFrame(() => { el.style.transition = 'opacity ' + (b.duration || .4) + 's'; el.style.opacity = b.opacity }) }, to: (el, b) => { el.style.transition = 'opacity ' + (b.duration || .3) + 's'; el.style.opacity = b.opacity; setTimeout(() => b.onComplete && b.onComplete(), (b.duration || .3) * 1000) } }
 
 import { who, watch, add } from './lib.js?v=7'
 const E = who() === 'evan'
