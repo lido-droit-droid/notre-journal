@@ -41,6 +41,7 @@ const css = `
 #cx-ask button{min-width:200px;padding:18px 22px;background:rgba(107,77,255,.12);border:1px solid rgba(180,155,255,.5);color:inherit;font:700 13px 'IBM Plex Mono',monospace;letter-spacing:.06em;cursor:pointer}
 #cx-ask button:hover{background:var(--cx-vio);border-color:var(--cx-vio)}
 #cx-ask button i{display:block;font-style:normal;font-weight:400;font-size:11px;opacity:.7;margin-top:6px}
+.cx-code{opacity:.45;font-size:.9em;align-self:center;white-space:nowrap}
 .cx-burger{display:none;background:none;border:1px solid rgba(236,232,255,.35);color:inherit;font:inherit;padding:6px 10px;cursor:pointer}
 @media(max-width:900px){.cx-bar nav{display:none;position:fixed;left:12px;right:12px;top:52px;flex-direction:column;gap:0;padding:8px;background:rgba(8,6,20,.94);border:1px solid rgba(180,155,255,.3)}
   .cx-bar nav.on{display:flex}.cx-bar nav a{padding:12px 8px}.cx-burger{display:block}.cx-bar .cx-clk{display:none}}
@@ -56,7 +57,7 @@ if (window.top !== window) throw new Error('cosmos: page intégrée, pas de barr
 const st = document.createElement('style'); st.textContent = css + '@media(max-width:760px),(max-height:500px){.mark,.kanji{display:none!important}}'; document.head.appendChild(st)
 const bar = document.createElement('div'); bar.className = 'cx-bar'
 bar.innerHTML = `<a class="cx-brand" href="index.html"><i></i>AKAI ITO · 赤い糸</a>
-<nav aria-label="Notre système">${PAGES.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+<nav aria-label="Notre système">${PAGES.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<span class="cx-code" title="Le même code chez vous deux = vous êtes dans le même espace">ESPACE ${(() => { try { return (localStorage.getItem('nj-cle') || '').slice(0, 4).toUpperCase() || '—' } catch (e) { return '—' } })()}</span></nav>
 <span class="cx-clk"></span><button class="cx-who" type="button" title="Changer">${WHO === 'evan' ? 'EVAN · TOKYO' : WHO === 'lina' ? 'LINA · PARIS' : 'QUI ES-TU ?'}</button><button class="cx-burger" type="button" aria-label="Menu">MENU</button>`
 document.body.appendChild(bar)
 bar.querySelector('.cx-burger').onclick = () => bar.querySelector('nav').classList.toggle('on')

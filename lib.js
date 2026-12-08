@@ -70,6 +70,7 @@ function gate() {
   })
 }
 async function firebaseDB() {
+  if (/[?&]sortir\b/.test(location.search)) { try { localStorage.removeItem('nj-cle') } catch (e) { } history.replaceState(null, '', location.pathname) }
   let key = /[?&]nouveau\b/.test(location.search) ? null : ls2('nj-cle')
   const stored = !!key
   if (!key) key = await gate()
