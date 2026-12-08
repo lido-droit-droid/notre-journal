@@ -53,7 +53,7 @@ body[data-page=monde] .tick b{font-family:'Archivo'!important;font-weight:900!im
 header.top,nav.pill,body>.top,.brand,#backRoom,body[data-page=monde] nav.nav{display:none!important}
 `
 if (window.top !== window) throw new Error('cosmos: page intégrée, pas de barre')
-const st = document.createElement('style'); st.textContent = css + '@media(max-width:760px){.mark,.kanji{display:none!important}}'; document.head.appendChild(st)
+const st = document.createElement('style'); st.textContent = css + '@media(max-width:760px),(max-height:500px){.mark,.kanji{display:none!important}}'; document.head.appendChild(st)
 const bar = document.createElement('div'); bar.className = 'cx-bar'
 bar.innerHTML = `<a class="cx-brand" href="index.html"><i></i>AKAI ITO · 赤い糸</a>
 <nav aria-label="Notre système">${PAGES.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>

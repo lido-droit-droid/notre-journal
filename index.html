@@ -40,6 +40,7 @@ a{color:inherit;text-decoration:none}
 .veil{position:fixed;inset:0;z-index:9;background:var(--bg);pointer-events:none;opacity:1;transition:opacity 1.2s}
 .veil.off{opacity:0}
 @media(max-width:760px){.top nav{display:none}.side{display:none}.legend{display:none}.count .bar{width:150px}}
+@media(max-height:500px) and (min-width:761px){.side{display:none}.legend{display:none}.count{top:50px;font-size:10px;line-height:1.5}.count b{font-size:28px}.count .bar{width:150px;margin:5px 0}}
 </style>
 </head>
 <body>
@@ -95,7 +96,7 @@ const c = $('#c'), g = c.getContext('2d')
 let W, H, DPR, cx, cy, RX, RY, stars = []
 const resize = () => {
   DPR = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; c.width = W * DPR; c.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0)
-  cx = W * .5; cy = H * .5; RX = Math.min(W * (W < 600 ? .36 : .4), H * .78); RY = RX * (W < 600 ? .62 : .36)
+  cx = W * .5; cy = H * (H < 500 && W > H ? .58 : .5); RX = Math.min(W * (W < 600 ? .36 : .4), H * .78); RY = RX * (W < 600 ? .62 : .36)
   stars = Array.from({ length: Math.round(W * H / 2200) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() ** 3 * 1.6 + .25, p: Math.random() * 6.28, v: .4 + Math.random() * 1.8 }))
 }
 resize(); addEventListener('resize', resize)
@@ -211,6 +212,6 @@ const easeOut = x => 1 - Math.pow(1 - x, 3)
 requestAnimationFrame(frame)
 setTimeout(() => $('#veil').classList.add('off'), 100)
 </script>
-<script type="module" src="cosmos.js?v=13"></script>
+<script type="module" src="cosmos.js?v=14"></script>
 </body>
 </html>
