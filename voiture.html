@@ -89,7 +89,7 @@ body.intro .dest{opacity:.9}
 <div id="yt" style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;bottom:0"></div>
 <div class="cred">Modèle 3D : « Land Rover Defender 110 » par <a href="https://sketchfab.com/3d-models/land-rover-defender-110-5773ec04488b46148816b5f7a9f3f44f" target="_blank" rel="noopener">meeww</a>, CC BY 4.0</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=25"></script>
+<script type="module" src="cosmos.js?v=26"></script>
 <script type="module">
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -218,7 +218,7 @@ const heads = []
 let dome = null, dash = null
 const GLOW = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false })
 const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder)
-const loadCar = () => new Promise((res, rej) => L.load('modeles/defender.glb?v=1', res, e => { if (e.total) $('#load u').style.width = Math.round(e.loaded / e.total * 100) + '%' }, rej))
+const loadCar = () => new Promise((res, rej) => L.load('modeles/defender.glb?v=2', res, e => { if (e.total) { const pc = Math.round(e.loaded / e.total * 100); $('#load u').style.width = pc + '%'; $('#skip').textContent = pc < 100 ? 'LE 4x4 ARRIVE… ' + pc + ' %' : 'TOUCHE POUR ATTERRIR' } }, rej))
 
 /* ---------- les objets du bord : textures dessinées ---------- */
 const scrT = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { c, g: c.getContext('2d'), t } }
@@ -482,11 +482,11 @@ function loop() {
 }
 
 /* ======================= l'arrivée depuis l'espace ======================= */
-const IN = { on: true, t: 0, dur: 5.2, S: new THREE.Scene(), cam: new THREE.PerspectiveCamera(40, 1, .01, 100), ready: false }
+const IN = { on: true, t: 0, dur: 4, S: new THREE.Scene(), cam: new THREE.PerspectiveCamera(40, 1, .01, 100), ready: false }
 { const tl = new THREE.TextureLoader(), base = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/'
-  const day = tl.load(base + 'earth_atmos_2048.jpg', () => IN.ready = true), clouds = tl.load(base + 'earth_clouds_1024.png'); day.colorSpace = THREE.SRGBColorSpace; day.anisotropy = 8
+  const day = tl.load(base + 'earth_atmos_2048.jpg', () => IN.ready = true), clouds = MOBILE ? null : tl.load(base + 'earth_clouds_1024.png'); day.colorSpace = THREE.SRGBColorSpace; day.anisotropy = 8
   IN.earth = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.MeshStandardMaterial({ map: day, roughness: .9, metalness: 0 })); IN.S.add(IN.earth)
-  IN.cl = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 64), new THREE.MeshStandardMaterial({ map: clouds, transparent: true, opacity: .85, depthWrite: false })); IN.S.add(IN.cl)
+  IN.cl = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 64), new THREE.MeshStandardMaterial({ map: clouds, transparent: true, opacity: clouds ? .85 : 0, depthWrite: false })); IN.S.add(IN.cl)
   IN.atm = new THREE.Mesh(new THREE.SphereGeometry(1.06, 64, 48), new THREE.ShaderMaterial({ transparent: true, side: THREE.BackSide, depthWrite: false, uniforms: {},
     vertexShader: 'varying vec3 n; varying vec3 v; void main(){ n = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.); v = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
     fragmentShader: 'varying vec3 n; varying vec3 v; void main(){ float f = pow(1. - abs(dot(n, v)), 2.2); gl_FragColor = vec4(.35,.6,1., 1.) * f * 1.6; }' })); IN.S.add(IN.atm)
