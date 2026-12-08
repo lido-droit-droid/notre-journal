@@ -115,7 +115,7 @@ body.placing .form{display:block}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script type="module">
-import { store, watch, who, NAME, notify } from './lib.js?v=9'
+import { store, watch, who, NAME, notify } from './lib.js?v=10'
 import { compress, exif, placeName, geocode, save, fullImage, hide } from './photos-lib.js?v=1'
 const $ = s => document.querySelector(s)
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600) }

@@ -1,5 +1,5 @@
 // Notre carnet — 15 rubriques à deux
-import { $, toast, clocks, store, watch, add, update, errMsg, NAME, who, otherWho, notify } from './lib.js?v=9'
+import { $, toast, clocks, store, watch, add, update, errMsg, NAME, who, otherWho, notify } from './lib.js?v=10'
 import { drawStampOn } from './stamps.js'
 
 const G = window.gsap

@@ -82,7 +82,7 @@ async function firebaseDB() {
     collection(col) {
       const ref = F.collection(db, 'espaces', key, col)
       return {
-        onSnapshot: (cb, err) => F.onSnapshot(ref, s => cb({ docs: s.docs.map(d => ({ id: d.id, data: () => d.data() })) }), err),
+        onSnapshot: (cb, err) => F.onSnapshot(ref, s => cb({ docs: s.docs.filter(d => !d.data().hidden).map(d => ({ id: d.id, data: () => d.data() })) }), err),
         doc: id => { const r = id ? F.doc(ref, id) : F.doc(ref); return { id: r.id, set: o => F.setDoc(r, clean(o)), update: p => F.updateDoc(r, clean(p)), get: () => F.getDoc(r).then(d => d.exists() ? d.data() : null) } }
       }
     }
@@ -105,6 +105,25 @@ export async function changePassword(pw, step) {
   await F.setDoc(ref, { creee: Date.now(), recopie: n })
   await F.updateDoc(F.doc(db, 'espaces', old, 'meta', 'cle'), { moved: true }).catch(() => F.setDoc(F.doc(db, 'espaces', old, 'meta', 'cle'), { moved: true }))
   ls2('nj-cle', nk); return n
+}
+
+/* faire le ménage : masque (sans rien détruire) tout ce qu'une personne a ajouté, ou le fait réapparaître */
+const SKIP = ['yt', 'yt2', 'photos_img']
+const label = d => d.title || d.name || d.text || d.cap || d.place || d.note || d.review || d.titre || ''
+export async function inventory(person) {
+  const { F, db } = await fs(), key = ls2('nj-cle'); if (!key) throw new Error('ici, le site n’est pas ouvert')
+  const out = []
+  for (const col of COLS) {
+    if (SKIP.includes(col)) continue
+    const s = await F.getDocsFromServer(F.collection(db, 'espaces', key, col)).catch(() => null); if (!s) continue
+    for (const d of s.docs) { const x = d.data(), who_ = x.by || x.from || ''; if (who_ === person) out.push({ col, id: d.id, hidden: !!x.hidden, label: String(label(x)).slice(0, 80), at: x.at || x.sentAt || 0 }) }
+  }
+  return out
+}
+export async function setHidden(items, hidden, step) {
+  const { F, db } = await fs(), key = ls2('nj-cle'); let n = 0
+  for (const it of items) { await F.updateDoc(F.doc(db, 'espaces', key, it.col, it.id), { hidden }).catch(() => { }); n++; step && step(n) }
+  return n
 }
 /* who is on this device: Lina (Paris) or Evan (Tokyo). The shared version knows from the account; elsewhere it is chosen once in the bell panel */
 export const NAME = { lina: 'Lina', evan: 'Evan' }
