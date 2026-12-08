@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="icon-180.png?v=2"><meta name="theme-color" content="#04030c"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LE COFFRE — AKAI ITO</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* LE COFFRE · 宝 — pour Evan : les cadeaux qu'il a trouvés en fouillant le ciel du site.
+   Pour Lina : l'endroit où elle écrit ces cadeaux, voit ce qu'il a trouvé et lit ses vœux. */
+:root{--vio:#6b4dff;--vio2:#b49bff;--red:#ff2a3a;--moon:#ece8ff;--dim:rgba(236,232,255,.6);--line:rgba(180,155,255,.2)}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2a1a6a,#04030c 60%) fixed;color:var(--moon);font:500 12px/1.5 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.05em}
+main{max-width:1000px;margin:0 auto;padding:92px 18px 80px}
+.k{color:var(--vio2);letter-spacing:.16em}
+h1{margin:6px 0 10px;font:900 clamp(30px,6vw,60px)/.92 Archivo,sans-serif;font-stretch:125%;letter-spacing:-.03em;color:#fff}
+.lead{max-width:620px;margin:0 0 26px;text-transform:none;font:400 16px/1.55 Archivo,sans-serif;letter-spacing:0;color:var(--dim)}
+svg.cons{display:block;width:100%;max-width:560px;height:auto;margin:10px 0 26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.g{border:1px solid var(--line);border-radius:14px;padding:16px;background:linear-gradient(180deg,rgba(41,26,106,.45),rgba(4,3,12,.5))}
+.g.lock{opacity:.4}
+.g .t{margin-top:8px;text-transform:none;font:700 17px/1.35 Archivo,sans-serif;letter-spacing:0;color:#fff;white-space:pre-wrap}
+.g img{width:100%;border-radius:8px;margin-top:10px;display:block}
+.g .d{margin-top:8px;color:var(--dim);font-size:10px}
+textarea,input[type=text]{width:100%;margin-top:10px;padding:11px;border-radius:10px;border:1px solid var(--line);background:#120d26;color:#fff;font:400 15px/1.45 Archivo,sans-serif;resize:vertical;outline:none}
+textarea:focus{border-color:var(--vio2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.btn{padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(14,10,34,.7);color:#fff;font:700 11px 'IBM Plex Mono';letter-spacing:.1em;cursor:pointer}
+.btn.red{background:var(--red);border-color:var(--red)}
+.ok{color:#9fe3b0}
+.sec{margin-top:40px}
+.v{padding:12px 0;border-top:1px solid var(--line);text-transform:none;font:400 16px/1.5 Archivo,sans-serif;letter-spacing:0}
+.v small{display:block;color:var(--dim);font:500 10px 'IBM Plex Mono';letter-spacing:.1em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script type="module">
+import { store, watch, who, NAME } from './lib.js?v=11'
+import { SECRETS, DEFAUT } from './secrets.js?v=1'
+import { compress } from './photos-lib.js?v=3'
+const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const me = who(), M = $('#m')
+let F = [], G = {}, V = [], T = []
+const date = t => t ? new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''
+const text = id => (G[id] && G[id].text) || DEFAUT[id] || ''
+// la constellation : les sept étoiles cachées, allumées quand elles sont trouvées
+const P = [[60, 150], [140, 90], [230, 120], [300, 60], [380, 110], [450, 70], [520, 140]]
+function cons(by) {
+  const on = i => F.some(f => f.by === by && f.sid === 'etoile-' + (i + 1))
+  let l = ''; for (let i = 0; i < 6; i++) if (on(i) && on(i + 1)) l += `<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[i + 1][0]}" y2="${P[i + 1][1]}" stroke="#ff2a3a" stroke-width="1.6" opacity=".8"/>`
+  return `<svg class="cons" viewBox="0 0 580 200">${l}${P.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${on(i) ? 6 : 3}" fill="${on(i) ? '#fff8e0' : 'rgba(236,232,255,.2)'}" ${on(i) ? 'style="filter:drop-shadow(0 0 6px #fff)"' : ''}/>`).join('')}</svg>`
+}
+function evan() {
+  const mine = F.filter(f => f.by === me), n7 = SECRETS.filter(s => s.id.startsWith('etoile-') && mine.some(f => f.sid === s.id)).length
+  const opened = SECRETS.filter(s => s.id !== 'filante' && mine.some(f => f.sid === s.id)), fil = mine.filter(f => f.sid === 'filante')
+  const pool = text('filante').split('\n').map(x => x.trim()).filter(Boolean)
+  M.innerHTML = `<div class="k">宝 · LE COFFRE</div><h1>TES CADEAUX</h1>
+  <p class="lead">Il y a des étoiles et des énigmes cachées un peu partout dans le site. Chaque fois que tu en trouves une, un cadeau s’ouvre et vient se ranger ici. Certaines ne se montrent qu’à des moments précis. Regarde bien le ciel.</p>
+  <div class="k">${n7} / 7 ÉTOILES · ${opened.length + fil.length} CADEAU${opened.length + fil.length > 1 ? 'X' : ''} OUVERT${opened.length + fil.length > 1 ? 'S' : ''}</div>${cons(me)}
+  <div class="grid">${opened.map(s => { const f = mine.find(x => x.sid === s.id); return `<div class="g"><div class="k">${esc(s.nom)}</div><div class="t">${esc(text(s.id))}</div>${G[s.id] && G[s.id].img ? `<img src="${G[s.id].img}" alt="">` : ''}<div class="d">TROUVÉ LE ${esc(date(f.at))}</div></div>` }).join('')}
+  ${fil.map(f => `<div class="g"><div class="k">ÉTOILE FILANTE</div><div class="t">${esc(pool.length ? pool[(f.gift || 0) % pool.length] : '')}</div><div class="d">ATTRAPÉE LE ${esc(date(f.at))}</div></div>`).join('')}
+  ${opened.length + fil.length ? '' : '<div class="g lock"><div class="t">Pas encore de cadeau. Le premier est plus près que tu ne crois.</div></div>'}</div>`
+}
+function lina() {
+  const ev = F.filter(f => f.by === 'evan')
+  M.innerHTML = `<div class="k">宝 · LE COFFRE · CÔTÉ LINA</div><h1>TES CADEAUX CACHÉS</h1>
+  <p class="lead">Écris ici le cadeau que chaque secret ouvre. Tant que tu n’as rien écrit, c’est la proposition en gris qui s’affiche. Evan ne voit cette page que de son côté, avec seulement les cadeaux qu’il a trouvés.</p>
+  <div class="k">CE QU’EVAN A TROUVÉ</div>${cons('evan')}
+  <div class="grid">${SECRETS.map(s => { const f = ev.filter(x => x.sid === s.id), g = G[s.id] || {}
+    return `<div class="g" data-s="${s.id}"><div class="k">${esc(s.nom)}${f.length ? ` · <span class="ok">TROUVÉ${s.id === 'filante' ? ' ' + f.length + '×' : ' LE ' + esc(date(f[0].at))}</span>` : ''}</div>
+      <div class="d" style="text-transform:none;font:400 13px Archivo;letter-spacing:0">Où : ${esc(s.ou)}</div>
+      <textarea rows="${s.id === 'filante' ? 5 : 3}" placeholder="${esc(DEFAUT[s.id] || '')}">${esc(g.text || '')}</textarea>
+      ${s.id === 'filante' ? '<div class="d" style="text-transform:none;font:400 12px Archivo;letter-spacing:0">Un cadeau par ligne : chaque étoile filante attrapée ouvre le suivant.</div>' : ''}
+      ${g.img ? `<img src="${g.img}" alt="">` : ''}
+      <div class="row"><button class="btn red" data-save type="button">ENREGISTRER</button><label class="btn">${g.img ? 'CHANGER LA PHOTO' : '+ UNE PHOTO'}<input type="file" accept="image/*" hidden data-img></label><span class="ok" data-msg></span></div></div>` }).join('')}</div>
+  <div class="sec"><div class="k">LES VŒUX D’EVAN</div>${V.filter(v => v.by === 'evan').sort((a, b) => b.at - a.at).map(v => `<div class="v">${esc(v.text)}<small>${esc(v.event || '')} · ${esc(date(v.at))}</small></div>`).join('') || '<p class="lead" style="margin-top:10px">Pas encore de vœu. Il pourra en faire un chaque fois qu’il attrape une étoile filante.</p>'}</div>`
+  M.querySelectorAll('[data-s]').forEach(box => {
+    const sid = box.dataset.s, msg = box.querySelector('[data-msg]'); let img = (G[sid] || {}).img || ''
+    const save = async () => { msg.textContent = '…'; try { await store.db.collection('cadeaux').doc(sid).set({ sid, text: box.querySelector('textarea').value.trim().slice(0, 1200), img, by: 'lina', at: Date.now() }); msg.textContent = 'ENREGISTRÉ' } catch (e) { msg.textContent = 'ÉCHEC, RÉESSAIE' } }
+    box.querySelector('[data-save]').onclick = save
+    box.querySelector('[data-img]').onchange = async e => { const f = e.target.files[0]; if (!f) return; msg.textContent = 'PHOTO…'; const c = await compress(f).catch(() => null); if (!c) { msg.textContent = 'PHOTO ILLISIBLE'; return } img = c.img; await save() }
+  })
+}
+const render = () => { if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return; me === 'lina' ? lina() : evan() }
+store.ready.then(() => {
+  watch('trouvailles', a => { F = a.filter(f => f && f.sid); render() })
+  watch('cadeaux', a => { G = {}; a.forEach(g => { if (g && g.sid) G[g.sid] = g }); render() })
+  watch('voeux', a => { V = a.filter(v => v && v.text); render() })
+})
+</script>
+<script type="module" src="cosmos.js?v=17"></script>
+</body>
+</html>

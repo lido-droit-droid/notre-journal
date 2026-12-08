@@ -14,7 +14,8 @@ const PAGES = [
   ['chambres.html', 'NOS CHAMBRES', '部屋'],
   ['vues.html', 'LES DEUX VUES', '景色'],
   ['titan.html', 'TITAN', '聴'],
-  ['photos.html', 'NOS PHOTOS', '写真']
+  ['photos.html', 'NOS PHOTOS', '写真'],
+  ['cadeaux.html', 'LE COFFRE', '宝']
 ]
 const here = ({ 'interstellar.html': 'musique.html', 'comptoir.html': 'musique.html', 'musique-kissa.html': 'musique.html', 'ecrire.html': 'journal.html' })[location.pathname.split('/').pop()] || (location.pathname.split('/').pop() || 'index.html')
 const css = `
@@ -87,3 +88,6 @@ setInterval(() => {
   }
   bar.style.visibility = cover ? 'hidden' : ''
 }, 300)
+
+// les secrets cachés dans le ciel du site (étoiles, énigmes, étoiles filantes)
+if (window.self === window.top && !/pour-toi|mot-de-passe|nettoyage/.test(location.pathname)) import('./secrets.js?v=1').catch(() => { })

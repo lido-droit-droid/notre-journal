@@ -1,0 +1,207 @@
+// Les secrets du site : des étoiles cachées, des énigmes et des moments rares.
+// Chaque trouvaille ouvre un petit cadeau que Lina a préparé (page « Le coffre »).
+import { store, watch, add, who, NAME, notify } from './lib.js?v=11'
+
+export const SECRETS = [
+  { id: 'etoile-1', page: 'index.html', nom: 'Étoile 1', ou: 'Accueil, à droite, sous les constellations' },
+  { id: 'etoile-2', page: 'journal.html', nom: 'Étoile 2', ou: 'Le fil rouge, en bas à gauche' },
+  { id: 'etoile-3', page: 'salle.html', nom: 'Étoile 3', ou: 'La Lune, en haut à droite, dans le nuage d’affiches' },
+  { id: 'etoile-4', page: 'musique.html', nom: 'Étoile 4', ou: 'Saturne, à gauche, à mi-hauteur' },
+  { id: 'etoile-5', page: 'chambres.html', nom: 'Étoile 5', ou: 'Nos chambres, en bas, entre les deux capsules' },
+  { id: 'etoile-6', page: 'titan.html', nom: 'Étoile 6', ou: 'Titan, à droite, au tiers de la hauteur' },
+  { id: 'etoile-7', page: 'photos.html', nom: 'Étoile 7', ou: 'Nos photos, en bas à gauche, au-dessus de la carte' },
+  { id: 'constellation', nom: 'La constellation', ou: 'Quand les sept étoiles sont trouvées' },
+  { id: 'morse', page: 'index.html', nom: 'L’étoile qui clignote', ou: 'Accueil : une étoile clignote NANA en morse. Réponse : nana' },
+  { id: 'altair', page: 'carnet.html', nom: 'Les coordonnées', ou: 'Les Constellations, en bas : les coordonnées d’Altaïr. Réponse : Altaïr' },
+  { id: 'tanabata', nom: 'Tanabata', ou: 'Le 7 juillet seulement, sur toutes les pages' },
+  { id: 'filante', nom: 'Les étoiles filantes', ou: 'Pleine lune, pluies d’étoiles filantes, et à 11 h 11 : une étoile traverse l’écran. Un cadeau par étoile attrapée' },
+]
+export const DEFAUT = {
+  'etoile-1': 'Bon pour un appel vidéo sans regarder l’heure.',
+  'etoile-2': 'Bon pour un colis de Paris. Tu me dis ce qui te manque, je te l’envoie.',
+  'etoile-3': 'Bon pour choisir le film de notre prochaine séance.',
+  'etoile-4': 'Bon pour une playlist faite pour toi.',
+  'etoile-5': 'Bon pour une vraie lettre, sur papier, par la poste.',
+  'etoile-6': 'Bon pour un dîner à ton retour. Tu choisis l’endroit.',
+  'etoile-7': 'Bon pour une journée où tu décides de tout, à ton retour.',
+  constellation: 'Tu as trouvé les sept étoiles. Le cadeau qui va avec t’attend à ton retour.',
+  morse: 'Bon pour une photo de moi, prise exprès pour toi, quand tu la demandes.',
+  altair: 'Bon pour un message vocal quand tu veux, même à 3 h du matin chez moi.',
+  tanabata: 'Bon pour un vœu que je réalise.',
+  filante: 'Bon pour un câlin en retard, à récupérer en juillet.\nBon pour un appel surprise.\nBon pour une recette de chez nous, racontée pas à pas.\nBon pour une chanson que je te chante.',
+}
+// où se cache chaque étoile, en pourcentage de l'écran
+const SPOT = { 'etoile-1': 'top:31%;right:9%', 'etoile-2': 'bottom:24%;left:7%', 'etoile-3': 'top:19%;right:4%', 'etoile-4': 'top:47%;left:3.5%', 'etoile-5': 'bottom:9%;left:49%', 'etoile-6': 'top:33%;right:2.2%', 'etoile-7': 'bottom:96px;left:22px' }
+
+const here = location.pathname.split('/').pop() || 'index.html'
+const me = () => who()
+let FOUND = [], GIFTS = {}
+const has = id => FOUND.some(f => f.by === me() && f.sid === id)
+const nz = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '')
+
+/* ---------- styles ---------- */
+const css = document.createElement('style')
+css.textContent = `
+.sx-star{position:fixed;z-index:30;width:22px;height:22px;margin:-11px;border:0;padding:0;background:none;cursor:pointer;color:#fff8e0;font-size:11px;line-height:22px;text-align:center;opacity:.42;animation:sxTw 3.6s ease-in-out infinite;transition:opacity .3s,transform .3s}
+.sx-star:hover{opacity:1;transform:scale(1.6)}
+.sx-star.got{display:none}
+@keyframes sxTw{0%,100%{opacity:.25}50%{opacity:.6}}
+.sx-morse{position:fixed;z-index:30;top:24%;left:61%;width:18px;height:18px;margin:-9px;border:0;padding:0;background:none;cursor:pointer}
+.sx-morse i{position:absolute;left:7px;top:7px;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;opacity:.15;transition:opacity .08s}
+.sx-morse i.on{opacity:1}
+.sx-coord{position:fixed;z-index:30;left:50%;bottom:10px;transform:translateX(-50%);border:0;background:none;color:rgba(236,232,255,.28);font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.18em;cursor:pointer;white-space:nowrap}
+.sx-coord:hover{color:rgba(236,232,255,.7)}
+.sx-fil{position:fixed;z-index:31;width:120px;height:3px;border:0;padding:0;cursor:pointer;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95));border-radius:3px;box-shadow:0 0 12px #fff;transform:rotate(-24deg);animation:sxFil 4.2s linear forwards}
+.sx-fil::after{content:'';position:absolute;right:-30px;top:-30px;width:60px;height:60px}
+@keyframes sxFil{from{left:-140px;top:12%}to{left:110%;top:58%}}
+.sx-ov{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,3,12,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:500 12px 'IBM Plex Mono',monospace;color:#ece8ff;text-transform:uppercase;letter-spacing:.06em}
+.sx-box{width:min(420px,100%);text-align:center}
+.sx-gift{position:relative;width:140px;height:120px;margin:0 auto 22px;cursor:pointer}
+.sx-gift .b{position:absolute;left:10px;right:10px;bottom:0;height:76px;border-radius:6px;background:linear-gradient(#6b4dff,#4a32c8);box-shadow:0 20px 50px rgba(107,77,255,.45)}
+.sx-gift .l{position:absolute;left:0;right:0;top:20px;height:26px;border-radius:6px;background:linear-gradient(#8a6dff,#6b4dff);transition:transform .7s cubic-bezier(.3,1.6,.5,1);transform-origin:20% 100%}
+.sx-gift .r1{position:absolute;left:50%;top:20px;bottom:0;width:14px;margin-left:-7px;background:#ff2a3a}
+.sx-gift .r2{position:absolute;left:10px;right:10px;bottom:30px;height:12px;background:#ff2a3a}
+.sx-gift.open .l{transform:translateY(-46px) rotate(-24deg)}
+.sx-k{color:#b49bff;letter-spacing:.16em;margin-bottom:10px}
+.sx-t{font:800 22px/1.2 Archivo,sans-serif;text-transform:none;letter-spacing:0;color:#fff;margin:0 0 12px;white-space:pre-wrap}
+.sx-p{max-width:100%;max-height:44vh;border-radius:8px;margin:0 auto 14px;display:block}
+.sx-btn{margin-top:10px;padding:13px 20px;border:1px solid rgba(180,155,255,.4);border-radius:999px;background:rgba(14,10,34,.7);color:#fff;font:700 12px 'IBM Plex Mono';letter-spacing:.1em;cursor:pointer}
+.sx-btn.red{background:#ff2a3a;border-color:#ff2a3a}
+.sx-in{width:100%;box-sizing:border-box;margin-top:12px;padding:13px;border-radius:10px;border:1px solid rgba(180,155,255,.4);background:#120d26;color:#fff;font:400 16px Archivo,sans-serif;text-align:center;outline:none}
+.sx-hidden{opacity:0;transition:opacity .6s}.sx-show{opacity:1}
+.sx-tz{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.sx-tz span{writing-mode:vertical-rl;padding:14px 8px;border-radius:3px;background:#f4eee2;color:#1a1238;font:500 14px 'Archivo';text-transform:none;letter-spacing:.04em;max-height:220px;overflow:hidden}
+.sx-tz span.ev{background:#e9e3ff}
+`
+document.head.appendChild(css)
+
+/* ---------- fenêtre ---------- */
+function ov(html) { const o = document.createElement('div'); o.className = 'sx-ov'; o.innerHTML = `<div class="sx-box">${html}</div>`; document.body.appendChild(o); o.addEventListener('click', e => { if (e.target === o) o.remove() }); return o }
+const giftText = id => { const g = GIFTS[id]; return (g && g.text) || DEFAUT[id] || '' }
+const giftImg = id => (GIFTS[id] && GIFTS[id].img) || ''
+function reveal(sid, label, txtOverride) {
+  const isLina = me() === 'lina'
+  const o = ov(`<div class="sx-k">${label}</div><div class="sx-gift" id="sxG"><div class="b"></div><div class="l"></div><div class="r1"></div><div class="r2"></div></div>
+    <div class="sx-hidden" id="sxC">${giftImg(sid) ? `<img class="sx-p" src="${giftImg(sid)}" alt="">` : ''}<p class="sx-t"></p>${isLina ? '<div style="color:rgba(236,232,255,.55);text-transform:none;font:400 13px Archivo">C’est un des cadeaux que tu as cachés pour Evan.</div>' : ''}<button class="sx-btn" type="button">GARDER DANS MON COFFRE</button></div>
+    <div id="sxH" style="margin-top:6px;color:rgba(236,232,255,.6)">TOUCHE LE CADEAU POUR L’OUVRIR</div>`)
+  o.querySelector('.sx-t').textContent = txtOverride || giftText(sid)
+  const g = o.querySelector('#sxG'); g.onclick = () => { g.classList.add('open'); setTimeout(() => { o.querySelector('#sxH').remove(); o.querySelector('#sxC').classList.add('sx-show') }, 550) }
+  o.querySelector('.sx-btn').onclick = () => o.remove()
+}
+async function found(sid, label, extra = {}) {
+  if (has(sid) && !sid.startsWith('filante')) return
+  FOUND.push({ by: me(), sid, at: Date.now() })
+  try { await add('trouvailles', { by: me(), sid, at: Date.now(), ...extra }) } catch (e) { }
+  if (me() === 'evan') notify({ title: '🎁 Evan a trouvé un secret', message: label + ' : il vient d’ouvrir ton cadeau.', tags: ['gift'], page: 'cadeaux.html' })
+  hide(); checkConstellation()
+}
+function checkConstellation() {
+  const n = SECRETS.filter(s => s.id.startsWith('etoile-') && has(s.id)).length
+  if (n === 7 && !has('constellation')) setTimeout(() => { reveal('constellation', 'LES SEPT ÉTOILES · VOTRE CONSTELLATION'); found('constellation', 'La constellation') }, 1200)
+}
+
+/* ---------- 1. les sept étoiles ---------- */
+let starEl = null
+function placeStar() {
+  const s = SECRETS.find(x => x.page === here && x.id.startsWith('etoile-')); if (!s || has(s.id)) return
+  starEl = document.createElement('button'); starEl.type = 'button'; starEl.className = 'sx-star'; starEl.textContent = '✦'; starEl.setAttribute('aria-label', 'une étoile'); starEl.style.cssText = SPOT[s.id]
+  starEl.onclick = e => { e.stopPropagation(); const n = SECRETS.filter(x => x.id.startsWith('etoile-') && has(x.id)).length + 1; reveal(s.id, `ÉTOILE ${n} / 7 TROUVÉE`); found(s.id, s.nom) }
+  document.body.appendChild(starEl)
+}
+function hide() { if (starEl) { const s = SECRETS.find(x => x.page === here && x.id.startsWith('etoile-')); if (s && has(s.id)) starEl.classList.add('got') } }
+
+/* ---------- 2. l'étoile qui clignote en morse (accueil) ---------- */
+function morse() {
+  if (here !== 'index.html' && here !== '') return
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sx-morse'; b.setAttribute('aria-label', 'une étoile qui clignote'); b.innerHTML = '<i></i>'; document.body.appendChild(b)
+  const i = b.querySelector('i'), U = 230
+  const code = '-. .- -. .-'   // N A N A
+  const seq = []; for (const w of code.split(' ')) { for (const c of w) seq.push([1, c === '-' ? 3 : 1], [0, 1]); seq.push([0, 2]) } seq.push([0, 6])
+  let k = 0; const step = () => { const [on, d] = seq[k++ % seq.length]; i.classList.toggle('on', !!on); setTimeout(step, d * U) }; step()
+  b.onclick = () => {
+    if (has('morse')) { const o = ov(`<div class="sx-k">CETTE ÉTOILE</div><p class="sx-t">${giftText('morse').replace(/</g, '&lt;')}</p><button class="sx-btn" type="button">FERMER</button>`); o.querySelector('button').onclick = () => o.remove(); return }
+    const o = ov(`<div class="sx-k">CETTE ÉTOILE CLIGNOTE TOUJOURS PAREIL</div><p class="sx-t">Que dit-elle ?</p><input class="sx-in" autocomplete="off" placeholder="un mot"><br><button class="sx-btn red" type="button">RÉPONDRE</button>`)
+    const inp = o.querySelector('input'); setTimeout(() => inp.focus(), 50)
+    const go = () => { if (nz(inp.value) === 'nana') { o.remove(); reveal('morse', 'L’ÉTOILE QUI CLIGNOTE'); found('morse', 'L’étoile qui clignote') } else { inp.value = ''; inp.placeholder = 'pas tout à fait…' } }
+    o.querySelector('.sx-btn').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go() }
+  }
+}
+
+/* ---------- 3. les coordonnées d'Altaïr (Constellations) ---------- */
+function coords() {
+  if (here !== 'carnet.html') return
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sx-coord'; b.textContent = 'α 19h 50m 47s · δ +08° 52′ 06″'; document.body.appendChild(b)
+  b.onclick = () => {
+    if (has('altair')) { const o = ov(`<div class="sx-k">ALTAÏR · 彦星</div><p class="sx-t"></p><button class="sx-btn" type="button">FERMER</button>`); o.querySelector('.sx-t').textContent = giftText('altair'); o.querySelector('button').onclick = () => o.remove(); return }
+    const o = ov(`<div class="sx-k">α 19h 50m 47s · δ +08° 52′ 06″</div><p class="sx-t">Quelle étoile se trouve ici ?</p><input class="sx-in" autocomplete="off" placeholder="son nom"><br><button class="sx-btn red" type="button">RÉPONDRE</button>`)
+    const inp = o.querySelector('input'); setTimeout(() => inp.focus(), 50)
+    const ok = ['altair', 'altaira', 'hikoboshi', 'kengyu', 'alphaaquilae', 'alphaaql']
+    const go = () => { const v = nz(inp.value); if (ok.includes(v) || /彦星|牽牛/.test(inp.value)) { o.remove(); reveal('altair', 'ALTAÏR · 彦星 · HIKOBOSHI'); found('altair', 'Les coordonnées') } else { inp.value = ''; inp.placeholder = 'regarde du côté de l’Aigle…' } }
+    o.querySelector('.sx-btn').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go() }
+  }
+}
+
+/* ---------- 4. Tanabata, le 7 juillet ---------- */
+const dayIn = tz => new Intl.DateTimeFormat('fr-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+function tanabata() {
+  const force = /[?&]tanabata\b/.test(location.search)
+  const isDay = force || [dayIn('Europe/Paris'), dayIn('Asia/Tokyo')].some(d => d.slice(5) === '07-07'); if (!isDay) return
+  const year = dayIn('Asia/Tokyo').slice(0, 4)
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sx-coord'; b.style.cssText = 'bottom:auto;top:58px;color:#ffd36b;font-size:11px'; b.textContent = '七夕 · CE SOIR, VÉGA ET ALTAÏR SE RETROUVENT'; document.body.appendChild(b)
+  b.onclick = () => {
+    const mine = TZK.filter(t => t.year === year)
+    const o = ov(`<div class="sx-k">七夕 · TANABATA</div><p class="sx-t" style="font-size:17px;font-weight:500">Orihime (Véga) et Hikoboshi (Altaïr) sont séparés par la Voie lactée toute l’année. Ce soir, ils se retrouvent. Au Japon, on écrit un vœu sur une bande de papier.</p>
+      <div class="sx-tz" id="sxTz"></div><input class="sx-in" maxlength="120" placeholder="Ton vœu"><br><button class="sx-btn red" type="button">L’ACCROCHER</button>`)
+    const draw = () => { const z = o.querySelector('#sxTz'); z.innerHTML = ''; TZK.filter(t => t.year === year).forEach(t => { const s = document.createElement('span'); s.className = t.by; s.textContent = t.text; z.appendChild(s) }) }
+    draw()
+    o.querySelector('.sx-btn').onclick = async () => {
+      const v = o.querySelector('input').value.trim(); if (!v) return
+      try { await add('tanzaku', { by: me(), text: v.slice(0, 120), year, at: Date.now() }) } catch (e) { }
+      TZK.push({ by: me(), text: v, year }); o.querySelector('input').value = ''; draw()
+      if (!has('tanabata')) setTimeout(() => { o.remove(); reveal('tanabata', '七夕 · TANABATA'); found('tanabata', 'Tanabata') }, 900)
+    }
+  }
+}
+let TZK = []
+
+/* ---------- 5. les étoiles filantes : pleine lune, pluies d'étoiles, 11 h 11 ---------- */
+const SHOWERS = { '01-03': 'Quadrantides', '01-04': 'Quadrantides', '04-22': 'Lyrides', '05-06': 'Êta Aquarides', '08-12': 'Perséides', '08-13': 'Perséides', '10-21': 'Orionides', '11-17': 'Léonides', '12-13': 'Géminides', '12-14': 'Géminides' }
+function moonPhase(t = Date.now()) { const syn = 29.530588853, ref = Date.UTC(2000, 0, 6, 18, 14); return (((t - ref) / 864e5) % syn + syn) % syn / syn }
+function rareNow() {
+  if (/[?&]filante\b/.test(location.search)) return { key: 'essai-' + Date.now(), nom: 'Une étoile filante' }
+  const myTz = me() === 'evan' ? 'Asia/Tokyo' : 'Europe/Paris', d = dayIn(myTz)
+  const hm = new Intl.DateTimeFormat('fr-FR', { timeZone: myTz, hour: '2-digit', minute: '2-digit' }).format(new Date())
+  if (hm === '11:11') return { key: '1111-' + d, nom: '11 h 11' }
+  if (SHOWERS[d.slice(5)]) return { key: 'pluie-' + d, nom: 'Les ' + SHOWERS[d.slice(5)] }
+  const ph = moonPhase(); if (ph > .48 && ph < .52) return { key: 'lune-' + d, nom: 'La pleine lune' }
+  return null
+}
+function filante() {
+  const r = rareNow(); if (!r) return
+  if (FOUND.some(f => f.by === me() && f.sid === 'filante' && f.key === r.key)) return
+  setTimeout(() => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sx-fil'; b.setAttribute('aria-label', 'une étoile filante'); document.body.appendChild(b)
+    b.addEventListener('animationend', () => b.remove())
+    b.onclick = () => {
+      b.remove()
+      const o = ov(`<div class="sx-k">${r.nom.toUpperCase()} · TU AS ATTRAPÉ UNE ÉTOILE FILANTE</div><p class="sx-t">Fais un vœu.</p><input class="sx-in" maxlength="200" placeholder="Ton vœu (seul${me() === 'evan' ? 'e Lina' : ' Evan'} pourra le lire)"><br><button class="sx-btn red" type="button">ENVOYER MON VŒU</button>`)
+      o.querySelector('.sx-btn').onclick = async () => {
+        const v = o.querySelector('input').value.trim()
+        if (v) try { await add('voeux', { by: me(), text: v.slice(0, 200), event: r.nom, at: Date.now() }) } catch (e) { }
+        const n = FOUND.filter(f => f.by === me() && f.sid === 'filante').length
+        const pool = giftText('filante').split('\n').map(x => x.trim()).filter(Boolean)
+        o.remove(); reveal('filante', 'UNE ÉTOILE FILANTE · ' + r.nom.toUpperCase(), pool.length ? pool[n % pool.length] : '')
+        FOUND.push({ by: me(), sid: 'filante', key: r.key }); try { await add('trouvailles', { by: me(), sid: 'filante', key: r.key, gift: n, at: Date.now() }) } catch (e) { }
+        if (me() === 'evan') notify({ title: '🌠 Evan a attrapé une étoile filante', message: v ? 'Il a fait un vœu, il t’attend dans le coffre.' : r.nom, tags: ['star'], page: 'cadeaux.html' })
+      }
+    }
+  }, 5000 + Math.random() * 15000)
+}
+
+/* ---------- démarrage ---------- */
+let started = false
+store.ready.then(() => {
+  watch('trouvailles', a => { FOUND = a.filter(f => f && f.sid); hide(); if (!started) { started = true; placeStar(); morse(); coords(); tanabata(); filante() } })
+  watch('cadeaux', a => { GIFTS = {}; a.forEach(g => { if (g && g.sid) GIFTS[g.sid] = g }) })
+  watch('tanzaku', a => { TZK = a.filter(t => t && t.text) })
+}).catch(() => { })
