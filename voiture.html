@@ -178,10 +178,28 @@ const moon = new THREE.Mesh(new THREE.SphereGeometry(1400, 32, 16), new THREE.Me
 // la météo de là-bas, en vrai : pluie, neige, brouillard, ciel couvert
 const WX = { kind: new URLSearchParams(location.search).get('meteo') || '', fort: .7, txt: '', test: !!new URLSearchParams(location.search).get('meteo') }
 if (WX.test) WX.txt = WX.kind.toUpperCase()
+const drops = document.createElement('canvas'); drops.id = 'drops'; drops.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;display:none;-webkit-mask-image:linear-gradient(#000 0,#000 40%,transparent 62%);mask-image:linear-gradient(#000 0,#000 40%,transparent 62%)'; document.body.appendChild(drops)
+const DG = drops.getContext('2d'), DR = []
+function dropsFrame(dt) {
+  if (drops.style.display === 'none') return
+  const W = Math.round(innerWidth * .75), H = Math.round(innerHeight * .75); if (drops.width !== W || drops.height !== H) { drops.width = W; drops.height = H }
+  const on = !orbit && !window.__cxMenu, k = WX.kind
+  DG.clearRect(0, 0, W, H); if (!on) return
+  const max = Math.round((MOBILE ? 50 : 90) * Math.max(.4, WX.fort))
+  while (DR.length < max && Math.random() < (k === 'neige' ? .2 : .5)) DR.push({ x: Math.random() * W, y: Math.random() * H * .6, r: (k === 'neige' ? 1.5 : 1) + Math.random() * (k === 'neige' ? 3 : 3.5), v: 0, life: 4 + Math.random() * 6 })
+  for (let i = DR.length - 1; i >= 0; i--) { const d = DR[i]; d.life -= dt
+    if (k !== 'neige' && d.r > 3.2) { d.v = Math.min(90, d.v + dt * 60); d.y += d.v * dt }
+    if (d.life <= 0 || d.y > H) { DR.splice(i, 1); continue }
+    const a = Math.min(1, d.life) * (k === 'neige' ? .85 : .55), g = DG.createRadialGradient(d.x - d.r * .3, d.y - d.r * .3, 0, d.x, d.y, d.r)
+    if (k === 'neige') { g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)') }
+    else { g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.6, `rgba(200,215,230,${a * .35})`); g.addColorStop(1, `rgba(40,50,60,${a * .5})`) }
+    DG.fillStyle = g; DG.beginPath(); DG.ellipse(d.x, d.y, d.r * .85, d.r, 0, 0, 6.283); DG.fill()
+    if (d.v > 0) { DG.strokeStyle = `rgba(220,230,240,${a * .25})`; DG.lineWidth = d.r * .6; DG.beginPath(); DG.moveTo(d.x, d.y - d.r); DG.lineTo(d.x, d.y - d.r - d.v * .5); DG.stroke() } }
+}
 const NP = MOBILE ? 1500 : 3800, WS = new Float32Array(NP * 3)
-for (let i = 0; i < NP; i++) WS.set([(Math.random() * 2 - 1) * 160, Math.random() * 140, -80 + Math.random() * 320], i * 3)
+for (let i = 0; i < NP; i++) WS.set([(Math.random() * 2 - 1) * 90, Math.random() * 80, -40 + Math.random() * 200], i * 3)
 const rainG = new THREE.BufferGeometry(); rainG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NP * 6), 3))
-const rain = new THREE.LineSegments(rainG, new THREE.LineBasicMaterial({ color: '#c3cfdc', transparent: true, opacity: .38, depthWrite: false })); rain.frustumCulled = false; rain.visible = false; S.add(rain)
+const rain = new THREE.LineSegments(rainG, new THREE.LineBasicMaterial({ color: '#e4ecf5', transparent: true, opacity: .6, depthWrite: false })); rain.frustumCulled = false; rain.visible = false; S.add(rain)
 const snowG = new THREE.BufferGeometry(); snowG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NP * 3), 3))
 const snow = new THREE.Points(snowG, new THREE.PointsMaterial({ color: '#ffffff', size: MOBILE ? 2.6 : 3, sizeAttenuation: false, transparent: true, opacity: .9, depthWrite: false })); snow.frustumCulled = false; snow.visible = false; S.add(snow)
 function wxFrame(dt, speed, t) {
@@ -189,7 +207,7 @@ function wxFrame(dt, speed, t) {
   const n = Math.round(NP * Math.max(.25, WX.fort)), pl = k !== 'neige', a = (pl ? rainG : snowG).attributes.position, P = a.array
   for (let i = 0; i < n; i++) { const j = i * 3
     WS[j + 1] -= dt * (pl ? 170 : 14); WS[j + 2] -= dt * speed
-    if (WS[j + 1] < 0) WS[j + 1] += 140; if (WS[j + 2] < -80) WS[j + 2] += 320
+    if (WS[j + 1] < 0) WS[j + 1] += 80; if (WS[j + 2] < -40) WS[j + 2] += 200
     const x = WS[j] + (pl ? 0 : Math.sin(t * .8 + i) * 1.5), y = Math.abs(x) < 10.5 && Math.abs(WS[j + 2]) < 23 ? -999 : WS[j + 1], z = WS[j + 2]
     if (pl) P.set([x, y, z, x, y + 7, z + 4], i * 6); else P.set([x, y, z], j) }
   a.needsUpdate = true; (pl ? rainG : snowG).setDrawRange(0, pl ? n * 2 : n)
@@ -199,7 +217,7 @@ function applyWx() {
   rain.visible = k === 'pluie' || k === 'orage'; snow.visible = k === 'neige'
   su.turbidity.value = gris ? 14 : 7; su.rayleigh.value = gris ? .7 : 2.2; su.mieCoefficient.value = gris ? .02 : .004
   S.fog.near = k === 'brouillard' ? 30 : gris && k !== 'couvert' ? 300 : 2000; S.fog.far = k === 'brouillard' ? 1100 : gris && k !== 'couvert' ? 7000 : gris ? 30000 : 60000
-  rain.material.opacity = .38 - NIGHT * .2
+  rain.material.opacity = .6 - NIGHT * .3; drops.style.display = rain.visible || snow.visible ? 'block' : 'none'
   return gris ? (k === 'couvert' ? .45 : .25) : 1
 }
 const sunV = new THREE.Vector3()
@@ -671,7 +689,7 @@ function loop() {
   const speed = 90   // unités par seconde, environ 43 km/h
   roadT.offset.y -= dt * speed / 200; grav.offset.y -= dt * speed / 30
   for (const g of forest) { g.position.z -= dt * speed; if (g.position.z < -7600) g.position.z += 14000 }
-  wxFrame(dt, speed, t)
+  wxFrame(dt, speed, t); dropsFrame(dt)
   // regard
   yaw += (tYaw - yaw) * Math.min(1, dt * 7); pitch += (tPitch - pitch) * Math.min(1, dt * 7); fov += (tFov - fov) * Math.min(1, dt * 5)
   if (orbit) { const r = 62, a = yaw + t * .05; cam.position.set(Math.sin(a) * r, 22 - pitch * 30, Math.cos(a) * r - 6); cam.lookAt(0, 6, -6) }
