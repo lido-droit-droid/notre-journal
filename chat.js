@@ -10,7 +10,7 @@ const hm = (t, tz) => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute
 const day = t => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ[me] }).format(new Date(t))
 
 const st = document.createElement('style'); st.textContent = `
-#nj-chat{position:fixed;right:18px;bottom:18px;z-index:54;font-family:Archivo,sans-serif}
+#nj-chat{position:fixed;right:18px;bottom:18px;z-index:54;font-family:Archivo,sans-serif;text-transform:none;letter-spacing:0;transition:bottom .25s}
 #nj-chat .fab{width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,90,104,.6);background:#140c2c;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 0 4px rgba(255,42,58,.12);position:relative;transition:transform .2s}
 #nj-chat .fab:active{transform:scale(.94)}
 #nj-chat .fab svg{width:26px;height:26px}
@@ -82,6 +82,22 @@ $('form').onsubmit = async e => {
   // pas de notification si l'autre est déjà là, la bulle ouverte
   const p = PRES[them]; if (!(p && Date.now() - p.at < 90e3 && p.chat)) notify({ title: '💬 ' + NAME[me], message: text, tags: ['speech_balloon'], page: (location.pathname.split('/').pop() || 'index.html') + '#chat' })
 }
+
+// la bulle se pose au-dessus des boutons de la page qui occupent le coin en bas à droite
+function dodge() {
+  if (open()) return
+  const base = innerWidth <= 560 ? 12 : 18, zone = { l: innerWidth - 90, t: innerHeight - 90 - base }
+  let lift = 0
+  for (const e of document.querySelectorAll('body *')) {
+    if (box.contains(e) || e.closest('#nj-chat,.cx-bar')) continue
+    const r = e.getBoundingClientRect(); if (!r.width || !r.height || r.height > innerHeight * .5 || r.right < zone.l || r.bottom < zone.t || r.top > innerHeight || r.left > innerWidth) continue
+    const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity < .2) continue
+    if (!(e.matches('button,a,input,textarea,select,[role=button]') || /fixed|sticky/.test(s.position))) continue
+    lift = Math.max(lift, innerHeight - r.top + 10 - base)
+  }
+  box.style.bottom = (base + Math.min(lift, innerHeight * .4)) + 'px'
+}
+setTimeout(dodge, 800); setInterval(dodge, 1500); addEventListener('resize', dodge)
 
 /* ---------- présence ---------- */
 const AGO = t => { const s = (Date.now() - t) / 1000; return s < 90 ? 'en ligne' : s < 3600 ? 'vu il y a ' + Math.round(s / 60) + ' min' : s < 86400 ? 'vu il y a ' + Math.round(s / 3600) + ' h' : 'vu le ' + new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(t)) }

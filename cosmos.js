@@ -90,4 +90,4 @@ setInterval(() => {
 }, 300)
 
 // les secrets cachés dans le ciel du site (étoiles, énigmes, étoiles filantes)
-if (window.self === window.top && !/pour-toi|mot-de-passe|nettoyage/.test(location.pathname)) { import('./secrets.js?v=4').catch(() => { }); import('./chat.js?v=1').catch(() => { }) }
+if (window.self === window.top && !/pour-toi|mot-de-passe|nettoyage/.test(location.pathname)) { import('./secrets.js?v=4').catch(() => { }); import('./chat.js?v=2').catch(() => { }) }
