@@ -723,7 +723,7 @@ try { COCHE = JSON.parse(localStorage.getItem('nj-courses') || '{}') } catch (e)
 
 /* ======================= nos plats : ce qu'on a cuisiné, en photo sur la porte du frigo ======================= */
 let PLATS = []
-const platsG = new THREE.Group(); FRB.add(platsG)
+const platsG = new THREE.Group(); FRB.add(platsG); window.__cz = { platsG, FRB, cam }
 function polaroid(src, cap, add) { return new Promise(res => { const c = document.createElement('canvas'); c.width = 220; c.height = 262; const g = c.getContext('2d'); g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, 220, 262)
   const fin = () => { g.fillStyle = '#3a3040'; g.font = '20px Georgia'; g.textAlign = 'center'; g.fillText(String(cap || '').slice(0, 18), 110, 240); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; res(t) }
   if (add) { g.fillStyle = '#e9e2d4'; g.fillRect(12, 12, 196, 196); g.fillStyle = '#8a7f96'; g.font = 'bold 90px Arial'; g.textAlign = 'center'; g.fillText('+', 110, 140); return fin() }
