@@ -39,6 +39,8 @@ export const SECRETS = [
   { id: 'house', page: 'cuisine.html', nom: 'Jack', ou: 'La cuisine : programmer le rythme de la house sur la boîte à rythmes' },
   { id: 'vitesse', page: 'cuisine.html', nom: '45 tours', ou: 'La cuisine : écouter le disque du carton à la bonne vitesse' },
   { id: 'studio', page: 'studio.html', nom: 'La salle de musique', ou: 'Sous la cuisine : construire la salle de musique jusqu’au bout et l’inaugurer' },
+  { id: 'round-midnight', page: 'cuisine.html', nom: 'Round Midnight', ou: 'La cuisine : régler l’horloge sur minuit (le post-it : « Monk attend minuit. »)' },
+  { id: 'nombre-or', page: 'magasin.html', nom: 'Le nombre d’or', ou: 'Le magasin : fabriquer à l’établi une table dont la longueur divisée par la largeur fait 1,618' },
   { id: 'filante', nom: 'Les étoiles filantes', ou: 'Pleine lune, pluies d’étoiles filantes, et à 11 h 11 : une étoile traverse l’écran. Un cadeau par étoile attrapée' },
 ]
 export const DEFAUT = {
@@ -78,6 +80,8 @@ export const DEFAUT = {
   house: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 34.',
   vitesse: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 35.',
   studio: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 36.',
+  'round-midnight': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 37.',
+  'nombre-or': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 38.',
   filante: 'Un vœu de plus. Dans ta boîte, pour ton retour, je t’ai mis un paquet marqué d’une étoile filante.',
 }
 // où se cache chaque étoile, en pourcentage de l'écran
@@ -249,7 +253,7 @@ function filante() {
 }
 
 /* ---------- 6. les cachettes des univers : chaque page envoie « nj-secret » quand on trouve ---------- */
-const LABEL = { studio: 'LA SALLE DE MUSIQUE · 音楽室', mojo: 'THE ELECTRIFYING MOJO · WGPR 107.5', 'detroit-313': '313 · DETROIT', house: 'JACK YOUR BODY · 4/4', vitesse: 'LE DISQUE · 45 TOURS', countdown: 'COUNTDOWN · JOHN COLTRANE, 2:21', epices: 'LE CYCLE DES QUINTES', 'giant-steps': 'GIANT STEPS · SI, SOL, MI♭', naima: 'NAIMA · JOHN COLTRANE', sentimental: 'IN A SENTIMENTAL MOOD · ELLINGTON & COLTRANE', 'interstellar-space': 'INTERSTELLAR SPACE · MARS, VENUS, JUPITER, SATURN', 'disque-or': 'LE DISQUE D’OR · VOYAGER, 1977', 'sun-ra': '14.06 MHz · SPACE IS THE PLACE', 'nouvelle-lune': 'LA NUIT SANS LUNE', titan: 'LE PASSAGE DE TITAN', pleiades: 'すばる · LES PLÉIADES', 'love-supreme': 'A LOVE SUPREME', arcade: 'LA BORNE D’ARCADE', ascenseur: 'ASCENSEUR POUR L’ÉCHAFAUD · 1958', 'cabine-1406': '1406 · LE 14 JUIN', otsuchi: 'LA ROUTE D’ŌTSUCHI', lampe: 'LA LAMPE DE NUIT', vinyle: 'LE DISQUE À L’ENVERS', comete: 'TU AS ATTRAPÉ LA COMÈTE', 'quatorze-juin': '14 JUIN · LE JOUR OÙ ON S’EST RENCONTRÉS' }
+const LABEL = { 'round-midnight': 'ROUND MIDNIGHT · THELONIOUS MONK', 'nombre-or': 'LE NOMBRE D’OR · 1,618', studio: 'LA SALLE DE MUSIQUE · 音楽室', mojo: 'THE ELECTRIFYING MOJO · WGPR 107.5', 'detroit-313': '313 · DETROIT', house: 'JACK YOUR BODY · 4/4', vitesse: 'LE DISQUE · 45 TOURS', countdown: 'COUNTDOWN · JOHN COLTRANE, 2:21', epices: 'LE CYCLE DES QUINTES', 'giant-steps': 'GIANT STEPS · SI, SOL, MI♭', naima: 'NAIMA · JOHN COLTRANE', sentimental: 'IN A SENTIMENTAL MOOD · ELLINGTON & COLTRANE', 'interstellar-space': 'INTERSTELLAR SPACE · MARS, VENUS, JUPITER, SATURN', 'disque-or': 'LE DISQUE D’OR · VOYAGER, 1977', 'sun-ra': '14.06 MHz · SPACE IS THE PLACE', 'nouvelle-lune': 'LA NUIT SANS LUNE', titan: 'LE PASSAGE DE TITAN', pleiades: 'すばる · LES PLÉIADES', 'love-supreme': 'A LOVE SUPREME', arcade: 'LA BORNE D’ARCADE', ascenseur: 'ASCENSEUR POUR L’ÉCHAFAUD · 1958', 'cabine-1406': '1406 · LE 14 JUIN', otsuchi: 'LA ROUTE D’ŌTSUCHI', lampe: 'LA LAMPE DE NUIT', vinyle: 'LE DISQUE À L’ENVERS', comete: 'TU AS ATTRAPÉ LA COMÈTE', 'quatorze-juin': '14 JUIN · LE JOUR OÙ ON S’EST RENCONTRÉS' }
 window.__njHas = sid => has(sid)
 addEventListener('nj-secret', e => { const sid = e.detail && e.detail.sid, s = SECRETS.find(x => x.id === sid); if (!s || has(sid)) return; reveal(sid, LABEL[sid] || s.nom.toUpperCase()); found(sid, s.nom) })
 // la nouvelle lune (à un jour près), la nuit chez celui qui regarde : une étoile de plus
@@ -274,7 +278,12 @@ function quatorze() {
 /* ---------- démarrage ---------- */
 let started = false
 store.ready.then(() => {
-  watch('trouvailles', a => { FOUND = a.filter(f => f && f.sid); hide(); if (!started) { started = true; placeStar(); morse(); coords(); tanabata(); quatorze(); filante(); nouvelleLune() } })
+  const NAV = ['love-supreme', 'countdown', 'epices', 'mojo', 'detroit-313', 'house', 'vitesse', 'round-midnight', 'nombre-or']
+  const navette = () => { if (here !== 'index.html' && here !== '') return; if (!NAV.every(id => FOUND.some(f => f.sid === id))) return; if (document.getElementById('navette')) return
+    const a = document.createElement('a'); a.id = 'navette'; a.href = 'studio.html'; a.innerHTML = '<span style="font-size:20px">🚀</span><span><b style="display:block;font:900 13px Archivo;letter-spacing:.02em">LA NAVETTE</b><small style="opacity:.7">sous la cuisine · 音楽室</small></span>'
+    a.style.cssText = 'position:fixed;z-index:30;left:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px);display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:rgba(10,6,20,.72);border:1px solid rgba(255,212,90,.55);color:#fff;text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 24px rgba(255,212,90,.25)'
+    document.body.appendChild(a) }
+  watch('trouvailles', a => { FOUND = a.filter(f => f && f.sid); hide(); navette(); if (!started) { started = true; placeStar(); morse(); coords(); tanabata(); quatorze(); filante(); nouvelleLune() } })
   watch('cadeaux', a => { GIFTS = {}; a.forEach(g => { if (g && g.sid) GIFTS[g.sid] = g }) })
   watch('tanzaku', a => { TZK = a.filter(t => t && t.text) })
 }).catch(() => { })

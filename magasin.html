@@ -61,13 +61,13 @@ ul.l img{width:40px;height:40px;object-fit:contain;background:#f2efe8;border-rad
 <div id="bar"><a href="cuisine.html">← CUISINE</a><button type="button" id="bF">FABRIQUER</button><button type="button" id="bC">CATALOGUE</button><button type="button" id="bK">ACHATS</button></div><button type="button" id="bB" hidden>↺ LE CENTRE</button>
 <div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" id="pX" aria-label="Fermer">✕</button></div><div id="pB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=45"></script>
+<script type="module" src="cosmos.js?v=46"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { store, watch, add, remove, who, NAME, notify } from './lib.js?v=13'
 import { catalogue, charger, chargerURL, musee, MUSEE_Q, RAYONS } from './catalogue.js?v=2'
-import { ENIGMES, COULEURS } from './atelier.js?v=3'
+import { ENIGMES, COULEURS } from './atelier.js?v=4'
 import { TYPES, defaut, build as fabBuild, reglages, nomFab } from './fabrique.js?v=1'
 
 const $ = s => document.querySelector(s), me = who()
@@ -101,6 +101,7 @@ const plL = new THREE.PointLight('#ffe2b8', 18, 12, 1.6); plL.position.set(0, H 
 put(new THREE.CircleGeometry(1.3, 48).rotateX(-Math.PI / 2), std('#c8261e', { roughness: .95 }), 0, .005, 0)
 { const c = put(new THREE.CylinderGeometry(.55, .6, .95, 40), std('#2b2622', { roughness: .4 }), 0, .475, 0); c.userData.caisse = 1; const t = put(new THREE.CylinderGeometry(.62, .62, .04, 40), std('#d9a55e', { roughness: .35 }), 0, .97, 0); t.userData.caisse = 1
   const sg = canvasTex(256, 128, g => { g.fillStyle = '#1a1520'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#ffcf7a'; g.font = 'bold 54px serif'; g.textAlign = 'center'; g.fillText('店', 128, 64); g.font = 'bold 20px Arial'; g.fillText('DANS LA CUISINE', 128, 104) })
+  { const nt = canvasTex(200, 200, g => { g.fillStyle = '#ffe97a'; g.fillRect(0, 0, 200, 200); g.fillStyle = '#2a1f40'; g.font = 'italic 46px Georgia'; g.textAlign = 'center'; g.fillText('1,618.', 100, 118) }); const pi = put(new THREE.PlaneGeometry(.14, .14).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: nt, roughness: .9 }), .2, .993, .25); pi.rotation.y = .4 }
   for (let k = 0; k < 4; k++) { const p = put(new THREE.PlaneGeometry(.42, .21), new THREE.MeshBasicMaterial({ map: sg }), Math.sin(k * Math.PI / 2) * .605, .6, Math.cos(k * Math.PI / 2) * .605); p.rotation.y = k * Math.PI / 2; p.userData.caisse = 1 } }
 
 /* ---------- les rayons, tout autour ---------- */
@@ -189,6 +190,7 @@ async function fiche(it) { stopPv(); FCOL = ''; const r = RAYONS.find(x => x[0] 
 let NOTI = 0
 async function envoyer(it, col = '') { const p0 = [-1.5, 0, -.3 + (Math.random() - .5) * .6]
   const doc = it.fab ? { fab: it.fab, nom: it.nom } : it.src === 'si' ? { src: 'si', url: it.url, nom: it.nom } : { ph: it.id, nom: it.nom }
+  if (it.fab && (it.fab.t === 'table' || it.fab.t === 'bureau') && it.fab.forme !== 'ronde' && Math.abs(it.fab.L / it.fab.P - 1.618) < .012) setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'nombre-or' } })), 1400)
   try { await add('cuisine_objets', { ...doc, s: 1, col, p0, by: me, at: Date.now() }); ding(1046.5); setTimeout(() => ding(1318.5), 120); toast(it.nom + ' : livré dans la cuisine, près de la porte.', 3800)
     if (Date.now() - NOTI > 6e5) { NOTI = Date.now(); notify({ title: '🏬 ' + NAME[me] + ' a fait des achats', message: it.nom + ' est arrivé dans la cuisine.', tags: ['shopping'], page: 'cuisine.html' }) } } catch (e) { toast('Ça n’a pas marché, réessaie.') } }
 // le catalogue : chercher dans tout le magasin

@@ -100,7 +100,7 @@ body.moving #mv button{background:#fff;color:#140c2c}body.moving #joy{opacity:.3
 <div id="chips"></div>
 <div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" aria-label="Fermer">✕</button></div><div class="bd" id="pB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=45"></script>
+<script type="module" src="cosmos.js?v=46"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -150,7 +150,7 @@ const put = (geo, mat, x, y, z, par = S) => { const m = new THREE.Mesh(geo, mat)
 const box = (w, h, d, mat, x, y, z, par) => put(new THREE.BoxGeometry(w, h, d), mat, x, y, z, par)
 // tout ce qu'on peut déplacer : la place choisie est gardée pour nous deux (collection « cuisine_place »)
 const MOV = new Map(), PLACE = {}
-let ATL = null
+let ATL = null, HORLOGE = null
 function applyPlace(k) { const o = MOV.get(k), p = PLACE[k]; if (!o || !p || !p.p || (DRAGO && DRAGO.k === k)) return; o.position.set(p.p[0], p.p[1], p.p[2]); o.rotation.y = p.r || 0; o.visible = !p.hid; o.updateMatrixWorld(true) }
 function mov(k, o) { o.userData.mov = k; MOV.set(k, o); applyPlace(k); return o }
 let DRAGO = null
@@ -902,7 +902,7 @@ import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
     ['jug_01', -1.75, 1.8, BZ + .35, .2, .22],
     ['potted_plant_01', 1.1, 1.45, BZ + .1, 0, .38, { after: o => plante('plante-fenetre', o) }],
     ['standing_picture_frame_01', -.25, 1.45, BZ + .1, 0, .17],
-    ['wall_clock', RW / 2, 2.05, -.75, -Math.PI / 2, .3, { mur: ['x', RW / 2], milieu: 1 }],
+    ['wall_clock', RW / 2, 2.05, -.75, -Math.PI / 2, .3, { mur: ['x', RW / 2], milieu: 1, after: o => { HORLOGE = o } }],
     ['rubber_duck_toy', cx - CW / 2 + SW * 2.5, .1, BZ + .3, .6, .08],
     ['decorative_book_set_01', UX, UY + .01, BZ + .17, 0, .3],
     // le mur du fond : un vieux meuble, une plante, un cadre, une lampe
@@ -1144,9 +1144,9 @@ async function start() {
   if (store.db) store.db.collection('cuisine_cachettes').onSnapshot(sn => { CACHE = {}; sn.docs.forEach(d => { CACHE[d.id] = d.data() }); drawNotes() }, () => { })
   setTimeout(() => { $('#load').classList.add('off'); document.body.classList.remove('intro'); toast(MOBILE ? 'Le rond en bas à gauche pour marcher · glisse pour regarder · touche les objets' : 'Flèches ou ZQSD pour marcher · glisse pour regarder · clique sur les objets', 5200); setTimeout(() => motArrivee(), 1400) }, 600)
 }
-import('./atelier.js?v=3').then(m => { ATL = m.initAtelier({ THREE, S, cam, $, esc, toast, plop, note, store, me, NAME, notify, add, update, remove, watch, MOV, mov, PLACE, PLAY, put, box, std, RW, RD, RH, TT, MOBILE, panel, closePan,
+import('./atelier.js?v=4').then(m => { ATL = m.initAtelier({ THREE, S, cam, $, esc, toast, plop, note, store, me, NAME, notify, add, update, remove, watch, MOV, mov, PLACE, PLAY, put, box, std, RW, RD, RH, TT, MOBILE, panel, closePan,
   walls: MURS, cred: CRED, floorM, topM, doorM, TANSUM, lights: { pl, sl, hemi },
-  getSelk: () => SELK, clearSelk: () => { SELK = null }, setMove, savePlace,
+  horloge: () => HORLOGE, getPanel: () => PANEL, getSelk: () => SELK, clearSelk: () => { SELK = null }, setMove, savePlace,
   devant: () => { const d = new THREE.Vector3(); cam.getWorldDirection(d); d.y = 0; d.normalize(); const x = Math.max(-RW / 2 + .4, Math.min(RW / 2 - .4, me3.x + d.x * 1.1)), z = Math.max(BZ + .8, Math.min(RD / 2 - .4, me3.z + d.z * 1.1)); return [x, 0, z] } }) }).catch(e => console.error(e))
 start()
 </script>

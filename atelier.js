@@ -6,6 +6,7 @@ import { catalogue, charger, chargerURL, RAYONS } from './catalogue.js?v=2'
 import { build as fabBuild } from './fabrique.js?v=1'
 
 export const ENIGMES = ['love-supreme', 'countdown', 'epices', 'mojo', 'detroit-313', 'house', 'vitesse']
+export const TRAPPE = ['round-midnight', 'nombre-or']
 
 import { COULEURS, BOIS, woodCanvas } from './materiaux.js?v=1'
 export { COULEURS, BOIS, woodCanvas }
@@ -127,7 +128,10 @@ export function initAtelier(X) {
     if (!UNLOCK) { plop(160); return toast(n ? `La porte est fermée. ${n} lumière${n > 1 ? 's' : ''} sur 7.` : 'La porte est fermée. Au-dessus, sept petites lumières éteintes.', 4200) }
     opening = 1; note(659.25, .3); setTimeout(() => { location.href = 'magasin.html' }, 900) } })
   watch('trouvailles', a => { FOUND = new Set(a.filter(f => f && f.sid).map(f => f.sid)); drawLights()
-    const all = ENIGMES.every(s => FOUND.has(s)), was = UNLOCK; UNLOCK = me === 'lina' || all; refreshUI()
+    const all = ENIGMES.every(s => FOUND.has(s)), was = UNLOCK; UNLOCK = me === 'lina' || all; refreshUI(); postit.visible = UNLOCK
+    const tAll = all && TRAPPE.every(s => FOUND.has(s)), wasT = TRAP; TRAP = me === 'lina' || tAll; let firstT = false
+    if (tAll && !wasT && me !== 'lina') { try { firstT = localStorage.getItem('nj-trappe-ouverte') !== '1'; localStorage.setItem('nj-trappe-ouverte', '1') } catch (e) { } if (firstT) { toast('Une lumière passe sous la trappe.', 6000); notify({ title: '✨ ' + NAME[me] + ' a ouvert la trappe', message: 'Round Midnight et le nombre d’or sont trouvés.', tags: ['sparkles'], page: 'cuisine.html' }) } }
+    trapState(firstT)
     if (all && !was && me !== 'lina') { let seen = false; try { seen = localStorage.getItem('nj-magasin-ouvert') === '1'; localStorage.setItem('nj-magasin-ouvert', '1') } catch (e) { }
       if (!seen) { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => note(f, .5, .18), i * 180)); toast('Les sept lumières sont allumées. La porte du magasin s’ouvre.', 6000); notify({ title: '🏬 ' + NAME[me] + ' a ouvert le magasin', message: 'Les sept énigmes de la cuisine sont trouvées.', tags: ['door'], page: 'cuisine.html' }) } } })
 
@@ -136,11 +140,51 @@ export function initAtelier(X) {
     const t = new THREE.CanvasTexture(ct); t.colorSpace = THREE.SRGBColorSpace; const cat = new THREE.Group(); cat.position.set(-.72, X.TT + .045, .98); cat.rotation.y = .5; S.add(cat); box(.15, .008, .2, std('#fff', { map: t, roughness: .7 }), 0, .004, 0, cat).material = [std('#eee'), std('#eee'), std('#fff', { map: t, roughness: .7 }), std('#eee'), std('#eee'), std('#eee')]
     PLAY.push({ o: cat, fn: () => UNLOCK ? open('objets') : toast('Le catalogue du magasin d’à côté. La porte est encore fermée.', 3600) }) }
 
-  /* ---- la trappe, dans le sol : elle mène sous la cuisine ---- */
-  { const tg = new THREE.Group(); tg.position.set(.95, .004, .3); S.add(tg); const wd = std('#5a3d27', { roughness: .7 }), ir = std('#2a2622', { metalness: .7, roughness: .4 })
-    box(.74, .012, .74, std('#1b130d'), 0, 0, 0, tg); const lid = new THREE.Group(); lid.position.set(-.35, .008, 0); tg.add(lid); for (let k = 0; k < 5; k++) box(.135, .02, .68, wd, .07 + k * .14, .01, 0, lid); box(.68, .022, .06, wd, .35, .012, -.22, lid); box(.68, .022, .06, wd, .35, .012, .22, lid)
+  /* ---- la trappe, dans le sol : elle mène sous la cuisine. Elle s'ouvre quand Round Midnight et le nombre d'or sont trouvés ---- */
+  let TRAP = me === 'lina', BEAM = null
+  const tg = new THREE.Group(); tg.position.set(.95, .004, .3); S.add(tg)
+  { const wd = std('#5a3d27', { roughness: .7 }), ir = std('#2a2622', { metalness: .7, roughness: .4 })
+    box(.74, .012, .74, std('#1b130d'), 0, 0, 0, tg); const lid = new THREE.Group(); lid.position.set(-.35, .008, 0); tg.add(lid); tg.userData.lid = lid; for (let k = 0; k < 5; k++) box(.135, .02, .68, wd, .07 + k * .14, .01, 0, lid); box(.68, .022, .06, wd, .35, .012, -.22, lid); box(.68, .022, .06, wd, .35, .012, .22, lid)
     const ring = new THREE.Mesh(new THREE.TorusGeometry(.04, .007, 8, 20), ir); ring.rotation.x = Math.PI / 2; ring.position.set(.6, .025, 0); lid.add(ring)
-    let op = 0; PLAY.push({ o: tg, fn: () => { if (op) return; op = 1; note(220, .6); const t0 = performance.now(), anim = () => { const k = Math.min(1, (performance.now() - t0) / 700); lid.rotation.z = k * 1.9; if (k < 1) requestAnimationFrame(anim); else setTimeout(() => { location.href = 'studio.html' }, 250) }; anim() } }) }
+    // deux petites serrures en laiton, une par énigme
+    tg.userData.locks = [-.12, .12].map(z => box(.035, .012, .05, std('#c9a86a', { metalness: .9, roughness: .3 }), .3, .02, z, lid))
+    // la lumière qui passe par les fentes
+    const glow = put(new THREE.PlaneGeometry(.7, .7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: 0, depthWrite: false }), 0, .002, 0, tg); tg.userData.glow = glow }
+  function trapState(first) { const lid = tg.userData.lid; tg.userData.locks.forEach((l, i) => l.visible = !TRAP && !FOUND.has(TRAPPE[i])); tg.userData.glow.material.opacity = TRAP ? .55 : 0; if (first) tresor() }
+  // le trésor : un rayon de lumière qui monte de la trappe, des paillettes, un carillon
+  function tresor() { if (BEAM) return; const g = new THREE.Group(); g.position.copy(tg.position); S.add(g)
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(.42, .3, RH, 32, 1, true), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); cone.position.y = RH / 2; g.add(cone)
+    const n = 90, pos = new Float32Array(n * 3), sp = []; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = Math.random() * .3; pos.set([Math.cos(a) * r, Math.random() * RH, Math.sin(a) * r], i * 3); sp.push(.3 + Math.random() * .7) }
+    const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: '#fff1c0', size: .018, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); g.add(pts)
+    const li = new THREE.PointLight('#ffcf7a', 0, 5, 1.4); li.position.y = .4; g.add(li); BEAM = { g, cone, pts, sp, li, t: 0 }
+    ;[392, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => note(f, .9, .16), i * 140)) }
+  function beamFrame(dt) { if (!BEAM) return; const b = BEAM; b.t += dt; const k = Math.min(1, b.t / 1.2), fade = b.t < 7 ? 1 : Math.max(.25, 1 - (b.t - 7) / 3)
+    b.cone.material.opacity = .22 * k * fade * (.85 + Math.sin(b.t * 3) * .15); b.pts.material.opacity = k * fade; b.li.intensity = 4 * k * fade
+    const p = b.pts.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) + dt * b.sp[i]; if (y > RH) y = 0; p.setY(i, y) } p.needsUpdate = true }
+  PLAY.push({ o: tg, fn: () => { const lid = tg.userData.lid; if (lid.userData.op) return
+    if (!TRAP) { plop(140); const n = TRAPPE.filter(s => FOUND.has(s)).length; return toast(n ? 'La trappe est fermée. Une des deux serrures s’est ouverte.' : 'Une trappe, fermée par deux petites serrures en laiton.', 4000) }
+    lid.userData.op = 1; note(220, .6); if (!BEAM) tresor(); const t0 = performance.now(), anim = () => { const k = Math.min(1, (performance.now() - t0) / 700); lid.rotation.z = k * 1.9; if (k < 1) requestAnimationFrame(anim); else setTimeout(() => { location.href = 'studio.html' }, 450) }; anim() } })
+
+  /* ---- Round Midnight : l'horloge de la cuisine, à régler sur minuit (une fois le magasin ouvert) ---- */
+  let HM = [new Date().getHours() % 12 || 12, new Date().getMinutes()]
+  const pit = document.createElement('canvas'); pit.width = pit.height = 200; { const g = pit.getContext('2d'); g.fillStyle = '#ffe97a'; g.fillRect(0, 0, 200, 200); g.fillStyle = '#2a1f40'; g.font = 'italic 30px Georgia'; g.textAlign = 'center'; g.fillText('Monk attend', 100, 92); g.fillText('minuit.', 100, 132) }
+  const pitT = new THREE.CanvasTexture(pit); pitT.colorSpace = THREE.SRGBColorSpace; const postit = put(new THREE.PlaneGeometry(.08, .08), std('#fff', { map: pitT, roughness: .9 }), RW / 2 - .006, 1.74, -.75); postit.rotation.y = -Math.PI / 2; postit.rotation.z = .07; postit.visible = false
+  function cadran() { const c = $('#hC'); if (!c) return; const g = c.getContext('2d'), w = c.width, r = w / 2 - 8; g.clearRect(0, 0, w, w); g.fillStyle = '#f4f0e6'; g.beginPath(); g.arc(w / 2, w / 2, r, 0, 6.283); g.fill(); g.strokeStyle = '#1a1520'; g.lineWidth = 6; g.stroke()
+    g.fillStyle = '#1a1520'; g.font = 'bold 22px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let k = 1; k <= 12; k++) { const a = k / 12 * 6.283 - Math.PI / 2; g.fillText(k, w / 2 + Math.cos(a) * r * .8, w / 2 + Math.sin(a) * r * .8) }
+    const hand = (a, l, wd, col) => { g.strokeStyle = col; g.lineWidth = wd; g.lineCap = 'round'; g.beginPath(); g.moveTo(w / 2, w / 2); g.lineTo(w / 2 + Math.cos(a - Math.PI / 2) * l, w / 2 + Math.sin(a - Math.PI / 2) * l); g.stroke() }
+    hand(((HM[0] % 12) + HM[1] / 60) / 12 * 6.283, r * .5, 9, '#1a1520'); hand(HM[1] / 60 * 6.283, r * .75, 5, '#c8261e'); g.fillStyle = '#c8261e'; g.beginPath(); g.arc(w / 2, w / 2, 7, 0, 6.283); g.fill(); $('#hT').textContent = HM[0] + ':' + String(HM[1]).padStart(2, '0') }
+  function openHorloge() { panel('horloge', 'LA CUISINE', 'L’HORLOGE', `<canvas id="hC" width="240" height="240" style="display:block;margin:0 auto;width:200px;height:200px;touch-action:none"></canvas><p class="d" id="hT" style="text-align:center;font:700 22px 'IBM Plex Mono';color:#fff"></p>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><button class="big" type="button" data-h="-1" style="margin:0">− HEURE</button><button class="big" type="button" data-h="1" style="margin:0">+ HEURE</button><button class="big" type="button" data-m="-1" style="margin:0;background:#3a3550">− MIN</button><button class="big" type="button" data-m="1" style="margin:0;background:#3a3550">+ MIN</button></div><p class="d" style="text-align:center">Tu peux aussi faire tourner l’aiguille rouge avec le doigt.</p>`)
+    const chk = () => { cadran(); clearTimeout(chk.t); if (HM[0] === 12 && HM[1] === 0) chk.t = setTimeout(minuit, 900) }
+    $('#pB').querySelectorAll('[data-h]').forEach(b => b.onclick = () => { HM[0] = ((HM[0] - 1 + +b.dataset.h + 12) % 12) + 1; plop(900); chk() })
+    $('#pB').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { HM[1] = (HM[1] + +b.dataset.m + 60) % 60; plop(1100); chk() })
+    const c = $('#hC'); let dg = false; const ang = e => { const r = c.getBoundingClientRect(), a = Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) + Math.PI / 2; return (a + 6.283) % 6.283 }
+    c.onpointerdown = e => { dg = true; c.setPointerCapture(e.pointerId) }; c.onpointerup = () => { dg = false; chk() }
+    c.onpointermove = e => { if (!dg) return; const m = Math.round(ang(e) / 6.283 * 60) % 60; if (m !== HM[1]) { if (HM[1] > 50 && m < 10) HM[0] = HM[0] % 12 + 1; if (HM[1] < 10 && m > 50) HM[0] = ((HM[0] + 10) % 12) + 1; HM[1] = m; cadran() } }
+    cadran() }
+  function minuit() { if (PANEL_ID() !== 'horloge') return; for (let k = 0; k < 12; k++) setTimeout(() => note(k % 2 ? 784 : 659.25, .6, .12), k * 260); setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'round-midnight' } })), 12 * 260 + 600) }
+  const PANEL_ID = () => X.getPanel ? X.getPanel() : 'horloge'
+  { let tries = 0; const iv = setInterval(() => { const h = X.horloge && X.horloge(); if (h) { clearInterval(iv); PLAY.push({ o: h, fn: () => UNLOCK ? openHorloge() : toast('Une horloge. Elle avance.', 2000) }) } else if (++tries > 120) clearInterval(iv) }, 500) }
 
   /* ---- les objets du magasin ---- */
   const PALETTE = [['', 'D’origine'], ['#f3f3f2', 'Blanc'], ['#151515', 'Noir'], ['#c8261e', 'Rouge'], ['#f2c12e', 'Jaune'], ['#1f4e9c', 'Bleu'], ['#9caf88', 'Sauge'], ['#f6dcdc', 'Cerisier'], ['#165e83', 'Indigo'], ['#c66b3d', 'Terre cuite'], ['#c9a86a', 'Laiton']]
@@ -168,7 +212,8 @@ export function initAtelier(X) {
   const grid = put(new THREE.PlaneGeometry(RW, RD).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: gt, transparent: true, depthWrite: false }), 0, .004, 0); grid.visible = false; grid.userData.item = 1
   const cote = document.createElement('div'); cote.id = 'cote'; cote.innerHTML = `<span class="w">${String(RW).replace('.', ',')} m</span><span class="h">${String(RD).replace('.', ',')} m</span><b>PLAN · 1 carreau = 50 cm</b>`; document.body.appendChild(cote)
   function setPlan(on) { const was = PLANV; PLANV = on; if (was && !on) dispatchEvent(new Event('resize')); grid.visible = on; document.body.classList.toggle('plan', on); X.setMove(on); if (on) toast('Vu du dessus. Fais glisser les meubles, ↻ pour les tourner.', 4200) }
-  function frame() { if (!PLANV) return; if (cam.fov !== 30) { cam.fov = 30; cam.updateProjectionMatrix() } const a = innerWidth / innerHeight, vf = cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * a), H = Math.max((RW / 2 + .25) / Math.tan(hf / 2), (RD / 2 + .25) / Math.tan(vf / 2)) + .2
+  let lastF = performance.now()
+  function frame() { const nowF = performance.now(), dtF = Math.min(.05, (nowF - lastF) / 1000); lastF = nowF; beamFrame(dtF); if (!PLANV) return; if (cam.fov !== 30) { cam.fov = 30; cam.updateProjectionMatrix() } const a = innerWidth / innerHeight, vf = cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * a), H = Math.max((RW / 2 + .25) / Math.tan(hf / 2), (RD / 2 + .25) / Math.tan(vf / 2)) + .2
     cam.position.set(0, H, 0); cam.rotation.set(-Math.PI / 2, 0, 0); cam.updateMatrixWorld(true)
     const pr = (x, z) => { const v = new THREE.Vector3(x, 0, z).project(cam); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight] }
     const [x0, y0] = pr(-RW / 2, RD / 2), [x1] = pr(RW / 2, RD / 2), [, y1] = pr(-RW / 2, -RD / 2)
@@ -258,5 +303,5 @@ export function initAtelier(X) {
     @media(max-height:500px) and (orientation:landscape){#mvT{bottom:50px}}`
   document.head.appendChild(css)
   setInterval(() => document.body.classList.toggle('sel', !!X.getSelk()), 250)
-  return { frame, open, unlocked: () => UNLOCK, plan: () => PLANV }
+  return { frame, open, unlocked: () => UNLOCK, plan: () => PLANV, horloge: openHorloge, tresor }
 }
