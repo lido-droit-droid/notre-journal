@@ -209,13 +209,14 @@ store.ready.then(() => watch('films', list => {
 #asc i{display:block;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent}#asc i.u{border-bottom:8px solid #e8c27a}#asc i.d{border-top:8px solid #e8c27a}
 #ascP{position:fixed;inset:0;z-index:85;display:none;align-items:center;justify-content:center;background:rgba(4,3,12,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}#ascP.on{display:flex}
 #ascP .b{width:min(300px,86vw);padding:18px;border-radius:12px;background:linear-gradient(#2c241a,#15110b);border:1px solid #8a7444;text-align:center;color:#e8c27a;font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.08em}
+#ascI{margin:10px 0 4px;text-transform:none;letter-spacing:0;font:italic 400 15px/1.45 Georgia,serif;color:#f2dca8}
 #ascD{margin:6px auto 14px;width:170px;padding:10px;border-radius:6px;background:#0b0805;color:#ff9a3c;font:700 26px 'IBM Plex Mono',monospace;letter-spacing:.2em;box-shadow:inset 0 0 12px #000}
 #ascP .k{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 auto 12px;width:200px}
 #ascP .k button{aspect-ratio:1;border-radius:50%;border:2px solid #8a7444;background:radial-gradient(circle at 40% 35%,#5a4a30,#2a2216);color:#f2dca8;font:700 16px 'IBM Plex Mono',monospace}
 #ascP .x{border:1px solid rgba(232,194,122,.4);background:none;color:#e8c27a;border-radius:16px;padding:6px 12px;font:700 11px 'IBM Plex Mono',monospace}
 </style>
 <button id="asc" type="button" aria-label="Un bouton d’ascenseur"><i class="u"></i><i class="d"></i></button>
-<div id="ascP" role="dialog" aria-label="L’ascenseur"><div class="b">L’ASCENSEUR · ÉTAGE ?<div id="ascD">····</div><div class="k" id="ascK"></div><button class="x" type="button" id="ascX">FERMER</button></div></div>
+<div id="ascP" role="dialog" aria-label="L’ascenseur"><div class="b">L’ASCENSEUR · ÉTAGE ?<p id="ascI">« Miles, à Paris, un an avant de tout peindre en bleu. »</p><div id="ascD">····</div><div class="k" id="ascK"></div><button class="x" type="button" id="ascX">FERMER</button></div></div>
 <script type="module">
 const $ = s => document.querySelector(s); let code = ''
 const K = $('#ascK'); ['1', '2', '3', '4', '5', '6', '7', '8', '9', '←', '0', '↵'].forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = k; b.onclick = () => press(k); K.appendChild(b) })
