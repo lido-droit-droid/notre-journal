@@ -80,7 +80,7 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 <div class="ui now" id="now"><div class="yt" id="yt"></div><span class="k" id="nK">SUR LA PLATINE</span><h2 id="nT"></h2><div class="a" id="nA"></div><div class="row"><button class="btn red" id="nP" type="button">❚❚ PAUSE</button><button class="btn" id="nS" type="button">EN FAIRE LE DISQUE DU SOIR</button></div></div>
 <div class="ui radio" id="radio"><span class="on"></span><span id="rK">LA RADIO DE SATURNE · ÉTEINTE</span><b id="rT">On entend la même chose à Paris et à Tokyo.</b><div class="a" id="rA">Allume-la : le morceau qui passe est le même pour nous deux, à la même seconde.</div><div class="p"><i id="rP"></i></div><div class="nx" id="rN"></div><button class="btn red" id="rB" type="button">ALLUMER LA RADIO</button></div>
 <div id="sph" role="dialog" aria-label="La machine des sphères"><div class="box"><button class="x" id="sphX" type="button">FERMER ×</button><canvas id="sphC"></canvas>
-  <div><h2>LA MUSIQUE DES SPHÈRES</h2><p>Chaque planète joue une note quand elle passe en haut de son orbite, à la vitesse de sa vraie année. Touche une planète, sur le dessin ou dans la liste, pour l’allumer ou l’éteindre. Coltrane en a fait un album : Mars, Venus, Jupiter, Saturn.</p><div class="pl" id="sphL"></div></div></div></div>
+  <div><h2>LA MUSIQUE DES SPHÈRES</h2><p>Chaque planète joue une note quand elle passe en haut de son orbite, à la vitesse de sa vraie année. Touche une planète ou son orbite, sur le dessin ou dans la liste, pour l’allumer ou l’éteindre. Coltrane en a fait un album : Mars, Venus, Jupiter, Saturn.</p><div class="pl" id="sphL"></div></div></div></div>
 <div class="bar"><i id="bar"></i></div>
 <div class="tip" id="tip"></div>
 <div class="mark">LE KISSA</div>
@@ -369,7 +369,7 @@ setInterval(radioTick, 250)
 
 /* ---------- la musique des sphères ---------- */
 const PLANETS = [['MERCURE', .241, '#c9c4d8', 880], ['VÉNUS', .615, '#ffd9a8', 659.25], ['TERRE', 1, '#7fb6ff', 523.25], ['MARS', 1.881, '#ff8a6b', 392], ['JUPITER', 11.86, '#e8c48f', 261.63], ['SATURNE', 29.46, '#e9d7a8', 196], ['URANUS', 84.0, '#9fe3ea', 146.83], ['NEPTUNE', 164.8, '#7f8cff', 98]]
-const YEAR_S = 2.6  // une année terrestre = 2,6 secondes
+const YEAR_S = 5  // une année terrestre = 5 secondes
 const sphOn = PLANETS.map((p, i) => i < 6)
 let AC = null, sphOpen = false
 function bell(f, v = .25) { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime; for (const [m, a] of [[1, 1], [2.76, .25], [5.4, .08]]) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + 2.4 / m); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 2.5) } }
@@ -377,7 +377,9 @@ function sphList() { const L = $('#sphL'); L.innerHTML = ''; PLANETS.forEach(([n
 function openSpheres() { sphOpen = true; $('#sph').classList.add('on'); sphList(); if (radioOn) toggleRadio(); if (audio && !audio.paused) { audio.pause(); $('#nP').textContent = '▶ ÉCOUTER' } }
 $('#sphX').onclick = () => { sphOpen = false; $('#sph').classList.remove('on') }
 const sphPos = PLANETS.map(() => [0, 0])
-$('#sphC').addEventListener('click', e => { const r = $('#sphC').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = -1, bd = 30; sphPos.forEach(([px, py], i) => { const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = i } }); if (best >= 0) { sphOn[best] = !sphOn[best]; sphList() } })
+$('#sphC').addEventListener('click', e => { const r = $('#sphC').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = -1, bd = 30; sphPos.forEach(([px, py], i) => { const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = i } })
+  // ou n'importe où sur son orbite : plus besoin d'attraper la planète en vol
+  if (best < 0) { const w = r.width, h = r.height, R0 = Math.min(w, h) * .46, dc = Math.hypot(x - w / 2, y - h / 2); let bo = 14; PLANETS.forEach((p, i) => { const dd = Math.abs(dc - R0 * (.18 + i * .1)); if (dd < bo) { bo = dd; best = i } }) }; if (best >= 0) { sphOn[best] = !sphOn[best]; sphList() } })
 const lastPhase = PLANETS.map(() => 0), flash = PLANETS.map(() => 0)
 function drawSpheres(T) {
   const c = $('#sphC'), d = Math.min(devicePixelRatio, 2), w = c.clientWidth, h = c.clientHeight; if (!w) return
