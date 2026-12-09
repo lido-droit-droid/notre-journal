@@ -11,6 +11,7 @@ export const RAYONS = [
   ['cuisine', 'Cuisine', '台'],
   ['musique', 'Musique et écrans', '音'],
   ['objets', 'Objets', '物'],
+  ['musee', 'Musée', '館'],
 ]
 
 const has = (a, c) => (a.categories || []).includes(c)
@@ -87,3 +88,22 @@ export async function charger(THREE, id, { aniso = 4, mobile = false } = {}) {
   o.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(o), c = b2.getCenter(new THREE.Vector3())
   const wrap = new THREE.Group(); o.position.set(-c.x, -b2.min.y, -c.z); wrap.add(o); return wrap
 }
+
+/* ---------- le musée : les objets 3D en libre accès du Smithsonian (CC0) ---------- */
+export const MUSEE_Q = ['vase', 'teapot', 'bowl', 'jar', 'mask', 'sculpture', 'figure', 'guitar', 'drum', 'flute', 'violin', 'clock', 'chair', 'lamp', 'telescope', 'camera', 'globe', 'shell', 'helmet', 'shoe', 'hat', 'cup', 'bottle', 'box', 'basket', 'radio', 'microphone', 'piano', 'fossil', 'meteorite']
+const MC = new Map()
+export async function musee(q) { q = String(q || '').trim().toLowerCase() || 'vase'; if (MC.has(q)) return MC.get(q)
+  const p = (async () => { const r = await (await fetch('https://3d-api.si.edu/api/v1.0/content/file/search?q=' + encodeURIComponent(q) + '&file_type=glb&model_type=glb&rows=200')).json()
+    const by = new Map(); for (const row of r.rows || []) { if (row.usage && row.usage !== 'Web3D') continue; const k = row.model_url || row.uri; if (!k) continue; const e = by.get(k) || { id: 'si:' + k, nom: row.title || 'Objet', en: row.title || '', rayon: 'musee', src: 'si', urls: {} }; e.urls[(row.quality || '').toLowerCase()] = row.uri; by.set(k, e) }
+    return [...by.values()].map(e => ({ ...e, url: e.urls.low || e.urls.medium || e.urls.thumb, thumbGlb: e.urls.thumb || e.urls.low })).filter(e => e.url) })().catch(e => { MC.delete(q); throw e })
+  MC.set(q, p); return p }
+let DR = null
+export async function chargerURL(THREE, url, { aniso = 4, mobile = false, taille = 0 } = {}) {
+  if (!GL) GL = (await import('three/addons/loaders/GLTFLoader.js')).GLTFLoader
+  if (!DR) { const { DRACOLoader } = await import('three/addons/loaders/DRACOLoader.js'); DR = new DRACOLoader(); DR.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/') }
+  const ld = new GL(); ld.setDRACOLoader(DR); const gl = await ld.loadAsync(url), o = gl.scene
+  const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z)
+  const want = taille || (m > 2.5 ? 1.2 : m < .05 ? .3 : 0); if (want) o.scale.setScalar(want / m)
+  o.traverse(x => { if (x.isMesh) { x.castShadow = !mobile; x.receiveShadow = true; if (x.material && x.material.map) x.material.map.anisotropy = aniso } })
+  o.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(o), c = b2.getCenter(new THREE.Vector3())
+  const wrap = new THREE.Group(); o.position.set(-c.x, -b2.min.y, -c.z); wrap.add(o); return wrap }

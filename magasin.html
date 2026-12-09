@@ -58,7 +58,7 @@ ul.l img{width:40px;height:40px;object-fit:contain;background:#f2efe8;border-rad
 <div id="locked"><div><b>FERMÉ</b><p style="color:var(--vio2)">La porte ne s’ouvre pas encore.</p><p><a href="cuisine.html">REVENIR À LA CUISINE</a></p></div></div>
 <div class="dest"><b>LE MAGASIN</b><span id="dT">店</span></div>
 <div id="hint" class="off"></div>
-<div id="bar"><a href="cuisine.html">← CUISINE</a><button type="button" id="bC">CATALOGUE</button><button type="button" id="bK">DANS LA CUISINE</button></div><button type="button" id="bB" hidden>↺ LE CENTRE</button>
+<div id="bar"><a href="cuisine.html">← CUISINE</a><button type="button" id="bF">FABRIQUER</button><button type="button" id="bC">CATALOGUE</button><button type="button" id="bK">ACHATS</button></div><button type="button" id="bB" hidden>↺ LE CENTRE</button>
 <div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" id="pX" aria-label="Fermer">✕</button></div><div id="pB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="cosmos.js?v=44"></script>
@@ -66,8 +66,9 @@ ul.l img{width:40px;height:40px;object-fit:contain;background:#f2efe8;border-rad
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { store, watch, add, remove, who, NAME, notify } from './lib.js?v=13'
-import { catalogue, charger, RAYONS } from './catalogue.js?v=1'
-import { ENIGMES } from './atelier.js?v=1'
+import { catalogue, charger, chargerURL, musee, MUSEE_Q, RAYONS } from './catalogue.js?v=2'
+import { ENIGMES, COULEURS } from './atelier.js?v=2'
+import { TYPES, defaut, build as fabBuild, reglages, nomFab } from './fabrique.js?v=1'
 
 const $ = s => document.querySelector(s), me = who()
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
@@ -126,7 +127,11 @@ const RY = RAYONS.map(([k, nom, kj], i) => {
 })
 const TL = new THREE.TextureLoader(); TL.setCrossOrigin('anonymous')
 const thumbCache = new Map()
+function cartel(it) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#f4f0e6'; g.fillRect(8, 40, 240, 176); g.strokeStyle = '#1a1520'; g.lineWidth = 2; g.strokeRect(14, 46, 228, 164); g.fillStyle = '#c8261e'; g.fillRect(24, 58, 30, 4); g.fillStyle = '#1a1520'; g.font = 'bold 19px Georgia'
+  const words = String(it.nom).split(/\s+/); let line = '', y = 92; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > 200 && line) { g.fillText(line, 24, y); y += 24; line = w; if (y > 180) break } else line = t } if (y <= 180) g.fillText(line, 24, y); g.font = '12px Arial'; g.fillStyle = '#6b5f80'; g.fillText('SMITHSONIAN · CC0', 24, 200)
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t }
 function thumbTex(it) { if (thumbCache.has(it.id)) return thumbCache.get(it.id)
+  if (it.src === 'si') { const t = cartel(it); thumbCache.set(it.id, t); return t }
   const t = TL.load(it.thumb, tx => { tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true }, undefined, () => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#f2efe8'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#140c2c'; g.font = 'bold 24px Arial'; g.textAlign = 'center'; g.fillText(it.nom.slice(0, 18), 128, 132); t.image = c; t.needsUpdate = true })
   t.colorSpace = THREE.SRGBColorSpace; thumbCache.set(it.id, t); return t }
 function drawRayon(r) { const n = Math.max(1, Math.ceil(r.items.length / SLOTS)); r.page = (r.page + n) % n
@@ -161,11 +166,17 @@ const cm = m => Math.round(m * 100)
 // la fiche d'un objet : l'objet en 3D, ses dimensions, et « dans la cuisine »
 let PV = null
 function stopPv() { if (PV) { cancelAnimationFrame(PV.raf); PV.r.dispose(); PV = null } }
-async function fiche(it) { stopPv(); const r = RAYONS.find(x => x[0] === it.rayon) || RAYONS[0], d = it.dims || []
-  panel('fiche', r[1].toUpperCase() + ' · ' + r[2], it.nom, `<canvas id="pv"></canvas><p class="d" style="margin:8px 0 0">${esc(it.en)}</p>
+const FINI = [['', 'D’origine', ''], ['#f3f3f2', 'Blanc', ''], ['#151515', 'Noir', ''], ['#c8261e', 'Rouge Bauhaus', ''], ['#f2c12e', 'Jaune Bauhaus', ''], ['#1f4e9c', 'Bleu Bauhaus', ''], ['#165e83', 'Indigo', '藍'], ['#9caf88', 'Sauge', ''], ['#f6dcdc', 'Cerisier', '桜'], ['#c66b3d', 'Terre cuite', ''], ['#b6b56a', 'Matcha', '抹茶'], ['#3d3b3a', 'Encre', '墨'], ['#c9a86a', 'Laiton', '']]
+let FCOL = ''
+function finir(o, col) { o.traverse(m => { if (!m.isMesh || !m.material) return; if (!m.userData.o) m.userData.o = Array.isArray(m.material) ? m.material.map(x => x.clone()) : m.material.clone()
+  const base = m.userData.o; if (!col) { m.material = Array.isArray(base) ? base.map(x => x.clone()) : base.clone(); return } const f = x => { const n = x.clone(); n.map = null; n.color = new THREE.Color(col); n.roughness = col === '#c9a86a' ? .3 : .5; if (col === '#c9a86a') n.metalness = .85; return n }; m.material = Array.isArray(base) ? base.map(f) : f(base) }) }
+async function fiche(it) { stopPv(); FCOL = ''; const r = RAYONS.find(x => x[0] === it.rayon) || RAYONS[0], d = it.dims || []
+  panel('fiche', r[1].toUpperCase() + ' · ' + r[2], it.nom, `<canvas id="pv"></canvas><p class="d" style="margin:8px 0 0">${esc(it.src === 'si' ? 'Collections du Smithsonian, Washington. Objet numérisé en 3D.' : it.en)}</p>
     ${d.length === 3 ? `<div class="dims"><div>LARGEUR<b>${cm(d[0])} cm</b></div><div>HAUTEUR<b>${cm(d[1])} cm</b></div><div>PROFONDEUR<b>${cm(d[2])} cm</b></div></div>` : ''}
-    <button class="big" type="button" id="fA">ENVOYER DANS LA CUISINE</button><p class="d" style="font-size:12px;margin-top:8px">Modèle 3D libre (CC0) de Poly Haven.</p>`)
-  $('#fA').onclick = () => envoyer(it)
+    <div class="k" style="color:#b49bff;font-size:11px;margin-top:14px">LA FINITION <b id="fN" style="color:#fff;text-transform:none;letter-spacing:0;font:600 13px Archivo;margin-left:6px">D’origine</b></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">${FINI.map(([c, n]) => `<button type="button" data-f="${c}" title="${esc(n)}" style="width:32px;height:32px;border-radius:50%;padding:0;border:${c ? '2px solid rgba(255,255,255,.2)' : '3px solid #ffd45a'};background:${c || 'conic-gradient(#c8261e,#f2c12e,#1f4e9c,#c8261e)'}"></button>`).join('')}</div>
+    <button class="big" type="button" id="fA">ENVOYER DANS LA CUISINE</button><p class="d" style="font-size:12px;margin-top:8px">${it.src === 'si' ? 'Smithsonian Open Access (CC0).' : 'Modèle 3D libre (CC0) de Poly Haven.'}</p>`)
+  $('#fA').onclick = () => envoyer(it, FCOL)
+  $('#pB').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FCOL = b.dataset.f; $('#pB').querySelectorAll('[data-f]').forEach(x => x.style.border = x === b ? '3px solid #ffd45a' : '2px solid rgba(255,255,255,.2)'); $('#fN').textContent = (FINI.find(f => f[0] === FCOL) || [])[1] || ''; if (PV && PV.o) finir(PV.o, FCOL) })
   const c = $('#pv'), w = c.clientWidth, h = c.clientHeight, r2 = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true }); r2.setPixelRatio(Math.min(devicePixelRatio, 2)); r2.setSize(w, h, false); r2.toneMapping = THREE.ACESFilmicToneMapping; r2.outputColorSpace = THREE.SRGBColorSpace
   const s2 = new THREE.Scene(); s2.environment = S.environment; s2.add(new THREE.HemisphereLight('#fff', '#888', 1.2)); const c2 = new THREE.PerspectiveCamera(35, w / h, .01, 50)
   PV = { r: r2, raf: 0, a: .6, drag: null }; const pv = PV
@@ -173,27 +184,46 @@ async function fiche(it) { stopPv(); const r = RAYONS.find(x => x[0] === it.rayo
   let o = null
   const tick = () => { if (PV !== pv) return; pv.raf = requestAnimationFrame(tick); if (o) { if (pv.drag == null) pv.a += .006; o.rotation.y = pv.a } r2.render(s2, c2) }; tick()
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: thumbTex(it) })); sp.scale.set(1.4, 1.4, 1); s2.add(sp); c2.position.set(0, 0, 3.2)
-  try { o = await charger(THREE, it.id, { aniso: 8, mobile: MOBILE }); if (PV !== pv) return; s2.remove(sp); s2.add(o); const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z), ce = b.getCenter(new THREE.Vector3())
+  try { o = it.src === 'si' ? await chargerURL(THREE, it.thumbGlb || it.url, { aniso: 8, mobile: MOBILE }) : await charger(THREE, it.id, { aniso: 8, mobile: MOBILE }); if (PV !== pv) return; pv.o = o; if (FCOL) finir(o, FCOL); s2.remove(sp); s2.add(o); const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z), ce = b.getCenter(new THREE.Vector3())
     c2.position.set(0, ce.y + m * .35, m * 2.1); c2.lookAt(0, ce.y, 0); c2.near = m / 100; c2.far = m * 20; c2.updateProjectionMatrix() } catch (e) { } }
 let NOTI = 0
-async function envoyer(it) { const p0 = [-1.5, 0, -.3 + (Math.random() - .5) * .6]
-  try { await add('cuisine_objets', { ph: it.id, nom: it.nom, s: 1, col: '', p0, by: me, at: Date.now() }); ding(1046.5); setTimeout(() => ding(1318.5), 120); toast(it.nom + ' : livré dans la cuisine, près de la porte.', 3800)
+async function envoyer(it, col = '') { const p0 = [-1.5, 0, -.3 + (Math.random() - .5) * .6]
+  const doc = it.fab ? { fab: it.fab, nom: it.nom } : it.src === 'si' ? { src: 'si', url: it.url, nom: it.nom } : { ph: it.id, nom: it.nom }
+  try { await add('cuisine_objets', { ...doc, s: 1, col, p0, by: me, at: Date.now() }); ding(1046.5); setTimeout(() => ding(1318.5), 120); toast(it.nom + ' : livré dans la cuisine, près de la porte.', 3800)
     if (Date.now() - NOTI > 6e5) { NOTI = Date.now(); notify({ title: '🏬 ' + NAME[me] + ' a fait des achats', message: it.nom + ' est arrivé dans la cuisine.', tags: ['shopping'], page: 'cuisine.html' }) } } catch (e) { toast('Ça n’a pas marché, réessaie.') } }
 // le catalogue : chercher dans tout le magasin
 let Q = '', CR = 'assises'
-async function openCat() { panel('cat', 'LE MAGASIN', 'LE CATALOGUE', `<input class="q" id="cQ" placeholder="Chercher : chaise, lampe, vase…" value="${esc(Q)}"><div class="tabs" style="margin-top:10px">${RAYONS.map(([k, l, kj]) => `<button class="sm${k === CR && !Q ? ' on' : ''}" type="button" data-r="${k}">${kj} ${l.toUpperCase()}</button>`).join('')}</div><div class="grid" id="cG"><p class="d">Le catalogue arrive…</p></div>`)
+async function openCat() { panel('cat', 'LE MAGASIN', 'LE CATALOGUE', `<input class="q" id="cQ" placeholder="${CR === 'musee' ? 'Au musée, en anglais : vase, mask, guitar…' : 'Chercher : chaise, lampe, vase…'}" value="${esc(Q)}"><div class="tabs" style="margin-top:10px">${RAYONS.map(([k, l, kj]) => `<button class="sm${k === CR && !Q ? ' on' : ''}" type="button" data-r="${k}">${kj} ${l.toUpperCase()}</button>`).join('')}</div><div class="grid" id="cG"><p class="d">Le catalogue arrive…</p></div>`)
   $('#pB').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { CR = b.dataset.r; Q = ''; openCat() })
-  let qt = 0; $('#cQ').oninput = e => { Q = e.target.value; clearTimeout(qt); qt = setTimeout(fill, 250) }
+  if (CR === 'musee') $('#cQ').onkeydown = e => { if (e.key === 'Enter') fill() }
+  let qt = 0; $('#cQ').oninput = e => { Q = e.target.value; clearTimeout(qt); qt = setTimeout(fill, CR === 'musee' ? 900 : 250) }
   const fill = async () => { const G = $('#cG'); if (!G) return; const all = await catalogue().catch(() => null); if (!all) { G.innerHTML = '<p class="d">Le catalogue ne répond pas. Réessaie dans un moment.</p>'; return }
-    const q = Q.trim().toLowerCase(), list = (q ? all.filter(it => (it.nom + ' ' + it.en).toLowerCase().includes(q)) : all.filter(it => it.rayon === CR)).slice(0, 90)
-    G.innerHTML = list.length ? list.map(it => `<button class="it" type="button" data-id="${esc(it.id)}"><img src="${esc(it.thumb)}" alt="" loading="lazy"><span>${esc(it.nom)}</span></button>`).join('') : '<p class="d">Rien trouvé.</p>'
+    const q = Q.trim().toLowerCase(); let list
+    if (CR === 'musee') { G.innerHTML = '<p class="d">Je cherche dans les réserves du musée…</p>'; list = await musee(q ? q : MUSEE_Q[Math.floor(Math.random() * MUSEE_Q.length)]).catch(() => null); if (!list) { G.innerHTML = '<p class="d">Le musée ne répond pas. Réessaie dans un moment.</p>'; return } list = list.slice(0, 90) }
+    else list = (q ? all.filter(it => (it.nom + ' ' + it.en).toLowerCase().includes(q)) : all.filter(it => it.rayon === CR)).slice(0, 90)
+    G.innerHTML = list.length ? list.map(it => `<button class="it" type="button" data-id="${esc(it.id)}">${it.src === 'si' ? `<div style="aspect-ratio:1;display:grid;place-items:center;padding:10px;background:#f4f0e6;font:600 12px/1.3 Georgia;text-align:left;color:#1a1520"><span style="background:none;color:#1a1520;padding:0">${esc(it.nom.slice(0, 70))}</span></div>` : `<img src="${esc(it.thumb)}" alt="" loading="lazy">`}<span>${esc(it.src === 'si' ? 'Musée' : it.nom)}</span></button>`).join('') : '<p class="d">Rien trouvé.</p>'
     G.querySelectorAll('[data-id]').forEach(b => b.onclick = () => fiche(list.find(x => x.id === b.dataset.id))) }
   fill() }
 $('#bC').onclick = openCat
+// la fabrique : des meubles sur mesure
+let FT = 'table', FS = null
+function openFab(t) { stopPv(); if (t) { FT = t; FS = defaut(t) } if (!FS) FS = defaut(FT)
+  panel('fab', 'LE MAGASIN · L’ÉTABLI', 'FABRIQUER', `<div class="tabs">${Object.entries(TYPES).map(([k, [n, kj]]) => `<button class="sm${k === FT ? ' on' : ''}" type="button" data-t="${k}">${kj} ${n.toUpperCase()}</button>`).join('')}</div><canvas id="pv"></canvas><p class="d" id="fNom" style="margin:8px 0 0">${esc(nomFab(FS))}</p><div id="fR"></div><button class="big" type="button" id="fGo">FABRIQUER ET ENVOYER DANS LA CUISINE</button>`)
+  $('#pB').querySelectorAll('[data-t]').forEach(b => b.onclick = () => openFab(b.dataset.t))
+  const c = $('#pv'), w = c.clientWidth, h = c.clientHeight, r2 = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true }); r2.setPixelRatio(Math.min(devicePixelRatio, 2)); r2.setSize(w, h, false); r2.toneMapping = THREE.ACESFilmicToneMapping; r2.outputColorSpace = THREE.SRGBColorSpace; r2.shadowMap.enabled = true
+  const s2 = new THREE.Scene(); s2.environment = S.environment; s2.add(new THREE.HemisphereLight('#fff', '#888', 1)); const dl2 = new THREE.DirectionalLight('#fff', 1.2); dl2.position.set(2, 4, 3); dl2.castShadow = true; s2.add(dl2)
+  const fl = new THREE.Mesh(new THREE.CircleGeometry(3, 48).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .25 })); fl.receiveShadow = true; s2.add(fl)
+  const c2 = new THREE.PerspectiveCamera(35, w / h, .01, 50); PV = { r: r2, raf: 0, a: .7, drag: null }; const pv = PV; let o = null
+  const refaire = () => { if (o) s2.remove(o); o = fabBuild(THREE, FS); s2.add(o); const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z), ce = b.getCenter(new THREE.Vector3()); c2.position.set(0, ce.y + m * .45, m * 1.9 + .3); c2.lookAt(0, ce.y, 0); c2.updateProjectionMatrix(); $('#fNom').textContent = nomFab(FS) }
+  c.onpointerdown = e => { pv.drag = e.clientX; c.setPointerCapture(e.pointerId) }; c.onpointermove = e => { if (pv.drag != null) { pv.a += (e.clientX - pv.drag) * .01; pv.drag = e.clientX } }; c.onpointerup = () => pv.drag = null
+  const tick = () => { if (PV !== pv) return; pv.raf = requestAnimationFrame(tick); if (o) { if (pv.drag == null) pv.a += .004; o.rotation.y = pv.a } r2.render(s2, c2) }
+  refaire(); tick(); let rt = 0; reglages(FS, () => { clearTimeout(rt); rt = setTimeout(refaire, 60) }, $('#fR'))
+  $('#fGo').onclick = () => envoyer({ fab: { ...FS }, nom: nomFab(FS) }) }
+$('#bF').onclick = () => openFab()
 // ce qui est déjà dans la cuisine
 let OBJS = []
-watch('cuisine_objets', a => { OBJS = a.filter(d => d && !d.hidden && d.ph).sort((x, y) => (y.at || 0) - (x.at || 0)); $('#bK').textContent = `DANS LA CUISINE${OBJS.length ? ' · ' + OBJS.length : ''}`; if (PANEL === 'cuisine') openCuisine() })
-async function openCuisine() { const all = await catalogue().catch(() => []), th = id => (all.find(x => x.id === id) || {}).thumb || ''
+watch('cuisine_objets', a => { OBJS = a.filter(d => d && !d.hidden && (d.ph || d.fab || d.url)).sort((x, y) => (y.at || 0) - (x.at || 0)); $("#bK").textContent = `ACHATS${OBJS.length ? " · " + OBJS.length : ""}`; if (PANEL === 'cuisine') openCuisine() })
+async function openCuisine() { const all = await catalogue().catch(() => []), th = id => (all.find(x => x.id === id) || {}).thumb || 'favicon.png'
   panel('cuisine', 'LE MAGASIN', 'DANS LA CUISINE', OBJS.length ? `<ul class="l">${OBJS.map(d => `<li><img src="${esc(th(d.ph))}" alt=""><span style="flex:1">${esc(d.nom || d.ph)}<br><small style="opacity:.55">${esc(NAME[d.by] || '')}</small></span><button class="sm" type="button" data-x="${esc(d.id)}">✕</button></li>`).join('')}</ul><a class="big" href="cuisine.html">ALLER LES PLACER</a>` : '<p class="d">Rien pour l’instant. Touche un objet sur un rayon, puis « envoyer dans la cuisine ».</p>')
   $('#pB').querySelectorAll('[data-x]').forEach(b => b.onclick = () => remove('cuisine_objets', b.dataset.x).catch(() => { })) }
 $('#bK').onclick = openCuisine
@@ -207,9 +237,10 @@ function loop() { requestAnimationFrame(loop); if (window.__cxMenu) return; cons
 async function start() {
   try { await store.ready } catch (e) { }
   if (me !== 'lina') { const ok = await new Promise(res => { let done = false; watch('trouvailles', a => { const f = new Set(a.filter(x => x && x.sid).map(x => x.sid)); if (ENIGMES.every(s => f.has(s))) { $('#locked').classList.remove('on'); if (!done) { done = true; res(true) } } }); setTimeout(() => { if (!done) { $('#locked').classList.add('on'); $('#load').classList.add('off') } }, 6000) }); if (!ok) return }
-  loop(); setTimeout(() => $('#load').classList.add('off'), 300)
+  loop(); setTimeout(() => $('#load').classList.add('off'), 300); if (location.hash === '#fabrique') setTimeout(() => openFab(), 600)
   toast(MOBILE ? 'Glisse pour regarder autour. Touche un rayon pour t’approcher.' : 'Fais glisser pour regarder autour. Clique un rayon pour t’approcher.', 4200)
-  try { const all = await catalogue(); RY.forEach(r => { r.items = all.filter(it => it.rayon === r.k); drawRayon(r) }) } catch (e) { toast('Le catalogue ne répond pas. Réessaie dans un moment.', 5000) }
+  try { const all = await catalogue(); RY.forEach(r => { if (r.k !== 'musee') { r.items = all.filter(it => it.rayon === r.k); drawRayon(r) } }) } catch (e) { toast('Le catalogue ne répond pas. Réessaie dans un moment.', 5000) }
+  const rm = RY.find(r => r.k === 'musee'); if (rm) { const qs = MUSEE_Q.slice().sort(() => Math.random() - .5).slice(0, 5); for (const q of qs) { try { const l = await musee(q); rm.items.push(...l.filter(x => !rm.items.some(y => y.id === x.id)).slice(0, 12)); drawRayon(rm) } catch (e) { } } }
 }
 start()
 </script>

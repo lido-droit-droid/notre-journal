@@ -2,45 +2,18 @@
 // La porte du magasin (mur de gauche) s'ouvre quand les sept énigmes de la cuisine sont trouvées : une lumière par énigme.
 // Ensuite : murs (peinture, papier peint, carrelage), sol (bois et poses, tatami, béton…), bois des meubles, lumière,
 // objets du magasin (placer, tourner, recolorer, agrandir, enlever) et un plan vu du dessus.
-import { catalogue, charger, RAYONS } from './catalogue.js?v=1'
+import { catalogue, charger, chargerURL, RAYONS } from './catalogue.js?v=2'
+import { build as fabBuild } from './fabrique.js?v=1'
 
 export const ENIGMES = ['love-supreme', 'countdown', 'epices', 'mojo', 'detroit-313', 'house', 'vitesse']
 
-/* ---------- les couleurs : couleurs traditionnelles japonaises et couleurs du Bauhaus ---------- */
-export const COULEURS = [
-  ['platre', 'Plâtre', '', '#d9cdb8'], ['shironeri', 'Blanc de soie', '白練', '#f3f3f2'], ['kinari', 'Écru', '生成', '#f4eedc'], ['sakura', 'Cerisier', '桜', '#f6dcdc'],
-  ['nezumi', 'Gris souris', '鼠', '#949495'], ['sumi', 'Encre', '墨', '#3d3b3a'], ['ai', 'Indigo', '藍', '#165e83'], ['kon', 'Bleu nuit', '紺', '#223a70'],
-  ['shu', 'Vermillon', '朱', '#e85a2a'], ['akane', 'Garance', '茜', '#b7282e'], ['matcha', 'Matcha', '抹茶', '#b6b56a'], ['wakatake', 'Jeune bambou', '若竹', '#68be8d'],
-  ['odo', 'Ocre', '黄土', '#c39143'], ['kuchiba', 'Feuille morte', '朽葉', '#917347'],
-  ['b-rouge', 'Rouge Bauhaus', '', '#c8261e'], ['b-jaune', 'Jaune Bauhaus', '', '#f2c12e'], ['b-bleu', 'Bleu Bauhaus', '', '#1f4e9c'], ['b-noir', 'Noir', '', '#151515'],
-  ['terracotta', 'Terre cuite', '', '#c66b3d'], ['sauge', 'Sauge', '', '#9caf88'], ['greige', 'Greige', '', '#cfc3ad'], ['nuit', 'Bleu de minuit', '', '#1b1f3a']]
+import { COULEURS, BOIS, woodCanvas } from './materiaux.js?v=1'
+export { COULEURS, BOIS, woodCanvas }
 const COUL = Object.fromEntries(COULEURS.map(c => [c[0], c]))
 const lum = h => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) / 255 }
 const ink = (h, a = .55) => lum(h) > .55 ? `rgba(30,25,35,${a})` : `rgba(255,250,240,${a})`
-
-/* ---------- les bois ---------- */
-export const BOIS = [
-  ['hinoki', 'Hinoki', '檜', '#e8cf9f', '#c9a46a', 'Cyprès du Japon. Le bois des temples et des bains : il sent le citron et ne craint pas l’eau. Le sanctuaire d’Ise est reconstruit en hinoki tous les vingt ans.'],
-  ['sugi', 'Sugi', '杉', '#d9a877', '#a8683c', 'Cèdre du Japon, l’arbre le plus planté du pays. Brûlé en surface, il devient le yakisugi : noir, et protégé des insectes et de la pluie.'],
-  ['kiri', 'Kiri', '桐', '#e9dcc4', '#c8b48f', 'Paulownia. Le plus léger des bois durs. On en fait les tansu et les boîtes à kimono, parce qu’il protège de l’humidité et brûle mal. Sa feuille est l’emblème du gouvernement japonais.'],
-  ['keyaki', 'Keyaki', '欅', '#c48a52', '#8a5228', 'Zelkova. Dur, au veinage flamboyant. On le garde pour les piliers des temples et le fût des grands tambours taiko.'],
-  ['chene', 'Chêne', '', '#c9a273', '#94693e', 'Le bois de l’Europe. Scié sur quartier, il montre des reflets argentés, les maillures. Il a servi aux charpentes des cathédrales et aux fûts de vin.'],
-  ['noyer', 'Noyer', '', '#6e4a30', '#3e2616', 'Brun profond, presque chocolat. Le bois des meubles de designers du milieu du siècle, la Lounge Chair des Eames en tête.'],
-  ['teck', 'Teck', '', '#a8743f', '#6f4720', 'Plein d’huiles naturelles, il ne pourrit pas. Les ponts des bateaux, et les meubles danois des années cinquante.'],
-  ['frene', 'Frêne', '', '#e3cfa8', '#b29266', 'Souple et nerveux. Manches d’outils, arcs, battes de base-ball. Il plie sans casser.'],
-  ['erable', 'Érable', '', '#f0dfc0', '#d2b98f', 'Très clair et très dense. Les parquets des terrains de basket et les manches de guitare électrique.'],
-  ['cerisier', 'Merisier', '', '#b8744a', '#7d4224', 'Il fonce à la lumière : rose pâle à la coupe, brun rouge quelques mois plus tard.'],
-  ['bouleau', 'Bouleau', '', '#eadbbd', '#c9b48c', 'En contreplaqué, Alvar Aalto le cintrait à la vapeur pour ses fauteuils. Le Bauhaus l’aimait pour ça.'],
-  ['bambou', 'Bambou', '竹', '#dcc286', '#a88d4e', 'Ce n’est pas un arbre mais une herbe. Certaines espèces poussent de près d’un mètre par jour.'],
-  ['wenge', 'Wengé', '', '#3b2b22', '#1d1410', 'Presque noir, d’Afrique centrale. Très dur, très lourd, veiné de fines lignes claires.'],
-  ['olivier', 'Olivier', '', '#d6bf8f', '#7a5a33', 'Veines tourmentées, jamais deux planches pareilles. Certains oliviers ont plus de mille ans.']]
 const BOISK = Object.fromEntries(BOIS.map(b => [b[0], b]))
 const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647
-export function woodCanvas(k, w = 512, h = 512) { const [, , , c1, c2] = BOISK[k] || BOIS[0], cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), R = rnd(k.length * 97 + 11)
-  g.fillStyle = c1; g.fillRect(0, 0, w, h)
-  for (let i = 0; i < 90; i++) { const y0 = R() * h, a = 2 + R() * 7, f = .004 + R() * .012, ph = R() * 6; g.strokeStyle = c2; g.globalAlpha = .08 + R() * .22; g.lineWidth = .6 + R() * 2.4; g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, y0 + Math.sin(x * f + ph) * a + Math.sin(x * f * 3.1) * a * .3); g.stroke() }
-  g.globalAlpha = 1; return cv }
-
 /* ---------- les motifs : papiers peints, carrelages, sols. Chaque motif dessine un raccord (canvas) et dit sa taille réelle en mètres ---------- */
 const C = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return [cv, cv.getContext('2d')] }
 const PAPIERS = {
@@ -169,9 +142,9 @@ export function initAtelier(X) {
     ;(Array.isArray(m.material) ? m.material : [m.material]).forEach(mt => { keep(mt); if (!col) return reset(mt); mt.map = null; mt.color.set(col); mt.roughness = col === '#c9a86a' ? .3 : .55; if (col === '#c9a86a') mt.metalness = .8; mt.needsUpdate = true }) }) }
   async function placeObj(d) { const k = 'obj-' + d.id; let e = OBJS.get(d.id)
     if (d.hidden) { if (e && e.o) { e.o.removeFromParent(); MOV.delete(k) } OBJS.delete(d.id); return }
-    if (!e) { e = { d, o: null }; OBJS.set(d.id, e); try { const inner = await charger(THREE, d.ph, { aniso: 8, mobile: X.MOBILE }); if (!OBJS.has(d.id)) return; const o = new THREE.Group(); o.add(inner); const p = d.p0 || [0, 0, 0]; o.position.set(p[0], p[1], p[2]); o.userData.obj = d.id; S.add(o); e.o = o; mov(k, o) } catch (err) { OBJS.delete(d.id); return } }
+    if (!e) { e = { d, o: null }; OBJS.set(d.id, e); try { const inner = d.fab ? fabBuild(THREE, d.fab) : d.src === 'si' ? await chargerURL(THREE, d.url, { aniso: 8, mobile: X.MOBILE }) : await charger(THREE, d.ph, { aniso: 8, mobile: X.MOBILE }); if (!OBJS.has(d.id)) return; const o = new THREE.Group(); o.add(inner); const p = d.p0 || [0, 0, 0]; o.position.set(p[0], p[1], p[2]); o.userData.obj = d.id; S.add(o); e.o = o; mov(k, o) } catch (err) { OBJS.delete(d.id); return } }
     e.d = d; if (!e.o) return; e.o.children[0].scale.setScalar(d.s || 1); teinte(e.o, d.col || '') }
-  watch('cuisine_objets', a => { const ids = new Set(); a.forEach(d => { if (!d || !d.id || !d.ph) return; ids.add(d.id); placeObj(d) }); for (const id of [...OBJS.keys()]) if (!ids.has(id)) placeObj({ id, hidden: true }) })
+  watch('cuisine_objets', a => { const ids = new Set(); a.forEach(d => { if (!d || !d.id || !(d.ph || d.fab || d.url)) return; ids.add(d.id); placeObj(d) }); for (const id of [...OBJS.keys()]) if (!ids.has(id)) placeObj({ id, hidden: true }) })
   async function ajouter(it) { const p = X.devant(); try { await add('cuisine_objets', { ph: it.id, nom: it.nom, s: 1, col: '', p0: p, by: me, at: Date.now() }); toast(it.nom + ' : dans la cuisine, devant toi. Touche ✥ pour le placer.', 4000); plop(600) } catch (e) { toast('Ça n’a pas marché, réessaie.') } }
 
   /* ---- les outils sur l'objet choisi (en mode déplacer) ---- */
@@ -232,7 +205,7 @@ export function initAtelier(X) {
       body = `<div class="f"><input id="aQ" placeholder="Chercher : chaise, lampe, vase…" value="${esc(Q)}"></div><div class="tabs" style="margin-top:8px">${RAYONS.map(([k, l, kj]) => `<button class="sm${k === RAY && !Q ? ' on' : ''}" type="button" data-ray="${k}">${kj} ${l.toUpperCase()}</button>`).join('')}</div><div id="aG" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:6px"><p class="d">Le catalogue arrive…</p></div>
         ${dans.length ? `<div class="grp">Dans la cuisine</div><ul class="ing">${dans.map(e => `<li><span>${esc(e.d.nom || e.d.ph)}</span><button class="sm" type="button" data-del="${e.d.id}" style="margin-left:auto;padding:4px 9px">✕</button></li>`).join('')}</ul>` : ''}
         ${ranges.length ? `<div class="grp">Rangé</div><ul class="ing">${ranges.map(k => `<li><span>${esc(k)}</span><button class="sm" type="button" data-sort="${esc(k)}" style="margin-left:auto">RESSORTIR</button></li>`).join('')}</ul>` : ''}
-        <a class="big" href="magasin.html" style="display:block;text-align:center;margin-top:12px;text-decoration:none">ALLER AU MAGASIN</a>` }
+        <a class="big" href="magasin.html" style="display:block;text-align:center;margin-top:12px;text-decoration:none">ALLER AU MAGASIN</a><a class="big" href="magasin.html#fabrique" style="display:block;text-align:center;margin-top:8px;text-decoration:none;background:#3a3550">FABRIQUER UN MEUBLE SUR MESURE</a>` }
     panel('atelier', 'L’ATELIER', ({ murs: 'LES MURS', sol: 'LE SOL', bois: 'LE BOIS', lumiere: 'LA LUMIÈRE', objets: 'LE CATALOGUE' })[tab], head + body)
     const pB = $('#pB')
     pB.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => open(b.dataset.tab))
