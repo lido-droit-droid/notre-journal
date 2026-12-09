@@ -66,8 +66,8 @@ ul.l img{width:40px;height:40px;object-fit:contain;background:#f2efe8;border-rad
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { store, watch, add, remove, who, NAME, notify } from './lib.js?v=15'
-import { catalogue, charger, chargerURL, musee, MUSEE_Q, RAYONS } from './catalogue.js?v=3'
-import { ENIGMES, COULEURS } from './atelier.js?v=5'
+import { catalogue, charger, chargerURL, musee, MUSEE_Q, RAYONS } from './catalogue.js?v=4'
+import { ENIGMES, COULEURS } from './atelier.js?v=6'
 import { TYPES, defaut, build as fabBuild, reglages, nomFab } from './fabrique.js?v=1'
 
 const $ = s => document.querySelector(s), me = who()
@@ -242,7 +242,7 @@ async function start() {
   loop(); setTimeout(() => $('#load').classList.add('off'), 300); if (location.hash === '#fabrique') setTimeout(() => openFab(), 600)
   toast(MOBILE ? 'Glisse pour regarder autour. Touche un rayon pour t’approcher.' : 'Fais glisser pour regarder autour. Clique un rayon pour t’approcher.', 4200)
   try { const all = await catalogue(); RY.forEach(r => { if (r.k !== 'musee') { r.items = all.filter(it => it.rayon === r.k); drawRayon(r) } }) } catch (e) { toast('Le catalogue ne répond pas. Réessaie dans un moment.', 5000) }
-  const rm = RY.find(r => r.k === 'musee'); if (rm) { const qs = MUSEE_Q.slice().sort(() => Math.random() - .5).slice(0, 5); for (const q of qs) { try { const l = await musee(q); rm.items.push(...l.filter(x => !rm.items.some(y => y.id === x.id)).slice(0, 12)); drawRayon(rm) } catch (e) { } } }
+  const rm = RY.find(r => r.k === 'musee'); if (rm) { const qs = MUSEE_Q.slice().sort(() => Math.random() - .5).slice(0, 8); for (const q of qs) { try { const l = await musee(q); rm.items.push(...l.filter(x => !rm.items.some(y => y.id === x.id)).slice(0, 12)); drawRayon(rm) } catch (e) { } } }
 }
 start()
 </script>

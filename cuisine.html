@@ -1144,7 +1144,7 @@ async function start() {
   if (store.db) store.db.collection('cuisine_cachettes').onSnapshot(sn => { CACHE = {}; sn.docs.forEach(d => { CACHE[d.id] = d.data() }); drawNotes() }, () => { })
   setTimeout(() => { $('#load').classList.add('off'); document.body.classList.remove('intro'); toast(MOBILE ? 'Le rond en bas à gauche pour marcher · glisse pour regarder · touche les objets' : 'Flèches ou ZQSD pour marcher · glisse pour regarder · clique sur les objets', 5200); setTimeout(() => motArrivee(), 1400) }, 600)
 }
-import('./atelier.js?v=5').then(m => { ATL = m.initAtelier({ THREE, S, cam, $, esc, toast, plop, note, store, me, NAME, notify, add, update, remove, watch, MOV, mov, PLACE, PLAY, put, box, std, RW, RD, RH, TT, MOBILE, panel, closePan,
+import('./atelier.js?v=6').then(m => { ATL = m.initAtelier({ THREE, S, cam, $, esc, toast, plop, note, store, me, NAME, notify, add, update, remove, watch, MOV, mov, PLACE, PLAY, put, box, std, RW, RD, RH, TT, MOBILE, panel, closePan,
   walls: MURS, cred: CRED, floorM, topM, doorM, TANSUM, lights: { pl, sl, hemi },
   horloge: () => HORLOGE, getPanel: () => PANEL, getSelk: () => SELK, clearSelk: () => { SELK = null }, setMove, savePlace,
   devant: () => { const d = new THREE.Vector3(); cam.getWorldDirection(d); d.y = 0; d.normalize(); const x = Math.max(-RW / 2 + .4, Math.min(RW / 2 - .4, me3.x + d.x * 1.1)), z = Math.max(BZ + .8, Math.min(RD / 2 - .4, me3.z + d.z * 1.1)); return [x, 0, z] } }) }).catch(e => console.error(e))

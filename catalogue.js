@@ -90,7 +90,7 @@ export async function charger(THREE, id, { aniso = 4, mobile = false } = {}) {
 }
 
 /* ---------- le musée : les objets 3D en libre accès du Smithsonian (CC0) ---------- */
-export const MUSEE_Q = ['vase', 'teapot', 'bowl', 'jar', 'mask', 'sculpture', 'figure', 'guitar', 'drum', 'flute', 'violin', 'clock', 'chair', 'lamp', 'telescope', 'camera', 'globe', 'shell', 'helmet', 'shoe', 'hat', 'cup', 'bottle', 'box', 'basket', 'radio', 'microphone', 'piano', 'fossil', 'meteorite']
+export const MUSEE_Q = ['statue', 'japan', 'vessel', 'sculpture', 'figure', 'wood', 'carving', 'box', 'tool', 'ceramic', 'space', 'engine', 'stone', 'fossil', 'plate', 'mask', 'bronze', 'egypt', 'instrument', 'shell', 'bust', 'shoe', 'vase', 'apollo', 'bell', 'buddha', 'telescope', 'airplane', 'chair', 'hat', 'jade', 'helmet', 'camera']
 const MC = new Map()
 export async function musee(q) { q = String(q || '').trim().toLowerCase() || 'vase'; if (MC.has(q)) return MC.get(q)
   const p = (async () => { const r = await (await fetch('https://3d-api.si.edu/api/v1.0/content/file/search?q=' + encodeURIComponent(q) + '&file_type=glb&model_type=glb&rows=200')).json()

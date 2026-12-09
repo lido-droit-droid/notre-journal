@@ -2,7 +2,7 @@
 // La porte du magasin (mur de gauche) s'ouvre quand les sept énigmes de la cuisine sont trouvées : une lumière par énigme.
 // Ensuite : murs (peinture, papier peint, carrelage), sol (bois et poses, tatami, béton…), bois des meubles, lumière,
 // objets du magasin (placer, tourner, recolorer, agrandir, enlever) et un plan vu du dessus.
-import { catalogue, charger, chargerURL, RAYONS } from './catalogue.js?v=3'
+import { catalogue, charger, chargerURL, RAYONS } from './catalogue.js?v=4'
 import { build as fabBuild } from './fabrique.js?v=1'
 
 export const ENIGMES = ['love-supreme', 'countdown', 'epices', 'mojo', 'detroit-313', 'house', 'vitesse']
