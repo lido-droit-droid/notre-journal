@@ -78,7 +78,7 @@ li.fait span{text-decoration:line-through;color:var(--dim)}
 body.intro #joy,body.intro .seats,body.intro .hint,body.intro #chips,body.intro #nj-chat,body.intro .dest,body.intro #cook{opacity:0;pointer-events:none}
 @media(max-width:560px){.cred{display:none}.dest{top:56px;right:12px}.seats button{padding:8px 11px}}
 @media(max-height:500px) and (orientation:landscape){#joy{bottom:16px;width:96px;height:96px}.dest{top:52px}.hint{bottom:auto;top:54px}#pan{max-height:92vh;width:min(540px,74vw)}.seats{bottom:8px}#cook{top:auto;bottom:62px}}
-#mu{position:fixed;z-index:30;left:12px;top:calc(56px + env(safe-area-inset-top));display:none;align-items:center;gap:8px;padding:6px 8px 6px 6px;border-radius:16px;background:rgba(10,6,20,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(236,232,255,.2);max-width:min(330px,calc(100vw - 24px))}
+#mu{position:fixed;z-index:30;left:12px;top:calc(56px + env(safe-area-inset-top));display:none;align-items:center;gap:8px;padding:6px 8px 6px 6px;border-radius:16px;background:rgba(10,6,20,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(236,232,255,.2);max-width:min(320px,calc(100vw - 150px))}
 #mu.on{display:flex}#mu .mc{width:46px;height:46px;border-radius:8px;background:#222 center/cover;overflow:hidden;flex:none;position:relative}#mu #muY{position:absolute;inset:0;opacity:.01}#mu.vid #muY{opacity:1}
 #mu .mt{min-width:0;flex:1;text-transform:none;letter-spacing:0}#mu .mt b{display:block;color:#fff;font:600 13px Archivo;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mu .mt span{display:block;color:var(--dim);font:400 12px Archivo;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mu button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(236,232,255,.25);background:none;font-size:13px;flex:none}
@@ -86,6 +86,7 @@ body.intro #joy,body.intro .seats,body.intro .hint,body.intro #chips,body.intro 
 #mv button{border:1px solid rgba(236,232,255,.25);background:rgba(10,6,20,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:20px;padding:9px 14px;font-weight:700;font-size:10px;letter-spacing:.08em;white-space:nowrap}
 body.moving #mv button{background:#fff;color:#140c2c}body.moving #joy{opacity:.3}body.intro #mv,body.intro #mu{opacity:0;pointer-events:none}
 @media(max-height:500px) and (orientation:landscape){#mv{bottom:8px}#mu{top:8px;left:auto;right:70px}}
+#cB{position:fixed;z-index:13;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 50px);display:none;border:0;border-radius:18px;padding:9px 14px;background:#ffcf7a;color:#140c2c;font-weight:700;font-size:10px;letter-spacing:.08em;max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cB.on{display:block}
 </style>
 </head>
 <body data-page="cuisine" class="intro">
@@ -570,7 +571,7 @@ async function joue(i) { const L = await lecteur(); if (MU) { MU.pause(); MU = n
   const t = await L.track({ trackId: s.id, title: s.title, artist: s.artist, art: s.art }).catch(() => null); if (MUS[MUI] !== s) return
   if (!t) { $('#muP').textContent = '▶'; toast('Morceau introuvable, je passe au suivant'); return setTimeout(() => joue(MUI + 1), 1200) }
   MU = t; MU.volume = .6; MU.onended = () => joue(MUI + 1); MU.onplay = () => $('#muP').textContent = '❚❚'
-  MU.onblocked = () => { radioUI.classList.add('vid'); $('#muP').textContent = '▶'; toast('Touche la pochette pour lancer le son', 4000) }
+  MU.onblocked = () => { if (!MU) return; radioUI.classList.add('vid'); $('#muP').textContent = '▶'; toast('Touche la pochette pour lancer le son', 4000) }
   try { await MU.play(); radioUI.classList.add('vid'); $('#muP').textContent = '❚❚' } catch (e) { } }
 $('#muP').onclick = () => { if (!MU) return joue(Math.max(0, MUI)); if (MU.paused) { MU.play().catch(() => { }); $('#muP').textContent = '❚❚' } else { MU.pause(); $('#muP').textContent = '▶' } }
 $('#muN').onclick = () => joue(MUI + 1)
@@ -647,7 +648,7 @@ function toggle(op) { op.open = op.open ? 0 : 1; const x = ac(), t = x.currentTi
   else if (op.kind === 'couvercle') plop(op.open ? 900 : 600)
   else { plop(op.open ? 140 : 110); if (!op.open) setTimeout(() => plop(90), 250) }
   if (op.light) op.light.intensity = op.open ? 1.6 : 0
-  if (op.open) { const n = NOTES.find(n => n.id === op.id); if (me === 'lina' && !n) setTimeout(() => openCache(op.id), 450); if (n && me !== 'lina') setTimeout(() => toast('Il y a quelque chose là-dedans…'), 500) } }
+  if (op.open) { const n = NOTES.find(n => n.id === op.id); if (me === 'lina' && !n) cacheBtn(op.id); if (n && me !== 'lina') setTimeout(() => toast('Il y a quelque chose là-dedans…'), 500) } }
 const chipEls = {}
 for (const h of HOTS) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip off'; b.textContent = h.label; b.onclick = () => open(h.id); $('#chips').appendChild(b); chipEls[h.id] = b }
 const v3 = new THREE.Vector3()
@@ -655,6 +656,9 @@ function placeChips() { const show = !$('#pan').classList.contains('on') && !doc
   for (const h of HOTS) { const el = chipEls[h.id]; v3.copy(h.pos).project(cam); const x = (v3.x * .5 + .5) * innerWidth, y = (-v3.y * .5 + .5) * innerHeight, d = h.pos.distanceTo(cam.position)
     const vis = show && d < 2.6 && v3.z < 1 && Math.abs(v3.x) < .92 && y > 96 && y < innerHeight - 110; el.classList.toggle('off', !vis); if (vis) { el.style.left = x + 'px'; el.style.top = y + 'px' } } }
 
+// côté Lina : un bouton discret pour cacher quelque chose dans ce qu'on vient d'ouvrir
+const cB = document.createElement('button'); cB.type = 'button'; cB.id = 'cB'; document.body.appendChild(cB)
+function cacheBtn(id) { cB.textContent = '+ CACHER UN MOT DANS ' + (NOM[id] || 'ICI').toUpperCase(); cB.classList.add('on'); cB.onclick = () => { cB.classList.remove('on'); openCache(id) }; clearTimeout(cB.t); cB.t = setTimeout(() => cB.classList.remove('on'), 6000) }
 /* ======================= les cachettes : Lina cache un mot ou une photo, Evan fouille et trouve ======================= */
 const NOM = { 'tiroir-1': 'le tiroir de gauche', 'tiroir-2': 'le tiroir de droite', 'placard-1': 'le premier placard', 'placard-2': 'le deuxième placard', 'placard-3': 'le placard du milieu', 'placard-4': 'le quatrième placard', 'placard-5': 'le dernier placard', 'haut-gauche': 'le placard du haut, à gauche', 'haut-droite': 'le placard du haut, à droite', 'frigo-haut': 'le congélateur', 'frigo-bas': 'le frigo', 'bocal-1': 'le bocal de riz', 'bocal-2': 'le bocal de miso', 'bocal-3': 'le bocal 1729', 'bocal-4': 'le bocal de thé' }
 let NOTES = [], CACHE = {}
