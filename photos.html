@@ -316,7 +316,11 @@ map.on('load', () => {
   ready = true; draw()
   map.on('moveend', pins); map.on('sourcedata', e => { if (e.sourceId === 'ph' && e.isSourceLoaded) pins() })
 })
-store.ready.then(() => watch('photos', a => { P = a.filter(p => p && !p.gone && isFinite(p.lat) && isFinite(p.lng) && (p.th || p.thumb || p.img)).map(p => ({ ...p, lat: +p.lat, lng: +p.lng, th: p.th || p.thumb || p.img, date: p.date || (p.taken ? new Date(p.taken).toISOString().slice(0, 10) : '') })).sort((x, y) => (x.at || 0) - (y.at || 0)); draw() }))
+store.ready.then(() => watch('photos', a => { P = a.filter(p => p && !p.gone && isFinite(p.lat) && isFinite(p.lng) && (p.th || p.thumb || p.img)).map(p => ({ ...p, lat: +p.lat, lng: +p.lng, th: p.th || p.thumb || p.img, date: p.date || (p.taken ? new Date(p.taken).toISOString().slice(0, 10) : '') })).sort((x, y) => (x.at || 0) - (y.at || 0)); draw()
+  // à l'ouverture : on va directement là où est la dernière photo (Paris, Tokyo, ou tout si c'est ailleurs)
+  if (!firstCity && P.length && !location.hash) { firstCity = true; const l = P[P.length - 1], c = Math.abs(l.lng - 2.35) < 3 && Math.abs(l.lat - 48.86) < 3 ? 'paris' : Math.abs(l.lng - 139.7) < 3 && Math.abs(l.lat - 35.68) < 3 ? 'tokyo' : 'all'
+    if (c !== 'paris') setTimeout(() => document.querySelector(`[data-c="${c}"]`)?.click(), ready ? 50 : 1200) } }))
+let firstCity = false
 // lien direct vers une photo : photos.html#id
 addEventListener('load', () => setTimeout(() => { const id = location.hash.slice(1); const p = P.find(x => x.id === id); if (p) open(p) }, 2500))
 </script>
