@@ -495,7 +495,8 @@ async function ecouter(list, i = 0) {
   const c = list[i]; if (!c) { tone(.5, .5); await wait(3000); if (!CALL) return; raccrocher(); return openTel() }
   panel('tel', 'MESSAGE ' + (i + 1) + ' SUR ' + list.length, 'DE ' + NAME[c.by].toUpperCase(), `<div class="st live" id="ps">${esc(quand(c.at))}</div>
     ${c.kind === 'voix' ? `<div class="bar"><u id="pb"></u></div><p class="d" id="pd">Chargement…</p>` : `<div class="trans" id="pt"></div>`}
-    <button class="big" type="button" id="tN">${i + 1 < list.length ? 'MESSAGE SUIVANT' : 'RACCROCHER'}</button>${c.kind === 'voix' ? '<button class="big g" type="button" id="tP">RÉÉCOUTER</button>' : ''}`)
+    ${c.soin && c.to === me ? soinBoutons(c) : ''}<button class="big" type="button" id="tN">${i + 1 < list.length ? 'MESSAGE SUIVANT' : 'RACCROCHER'}</button>${c.kind === 'voix' ? '<button class="big g" type="button" id="tP">RÉÉCOUTER</button>' : ''}`)
+  if (c.soin && c.to === me) soinBrancher(c)
   const next = () => { stopPlay(); if (i + 1 < list.length) ecouter(list, i + 1); else { raccrocher(); openTel() } }
   $('#tN').onclick = next
   update('appels', c.id, { ecoute: Date.now() }).catch(() => { })
@@ -515,17 +516,35 @@ async function sonnerChezLui() {
   if (!notifOn()) return
   const body = { topic: topicOf(them), title: '📞 Appel de la cabine', message: NAME[me] + ' t’a laissé un message dans la cabine. Décroche quand tu veux.', tags: ['telephone_receiver'], priority: 5 }
   try { body.click = new URL('cabine.html', location.href).href } catch (e) { }
-  try { await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(body) }) } catch (e) { }
+  // si le réseau ne passe pas (réseau lent au Japon), la notification attend sur le téléphone et part au retour du réseau
+  try { const r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(body) }); if (!r.ok) throw 0 } catch (e) { try { const q = JSON.parse(localStorage.getItem('nj-ntfy-file') || '[]'); q.push({ ...body, t: Date.now() }); localStorage.setItem('nj-ntfy-file', JSON.stringify(q.slice(-30))) } catch (e2) { } }
 }
+
+/* ---------- un message « à son rythme » : on peut dire qu'on a lu et qu'on prend le temps, et écrire sa réponse en plusieurs fois ---------- */
+function soinBoutons(c) { const lu = c.temps && c.temps.at
+  return `<div class="soin" style="margin:12px 0 4px"><button class="big g" type="button" data-s="temps" ${lu ? 'disabled' : ''}>${lu ? 'C’EST NOTÉ · ${esc(NAME[c.by]).toUpperCase()} SAIT QUE TU PRENDS LE TEMPS' : 'J’AI LU, J’AI BESOIN DE TEMPS'}</button><button class="big g" type="button" data-s="rep">${localStorage.getItem('nj-brouillon-' + c.id) ? 'REPRENDRE MA RÉPONSE' : 'RÉPONDRE À MON RYTHME'}</button></div>` }
+function soinBrancher(c) { const z = $('#pB'); const t = z.querySelector('[data-s=temps]'), r = z.querySelector('[data-s=rep]')
+  if (t && !t.disabled) t.onclick = async () => { t.disabled = true; t.textContent = 'C’EST NOTÉ · ' + NAME[c.by].toUpperCase() + ' SAIT QUE TU PRENDS LE TEMPS'; update('appels', c.id, { temps: { at: Date.now() } }).catch(() => { })
+    if (notifOn()) { const body = { topic: topicOf(c.by), title: '📞 La cabine', message: NAME[me] + ' a lu ton message. Il prend le temps d’y réfléchir.', tags: ['telephone_receiver'] }; try { body.click = new URL('cabine.html', location.href).href } catch (e) { } fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(body) }).catch(() => { }) } }
+  if (r) r.onclick = () => { stopPlay(); brouillon(c) } }
+function brouillon(c) { const k = 'nj-brouillon-' + c.id
+  panel('tel', 'TA RÉPONSE, À TON RYTHME', 'POUR ' + NAME[c.by].toUpperCase(), `<p class="d">Tu peux écrire en plusieurs fois, sur plusieurs jours. Ta réponse reste sur ton téléphone, ${esc(NAME[c.by])} ne voit rien tant que tu n’as pas appuyé sur « envoyer ».</p><textarea class="msg" id="bT" maxlength="6000" placeholder="Écris quand tu veux…"></textarea><p class="d" id="bS" style="opacity:.6"></p><button class="big" type="button" id="bE">ENVOYER À ${esc(NAME[c.by]).toUpperCase()}</button><button class="big g" type="button" id="bG">GARDER POUR PLUS TARD</button>`)
+  const ta = $('#bT'); ta.value = localStorage.getItem(k) || ''; let tm = 0
+  ta.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { try { localStorage.setItem(k, ta.value) } catch (e) { } $('#bS').textContent = 'Gardé sur ton téléphone.' }, 400) }
+  $('#bG').onclick = () => { try { localStorage.setItem(k, ta.value) } catch (e) { } closePan() }
+  $('#bE').onclick = async () => { const text = ta.value.trim(); if (!text) return; $('#bE').disabled = true
+    try { await add('appels', { by: me, to: c.by, kind: 'texte', text: text.slice(0, 6000), reponseA: c.id, at: Date.now() }); localStorage.removeItem(k); await sonnerChezLui(); $('#pB').innerHTML = '<p class="d">C’est envoyé. Ta réponse l’attend dans la cabine.</p>' }
+    catch (e) { $('#bE').disabled = false; $('#bS').textContent = 'Ça n’est pas parti, réessaie.' } } }
 
 /* ---------- le carnet : tous les messages laissés ---------- */
 function openCarnet() {
   const list = [...CALLS].sort((a, b) => b.at - a.at)
   panel('carnet', 'LE CARNET DE LA CABINE', 'TOUS NOS MESSAGES', `<p class="d">À Ōtsuchi, un carnet attend à côté du téléphone. Ici, il garde tout ce qui a été laissé dans la cabine.</p>
     ${list.map(c => `<div class="row" data-id="${c.id}"><div class="t"><b>${esc(NAME[c.by])} → ${esc(NAME[c.to])}${c.to === me && !c.ecoute ? ' · <span style="color:#ff8a94">PAS ÉCOUTÉ</span>' : ''}</b><small>${esc(quand(c.at))} · ${c.kind === 'voix' ? 'VOIX · ' + mmss(c.dur || 0) : 'ÉCRIT'}${c.by === me ? (c.ecoute ? ' · ÉCOUTÉ' : ' · PAS ENCORE ÉCOUTÉ') : ''}</small>${c.kind === 'texte' ? `<q>${esc(c.text)}</q>` : ''}</div>
-      ${c.kind === 'voix' ? '<button class="sm" type="button" data-k="play">ÉCOUTER</button>' : ''}${c.by === me ? '<button class="sm" type="button" data-k="rm" aria-label="Retirer">✕</button>' : ''}</div>`).join('') || '<p class="d">Rien encore. Le premier message attend quelqu’un pour le laisser.</p>'}`)
+      ${c.soin && c.to === me ? '<button class="sm" type="button" data-k="relire">RELIRE</button><button class="sm" type="button" data-k="rep">RÉPONDRE</button>' : ''}${c.kind === 'voix' ? '<button class="sm" type="button" data-k="play">ÉCOUTER</button>' : ''}${c.by === me ? '<button class="sm" type="button" data-k="rm" aria-label="Retirer">✕</button>' : ''}</div>`).join('') || '<p class="d">Rien encore. Le premier message attend quelqu’un pour le laisser.</p>'}`)
   $('#pB').querySelectorAll('.row').forEach(r => { const c = CALLS.find(x => x.id === r.dataset.id)
     const pb = r.querySelector('[data-k=play]'); if (pb) pb.onclick = async () => { if (PLAY && PLAY.id === c.id) { stopPlay(); pb.textContent = 'ÉCOUTER'; return } pb.textContent = '…'; try { const s = await son(c); playVoice(s, c); PLAY.id = c.id; pb.textContent = 'STOP'; PLAY.a.onended = () => pb.textContent = 'ÉCOUTER'; if (c.to === me && !c.ecoute) update('appels', c.id, { ecoute: Date.now() }).catch(() => { }) } catch (e) { pb.textContent = 'ÉCOUTER' } }
+    const rl = r.querySelector('[data-k=relire]'); if (rl) rl.onclick = () => ecouter([c]); const rp = r.querySelector('[data-k=rep]'); if (rp) rp.onclick = () => brouillon(c)
     const rm = r.querySelector('[data-k=rm]'); if (rm) rm.onclick = () => { if (confirmRm(rm)) remove('appels', c.id) } })
 }
 function confirmRm(b) { if (b.dataset.ok) return true; b.dataset.ok = 1; b.textContent = 'SÛR ?'; b.classList.add('r'); setTimeout(() => { if (b.isConnected) { delete b.dataset.ok; b.textContent = '✕'; b.classList.remove('r') } }, 3000); return false }
