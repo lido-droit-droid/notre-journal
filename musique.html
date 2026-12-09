@@ -147,12 +147,12 @@ function frame(t) {
   })
   // les lunes de Saturne ; Titan, l'orange, passe devant la planète une fois par tour
   MOONS.forEach(m => { const a = T * m.v + m.p, x0 = Math.cos(a) * PR * m.k, y0 = Math.sin(a) * PR * m.k * TILT, z = Math.sin(a), x = cx + x0 * Math.cos(ROT) - y0 * Math.sin(ROT), y = cy + x0 * Math.sin(ROT) + y0 * Math.cos(ROT)
-    m.el.style.transform = `translate(${x - m.r}px,${y - m.r}px)`; m.el.style.zIndex = z > 0 ? 40 : 1; m.front = z > .25 && Math.abs(x0) < PR * .75 })
+    m.el.style.transform = `translate(${x - m.r}px,${y - m.r}px)`; m.el.style.zIndex = z > 0 ? 60 : 1; m.front = z > .25 && Math.abs(x0) < PR * .75 })
   if (audio && !audio.paused) $('#cBar').style.width = (audio.currentTime / (audio.duration || 30) * 100) + '%'
   requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
-const MOONS = [['#d9d4e6', 4, 1.32, .5, 0], ['#e8a04a', 8, 1.62, .32, 2], ['#c9c4d8', 3, 1.95, .22, 4]].map(([c, r, k, v, p], i) => { const el = document.createElement('button'); el.type = 'button'; el.setAttribute('aria-label', i === 1 ? 'Titan' : 'une lune'); el.style.cssText = `position:fixed;left:0;top:0;width:${r * 2}px;height:${r * 2}px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,${c} 60%);box-shadow:0 0 ${r * 2}px ${c}88;cursor:pointer`; document.body.appendChild(el); const m = { el, r, k, v, p, titan: i === 1, front: false }
+const MOONS = [['#d9d4e6', 4, 1.1, .5, 0], ['#e8a04a', 10, 1.25, .32, 2], ['#c9c4d8', 3, 1.95, .22, 4]].map(([c, r, k, v, p], i) => { const el = document.createElement('button'); el.type = 'button'; el.setAttribute('aria-label', i === 1 ? 'Titan' : 'une lune'); el.style.cssText = `position:fixed;left:0;top:0;width:${r * 2}px;height:${r * 2}px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,${c} 60%);box-shadow:0 0 ${r * 2}px ${c}88;cursor:pointer`; document.body.appendChild(el); const m = { el, r, k, v, p, titan: i === 1, front: false }
   el.onclick = e => { e.stopPropagation(); if (m.titan && m.front) dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'titan' } })) }; return m })
 function pick(i) {
   cur = i; const s = SONGS[i]; covs.forEach((b, k) => b.classList.toggle('on', k === i))
