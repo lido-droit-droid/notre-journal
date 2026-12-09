@@ -276,6 +276,11 @@ box(.4, .06, .4, std('#7a1a22', { roughness: .95 }), 0, .03, .55, tb); box(.4, .
 const bowl = put(new THREE.SphereGeometry(.08, 24, 12, 0, 6.283, Math.PI / 2, Math.PI / 2), std('#efe9dc', { roughness: .3, side: THREE.DoubleSide }), -.15, .44, 0, tb)
 const bowlFill = put(new THREE.CircleGeometry(.07, 24).rotateX(-Math.PI / 2), std('#f6efe1'), -.15, .41, 0, tb); bowlFill.visible = false
 for (let i = 0; i < 2; i++) box(.22, .006, .006, std('#4a2c1a'), .12, .365, -.05 + i * .02, tb)
+// le kakejiku au-dessus de la table : 縁, le lien
+{ const kt = tex(256, 640, (g, w, h) => { g.fillStyle = '#6b4a2e'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2ead6'; g.fillRect(22, 70, w - 44, h - 140); g.fillStyle = '#1a1520'; g.font = 'bold 150px serif'; g.textAlign = 'center'; g.fillText('縁', w / 2, 330); g.fillStyle = '#c4121f'; g.fillRect(w / 2 - 14, 470, 28, 28)
+    g.strokeStyle = '#c4121f'; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2, 380); g.bezierCurveTo(60, 420, 200, 440, w / 2, 468); g.stroke() })
+  put(new THREE.PlaneGeometry(.42, 1.05), std('#fff', { map: kt, roughness: .95 }), -.9, 1.62, RD / 2 - .006).rotation.y = Math.PI
+  for (const y of [2.15, 1.09]) put(new THREE.CylinderGeometry(.012, .012, .5, 10), std('#2b1d14'), -.9, y, RD / 2 - .02).rotation.z = Math.PI / 2 }
 // un tapis tissé sous la table, des plinthes, une poutre au plafond
 { const rt = tex(512, 512, (g, w, h) => { g.fillStyle = '#b9a57a'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 4) { g.fillStyle = `rgba(80,60,30,${.08 + Math.random() * .08})`; g.fillRect(0, y, w, 1) } g.strokeStyle = '#2d3f6b'; g.lineWidth = 18; g.strokeRect(14, 14, w - 28, h - 28); g.strokeStyle = '#7a1a22'; g.lineWidth = 4; g.strokeRect(40, 40, w - 80, h - 80) })
   put(new THREE.PlaneGeometry(1.6, 1.9).rotateX(-Math.PI / 2), std('#fff', { map: rt, roughness: 1 }), -.9, .004, .78) }
@@ -452,7 +457,7 @@ function openCache(id) { const c = CACHE[id] || {}
 import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
   // [id, x, y, z, rotation y, taille réelle (m, la plus grande dimension), options]
   // options : mur ['x'|'z', coordonnée du mur] = collé au mur ; milieu = y est le centre (objets accrochés) ; after = à faire une fois chargé
-  const BK = { top: .12, cab: .9 }
+  const BK = { top: .12, cab: .9, cx: .55, cz: RD / 2 - .2 }
   const PH = [
     ['wooden_cutting_board', .08, TOP, BZ + .33, 0, .42, { after: () => { board.material.visible = false } }],
     ['pot_enamel_01', 1.0, TOP + .02, BZ + .3, .4, .26],
@@ -474,15 +479,29 @@ import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
     ['decorative_book_set_01', UX, UY + .01, BZ + .17, 0, .3],
     // le mur du fond : un vieux meuble, une plante, un cadre, une lampe
     ['chinese_cabinet', .55, 0, RD / 2, Math.PI, 1.05, { mur: ['z', RD / 2] }],
-    ['ceramic_vase_02', .25, () => BK.cab, RD / 2 - .2, 0, .26],
-    ['wooden_candlestick', .85, () => BK.cab, RD / 2 - .18, 0, .2],
-    ['hanging_picture_frame_02', .55, 1.85, RD / 2, Math.PI, .6, { mur: ['z', RD / 2], milieu: 1 }],
+    ['ceramic_vase_02', () => BK.cx - .14, () => BK.cab, () => BK.cz, 0, .24],
+    ['wooden_candlestick', () => BK.cx + .16, () => BK.cab, () => BK.cz, 0, .18],
+    ['hanging_picture_frame_02', .55, 1.9, RD / 2, Math.PI, .6, { mur: ['z', RD / 2], milieu: 1, after: o => toile(o, 'soleil') }],
     ['potted_plant_02', -1.82, 0, RD / 2 - .3, .5, .95],
     ['wooden_stool_01', 1.45, 0, BZ + .95, .3, .45],
     ['wooden_broom', RW / 2 - .12, 0, -1.25, 0, 1.2],
-    ['hanging_picture_frame_01', RW / 2, 1.7, 1.15, -Math.PI / 2, .45, { mur: ['x', RW / 2], milieu: 1 }]
+    ['hanging_picture_frame_01', RW / 2, 1.7, 1.15, -Math.PI / 2, .45, { mur: ['x', RW / 2], milieu: 1, after: o => toile(o, 'villes') }]
   ]
-  const loadOne = async ([id, x, y, z, ry, size, o2 = {}]) => {
+  // ce qu'on met dans les cadres (dessiné ici, rien de copié)
+  const toile = (o, quoi) => { const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3()), surX = sz.x < sz.z
+    const W = (surX ? sz.z : sz.x) * .72, H = sz.y * .72, t = tex(512, Math.round(512 * H / W), (g, w, h) => {
+      if (quoi === 'soleil') { g.fillStyle = '#efe4cc'; g.fillRect(0, 0, w, h); g.fillStyle = '#c4121f'; g.beginPath(); g.arc(w * .62, h * .38, w * .17, 0, 6.283); g.fill()
+        g.strokeStyle = '#1f2a4a'; g.lineWidth = 5; for (let k = 0; k < 7; k++) { g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, h * .62 + k * h * .05 + Math.sin(x / 38 + k) * 7); g.stroke() }
+        g.strokeStyle = '#c4121f'; g.lineWidth = 2; g.beginPath(); g.moveTo(w * .08, h * .9); g.bezierCurveTo(w * .3, h * .2, w * .7, h * 1.1, w * .92, h * .1); g.stroke() }
+      else { g.fillStyle = '#e9e1d0'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2530'
+        const sky = (x0, x1, base, tours) => { g.beginPath(); g.moveTo(x0, base); tours.forEach(([x, ww, hh]) => { g.lineTo(x, base); g.lineTo(x, base - hh); g.lineTo(x + ww, base - hh); g.lineTo(x + ww, base) }); g.lineTo(x1, base); g.lineTo(x1, h); g.lineTo(x0, h); g.fill() }
+        sky(0, w * .5, h * .78, [[w * .04, w * .06, h * .2], [w * .14, w * .05, h * .28], [w * .24, w * .03, h * .5], [w * .33, w * .07, h * .24]])
+        g.beginPath(); g.moveTo(w * .7, h * .78); g.lineTo(w * .76, h * .2); g.lineTo(w * .82, h * .78); g.fill(); g.fillRect(w * .55, h * .7, w * .45, h * .3)
+        g.strokeStyle = '#c4121f'; g.lineWidth = 3; g.beginPath(); g.moveTo(w * .26, h * .3); g.quadraticCurveTo(w * .5, h * .05, w * .76, h * .2); g.stroke()
+        g.font = `${Math.round(h * .07)}px Georgia`; g.fillStyle = '#6b5f80'; g.fillText('東京', w * .06, h * .93); g.fillText('PARIS', w * .78, h * .93) } })
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), std('#fff', { map: t, roughness: .8 })); m.position.copy(c)
+    if (surX) { m.rotation.y = -Math.PI / 2 } else { m.rotation.y = Math.PI } S.add(m) }
+  const loadOne = async ([id, x, y, z, ry, size, o2 = {}]) => { const v = a => typeof a === 'function' ? a() : a; x = v(x); z = v(z)
     const files = await (await fetch('https://api.polyhaven.com/files/' + id)).json(), g = files.gltf && (files.gltf['1k'] || files.gltf['2k']); if (!g) return
     const main = g.gltf, map = {}; for (const k in main.include || {}) map[k] = main.include[k].url
     const mgr = new THREE.LoadingManager(); mgr.setURLModifier(u => { for (const k in map) if (u.endsWith(k)) return map[k]; return u })
@@ -491,11 +510,11 @@ import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
     // on remet chaque objet à sa vraie taille, posé (ou accroché) à l'endroit voulu
     let bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3()), k = size / Math.max(sz.x, sz.y, sz.z, 1e-4)
     o.scale.setScalar(k); o.updateMatrixWorld(true); bb.setFromObject(o)
-    const c = bb.getCenter(new THREE.Vector3()), Y = typeof y === 'function' ? y() : y
+    const c = bb.getCenter(new THREE.Vector3()), Y = v(y)
     o.position.set(x - c.x, o2.milieu ? Y - c.y : Y - bb.min.y, z - c.z); o.updateMatrixWorld(true); bb.setFromObject(o)
     if (o2.mur) { const [ax, w] = o2.mur, e = .004; if (ax === 'x') o.position.x += w > 0 ? (w - e) - bb.max.x : (w + e) - bb.min.x; else o.position.z += w > 0 ? (w - e) - bb.max.z : (w + e) - bb.min.z; o.updateMatrixWorld(true) }
     o.traverse(m => { if (m.isMesh) { m.castShadow = !MOBILE; m.receiveShadow = true } }); S.add(o)
-    if (id === 'chinese_cabinet') BK.cab = new THREE.Box3().setFromObject(o).max.y
+    if (id === 'chinese_cabinet') { const b = new THREE.Box3().setFromObject(o), cc = b.getCenter(new THREE.Vector3()); BK.cab = b.max.y; BK.cx = cc.x; BK.cz = cc.z }
     o2.after && o2.after(o)
   }
   ;(async () => { for (const a of PH) { try { await loadOne(a) } catch (e) { } await wait(60) } })()
