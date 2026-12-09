@@ -49,7 +49,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;text-transform:inh
 <canvas id="c" aria-label="Le chantier sous la cuisine"></canvas>
 <div id="load"><div><b>SOUS LA CUISINE · 地下</b><span>ON TOMBE DANS L’ESPACE</span></div></div>
 <div class="dest"><b>LE CHANTIER</b><span>音楽室 · LA SALLE DE MUSIQUE</span></div>
-<div id="top"><a href="cuisine.html">↑ REMONTER</a><button type="button" id="bCut">✂ COUPE</button></div>
+<div id="top"><a href="cuisine.html">↑ REMONTER</a><button type="button" id="bCut">✂ COUPE</button><button type="button" id="bMot" hidden>✎ LE MOT DE LA FIN</button></div>
+<div id="mot" style="position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(4,3,12,.86);padding:20px"><div style="max-width:440px;width:100%;background:#fff7e8;color:#2a1f40;border-radius:14px;padding:22px 22px 18px;text-transform:none;letter-spacing:0;font:400 16px/1.6 Archivo"><div id="motT" style="white-space:pre-wrap"></div><div style="text-align:right;margin-top:10px;font-style:italic">Lina</div><button type="button" id="motPdf" style="display:block;width:100%;margin-top:16px;border:0;border-radius:12px;padding:14px;background:#c8261e;color:#fff;font:700 12px 'IBM Plex Mono';letter-spacing:.1em">TÉLÉCHARGER LE PLAN (PDF)</button><button type="button" id="motX" style="display:block;width:100%;margin-top:8px;border:0;background:none;color:#6b5f80;font:700 11px 'IBM Plex Mono';letter-spacing:.1em">FERMER</button></div></div>
 <div id="hint" class="off"></div>
 <div id="sheet"><div id="steps"></div><div id="sh"><div><div class="k" id="sK"></div><h2 id="sH"></h2></div><button class="tg" type="button" id="sT" aria-label="Replier">▾</button></div><div id="sB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -230,7 +231,7 @@ function rt60() { const l = L(), p = P(), h = rangs() * MOD.h, V = l * p * h; le
 function steps() { $('#steps').innerHTML = ETAPES.map((_, i) => `<i class="${i < ST.etape || ST.fini ? 'ok' : i === ST.etape ? 'cur' : ''}"></i>`).join('') }
 function ui() { steps(); const i = Math.min(ST.etape, 8), [k, nom, kj] = ETAPES[i]; $('#sK').textContent = ST.fini ? 'LA SALLE EST FINIE' : `ÉTAPE ${i + 1} / 9 · ${kj}`; $('#sH').textContent = ST.fini ? 'La salle de musique' : nom
   let h = '', next = false; TOOL = null
-  if (ST.fini) { h = `<p class="d">La salle est construite. Tu peux encore changer les finitions et déplacer l’équipement.</p><div class="acts"><button type="button" data-go="7">LES FINITIONS</button><button type="button" data-go="8">L’ÉQUIPEMENT</button></div>` }
+  if (ST.fini) { h = `<p class="d">La salle est construite. Tu peux encore changer les finitions et déplacer l’équipement.</p><button class="big" type="button" id="bPdf" style="background:#c8261e">LE PLAN D’ARCHITECTE (PDF)</button><div class="acts"><button type="button" id="bLire">LE MOT DE LINA</button><button type="button" data-go="7">LES FINITIONS</button><button type="button" data-go="8">L’ÉQUIPEMENT</button></div>` }
   else if (k === 'plan') { const b = bolt(); h = `<p class="d">Les dimensions intérieures de la salle. Tout le reste en dépend.</p>
     <div class="fr"><label>LONGUEUR<b id="vL">${(ST.L / 100).toFixed(2)} m</b></label><input type="range" min="300" max="800" step="5" value="${ST.L}" data-d="L"></div>
     <div class="fr"><label>LARGEUR<b id="vP">${(ST.P / 100).toFixed(2)} m</b></label><input type="range" min="250" max="600" step="5" value="${ST.P}" data-d="P"></div>
@@ -292,6 +293,7 @@ function bind() { const B = $('#sB')
   B.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => { const k = b.dataset.undo; ST[k].pop(); k === 'elec' ? drawElec() : k === 'ac' ? drawAc() : drawEquip(); save(); ui() })
   B.querySelectorAll('[data-fin]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.fin.split(':'); ST.fin[k] = v; drawFin(); save(); ui() })
   B.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { ST.etape = +b.dataset.go; ST.fini = false; save(); after(); ui() })
+  if ($('#bPdf')) $('#bPdf').onclick = planPDF; if ($('#bLire')) $('#bLire').onclick = () => montrerMot()
   const nx = $('#bNext'); if (nx) nx.onclick = () => { const i = ST.etape; etapeOk(i); if (i === 8) { ST.fini = true; save(); after(); ui(); inaugurer(); return } ST.etape++; if (i === 0) { LISTE.nord = LISTE.sud = LISTE.est = LISTE.ouest = null } save(); after(); ui() } }
 let cutAuto = false
 function after() { drawAll(); drawPlanGuide(); if (ST.etape >= 4 && !cutAuto) { cutAuto = true; CUT = true; $('#bCut').classList.add('on') } const y = ST.etape >= 2 ? 1.3 : .3; tgt.set(0, y, 0) }
@@ -321,7 +323,118 @@ function tap(e) { if (!TOOL) return; const l = L(), p = P(), y0 = Y0(), h = rang
     son('brique'); drawAc(); save(); ui(); return }
   if (TOOL === 'eq') { if (pt.y > y0 + .3) return toast('Touche le sol de la salle.', 1500); const x = Math.max(-l / 2 + .5, Math.min(l / 2 - .5, pt.x)), z = Math.max(-p / 2 + .5, Math.min(p / 2 - .5, pt.z)); ST.equip.push({ t: SEL.eq, p: [x, 0, z], r: 0 }); son('brique'); drawEquip(); save(); ui() } }
 function inaugurer() { toast('La salle de musique est finie. Inauguration.', 5000); const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5]; notes.forEach((f, i) => setTimeout(() => { try { const x = ac(), t = x.currentTime, o = x.createOscillator(), g = x.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(g); g.connect(x.destination); o.start(t); o.stop(t + .55) } catch (e) { } }, i * 170))
-  setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'studio' } })), 1800); if (me !== 'lina') notify({ title: '🎹 La salle de musique est finie', message: NAME[me] + ' a inauguré la salle sous la cuisine.', tags: ['musical_keyboard'], page: 'studio.html' }) }
+  setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'studio' } })), 1800); setTimeout(() => montrerMot(), 9000); if (me !== 'lina') notify({ title: '🎹 La salle de musique est finie', message: NAME[me] + ' a inauguré la salle sous la cuisine.', tags: ['musical_keyboard'], page: 'studio.html' }) }
+
+
+/* ---------- le mot de Lina, à la fin du chantier (Lina peut le changer) ---------- */
+const MOT0 = 'Un jour, tu m’as dit que dans une autre vie, tu aurais été architecte.\n\nDans celle-ci, tu as au moins fait un plan. Le voilà, aux vraies dimensions.\n\nJ’espère qu’un jour, tu construiras cette salle pour de vrai, chez toi.'
+let MOT = MOT0
+function montrerMot() { $('#motT').textContent = MOT; $('#mot').style.display = 'grid' }
+$('#motX').onclick = () => $('#mot').style.display = 'none'; $('#motPdf').onclick = () => planPDF()
+if (me === 'lina') { $('#bMot').hidden = false; $('#bMot').onclick = () => { $('#sK').textContent = 'POUR TOI SEULE'; $('#sH').textContent = 'Le mot de la fin'; $('#sheet').classList.remove('min')
+  $('#sB').innerHTML = `<p class="d">Evan le lira quand il aura inauguré la salle, avec le bouton pour télécharger son plan.</p><textarea id="motE" rows="8" style="width:100%;border-radius:10px;border:1px solid rgba(236,232,255,.25);background:#1b1530;color:#fff;padding:12px;font:400 15px/1.5 Archivo;text-transform:none;letter-spacing:0">${esc(MOT)}</textarea><button class="big" type="button" id="motS">GARDER CE MOT</button><div class="acts"><button type="button" id="motV">VOIR COMME LUI</button><button type="button" id="motB">RETOUR AU CHANTIER</button></div>`
+  $('#motS').onclick = () => { MOT = $('#motE').value.trim().slice(0, 1500) || MOT0; store.db && store.db.collection('studio').doc('mot').set({ text: MOT, by: me, at: Date.now() }).catch(() => { }); toast('C’est gardé.') }
+  $('#motV').onclick = () => { MOT = $('#motE').value.trim() || MOT0; montrerMot() }; $('#motB').onclick = () => ui() } }
+
+/* ---------- le plan d'architecte : vue en plan et coupe A-A au 1/50, sur un A3, avec cotes, légende, nomenclature et cartouche ---------- */
+let JSPDF = null
+async function libPDF() { if (JSPDF) return JSPDF; await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc) }); JSPDF = window.jspdf.jsPDF; return JSPDF }
+const FOOT = { piano: [150, 60], batterie: [160, 140], platines: [160, 60], console: [180, 80], canape: [200, 90], vinyles: [100, 40], ampli: [60, 28], synth: [100, 40], micro: [40, 40], tapis: [240, 170], plante: [40, 40] }
+async function planPDF() { let J; try { J = await libPDF() } catch (e) { return toast('Le générateur de PDF ne répond pas. Réessaie dans un moment.', 4000) }
+  toast('Je dessine le plan…', 2000)
+  const doc = new J({ orientation: 'landscape', unit: 'mm', format: 'a3' }), K = 20 // 1/50 : 1 m = 20 mm
+  const l = L(), p = P(), hsp = H(), ep = EP, inn = IN(), y0 = Y0(), cm = v => Math.round(v * 100), f2 = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',')
+  const ink = () => doc.setDrawColor(20, 20, 24), thin = w => doc.setLineWidth(w)
+  const W = 420, Hh = 297; doc.setFont('helvetica', 'normal')
+  // le cadre
+  thin(.6); ink(); doc.rect(10, 10, W - 20, Hh - 20); thin(.2); doc.rect(12, 12, W - 24, Hh - 24)
+  // ------- la vue en plan -------
+  const ox = 30 + (l + 2 * ep) * K / 2 + 18, oz = 40 + (p + 2 * ep) * K / 2 + 10, X = x => ox + x * K, Z = z => oz + z * K
+  doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.text('VUE EN PLAN', 24, 26); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.text('Echelle 1/50', 24, 31)
+  // les murs de brique, hachurés, coupés à 1 m du sol ; la porte fait une ouverture
+  const murRect = m => { const ns = m === 'nord' || m === 'sud'; if (m === 'nord') return [-l / 2 - ep, -p / 2 - ep, l + 2 * ep, ep]; if (m === 'sud') return [-l / 2 - ep, p / 2, l + 2 * ep, ep]; if (m === 'est') return [l / 2, -p / 2, ep, p]; return [-l / 2 - ep, -p / 2, ep, p] }
+  const cW = { nord: ST.portePos / 100, sud: -ST.portePos / 100, est: ST.portePos / 100, ouest: -ST.portePos / 100 }[ST.porte], da = cW - PORTE.w / 2, db = cW + PORTE.w / 2
+  const segs = []; for (const m of MURS) { const [x, z, w, d] = murRect(m); if (ST.porte !== m) { segs.push([x, z, w, d]); continue }
+    if (m === 'nord' || m === 'sud') { segs.push([x, z, da - x, d]); segs.push([db, z, x + w - db, d]) } else { segs.push([x, z, w, da - z]); segs.push([x, db, w, z + d - db]) } }
+  for (const [x, z, w, d] of segs) { if (w <= 0 || d <= 0) continue; doc.setFillColor(214, 196, 186); doc.rect(X(x), Z(z), w * K, d * K, 'F'); thin(.12); doc.setDrawColor(150, 90, 70)
+    const x0 = X(x), z0 = Z(z), x1 = X(x + w), z1 = Z(z + d); for (let t = 0; t < (x1 - x0) + (z1 - z0); t += 1.6) { const sx = x0 + Math.max(0, t - (z1 - z0)), sz = z1 - Math.min(t, z1 - z0), ex = x0 + Math.min(t, x1 - x0), ez = z1 - Math.max(0, t - (x1 - x0)); doc.line(sx, sz, ex, ez) }
+    thin(.45); ink(); doc.rect(X(x), Z(z), w * K, d * K) }
+  // le doublage (boîte dans la boîte)
+  if (ST.iso.includes('laine')) { doc.setFillColor(238, 226, 160); const g = .02; doc.rect(X(-l / 2 + g), Z(-p / 2 + g), (l - 2 * g) * K, .045 * K, 'F'); doc.rect(X(-l / 2 + g), Z(p / 2 - g - .045), (l - 2 * g) * K, .045 * K, 'F'); doc.rect(X(-l / 2 + g), Z(-p / 2 + g), .045 * K, (p - 2 * g) * K, 'F'); doc.rect(X(l / 2 - g - .045), Z(-p / 2 + g), .045 * K, (p - 2 * g) * K, 'F') }
+  if (inn > 0) { thin(.35); ink(); doc.rect(X(-l / 2 + inn), Z(-p / 2 + inn), (l - 2 * inn) * K, (p - 2 * inn) * K) }
+  // la porte : le vantail et son débattement
+  { const m = ST.porte, ns = m === 'nord' || m === 'sud', hx = ns ? da : (m === 'est' ? l / 2 - inn : -l / 2 + inn), hz = ns ? (m === 'nord' ? -p / 2 + inn : p / 2 - inn) : da, ax = ns ? 1 : 0, az = ns ? 0 : 1, inx = m === 'est' ? -1 : m === 'ouest' ? 1 : 0, inz = m === 'nord' ? 1 : m === 'sud' ? -1 : 0
+    const r = PORTE.w * K, cx = X(hx), cz = Z(hz); doc.setFillColor(255, 255, 255); ns ? doc.rect(X(da), Z(m === 'nord' ? -p / 2 - ep : p / 2), PORTE.w * K, (ep + inn) * K * (m === 'nord' ? 1 : 1), 'F') : doc.rect(X(m === 'est' ? l / 2 - inn : -l / 2 - ep), Z(da), (ep + inn) * K, PORTE.w * K, 'F')
+    thin(.5); ink(); doc.line(cx, cz, cx + inx * r, cz + inz * r); thin(.2); doc.setLineDashPattern([1, 1], 0); const N = 24, pts = []; for (let i = 0; i <= N; i++) { const t = i / N * Math.PI / 2, ux = ax * Math.cos(t) + inx * Math.sin(t), uz = az * Math.cos(t) + inz * Math.sin(t); pts.push([cx + ux * r, cz + uz * r]) } for (let i = 0; i < N; i++) doc.line(...pts[i], ...pts[i + 1]); doc.setLineDashPattern([], 0)
+    // cote de position de la porte
+    doc.setFontSize(6.5); const tx = ns ? X(cW) : X(m === 'est' ? l / 2 + ep : -l / 2 - ep) + (m === 'est' ? 3 : -3), tz = ns ? Z(m === 'nord' ? -p / 2 - ep : p / 2 + ep) + (m === 'nord' ? -1.5 : 4) : Z(cW); doc.text('porte ' + Math.round(PORTE.w * 100) + ' x ' + Math.round(PORTE.h * 100), tx, tz, { align: 'center', angle: ns ? 0 : 90 }) }
+  // les cotes
+  const cote = (xa, za, xb, zb, off, txt, side = 1) => { thin(.15); ink(); const hor = Math.abs(za - zb) < 1e-6, A = hor ? [X(xa), Z(za) + off] : [X(xa) + off, Z(za)], B = hor ? [X(xb), Z(zb) + off] : [X(xb) + off, Z(zb)]; doc.line(...A, ...B)
+    for (const P2 of [A, B]) { doc.line(P2[0] - 1.2, P2[1] + 1.2, P2[0] + 1.2, P2[1] - 1.2); hor ? doc.line(P2[0], P2[1] - 2, P2[0], P2[1] + 2) : doc.line(P2[0] - 2, P2[1], P2[0] + 2, P2[1]) }
+    hor ? (doc.line(X(xa), Z(za), X(xa), Z(za) + off), doc.line(X(xb), Z(zb), X(xb), Z(zb) + off)) : (doc.line(X(xa), Z(za), X(xa) + off, Z(za)), doc.line(X(xb), Z(zb), X(xb) + off, Z(zb)))
+    doc.setFontSize(7.5); hor ? doc.text(txt, (A[0] + B[0]) / 2, A[1] - 1, { align: 'center' }) : doc.text(txt, A[0] - 1, (A[1] + B[1]) / 2, { align: 'center', angle: 90 }) }
+  cote(-l / 2 - ep, -p / 2 - ep, l / 2 + ep, -p / 2 - ep, -12, String(cm(l + 2 * ep))); cote(-l / 2, -p / 2 - ep, l / 2, -p / 2 - ep, -6, String(cm(l)))
+  cote(-l / 2 - ep, -p / 2 - ep, -l / 2 - ep, p / 2 + ep, -12, String(cm(p + 2 * ep))); cote(-l / 2 - ep, -p / 2, -l / 2 - ep, p / 2, -6, String(cm(p)))
+  if (inn > 0) { cote(-l / 2 + inn, p / 2 + ep, l / 2 - inn, p / 2 + ep, 7, String(cm(l - 2 * inn)) + ' (fini)') }
+  // les prises, les interrupteurs, les spots (symboles d'électricité)
+  for (const e of ST.elec) { const cx = X(e.p[0]), cz = Z(e.p[2]); thin(.3); if (e.t === 'spot') { doc.circle(cx, cz, 1.6); doc.line(cx - 1.1, cz - 1.1, cx + 1.1, cz + 1.1); doc.line(cx - 1.1, cz + 1.1, cx + 1.1, cz - 1.1) } else if (e.t === 'inter') { doc.circle(cx, cz, 1.1); doc.line(cx, cz, cx + 2, cz - 2) } else if (e.t === 'tableau') { doc.rect(cx - 3, cz - 1.5, 6, 3); doc.setFontSize(5); doc.text('TD', cx, cz + .8, { align: 'center' }) } else { if (e.t === 'audio') doc.setDrawColor(200, 38, 30); doc.circle(cx, cz, 1.4); doc.line(cx - 1.4, cz, cx + 1.4, cz); if (e.t === 'audio') { doc.setFontSize(5); doc.setTextColor(200, 38, 30); doc.text('A', cx, cz - 2); doc.setTextColor(0) } ink() } }
+  // le traitement acoustique
+  for (const a of ST.ac) { const d = ACC[a.t]; if (!d) continue; const cx = X(a.p[0]), cz = Z(a.p[2]); thin(.25); ink()
+    if (a.t === 'basstrap') { const s = .6 * K, sx = Math.sign(a.p[0]) || 1, sz = Math.sign(a.p[2]) || 1; doc.setFillColor(90, 88, 96); doc.triangle(cx, cz, cx - sx * s, cz, cx, cz - sz * s, 'FD') }
+    else if (a.t === 'nuage') { doc.setLineDashPattern([2, 1], 0); doc.rect(cx - .6 * K, cz - .6 * K, 1.2 * K, 1.2 * K); doc.setLineDashPattern([], 0) }
+    else { const w = d[2][0] * K, dd = (a.t === 'diffuseur' ? .2 : .1) * K, horiz = Math.abs(Math.sin(a.r || 0)) < .5; doc.setFillColor(a.t === 'diffuseur' ? 201 : 120, a.t === 'diffuseur' ? 164 : 118, a.t === 'diffuseur' ? 106 : 130); horiz ? doc.rect(cx - w / 2, cz - dd / 2, w, dd, 'FD') : doc.rect(cx - dd / 2, cz - w / 2, dd, w, 'FD') } }
+  // l'équipement, en empreinte au sol
+  doc.setFontSize(6); for (const e of ST.equip) { const cx = X(e.p[0]), cz = Z(e.p[2]); thin(.25); ink()
+    if (e.t === 'enceintes') { for (const sx of [-1, 1]) { const x = cx + Math.cos(e.r || 0) * sx * .9 * K, z = cz - Math.sin(e.r || 0) * sx * .9 * K; doc.rect(x - 3, z - 3, 6, 6) } doc.text('ENCEINTES', cx, cz + 1, { align: 'center' }); continue }
+    const [w, d] = (FOOT[e.t] || [60, 60]).map(v => v / 100 * K), r = e.r || 0, c = Math.cos(r), s2 = Math.sin(r), pts = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([u, v]) => [cx + u * c + v * s2, cz - u * s2 + v * c])
+    if (e.t === 'tapis') doc.setLineDashPattern([1.5, 1], 0); for (let i = 0; i < 4; i++) doc.line(...pts[i], ...pts[(i + 1) % 4]); doc.setLineDashPattern([], 0); doc.text((EQUIP[e.t] || [e.t])[0].toUpperCase(), cx, cz + 1, { align: 'center' }) }
+  // le triangle d'écoute
+  { const z = -p / 2 + p * .62, d = 1.4, h = d * Math.sqrt(3) / 2; thin(.2); doc.setDrawColor(200, 150, 20); doc.setLineDashPattern([1.2, .8], 0); doc.lines([[d * K / 2, -h * K], [-d * K, 0], [d * K / 2, h * K]], X(0), Z(z), [1, 1], 'S', true); doc.setLineDashPattern([], 0); ink() }
+  // le nom de la pièce, la surface
+  doc.setFontSize(10); doc.setFont('helvetica', 'bold'); doc.text('SALLE DE MUSIQUE', X(-l / 2 + inn) + 4, Z(p / 2 - inn) - 9); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.text(`${f2((l - 2 * inn) * (p - 2 * inn))}  m2  -  HSP ${f2(rangs() * MOD.h - (ST.iso.includes('plafond') ? .1 : 0))} m`, X(-l / 2 + inn) + 4, Z(p / 2 - inn) - 4.5)
+  // la légende des symboles
+  { let gx = 50, gy = Hh - 64; doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.text('LEGENDE', gx, gy); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); gy += 6
+    const items = [['brique', 'Mur en brique pleine, coupe a 1 m'], ['laine', 'Doublage : laine de roche + 2 plaques'], ['prise', 'Prise de courant'], ['audio', 'Prise audio (circuit dedie)'], ['inter', 'Interrupteur'], ['spot', 'Spot au plafond'], ['td', 'Tableau electrique'], ['abs', 'Panneau absorbant'], ['bt', 'Piege a basses (angle)'], ['dif', 'Diffuseur'], ['nuage', 'Nuage au plafond (en pointilles)'], ['tri', 'Triangle d ecoute']]
+    items.forEach(([k, t], i) => { const x = gx + (i >= 6 ? 92 : 0), y = gy + (i % 6) * 6.2, c = x + 4; thin(.3); ink()
+      if (k === 'brique') { doc.setFillColor(214, 196, 186); doc.rect(x, y - 2.5, 8, 3.5, 'FD') } else if (k === 'laine') { doc.setFillColor(238, 226, 160); doc.rect(x, y - 2.5, 8, 3.5, 'FD') }
+      else if (k === 'prise' || k === 'audio') { if (k === 'audio') doc.setDrawColor(200, 38, 30); doc.circle(c, y - .8, 1.4); doc.line(c - 1.4, y - .8, c + 1.4, y - .8); ink() } else if (k === 'inter') { doc.circle(c, y - .8, 1.1); doc.line(c, y - .8, c + 2, y - 2.8) }
+      else if (k === 'spot') { doc.circle(c, y - .8, 1.6); doc.line(c - 1.1, y - 1.9, c + 1.1, y + .3); doc.line(c - 1.1, y + .3, c + 1.1, y - 1.9) } else if (k === 'td') { doc.rect(c - 3, y - 2.3, 6, 3) }
+      else if (k === 'abs') { doc.setFillColor(120, 118, 130); doc.rect(x, y - 1.8, 8, 2, 'FD') } else if (k === 'bt') { doc.setFillColor(90, 88, 96); doc.triangle(x, y + 1, x + 6, y + 1, x, y - 4, 'FD') } else if (k === 'dif') { doc.setFillColor(201, 164, 106); doc.rect(x, y - 2.3, 8, 3, 'FD') }
+      else if (k === 'nuage') { doc.setLineDashPattern([1.5, 1], 0); doc.rect(x, y - 2.5, 8, 3.5); doc.setLineDashPattern([], 0) } else { doc.setDrawColor(200, 150, 20); doc.setLineDashPattern([1.2, .8], 0); doc.triangle(x, y + 1, x + 8, y + 1, x + 4, y - 3); doc.setLineDashPattern([], 0); ink() }
+      doc.text(t, x + 11, y) }) }
+  // le nord et le trait de coupe A-A
+  { const nx = 24 + 8, nz = Hh - 40; thin(.3); doc.circle(nx, nz, 6); doc.setFillColor(20, 20, 24); doc.triangle(nx, nz - 6, nx - 2.5, nz + 2, nx + 2.5, nz + 2, 'F'); doc.setFontSize(9); doc.text('N', nx, nz - 8, { align: 'center' }) }
+  { thin(.5); doc.setDrawColor(200, 38, 30); doc.setLineDashPattern([6, 1.5, 1, 1.5], 0); doc.line(X(.3), Z(-p / 2 - ep) - 8, X(.3), Z(p / 2 + ep) + 8); doc.setLineDashPattern([], 0); doc.setFontSize(9); doc.setTextColor(200, 38, 30); doc.text('A', X(.3) + 2, Z(-p / 2 - ep) - 8); doc.text('A', X(.3) + 2, Z(p / 2 + ep) + 11); doc.setTextColor(0); ink() }
+  // ------- la coupe A-A -------
+  const sx0 = 266, sy0 = 148, SX = z => sx0 + (z + p / 2 + ep) * K, SY = y => sy0 - y * K, k8 = K
+  doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.text('COUPE A-A', sx0, 26); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.text('Echelle 1/50', sx0, 31)
+  const hb = rangs() * MOD.h, slab = .2, fl = ST.fond.includes('plots') ? .12 : 0
+  doc.setFillColor(205, 200, 190); doc.rect(SX(-p / 2 - ep - .15), SY(0), (p + 2 * ep + .3) * k8, slab * k8, 'F'); thin(.3); ink(); doc.rect(SX(-p / 2 - ep - .15), SY(0), (p + 2 * ep + .3) * k8, slab * k8)
+  if (fl) { doc.rect(SX(-p / 2 - ep), SY(fl), (p + 2 * ep) * k8, .08 * k8); for (let z = -p / 2; z <= p / 2 + .01; z += p / 3) doc.rect(SX(z) - 1, SY(.04), 2, .04 * k8) }
+  for (const zz of [-p / 2 - ep, p / 2]) { doc.setFillColor(214, 196, 186); doc.rect(SX(zz), SY(fl + hb), ep * k8, hb * k8, 'FD') }
+  if (ST.iso.includes('plaque1')) for (const zz of [-p / 2 + inn - .03, p / 2 - inn]) { doc.setFillColor(238, 226, 160); doc.rect(SX(zz), SY(fl + hb), .03 * k8, hb * k8, 'FD') }
+  if (ST.toitN) { doc.setFillColor(201, 164, 106); doc.rect(SX(-p / 2 - ep), SY(fl + hb + .2), (p + 2 * ep) * k8, .2 * k8, 'FD') } if (ST.toit.includes('membrane')) { doc.setFillColor(30, 30, 34); doc.rect(SX(-p / 2 - ep - .05), SY(fl + hb + .24), (p + 2 * ep + .1) * k8, .04 * k8, 'F') }
+  if (ST.iso.includes('plafond')) { doc.setLineDashPattern([1, 1], 0); doc.line(SX(-p / 2 + inn), SY(fl + hb - .1), SX(p / 2 - inn), SY(fl + hb - .1)); doc.setLineDashPattern([], 0) }
+  // cotes de hauteur
+  const vc = (ya, yb, x, txt) => { thin(.15); doc.line(x, SY(ya), x, SY(yb)); for (const y of [ya, yb]) { doc.line(x - 1.2, SY(y) + 1.2, x + 1.2, SY(y) - 1.2); doc.line(x - 2, SY(y), x + 2, SY(y)) } doc.setFontSize(7.5); doc.text(txt, x - 1.2, (SY(ya) + SY(yb)) / 2, { align: 'center', angle: 90 }) }
+  vc(fl, fl + hb - (ST.iso.includes('plafond') ? .1 : 0), SX(p / 2 + ep) + 9, 'HSP ' + cm(hb - (ST.iso.includes('plafond') ? .1 : 0))); vc(-slab, fl + hb + .24, SX(p / 2 + ep) + 16, String(cm(slab + fl + hb + .24)))
+  doc.setFontSize(6.5); const lab = (t, y) => doc.text(t, SX(-p / 2 - ep) - 3, SY(y), { align: 'right' }); lab('dalle beton 20', -.1); if (fl) lab('dalle flottante sur plots', fl - .02); lab('mur brique ' + Math.round(ep * 100) + ' + doublage', fl + hb / 2); if (ST.toitN) lab('solives 7x20 / 40 cm', fl + hb + .1)
+  // ------- la légende et la nomenclature -------
+  let ly = 160; const lx = 262; doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.text('NOMENCLATURE', lx, ly); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); ly += 5
+  const tot = MURS.reduce((a, m) => a + totalMur(m), 0), c = t => ST.elec.filter(e => e.t === t).length, ca = t => ST.ac.filter(a => a.t === t).length, wallA = 2 * (l + p) * hb, { rt, V } = rt60()
+  const rw = 45 + (ST.iso.includes('laine') ? 6 : 0) + (ST.iso.includes('plaque1') ? 5 : 0) + (ST.iso.includes('plaque2') ? 4 : 0) + (ST.iso.includes('joint') ? 3 : 0) + (ST.fond.includes('plots') ? 2 : 0) + (ST.porteAc ? 2 : 0)
+  const rows = [['Briques (' + (BRIQUES[ST.brique] || [''])[0].toLowerCase() + ', ' + (APPAREILS[ST.app] || [''])[0].toLowerCase() + ')', tot + ' u'], ['Beton de dalle', f2((l + 2 * ep + .3) * (p + 2 * ep + .3) * slab) + ' m3'], ['Solives 7 x 20', nS() + ' u'], ['Laine de roche 45 mm', f2(wallA) + '  m2'], ['Plaques de platre phoniques (x2)', f2(wallA * 2) + '  m2'], ['Prises / prises audio', c('prise') + ' / ' + c('audio')], ['Interrupteurs / spots', c('inter') + ' / ' + c('spot')], ['Panneaux absorbants / pieges a basses', ca('absorbeur') + ' / ' + ca('basstrap')], ['Diffuseurs / nuages', ca('diffuseur') + ' / ' + ca('nuage')]]
+  for (const [a, b] of rows) { doc.text(a, lx, ly); doc.text(b, W - 22, ly, { align: 'right' }); thin(.1); doc.line(lx, ly + 1.2, W - 22, ly + 1.2); ly += 4.2 }
+  ly += 2; doc.setFont('helvetica', 'bold'); doc.text('PERFORMANCES (estimees)', lx, ly); doc.setFont('helvetica', 'normal'); ly += 4.2
+  for (const [a, b] of [['Volume', f2(V) + ' m3'], ['Isolement (boite dans la boite)', '~ ' + rw + ' dB'], ['Temps de reverberation (Sabine, 500 Hz)', f2(rt) + ' s'], ['Proportions', bolt().ratio + (bolt().ok ? '  (zone de Bolt)' : '')]]) { doc.text(a, lx, ly); doc.text(b, W - 22, ly, { align: 'right' }); ly += 4.2 }
+  // ------- le cartouche -------
+  const cx0 = 262, cy0 = Hh - 62, cw = W - 12 - cx0 - 0, chh = 50; thin(.5); ink(); doc.rect(cx0, cy0, cw - 12 + 12 - 12, chh); const cR = cx0 + cw - 12
+  thin(.2); doc.line(cx0, cy0 + 14, cR, cy0 + 14); doc.line(cx0, cy0 + 26, cR, cy0 + 26); doc.line(cx0, cy0 + 38, cR, cy0 + 38); doc.line(cx0 + (cR - cx0) / 2, cy0 + 26, cx0 + (cR - cx0) / 2, cy0 + 50)
+  doc.setFontSize(13); doc.setFont('helvetica', 'bold'); doc.text('SALLE DE MUSIQUE', cx0 + 4, cy0 + 9); doc.setFontSize(7); doc.setFont('helvetica', 'normal'); doc.text('Sous la cuisine, sur un astre sans nom', cx0 + 4, cy0 + 12.5)
+  doc.setFontSize(7); doc.text('MAITRE D\'OUVRAGE ET CONCEPTION', cx0 + 4, cy0 + 18); doc.setFontSize(10); doc.setFont('helvetica', 'bold'); doc.text((NAME.evan || 'Evan').toUpperCase(), cx0 + 4, cy0 + 23.5); doc.setFont('helvetica', 'normal')
+  const half = cx0 + (cR - cx0) / 2; doc.setFontSize(7); doc.text('PLANCHE', cx0 + 4, cy0 + 30); doc.text('ECHELLE', half + 4, cy0 + 30); doc.setFontSize(9); doc.text('Vue en plan, coupe A-A', cx0 + 4, cy0 + 35); doc.text('1/50 (A3)', half + 4, cy0 + 35)
+  doc.setFontSize(7); doc.text('DATE', cx0 + 4, cy0 + 42); doc.text('INDICE', half + 4, cy0 + 42); doc.setFontSize(9); doc.text(new Date().toLocaleDateString('fr-FR'), cx0 + 4, cy0 + 47); doc.text('A - Cotes en centimetres', half + 4, cy0 + 47)
+  doc.save('salle-de-musique-plan.pdf'); toast('Le plan est téléchargé.', 2500) }
 
 $('#sh').onclick = e => { $('#sheet').classList.toggle('min'); $('#sT').textContent = $('#sheet').classList.contains('min') ? '▴' : '▾' }
 
@@ -344,7 +457,7 @@ async function start() { try { await store.ready } catch (e) { }
   if (me !== 'lina') { const NEED = ['love-supreme', 'countdown', 'epices', 'mojo', 'detroit-313', 'house', 'vitesse', 'round-midnight', 'nombre-or']; const ok = await new Promise(res => { let done = false; watch('trouvailles', a => { const f = new Set(a.filter(x => x && x.sid).map(x => x.sid)); if (NEED.every(s => f.has(s)) && !done) { done = true; res(true) } }); setTimeout(() => { if (!done) { done = true; res(false) } }, 6000) })
     if (!ok) { $('#load').innerHTML = '<div><b>FERMÉ</b><span>LA TRAPPE NE S’OUVRE PAS ENCORE.</span><p><a href="cuisine.html" style="color:#ffcf7a">REMONTER</a></p></div>'; return } }
   let first = true
-  watch('studio', a => { const d = a.find(x => x && x.id === 'chantier'); if (d && (first || d.by !== me)) { const { id, by, at, ...rest } = d; ST = Object.assign(ST, rest); ST.murs = Object.assign({ nord: 0, sud: 0, est: 0, ouest: 0 }, rest.murs || {}); ST.fin = Object.assign({ sol: 'chene', murs: 'platre', plafond: 'sumi', led: 'chaude' }, rest.fin || {}); for (const k of ['fond', 'toit', 'iso', 'elec', 'ac', 'equip']) if (!Array.isArray(ST[k])) ST[k] = []; after(); ui() } if (first) { first = false; LOADED = true } })
+  watch('studio', a => { const mt = a.find(x => x && x.id === 'mot'); if (mt && mt.text) MOT = mt.text; const d = a.find(x => x && x.id === 'chantier'); if (d && (first || d.by !== me)) { const { id, by, at, ...rest } = d; ST = Object.assign(ST, rest); ST.murs = Object.assign({ nord: 0, sud: 0, est: 0, ouest: 0 }, rest.murs || {}); ST.fin = Object.assign({ sol: 'chene', murs: 'platre', plafond: 'sumi', led: 'chaude' }, rest.fin || {}); for (const k of ['fond', 'toit', 'iso', 'elec', 'ac', 'equip']) if (!Array.isArray(ST[k])) ST[k] = []; after(); ui() } if (first) { first = false; LOADED = true } })
   after(); ui(); loop(); setTimeout(() => $('#load').classList.add('off'), 400)
   toast(MOBILE ? 'Glisse pour tourner autour, pince pour t’approcher.' : 'Fais glisser pour tourner, molette pour t’approcher.', 3800) }
 start()
