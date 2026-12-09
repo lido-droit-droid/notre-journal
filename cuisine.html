@@ -150,7 +150,8 @@ const put = (geo, mat, x, y, z, par = S) => { const m = new THREE.Mesh(geo, mat)
 const box = (w, h, d, mat, x, y, z, par) => put(new THREE.BoxGeometry(w, h, d), mat, x, y, z, par)
 // tout ce qu'on peut déplacer : la place choisie est gardée pour nous deux (collection « cuisine_place »)
 const MOV = new Map(), PLACE = {}
-function applyPlace(k) { const o = MOV.get(k), p = PLACE[k]; if (!o || !p || !p.p || (DRAGO && DRAGO.k === k)) return; o.position.set(p.p[0], p.p[1], p.p[2]); o.rotation.y = p.r || 0; o.updateMatrixWorld(true) }
+let ATL = null
+function applyPlace(k) { const o = MOV.get(k), p = PLACE[k]; if (!o || !p || !p.p || (DRAGO && DRAGO.k === k)) return; o.position.set(p.p[0], p.p[1], p.p[2]); o.rotation.y = p.r || 0; o.visible = !p.hid; o.updateMatrixWorld(true) }
 function mov(k, o) { o.userData.mov = k; MOV.set(k, o); applyPlace(k); return o }
 let DRAGO = null
 // regroupe tout ce qu'une fonction ajoute à la scène en un seul objet déplaçable
@@ -161,13 +162,11 @@ const RW = 4.2, RD = 3.4, RH = 2.6, BZ = -RD / 2, TOP = .91
 const floorT = tex(512, 512, (g, w) => { for (let i = 0; i < 8; i++) { g.fillStyle = `hsl(28,${30 + Math.random() * 10}%,${24 + Math.random() * 8}%)`; g.fillRect(0, i * 64, w, 64); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, i * 64, w, 2); for (let k = 0; k < 60; k++) { g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(Math.random() * w, i * 64 + Math.random() * 64, 40 + Math.random() * 120, 1) } g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect((i * 173) % w, i * 64, 2, 64) } }, [3, 3])
 const floorM = std('#fff', { map: floorT, roughness: .55 }); put(new THREE.PlaneGeometry(RW, RD).rotateX(-Math.PI / 2), floorM, 0, 0, 0)
 const plaster = std('#d9cdb8', { roughness: .95 })
-put(new THREE.PlaneGeometry(RW, RH), plaster, 0, RH / 2, BZ)
-put(new THREE.PlaneGeometry(RD, RH), plaster, -RW / 2, RH / 2, 0).rotation.y = Math.PI / 2
-put(new THREE.PlaneGeometry(RD, RH), plaster, RW / 2, RH / 2, 0).rotation.y = -Math.PI / 2
-put(new THREE.PlaneGeometry(RW, RH), plaster, 0, RH / 2, RD / 2).rotation.y = Math.PI
+const MURS = { fond: put(new THREE.PlaneGeometry(RW, RH), plaster, 0, RH / 2, BZ), gauche: put(new THREE.PlaneGeometry(RD, RH), plaster, -RW / 2, RH / 2, 0), droite: put(new THREE.PlaneGeometry(RD, RH), plaster, RW / 2, RH / 2, 0), entree: put(new THREE.PlaneGeometry(RW, RH), plaster, 0, RH / 2, RD / 2) }
+MURS.gauche.rotation.y = Math.PI / 2; MURS.droite.rotation.y = -Math.PI / 2; MURS.entree.rotation.y = Math.PI
 put(new THREE.PlaneGeometry(RW, RD), std('#cfc3ad'), 0, RH, 0).rotation.x = Math.PI / 2
 const tileT = tex(512, 256, (g, w, h) => { g.fillStyle = '#a9a196'; g.fillRect(0, 0, w, h); for (let y = 0; y < 8; y++) for (let x = -1; x < 10; x++) { const ox = y % 2 ? 28 : 0; g.fillStyle = `hsl(40,16%,${85 + Math.random() * 7}%)`; g.fillRect(x * 58 + ox + 2, y * 32 + 2, 54, 28) } }, [2.4, 1])
-put(new THREE.PlaneGeometry(RW - .1, .62), std('#fff', { map: tileT, roughness: .25 }), 0, 1.23, BZ + .005)
+const CRED = put(new THREE.PlaneGeometry(RW - .1, .62), std('#fff', { map: tileT, roughness: .25 }), 0, 1.23, BZ + .005)
 // le plan de travail
 const wood = std('#8b5e3c', { roughness: .6 }), topM = std('#c8a27a', { roughness: .45 }), door = std('#3b3f4a', { roughness: .5 })
 const CW = RW - 1.1, cx = .55
@@ -376,7 +375,7 @@ put(new THREE.CylinderGeometry(.003, .003, .7, 6), std('#222'), -.9, RH - .35, .
 const pl = new THREE.PointLight('#ffc98a', 5, 7, 1.5); pl.position.set(-.9, RH - 1.0, .75); pl.castShadow = !MOBILE; S.add(pl)
 const sl = new THREE.SpotLight('#ffd9a0', 6, 3.2, .95, .7, 1.2); sl.position.set(cx, 2.25, BZ + .55); sl.target.position.set(cx, .9, BZ + .3); sl.castShadow = true; sl.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); sl.shadow.bias = -.0015; S.add(sl, sl.target)
 const wl = new THREE.DirectionalLight('#8fa8ff', .45); wl.position.set(-1, 3, -4); S.add(wl)
-S.add(new THREE.HemisphereLight('#ffe8cc', '#2a1e18', .4))
+const hemi = new THREE.HemisphereLight('#ffe8cc', '#2a1e18', .4); S.add(hemi)
 
 /* ======================= les aliments : on les touche, on coupe, on fait sauter ======================= */
 const FOODS = [
@@ -575,49 +574,11 @@ async function openColis() { let st = {}; try { st = (await store.db.collection(
     const d = { style: r.value, styleAutre: autre, styleBy: me, styleAt: Date.now() }; try { await store.db.collection('reglages').doc('cuisine').update(d) } catch (e) { try { await store.db.collection('reglages').doc('cuisine').set(d) } catch (e2) { return toast('Ça n’a pas marché, réessaie.') } }
     notify({ title: '📦 ' + NAME[me] + ' a choisi le style de la cuisine', message: autre || (STYLES.find(x => x[0] === r.value) || [, r.value])[1], tags: ['package'], page: 'cuisine.html' }); toast('Commande envoyée.'); openColis() } }
 PLAY.push({ o: MOV.get('colis'), fn: openColis })
-/* ======================= les bois : Evan choisit le bois de la cuisine ======================= */
-const BOIS = [
-  ['hinoki', 'Hinoki', '檜', '#e8cf9f', '#c9a46a', 'Cyprès du Japon. Le bois des temples et des bains : il sent le citron et ne craint pas l’eau. Le sanctuaire d’Ise est reconstruit en hinoki tous les vingt ans.'],
-  ['sugi', 'Sugi', '杉', '#d9a877', '#a8683c', 'Cèdre du Japon, l’arbre le plus planté du pays. Brûlé en surface, il devient le yakisugi : noir, et protégé des insectes et de la pluie.'],
-  ['kiri', 'Kiri', '桐', '#e9dcc4', '#c8b48f', 'Paulownia. Le plus léger des bois durs. On en fait les tansu et les boîtes à kimono, parce qu’il protège de l’humidité et brûle mal. Sa feuille est l’emblème du gouvernement japonais.'],
-  ['keyaki', 'Keyaki', '欅', '#c48a52', '#8a5228', 'Zelkova. Dur, au veinage flamboyant. On le garde pour les piliers des temples et le fût des grands tambours taiko.'],
-  ['chene', 'Chêne', '', '#c9a273', '#94693e', 'Le bois de l’Europe. Scié sur quartier, il montre des reflets argentés, les maillures. Il a servi aux charpentes des cathédrales et aux fûts de vin.'],
-  ['noyer', 'Noyer', '', '#6e4a30', '#3e2616', 'Brun profond, presque chocolat. Le bois des meubles de designers du milieu du siècle, la Lounge Chair des Eames en tête.'],
-  ['teck', 'Teck', '', '#a8743f', '#6f4720', 'Plein d’huiles naturelles, il ne pourrit pas. Les ponts des bateaux, et les meubles danois des années cinquante.'],
-  ['frene', 'Frêne', '', '#e3cfa8', '#b29266', 'Souple et nerveux. Manches d’outils, arcs, battes de base-ball. Il plie sans casser.'],
-  ['erable', 'Érable', '', '#f0dfc0', '#d2b98f', 'Très clair et très dense. Les parquets des terrains de basket et les manches de guitare électrique.'],
-  ['cerisier', 'Merisier', '', '#b8744a', '#7d4224', 'Il fonce à la lumière : rose pâle à la coupe, brun rouge quelques mois plus tard.'],
-  ['bouleau', 'Bouleau', '', '#eadbbd', '#c9b48c', 'En contreplaqué, Alvar Aalto le cintrait à la vapeur pour ses fauteuils. Le Bauhaus l’aimait pour ça.'],
-  ['bambou', 'Bambou', '竹', '#dcc286', '#a88d4e', 'Ce n’est pas un arbre mais une herbe. Certaines espèces poussent de près d’un mètre par jour.'],
-  ['wenge', 'Wengé', '', '#3b2b22', '#1d1410', 'Presque noir, d’Afrique centrale. Très dur, très lourd, veiné de fines lignes claires.'],
-  ['olivier', 'Olivier', '', '#d6bf8f', '#7a5a33', 'Veines tourmentées, jamais deux planches pareilles. Certains oliviers ont plus de mille ans.'] ]
-const BOISK = Object.fromEntries(BOIS.map(b => [b[0], b]))
-function woodCanvas(k, w = 512, h = 512, lames = 0) { const [, , , c1, c2] = BOISK[k], cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d')
-  g.fillStyle = c1; g.fillRect(0, 0, w, h); let seed = k.length * 97; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  for (let i = 0; i < 90; i++) { const y0 = R() * h, a = 2 + R() * 7, f = .004 + R() * .012, ph = R() * 6; g.strokeStyle = c2; g.globalAlpha = .08 + R() * .22; g.lineWidth = .6 + R() * 2.4; g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, y0 + Math.sin(x * f + ph) * a + Math.sin(x * f * 3.1) * a * .3); g.stroke() }
-  g.globalAlpha = 1; if (lames) { g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; for (let y = 0; y <= h; y += h / lames) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke() } for (let r = 0; r < lames; r++) { const x = ((r * 211) % w); g.beginPath(); g.moveTo(x, r * h / lames); g.lineTo(x, (r + 1) * h / lames); g.stroke() } }
-  return cv }
-const SURF = { plan: { nom: 'Le plan de travail', m: topM, rep: [3, 1] }, sol: { nom: 'Le sol', m: floorM, rep: [3, 2.5], lames: 6 }, portes: { nom: 'Les placards', m: doorM, rep: [1, 1] }, tansu: { nom: 'Le coffre', m: null, rep: [1, 1] } }
-let CHOIX = { plan: '', sol: '', portes: '', tansu: '' }
-function bois(surf, k) { const S0 = SURF[surf]; CHOIX[surf] = k; const mats = surf === 'tansu' ? TANSUM : [S0.m]
-  mats.forEach(m => { if (!m) return; if (!m.userData.c0) m.userData.c0 = { c: m.color.clone(), map: m.map }
-    if (!k) { m.color.copy(m.userData.c0.c); m.map = m.userData.c0.map; m.needsUpdate = true; return }
-    const t = new THREE.CanvasTexture(woodCanvas(k, 512, 512, S0.lames || 0)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...S0.rep); t.anisotropy = R.capabilities.getMaxAnisotropy ? R.capabilities.getMaxAnisotropy() : 4
-    m.map = t; m.color.set('#fff'); m.needsUpdate = true }) }
-function openBois(surf = 'plan') { const cur = CHOIX[surf], b = BOISK[cur]
-  panel('bois', 'LA CUISINE', 'LE BOIS', `<div class="tabs">${Object.entries(SURF).map(([k, v]) => `<button class="sm${k === surf ? ' on' : ''}" type="button" data-s="${k}">${v.nom.toUpperCase()}</button>`).join('')}</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px">${BOIS.map(([k, n, kj]) => `<button type="button" data-b="${k}" style="border:${k === cur ? '2px solid #ffd45a' : '1px solid rgba(255,255,255,.18)'};border-radius:8px;padding:0;overflow:hidden;background:#1b1530;color:#fff;font:600 12px Archivo;text-align:left"><canvas data-c="${k}" width="120" height="70" style="display:block;width:100%;height:56px"></canvas><span style="display:block;padding:6px 7px">${esc(n)}${kj ? ` <span style="opacity:.6">${kj}</span>` : ''}</span></button>`).join('')}</div>
-    ${b ? `<div style="background:#fff7e8;color:#2a1f40;border-radius:6px;padding:14px 16px;margin-top:12px;font:400 15px/1.5 Archivo"><b>${esc(b[1])}${b[2] ? ' · ' + b[2] : ''}</b><br>${esc(b[5])}</div>` : ''}
-    ${cur ? '<button class="sm" type="button" id="bO" style="margin-top:10px">REMETTRE COMME AVANT</button>' : ''}`)
-  $('#pB').querySelectorAll('canvas[data-c]').forEach(c => c.getContext('2d').drawImage(woodCanvas(c.dataset.c, 240, 140), 0, 0, 120, 70))
-  $('#pB').querySelectorAll('[data-s]').forEach(x => x.onclick = () => openBois(x.dataset.s))
-  const save = () => store.db && store.db.collection('reglages').doc('cuisine').update({ bois: CHOIX, boisBy: me }).catch(() => store.db.collection('reglages').doc('cuisine').set({ bois: CHOIX, boisBy: me }).catch(() => { }))
-  $('#pB').querySelectorAll('[data-b]').forEach(x => x.onclick = () => { bois(surf, x.dataset.b); plop(500); save(); openBois(surf) })
-  if ($('#bO')) $('#bO').onclick = () => { bois(surf, ''); save(); openBois(surf) } }
+/* ======================= les échantillons de bois (l'atelier : atelier.js) ======================= */
 // les échantillons, posés sur le carton de la commande
 { const co = MOV.get('colis'), ech = new THREE.Group(); ech.position.set(-.06, .424, -.08); co.add(ech)
-  ;['hinoki', 'keyaki', 'noyer', 'wenge', 'kiri'].forEach((k, i) => { const t = new THREE.CanvasTexture(woodCanvas(k, 128, 64)); t.colorSpace = THREE.SRGBColorSpace; const m = put(new THREE.BoxGeometry(.16, .012, .06), std('#fff', { map: t, roughness: .6 }), i * .012, .007 + i * .012, (i - 2) * .012, ech); m.rotation.y = (i - 2) * .18 })
-  PLAY.push({ o: ech, fn: () => openBois() }) }
+  ;['hinoki', 'keyaki', 'noyer', 'wenge', 'kiri'].forEach((k, i) => { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const g2 = cv.getContext('2d'); g2.fillStyle = ({ hinoki: '#e8cf9f', keyaki: '#c48a52', noyer: '#6e4a30', wenge: '#3b2b22', kiri: '#e9dcc4' })[k]; g2.fillRect(0, 0, 128, 64); for (let q = 0; q < 14; q++) { g2.strokeStyle = 'rgba(0,0,0,.18)'; g2.beginPath(); const yy = Math.random() * 64; g2.moveTo(0, yy); g2.bezierCurveTo(40, yy + 4, 80, yy - 4, 128, yy); g2.stroke() } const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const m = put(new THREE.BoxGeometry(.16, .012, .06), std('#fff', { map: t, roughness: .6 }), i * .012, .007 + i * .012, (i - 2) * .012, ech); m.rotation.y = (i - 2) * .18 })
+  PLAY.push({ o: ech, fn: () => ATL && ATL.unlocked() ? ATL.open('bois') : toast('Des échantillons de bois. Pour l’instant, on regarde seulement.', 3200) }) }
 
 cadre('kakejiku', MOV.get('kakejiku'))
 
@@ -735,7 +696,7 @@ const mvB = document.createElement('div'); mvB.id = 'mv'; mvB.innerHTML = '<butt
 function setMove(on) { MOVE = on; $('#mvGo').hidden = on; $('#mvR').hidden = $('#mvF').hidden = !on; document.body.classList.toggle('moving', on); if (on) toast('Fais glisser un objet : sur la table, le comptoir, le sol ou un mur (les cadres). ↻ pour le tourner.', 5200) }
 $('#mvGo').onclick = () => setMove(true); $('#mvF').onclick = () => { setMove(false); SELK = null }
 $('#mvR').onclick = () => { const o = MOV.get(SELK); if (!o) return toast('Touche d’abord un objet'); const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), base = new THREE.Vector3(c.x, b.min.y, c.z); o.rotation.y += Math.PI / 4; o.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(o), c2 = b2.getCenter(new THREE.Vector3()); o.position.add(new THREE.Vector3(base.x - c2.x, base.y - b2.min.y, base.z - c2.z)); savePlace(SELK) }
-function savePlace(k) { const o = MOV.get(k); if (!o || !store.db) return; PLACE[k] = { p: [o.position.x, o.position.y, o.position.z], r: o.rotation.y }; store.db.collection('cuisine_place').doc(k).set({ p: PLACE[k].p, r: PLACE[k].r, by: me, at: Date.now() }).catch(() => { }) }
+function savePlace(k) { const o = MOV.get(k); if (!o || !store.db) return; const hid = !!(PLACE[k] && PLACE[k].hid); PLACE[k] = { p: [o.position.x, o.position.y, o.position.z], r: o.rotation.y, hid }; store.db.collection('cuisine_place').doc(k).set({ p: PLACE[k].p, r: PLACE[k].r, hid, by: me, at: Date.now() }).catch(() => { }) }
 function movAt(e) { v2.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(v2, cam); const h = rc.intersectObjects([...MOV.values()], true)[0]; if (h && h.distance < 4.5) { let o = h.object; while (o && !o.userData.mov) o = o.parent; if (o) return o }
   // pas touché pile dessus : on prend l'objet le plus proche du doigt
   let best = null, bd = 48; for (const o of MOV.values()) { const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); if (c.distanceTo(cam.position) > 4.5) continue; const q = c.clone().project(cam); if (q.z > 1) continue; const d = Math.hypot((q.x * .5 + .5) * innerWidth - e.clientX, (-q.y * .5 + .5) * innerHeight - e.clientY); if (d < bd) { bd = d; best = o } } return best }
@@ -1163,7 +1124,7 @@ function loop() {
   water.visible = WATER; if (WATER) water.scale.y = .95 + Math.sin(t * 40) * .05
   inPan.forEach(p => { if (p.userData.blanc && FIRE) p.userData.cuit = Math.min(1, (p.userData.cuit || 0) + dt * .12); if (p.userData.blanc) p.material.opacity = .55 + (p.userData.cuit || 0) * .45 })
   if (hot) inPan.forEach((p, i) => { if (p.userData.blanc || p.userData.jaune) return; if (Math.random() < .01) p.position.y = PAN.y + .02 + Math.random() * .03; else p.position.y += (PAN.y + .008 - p.position.y) * .2 })
-  placeChips(); C.render()
+  placeChips(); if (ATL) ATL.frame(); C.render()
 }
 
 /* ======================= l'arrivée, et la porte fermée ======================= */
@@ -1176,7 +1137,6 @@ async function start() {
     if (PANEL === 'liste') openList(); if (PANEL === 'recette' && CUR && !document.activeElement.closest('#pB')) openRec(CUR.id) })
   drawCards(); drawTab(null); drawPlats(); loop()
   watch('arrosage', a => { a.forEach(d => { if (d && d.id) { ARR[d.id] = d; fane(d.id) } }) })
-  store.db && store.db.collection('reglages').doc('cuisine').get().then(d => { if (d && d.bois) Object.entries(d.bois).forEach(([k, v]) => v && SURF[k] && bois(k, v)) }).catch(() => { })
   watch('courses', a => { COURSES = a.filter(c => c && !c.hidden && c.t).sort((x, y) => (x.at || 0) - (y.at || 0)); drawCoursesPad(); if (PANEL === 'frigo' && !(document.activeElement && document.activeElement.id === 'coI')) openCourses() })
   watch('cuisine_place', a => { a.forEach(d => { if (d && d.id && d.p) { PLACE[d.id] = d; applyPlace(d.id) } }) })
   watch('playlists', a => { PLSK = a.filter(x => x && x.tracks && x.tracks.length) })
@@ -1184,6 +1144,10 @@ async function start() {
   if (store.db) store.db.collection('cuisine_cachettes').onSnapshot(sn => { CACHE = {}; sn.docs.forEach(d => { CACHE[d.id] = d.data() }); drawNotes() }, () => { })
   setTimeout(() => { $('#load').classList.add('off'); document.body.classList.remove('intro'); toast(MOBILE ? 'Le rond en bas à gauche pour marcher · glisse pour regarder · touche les objets' : 'Flèches ou ZQSD pour marcher · glisse pour regarder · clique sur les objets', 5200); setTimeout(() => motArrivee(), 1400) }, 600)
 }
+import('./atelier.js?v=1').then(m => { ATL = m.initAtelier({ THREE, S, cam, $, esc, toast, plop, note, store, me, NAME, notify, add, update, remove, watch, MOV, mov, PLACE, PLAY, put, box, std, RW, RD, RH, TT, MOBILE, panel, closePan,
+  walls: MURS, cred: CRED, floorM, topM, doorM, TANSUM, lights: { pl, sl, hemi },
+  getSelk: () => SELK, clearSelk: () => { SELK = null }, setMove, savePlace,
+  devant: () => { const d = new THREE.Vector3(); cam.getWorldDirection(d); d.y = 0; d.normalize(); const x = Math.max(-RW / 2 + .4, Math.min(RW / 2 - .4, me3.x + d.x * 1.1)), z = Math.max(BZ + .8, Math.min(RD / 2 - .4, me3.z + d.z * 1.1)); return [x, 0, z] } }) }).catch(e => console.error(e))
 start()
 </script>
 </body>
