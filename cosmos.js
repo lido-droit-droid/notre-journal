@@ -12,6 +12,15 @@
     if (old && old !== v) { ss.setItem('nj-frais', String(Date.now() + 12 * 60e3)); ss.setItem('nj-ver-frais', v); const p = new URLSearchParams(location.search); p.set('u', v); location.replace(location.pathname + '?' + p + location.hash) } }).catch(() => { })
   check(); document.addEventListener('visibilitychange', () => { if (!document.hidden) check() })
 } catch (e) { } })()
+// MODE ESSAI, pour Lina : ?essai fait passer cet appareil dans un espace de test séparé, en se mettant à la place d'Evan.
+// Rien de ce qui s'y fait n'arrive dans l'espace réel, et les notifications sont coupées. ?sortir-essai (ou le bouton QUITTER) remet tout comme avant.
+const ESSAI_CLE = 'essai-claude-verification-2026'
+;(() => { try { const q = new URLSearchParams(location.search), LS = localStorage
+  const sortir = () => { LS.setItem('nj-cle', LS.getItem('nj-essai-cle') || ''); const n = LS.getItem('nj-essai-notif'); n ? LS.setItem('nj-notif', n) : LS.removeItem('nj-notif'); LS.setItem('nj-who', 'lina'); for (const k of ['nj-essai', 'nj-essai-cle', 'nj-essai-notif', 'nj-magasin-ouvert', 'nj-trappe-ouverte', 'nj-vinyles-evan', 'nj-epices-evan', 'nj-cuisine-mot-evan']) LS.removeItem(k) }
+  if (q.has('essai') && LS.getItem('nj-essai') !== '1' && LS.getItem('nj-who') === 'lina' && LS.getItem('nj-cle') && LS.getItem('nj-cle') !== ESSAI_CLE) { LS.setItem('nj-essai-cle', LS.getItem('nj-cle')); LS.setItem('nj-essai-notif', LS.getItem('nj-notif') || ''); LS.setItem('nj-essai', '1'); LS.setItem('nj-cle', ESSAI_CLE); LS.setItem('nj-who', 'evan') }
+  if (q.has('sortir-essai') && LS.getItem('nj-essai') === '1') sortir()
+  if (LS.getItem('nj-essai') === '1') { LS.setItem('nj-notif', 'off'); if (LS.getItem('nj-cle') !== ESSAI_CLE) LS.setItem('nj-cle', ESSAI_CLE); window.__essaiSortir = () => { sortir(); location.href = location.pathname } }
+} catch (e) { } })()
 const WHO = (() => { try { return localStorage.getItem('nj-who') } catch (e) { return null } })()
 const PAGES = [
   ['index.html', 'NOTRE ANNÉE', '年'],
@@ -284,3 +293,15 @@ setInterval(() => {
 if (!/voiture/.test(location.pathname) && !(navigator.connection && navigator.connection.saveData)) setTimeout(() => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = 'modeles/defender.glb?v=2'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; document.head.appendChild(l) }, 9000)
 // les secrets cachés dans le ciel du site (étoiles, énigmes, étoiles filantes)
 if (window.self === window.top && !/pour-toi|mot-de-passe|nettoyage/.test(location.pathname)) { import('./secrets.js?v=13').catch(() => { }); import('./chat.js?v=10').catch(() => { }) }
+
+// la bande du mode essai
+if (window.__essaiSortir) { const b = document.createElement('div'); b.id = 'essai'; b.innerHTML = '<b>MODE ESSAI</b><span>Tu vois tout comme Evan. Lui ne voit rien, aucune notification.</span><button type="button" id="essaiU">TOUT DÉBLOQUER</button><button type="button" id="essaiQ">QUITTER</button>'
+  b.style.cssText = 'position:fixed;z-index:99999;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 4px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;max-width:calc(100vw - 16px);padding:6px 10px;border-radius:12px;background:#c8261e;color:#fff;font:600 10px/1.3 "IBM Plex Mono",monospace;letter-spacing:.04em;box-shadow:0 4px 18px rgba(0,0,0,.4);text-transform:none'
+  const st = document.createElement('style'); st.textContent = '#essai button{border:1px solid rgba(255,255,255,.7);background:none;color:#fff;border-radius:10px;padding:4px 8px;font:700 10px "IBM Plex Mono",monospace;letter-spacing:.06em}#essai span{opacity:.9}'
+  document.head.appendChild(st); (document.body ? Promise.resolve() : new Promise(r => addEventListener('DOMContentLoaded', r))).then(() => document.body.appendChild(b))
+  b.querySelector('#essaiQ').onclick = () => window.__essaiSortir()
+  b.querySelector('#essaiU').onclick = async () => { const bt = b.querySelector('#essaiU'); bt.disabled = true; bt.textContent = '…'
+    try { const { store, add } = await import('./lib.js?v=13'); await store.ready; if (!store.db) throw 0
+      await store.db.collection('reglages').doc('cuisine').update({ ouvert: true }).catch(() => store.db.collection('reglages').doc('cuisine').set({ ouvert: true }))
+      for (const sid of ['love-supreme', 'countdown', 'epices', 'mojo', 'detroit-313', 'house', 'vitesse', 'round-midnight', 'nombre-or']) await add('trouvailles', { by: 'evan', sid, at: Date.now(), essai: true })
+      try { localStorage.setItem('nj-cuisine', '1') } catch (e) { } bt.textContent = 'C’EST DÉBLOQUÉ'; setTimeout(() => location.reload(), 800) } catch (e) { bt.disabled = false; bt.textContent = 'RÉESSAIE' } } }
