@@ -10,7 +10,7 @@
 <style>
 /* LA CUISINE · 台所 : l'univers caché. On le trouve en résolvant l'énigme écrite dans la buée du 4x4 (1406).
    Une petite cuisine japonaise sur un astre caché, la Terre à la fenêtre.
-   Les fiches au fil rouge = nos recettes (vues sur Insta / TikTok), la tablette = la vidéo, le frigo = les courses, la planche = on cuisine. */
+   Les fiches au fil rouge = nos recettes, la porte du frigo = nos plats en photo. Tout le reste se touche : œufs, poêle, feu, bouilloire, robinet. */
 :root{--bg:#04030c;--vio:#6b4dff;--vio2:#b49bff;--red:#ff2a3a;--moon:#ece8ff;--dim:rgba(236,232,255,.6)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--moon);font:12px/1.4 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.03em}
@@ -86,10 +86,8 @@ body.intro #joy,body.intro .seats,body.intro .hint,body.intro #chips,body.intro 
 <div id="locked"><div><b style="display:block;font:900 26px Archivo;color:#fff">RIEN ICI</b><p style="color:var(--vio2)">Pour l’instant.</p><p><a href="index.html" style="color:#ffcf7a">REVENIR</a></p></div></div>
 <div class="dest"><b>LA CUISINE</b><span id="dT">台所</span></div>
 <div class="hint off" id="hint"></div>
-<div class="seats" role="group" aria-label="Changer de mode"><button type="button" data-s="marche" class="on">SE PROMENER</button><button type="button" data-s="plan">CUISINER</button></div>
 <div id="joy" aria-label="Avancer"><i></i></div>
 <div class="cred">Objets 3D : Poly Haven (CC0)</div>
-<div id="cook"></div>
 <div id="chips"></div>
 <div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" aria-label="Fermer">✕</button></div><div class="bd" id="pB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -240,7 +238,7 @@ const stc = document.createElement('canvas'); stc.width = stc.height = 128; { co
 const steam = []; for (let i = 0; i < 10; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(stc), transparent: true, opacity: 0, depthWrite: false })); S.add(sp); steam.push({ sp, t: i / 10 }) }
 // la tablette : la vidéo de la recette
 const tabT = tex(360, 640, (g, w, h) => { g.fillStyle = '#16121f'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(155, 290); g.lineTo(155, 350); g.lineTo(205, 320); g.fill(); g.fillStyle = '#b49bff'; g.font = 'bold 24px Arial'; g.textAlign = 'center'; g.fillText('LA VIDÉO', 180, 420) })
-const tab = new THREE.Group(); tab.position.set(-.55, TOP, BZ + .3); tab.rotation.y = .25; S.add(tab)
+const tab = new THREE.Group(); tab.position.set(-.55, TOP, BZ + .3); tab.rotation.y = .25; tab.visible = false
 put(new RoundedBoxGeometry(.17, .29, .012, 3, .01), std('#111', { roughness: .3 }), 0, .16, 0, tab).rotation.x = -.18
 const tabScr = put(new THREE.PlaneGeometry(.155, .275), new THREE.MeshBasicMaterial({ map: tabT, toneMapped: false }), 0, .161, .007, tab); tabScr.rotation.x = -.18
 box(.06, .02, .08, std('#c8a27a'), 0, .01, -.02, tab)
@@ -259,7 +257,8 @@ for (let k = 0; k < 6; k++) put(new THREE.SphereGeometry(.022, 12, 8).scale(1, 1
 put(new THREE.CylinderGeometry(.07, .07, .06, 24), std('#d85a3a', { roughness: .5 }), .18, .835, -.08, fr); box(.16, .07, .1, std('#7fb3d8', { roughness: .3, transparent: true, opacity: .8 }), -.15, .84, -.05, fr)
 const morseT = tex(200, 200, g => { g.fillStyle = '#ffe97a'; g.fillRect(0, 0, 200, 200); g.fillStyle = '#2a1f40'; g.font = 'bold 34px "IBM Plex Mono",monospace'; g.textAlign = 'center'; g.fillText('-. .-', 100, 90); g.fillText('-. .-', 100, 140) })
 const frDoors = [[.05, 1.17, 'frigo-bas', .62], [1.245, 1.76, 'frigo-haut', 1.5]]
-frDoors.forEach(([y0, y1, id, cy]) => { const pv = new THREE.Group(); pv.position.set(-.35, (y0 + y1) / 2, .345); fr.add(pv); const h = y1 - y0
+let FRB = null
+frDoors.forEach(([y0, y1, id, cy]) => { const pv = new THREE.Group(); pv.position.set(-.35, (y0 + y1) / 2, .345); fr.add(pv); if (id === 'frigo-bas') FRB = pv; const h = y1 - y0
   box(.7, h, .05, frW, .35, 0, 0, pv); box(.025, Math.min(.35, h * .5), .03, std('#c9c6bf', { metalness: .8, roughness: .25 }), .63, id === 'frigo-bas' ? .25 : -.1, .04, pv)
   box(.62, h - .08, .01, frIn, .35, 0, -.03, pv); box(.56, .012, .08, frIn, .35, -h / 4, -.07, pv)
   if (id === 'frigo-bas') { const pi = put(new THREE.PlaneGeometry(.09, .09), std('#fff', { map: morseT }), .5, .35, -.036, pv); pi.rotation.y = Math.PI
@@ -270,62 +269,48 @@ frDoors.forEach(([y0, y1, id, cy]) => { const pv = new THREE.Group(); pv.positio
 const norT = tex(512, 512, (g, w, h) => { g.fillStyle = '#1f2a4a'; g.fillRect(0, 0, w, h); g.fillStyle = '#efe6d2'; g.font = 'bold 150px serif'; g.textAlign = 'center'; g.fillText('台', w / 4, 300); g.fillText('所', w * 3 / 4, 300) })
 for (let i = 0; i < 2; i++) { const t = norT.clone(); t.offset.x = i * .5; t.repeat.x = .5; t.needsUpdate = true; const n = put(new THREE.PlaneGeometry(.42, .9, 1, 8), std('#fff', { map: t, side: THREE.DoubleSide, roughness: .95 }), RW / 2 - .02, 1.95, .1 + i * .44); n.rotation.y = -Math.PI / 2 }
 put(new THREE.CylinderGeometry(.012, .012, .95, 8), std('#6b4a2e'), RW / 2 - .03, 2.41, .32).rotation.x = Math.PI / 2
-// le coin repas, esprit Bauhaus : tube d'acier chromé, laque, rouge / jaune / bleu
+// le coin repas : la table basse ronde (chabudai), les coussins, le coffre à tiroirs (tansu)
 const ENV = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture
-const chrome = new THREE.MeshStandardMaterial({ color: '#e8e8ee', metalness: 1, roughness: .12, envMap: ENV, envMapIntensity: 1.1 })
-const lacq = c => new THREE.MeshStandardMaterial({ color: c, roughness: .28, envMap: ENV, envMapIntensity: .35 })
-const RED = '#c8261e', YEL = '#e9b31c', BLU = '#1f4fa3', BLK = '#141416'
-const tube = (pts, r = .011, par = S, closed = false) => { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), closed, 'catmullrom', .02); return put(new THREE.TubeGeometry(c, Math.max(24, pts.length * 12), r, 10, closed), chrome, 0, 0, 0, par) }
-const TT = .74
+const iron = std('#2c2824', { metalness: .7, roughness: .45 }), chrome = iron
+const lacq = c => std(c, { roughness: .35 })
+const TT = .36
 const tb = new THREE.Group(); tb.position.set(-.9, 0, .75); S.add(tb)
-box(1.0, .025, .64, lacq('#f2efe8'), 0, TT - .012, 0, tb); box(1.0, .006, .64, lacq(BLK), 0, TT - .028, 0, tb)
-for (const sx of [-1, 1]) tube([[sx * .44, .01, -.28], [sx * .44, .01, .28], [sx * .44, .05, .3], [sx * .44, TT - .04, .28], [sx * .44, TT - .04, -.28], [sx * .44, .05, -.3], [sx * .44, .01, -.28]], .013, tb)
-tube([[-.44, TT - .05, 0], [.44, TT - .05, 0]], .009, tb)
-// deux chaises en porte-à-faux : un seul tube, assise et dossier laqués
-const chaise = (x, z, ry, col) => { const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; tb.add(c)
-  for (const sx of [-1, 1]) tube([[sx * .2, .45, -.21], [sx * .2, .45, .2], [sx * .2, .3, .24], [sx * .2, .02, .22], [sx * .2, .01, -.2], [sx * .2, .015, -.24]].map(([a, b, d]) => [a, b, d]), .011, c)
-  for (const sx of [-1, 1]) tube([[sx * .2, .45, -.21], [sx * .2, .5, -.24], [sx * .2, .86, -.27]], .011, c)
-  tube([[-.2, .015, -.24], [.2, .015, -.24]], .011, c)
-  box(.4, .025, .38, lacq(col), 0, .465, -.01, c); const dos = box(.4, .2, .02, lacq(col), 0, .76, -.26, c); dos.rotation.x = -.12 }
-chaise(0, .5, Math.PI, RED); chaise(0, -.5, 0, BLU)
-const bowl = put(new THREE.SphereGeometry(.08, 24, 12, 0, 6.283, Math.PI / 2, Math.PI / 2), std('#efe9dc', { roughness: .3, side: THREE.DoubleSide }), -.18, TT + .08, .05, tb)
-const bowlFill = put(new THREE.CircleGeometry(.07, 24).rotateX(-Math.PI / 2), std('#f6efe1'), -.18, TT + .05, .05, tb); bowlFill.visible = false
-for (let i = 0; i < 2; i++) box(.22, .006, .006, std('#4a2c1a'), .1, TT + .006, -.02 + i * .02, tb)
-// la desserte en tube, avec ses deux plateaux jaune et noir
-{ const d = new THREE.Group(); d.position.set(1.45, 0, BZ + .98); S.add(d)
-  for (const [x, z] of [[-.2, -.17], [.2, -.17], [-.2, .17], [.2, .17]]) tube([[x, .02, z], [x, .62, z]], .01, d)
-  box(.44, .02, .38, lacq(YEL), 0, .62, 0, d); box(.44, .02, .38, lacq(BLK), 0, .28, 0, d) }
-// l'étagère en cubes de couleur, contre le mur du fond (à la place du vieux meuble)
-const BK0 = { cx: .55, cz: RD / 2 - .2, top: 1.14 }
-{ const sh = new THREE.Group(); sh.position.set(.55, 0, RD / 2 - .2); S.add(sh)
-  const cub = (x, y, c, ouvert = true) => { const g = new THREE.Group(); g.position.set(x, y, 0); sh.add(g); const m = lacq(c), t = .02, w = .36
-    box(w, t, .36, m, 0, -w / 2 + t / 2, 0, g); box(w, t, .36, m, 0, w / 2 - t / 2, 0, g); box(t, w, .36, m, -w / 2 + t / 2, 0, 0, g); box(t, w, .36, m, w / 2 - t / 2, 0, 0, g); box(w, w, t, m, 0, 0, .17, g) }
-  ;[[-.38, .19, RED], [0, .19, '#f2efe8'], [.38, .19, BLU], [-.19, .56, YEL], [.19, .56, BLK], [0, .93, '#f2efe8']].forEach(([x, y, c]) => cub(x, y, c))
-  box(1.16, .02, .38, chrome, 0, .005, 0, sh) }
+const darkW = std('#5a3a22', { roughness: .55 })
+put(new THREE.CylinderGeometry(.46, .46, .035, 48), darkW, 0, TT - .018, 0, tb); put(new THREE.CylinderGeometry(.44, .44, .02, 48), std('#4a2f1b', { roughness: .6 }), 0, TT - .045, 0, tb)
+for (const a of [0, 1, 2, 3]) box(.045, TT - .05, .045, darkW, Math.cos(a * Math.PI / 2 + .78) * .3, (TT - .05) / 2, Math.sin(a * Math.PI / 2 + .78) * .3, tb)
+box(.5, .07, .5, std('#7a1a22', { roughness: .95 }), 0, .035, .62, tb); box(.5, .07, .5, std('#2d3f6b', { roughness: .95 }), 0, .035, -.62, tb)
+const bowl = put(new THREE.SphereGeometry(.075, 24, 12, 0, 6.283, Math.PI / 2, Math.PI / 2), std('#efe9dc', { roughness: .3, side: THREE.DoubleSide }), .06, TT + .075, .28, tb)
+const bowlFill = put(new THREE.CircleGeometry(.066, 24).rotateX(-Math.PI / 2), std('#f6efe1'), .06, TT + .05, .28, tb); bowlFill.visible = false
+for (let i = 0; i < 2; i++) box(.22, .006, .006, std('#4a2c1a'), .24, TT + .006, .2 + i * .02, tb)
+// le tansu contre le mur du fond
+{ const ts = new THREE.Group(); ts.position.set(.55, 0, RD / 2 - .22); S.add(ts); const kiri = std('#7a5232', { roughness: .5 }), fr2 = std('#3b2516', { roughness: .5 })
+  box(1.12, .96, .42, fr2, 0, .5, 0, ts); box(1.14, .03, .44, kiri, 0, .995, 0, ts); box(1.12, .04, .42, fr2, 0, .02, 0, ts)
+  const rows = [[.18, 2], [.42, 2], [.66, 1], [.86, 3]]
+  for (const [y, n] of rows) for (let k = 0; k < n; k++) { const w = 1.06 / n; box(w - .02, .2, .02, kiri, -.53 + w * (k + .5), y, -.215, ts); box(.07, .012, .02, iron, -.53 + w * (k + .5), y + .02, -.23, ts); put(new THREE.TorusGeometry(.022, .004, 8, 20, Math.PI), iron, -.53 + w * (k + .5), y + .005, -.232, ts).rotation.z = Math.PI } }
 // des clins d'œil à ses films, avec des objets seulement
 { const glass = new THREE.MeshPhysicalMaterial({ color: '#f4f8ff', roughness: .04, transmission: .9, thickness: .01, transparent: true, opacity: .45, envMap: ENV })
-  const Z = RD / 2 - .2
-  // Lost in Translation : un whisky et un verre, dans le cube rouge
-  put(new THREE.CylinderGeometry(.032, .036, .2, 20), std('#7a3d12', { roughness: .15, transparent: true, opacity: .9 }), .1, .14, Z); put(new THREE.CylinderGeometry(.012, .02, .06, 16), std('#7a3d12', { roughness: .15 }), .1, .27, Z); put(new THREE.CylinderGeometry(.013, .013, .02, 12), std('#1a1a1a'), .1, .305, Z)
-  put(new THREE.PlaneGeometry(.05, .05), std('#f1e6c8', { roughness: .8 }), .1, .14, Z + .0365)
-  put(new THREE.CylinderGeometry(.03, .028, .065, 20, 1, true), glass, .24, .07, Z + .05); put(new THREE.CylinderGeometry(.026, .026, .025, 16), std('#b8742a', { transparent: true, opacity: .75 }), .24, .052, Z + .05); box(.025, .025, .025, glass, .245, .07, Z + .05)
-  // Parasite : la pierre, dans le cube blanc
-  { const g = new THREE.IcosahedronGeometry(.075, 2), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(q, i); v.multiplyScalar(1 + Math.sin(v.x * 40) * .08 + Math.cos(v.z * 33 + v.y * 20) * .08); v.y *= .75; q.setXYZ(i, v.x, v.y, v.z) } g.computeVertexNormals(); put(g, std('#6f6e6a', { roughness: .95 }), .55, .09, Z) }
-  // Mulholland Drive : la petite boîte bleue et sa clé, dans le cube bleu
-  box(.09, .09, .09, lacq('#1d3fbf'), .93, .075, Z); put(new THREE.TorusGeometry(.012, .003, 8, 20), std('#c9a86a', { metalness: .9, roughness: .3 }), .99, .035, Z + .06).rotation.x = Math.PI / 2; box(.04, .004, .008, std('#c9a86a', { metalness: .9, roughness: .3 }), 1.02, .033, Z + .06)
-  // 2001 : un monolithe noir, dans le cube jaune
-  box(.05, .22, .012, lacq('#050506'), .36, .5, Z)
-  // Le Parrain : des oranges sur la table
-  for (const [x, z] of [[-.6, .78], [-.56, .74], [-.64, .73], [-.6, .74]]) put(new THREE.SphereGeometry(.036, 20, 14), std('#e8721c', { roughness: .65 }), x, TT + .05 + (z === .74 && x === -.6 ? .045 : 0), z)
+  const Z = RD / 2 - .24, Y = 1.01
+  // Lost in Translation : un whisky et un verre
+  put(new THREE.CylinderGeometry(.032, .036, .2, 20), std('#7a3d12', { roughness: .15, transparent: true, opacity: .9 }), .1, Y + .1, Z); put(new THREE.CylinderGeometry(.012, .02, .06, 16), std('#7a3d12', { roughness: .15 }), .1, Y + .23, Z); put(new THREE.CylinderGeometry(.013, .013, .02, 12), std('#1a1a1a'), .1, Y + .265, Z)
+  put(new THREE.PlaneGeometry(.05, .05), std('#f1e6c8', { roughness: .8 }), .1, Y + .1, Z - .0365).rotation.y = Math.PI
+  put(new THREE.CylinderGeometry(.03, .028, .065, 20, 1, true), glass, .22, Y + .033, Z - .06); put(new THREE.CylinderGeometry(.026, .026, .025, 16), std('#b8742a', { transparent: true, opacity: .75 }), .22, Y + .014, Z - .06); box(.025, .025, .025, glass, .225, Y + .03, Z - .06)
+  // Parasite : la pierre
+  { const g = new THREE.IcosahedronGeometry(.075, 2), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(q, i); v.multiplyScalar(1 + Math.sin(v.x * 40) * .08 + Math.cos(v.z * 33 + v.y * 20) * .08); v.y *= .75; q.setXYZ(i, v.x, v.y, v.z) } g.computeVertexNormals(); put(g, std('#6f6e6a', { roughness: .95 }), .42, Y + .05, Z) }
+  // Mulholland Drive : la petite boîte bleue et sa clé
+  box(.09, .09, .09, lacq('#1d3fbf'), .86, Y + .045, Z); put(new THREE.TorusGeometry(.012, .003, 8, 20), std('#c9a86a', { metalness: .9, roughness: .3 }), .9, Y + .004, Z - .07).rotation.x = Math.PI / 2; box(.04, .004, .008, std('#c9a86a', { metalness: .9, roughness: .3 }), .93, Y + .003, Z - .07)
+  // 2001 : un petit monolithe noir
+  box(.05, .22, .012, lacq('#050506'), 1.03, Y + .11, Z + .05)
+// Le Parrain : des oranges sur la table
+  for (const [x, z] of [[-.66, .62], [-.62, .58], [-.7, .57], [-.66, .58]]) put(new THREE.SphereGeometry(.036, 20, 14), std('#e8721c', { roughness: .65 }), x, TT + .05 + (z === .58 && x === -.66 ? .045 : 0), z)
   // Twin Peaks : une part de tarte aux cerises et un café noir
-  const pie = new THREE.Group(); pie.position.set(-.68, TT, .55); S.add(pie)
+  const pie = new THREE.Group(); pie.position.set(-.95, TT, .45); S.add(pie)
   put(new THREE.CylinderGeometry(.09, .09, .008, 28), lacq('#f2efe8'), 0, .004, 0, pie)
   const sl = put(new THREE.CylinderGeometry(.075, .075, .04, 16, 1, false, 0, .9), std('#d9a55e', { roughness: .8 }), 0, .03, 0, pie); put(new THREE.CylinderGeometry(.074, .074, .006, 16, 1, false, 0, .9), std('#8e0f1c', { roughness: .35 }), 0, .052, 0, pie)
-  const cup = new THREE.Group(); cup.position.set(-.5, TT, .6); S.add(cup)
+  const cup = new THREE.Group(); cup.position.set(-.72, TT, .42); S.add(cup)
   put(new THREE.CylinderGeometry(.065, .065, .006, 24), lacq('#f2efe8'), 0, .003, 0, cup); put(new THREE.CylinderGeometry(.04, .033, .07, 24, 1, true), std('#f2efe8', { side: THREE.DoubleSide, roughness: .3 }), 0, .04, 0, cup)
   put(new THREE.CircleGeometry(.038, 24).rotateX(-Math.PI / 2), std('#1a0d06', { roughness: .1 }), 0, .066, 0, cup); put(new THREE.TorusGeometry(.018, .005, 8, 16, Math.PI), std('#f2efe8'), .045, .045, 0, cup).rotation.z = -Math.PI / 2
   // Pulp Fiction : le milkshake à 5 $, sur le plan de travail
-  const mk = new THREE.Group(); mk.position.set(-.32, TOP, BZ + .48); S.add(mk)
+  const mk = new THREE.Group(); mk.position.set(-1.2, TT, .78); S.add(mk)
   put(new THREE.CylinderGeometry(.04, .022, .16, 24, 1, true), glass, 0, .09, 0, mk); put(new THREE.CylinderGeometry(.037, .022, .13, 24), std('#f3e6d8', { roughness: .6 }), 0, .075, 0, mk); put(new THREE.SphereGeometry(.03, 16, 10), std('#fbf6ee'), 0, .16, 0, mk); put(new THREE.SphereGeometry(.012, 12, 8), std('#b3001b', { roughness: .2 }), 0, .19, 0, mk)
   put(new THREE.CylinderGeometry(.004, .004, .2, 8), std('#ffffff'), .012, .2, 0, mk).rotation.z = -.2; put(new THREE.CylinderGeometry(.022, .03, .012, 20), glass, 0, .006, 0, mk)
   // The Shining : une clé avec l'étiquette 237, au crochet près de l'entrée
@@ -342,21 +327,19 @@ const BK0 = { cx: .55, cz: RD / 2 - .2, top: 1.14 }
     g.strokeStyle = '#c4121f'; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2, 380); g.bezierCurveTo(60, 420, 200, 440, w / 2, 468); g.stroke() })
   put(new THREE.PlaneGeometry(.42, 1.05), std('#fff', { map: kt, roughness: .95 }), -.9, 1.62, RD / 2 - .006).rotation.y = Math.PI
   for (const y of [2.15, 1.09]) put(new THREE.CylinderGeometry(.012, .012, .5, 10), std('#2b1d14'), -.9, y, RD / 2 - .02).rotation.z = Math.PI / 2 }
-// un tapis géométrique sous la table : cercle, carré, triangle
-{ const rt = tex(512, 640, (g, w, h) => { g.fillStyle = '#ece6da'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(60,50,40,${.03 + Math.random() * .05})`; g.fillRect(0, y, w, 1) }
-    g.fillStyle = '#1f4fa3'; g.fillRect(40, 380, 210, 210); g.fillStyle = '#c8261e'; g.beginPath(); g.arc(330, 220, 130, 0, 6.283); g.fill(); g.fillStyle = '#e9b31c'; g.beginPath(); g.moveTo(250, 590); g.lineTo(470, 590); g.lineTo(360, 400); g.fill()
-    g.fillStyle = '#141416'; g.fillRect(40, 90, 200, 14); g.fillRect(40, 130, 120, 14); g.strokeStyle = '#141416'; g.lineWidth = 6; g.strokeRect(20, 20, w - 40, h - 40) })
-  put(new THREE.PlaneGeometry(1.6, 2.0).rotateX(-Math.PI / 2), std('#fff', { map: rt, roughness: 1 }), -.9, .004, .78) }
+// deux tatamis sous la table
+{ const tt = tex(256, 512, (g, w, h) => { g.fillStyle = '#c9c08a'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(${90 + Math.random() * 40},${90 + Math.random() * 30},30,${.12 + Math.random() * .1})`; g.fillRect(0, y, w, 1.5) } g.fillStyle = '#1d1f1a'; g.fillRect(0, 0, 14, h); g.fillRect(w - 14, 0, 14, h) })
+  for (const x of [-1.35, -.45]) put(new THREE.PlaneGeometry(.9, 1.8).rotateX(-Math.PI / 2), std('#fff', { map: tt, roughness: .95 }), x, .006, .75) }
 const skirt = std('#3a2a1e', { roughness: .6 })
 box(RW, .08, .015, skirt, 0, .04, RD / 2 - .008); box(.015, .08, RD, skirt, -RW / 2 + .008, .04, 0); box(.015, .08, RD, skirt, RW / 2 - .008, .04, 0)
 for (const z of [-.9, .9]) box(RW, .1, .12, std('#6b4a2e', { roughness: .7 }), 0, RH - .05, z)
-// la lampe suspendue
-const lampM = std('#e9e2d2', { roughness: .6, side: THREE.DoubleSide, emissive: '#ffcf8a', emissiveIntensity: .25 })
-put(new THREE.CylinderGeometry(.006, .006, .78, 8), chrome, -.9, RH - .39, .75)
-put(new THREE.CylinderGeometry(.05, .05, .02, 24), chrome, -.9, RH - .01, .75)
-put(new THREE.SphereGeometry(.16, 32, 20), new THREE.MeshStandardMaterial({ color: '#fff6e6', emissive: '#ffd9a0', emissiveIntensity: 1.1, roughness: .4 }), -.9, RH - .93, .75)
-put(new THREE.CylinderGeometry(.035, .035, .05, 20), chrome, -.9, RH - .78, .75)
-const pl = new THREE.PointLight('#ffc98a', 5, 7, 1.5); pl.position.set(-.9, RH - 1.12, .75); pl.castShadow = !MOBILE; S.add(pl)
+// la lanterne en papier
+const lampM = new THREE.MeshStandardMaterial({ color: '#fff4e0', emissive: '#ffd49a', emissiveIntensity: .9, roughness: .9, side: THREE.DoubleSide })
+put(new THREE.CylinderGeometry(.003, .003, .7, 6), std('#222'), -.9, RH - .35, .75)
+{ const lg = new THREE.Group(); lg.position.set(-.9, RH - .95, .75); S.add(lg); put(new THREE.SphereGeometry(.2, 32, 20).scale(1, 1.15, 1), lampM, 0, 0, 0, lg)
+  for (let k = -3; k <= 3; k++) { const y = k * .065, r = Math.sqrt(Math.max(0, .04 - (y / 1.15) ** 2)); put(new THREE.TorusGeometry(r + .001, .0025, 6, 40), std('#c9b89a', { roughness: .8 }), 0, y, 0, lg).rotation.x = Math.PI / 2 }
+  put(new THREE.CylinderGeometry(.05, .05, .02, 20), std('#2b1d14'), 0, .235, 0, lg); put(new THREE.CylinderGeometry(.05, .05, .02, 20), std('#2b1d14'), 0, -.235, 0, lg) }
+const pl = new THREE.PointLight('#ffc98a', 5, 7, 1.5); pl.position.set(-.9, RH - 1.0, .75); pl.castShadow = !MOBILE; S.add(pl)
 const sl = new THREE.SpotLight('#ffd9a0', 6, 3.2, .95, .7, 1.2); sl.position.set(cx, 2.25, BZ + .55); sl.target.position.set(cx, .9, BZ + .3); sl.castShadow = true; sl.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); sl.shadow.bias = -.0015; S.add(sl, sl.target)
 const wl = new THREE.DirectionalLight('#8fa8ff', .45); wl.position.set(-1, 3, -4); S.add(wl)
 S.add(new THREE.HemisphereLight('#ffe8cc', '#2a1e18', .4))
@@ -409,37 +392,100 @@ function layFoods(r) {
 const TW = []
 function tween(o, to, dur, done) { TW.push({ o, from: o.position.clone(), to: to.clone(), t: 0, dur, done, arc: .12 }) }
 function toBoard(f) { if (onBoard && onBoard !== f) return toast('Il y a déjà quelque chose sur la planche'); onBoard = f; f.userData.where = 'planche'; plop(220); tween(f, new THREE.Vector3(.05, TOP + .03, BZ + .33), .45) }
-async function cut(f) { if (f.userData.cut >= 3) return toast('C’est coupé : touche la poêle')
+async function cut(f) { if (f.userData.cut >= 3) return
   f.userData.cut++; chop(); knife.position.y = TOP + .1; setTimeout(() => knife.position.y = TOP + .04, 90)
-  if (f.userData.cut === 3) { const ps = piecesOf(f, 14); ps.forEach(p => { p.position.set(.05 + (Math.random() - .5) * .16, TOP + .04, BZ + .33 + (Math.random() - .5) * .12); p.rotation.y = Math.random() * 3 }); f.visible = false; f.userData.pieces = ps; toast('C’est coupé. Touche la poêle pour le faire sauter.') }
+  if (f.userData.cut === 3) { const ps = piecesOf(f, 14); ps.forEach(p => { p.position.set(.05 + (Math.random() - .5) * .16, TOP + .04, BZ + .33 + (Math.random() - .5) * .12); p.rotation.y = Math.random() * 3 }); f.visible = false; f.userData.pieces = ps; toast('C’est coupé. Touche encore la planche : ça part dans la poêle.') }
   else f.scale.x = 1 - f.userData.cut * .18 }
 function toPan(f) {
   const k = f.userData.k
   if (k === 'bouteille' || k === 'brique' || k === 'sachet') { tween(f, PAN.clone().add(new THREE.Vector3(-.08, .22, 0)), .4, () => { f.rotation.z = -1.9; pour(1.1); setTimeout(() => { f.rotation.z = 0; tween(f, new THREE.Vector3(f.userData.home.x, TOP + .03, f.userData.home.z), .4); f.userData.used = true }, 1200) }); return }
-  if (k === 'oeuf') { tween(f, PAN.clone().add(new THREE.Vector3(0, .12, 0)), .4, () => { crack(); f.visible = false; const y = put(new THREE.CircleGeometry(.05, 20).rotateX(-Math.PI / 2), std('#ffffff', { roughness: .4 }), PAN.x + (Math.random() - .5) * .05, PAN.y + .002, PAN.z); const j = put(new THREE.SphereGeometry(.018, 12, 8), std('#f2b21b', { roughness: .3 }), y.position.x, PAN.y + .008, y.position.z); inPan.push(y, j); sizzle(inPan.length) }); return }
+  if (k === 'oeuf') { tween(f, PAN.clone().add(new THREE.Vector3(0, .12, 0)), .4, () => { crack(); f.visible = false; const y = put(new THREE.CircleGeometry(.05, 20).rotateX(-Math.PI / 2), std('#ffffff', { roughness: .4 }), PAN.x + (Math.random() - .5) * .05, PAN.y + .002, PAN.z); const j = put(new THREE.SphereGeometry(.018, 12, 8), std('#f2b21b', { roughness: .3 }), y.position.x, PAN.y + .008, y.position.z); inPan.push(y, j); sizzle(FIRE ? inPan.length : 0) }); return }
   const ps = f.userData.pieces || piecesOf(f, k === 'riz' || k === 'nouilles' ? 18 : 10)
   f.visible = false; if (onBoard === f) onBoard = null
   ps.forEach((p, i) => { if (!p.parent) S.add(p); if (!f.userData.pieces) p.position.copy(f.position); setTimeout(() => { tween(p, PAN.clone().add(new THREE.Vector3((Math.random() - .5) * .17, .01, (Math.random() - .5) * .17)), .35); plop(500 + Math.random() * 300) }, i * 25); inPan.push(p) })
-  setTimeout(() => sizzle(inPan.length), 400)
+  setTimeout(() => sizzle(FIRE ? inPan.length : 0), 400)
 }
 function stir() { if (!inPan.length) return toast('La poêle est vide')
   inPan.forEach(p => { const a = Math.random() * 6.283, r = Math.random() * .1; tween(p, new THREE.Vector3(PAN.x + Math.cos(a) * r, PAN.y + .008, PAN.z + Math.sin(a) * r), .3) }); pan.rotation.z = .08; setTimeout(() => pan.rotation.z = 0, 160); plop(160) }
-function serve() { if (!inPan.length) return toast('Rien à servir pour l’instant')
-  inPan.forEach(p => p.removeFromParent()); inPan = []; sizzle(0); bowlFill.visible = true; bowlFill.material.color.set(CUR && CUR.ingredients && CUR.ingredients.length ? KIND[kindOf(CUR.ingredients[0])][0] : '#e8a33c'); plop(400)
-  toast('C’est servi sur la table.'); if (CUR && !CUR.faite) setTimeout(() => toast('Si vous l’avez faite pour de vrai, coche « on l’a faite » dans la fiche.', 4200), 2600) }
+function serve() { if (!inPan.length) return toast('La poêle est vide : casse un œuf ou coupe un légume')
+  const col = (inPan.find(p => p.userData.jaune) || inPan[0]).material.color.clone()
+  inPan.forEach(p => p.removeFromParent()); inPan = []; sizzle(0); bowlFill.visible = true; bowlFill.material.color.copy(col); plop(400); toast('C’est servi.') }
+
+/* ======================= on joue avec la cuisine : chaque objet réagit ======================= */
+let FIRE = false, WATER = false
+const KET = { boil: 0, spout: new THREE.Vector3(1.29, TOP + .2, BZ + .4) }
+const PLAY = []
+const hit = (w, h, d, x, y, z) => put(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ visible: false }), x, y, z)
+// les boutons du feu
+const knobs = new THREE.Group(); S.add(knobs)
+for (const x of [.66, .76, .94, 1.04]) { const k = put(new THREE.CylinderGeometry(.018, .018, .02, 20), std('#d9d4ca', { roughness: .4 }), x, TOP + .022, BZ + .5, knobs); box(.004, .006, .026, std('#222'), x, TOP + .034, BZ + .5, knobs) }
+function gas() { const x = ac(), t = x.currentTime; chop(); const n = noise(), bp = x.createBiquadFilter(), g = x.createGain(); bp.type = 'lowpass'; bp.frequency.value = 900; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .15); g.gain.exponentialRampToValueAtTime(.001, t + .9); n.connect(bp); bp.connect(g); g.connect(SND.m); n.stop(t + 1) }
+function feu(on = !FIRE) { FIRE = on; knobs.children.forEach((k, i) => { if (i % 2 === 0 && i < 2) k.rotation.y = on ? -1.4 : 0 }); if (on) gas(); else plop(120); sizzle(FIRE ? inPan.length : 0) }
+PLAY.push({ o: knobs, fn: () => { feu(); toast(FIRE ? 'Le feu est allumé.' : 'Feu éteint.') } })
+// les œufs, dans leur bol
+const eggs = new THREE.Group(); eggs.position.set(.5, TOP, BZ + .47); S.add(eggs)
+put(new THREE.SphereGeometry(.07, 24, 12, 0, 6.283, Math.PI / 2, Math.PI / 2), std('#e9e2d4', { roughness: .35, side: THREE.DoubleSide }), 0, .07, 0, eggs)
+function refillEggs() { eggs.children.slice(1).forEach(e => e.removeFromParent()); [[-.022, -.012], [.024, -.01], [0, .025]].forEach(([x, z], i) => { const e = put(new THREE.SphereGeometry(.024, 16, 12).scale(1, 1.28, 1), std(i === 1 ? '#efe6d6' : '#e3c9a4', { roughness: .5 }), x, .045 + (i === 2 ? .012 : 0), z, eggs); e.rotation.z = (i - 1) * .5; e.userData.egg = true }) }
+refillEggs()
+function egg(e) { if (!e.userData.egg) e = eggs.children.find(c => c.userData.egg); if (!e) return
+  const w = new THREE.Vector3(); e.getWorldPosition(w); e.removeFromParent(); S.add(e); e.position.copy(w)
+  if (!FIRE) feu(true)
+  tween(e, PAN.clone().add(new THREE.Vector3((Math.random() - .5) * .06, .14, (Math.random() - .5) * .06)), .45, () => { crack(); e.removeFromParent()
+    const x = PAN.x + (Math.random() - .5) * .08, z = PAN.z + (Math.random() - .5) * .08
+    const wh = put(new THREE.CircleGeometry(.045 + Math.random() * .01, 24).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .4, transparent: true, opacity: .55 }), x, PAN.y + .002, z); wh.userData.blanc = true; wh.scale.set(.3, 1, .3)
+    const yk = put(new THREE.SphereGeometry(.017, 14, 10).scale(1, .6, 1), std('#f2a81b', { roughness: .25 }), x + .005, PAN.y + .008, z); yk.userData.jaune = true
+    TW.push({ o: { position: new THREE.Vector3() }, from: new THREE.Vector3(), to: new THREE.Vector3(), t: 0, dur: .35, arc: 0, done: null, grow: wh })
+    inPan.push(wh, yk); sizzle(inPan.length) })
+  if (!eggs.children.some(c => c.userData.egg)) setTimeout(refillEggs, 4000) }
+PLAY.push({ o: eggs, fn: egg })
+// un légume sur la planche : on coupe, puis il part dans la poêle
+const VEG = ['ciboule', 'carotte', 'poivron', 'champignon', 'oignon', 'tomate', 'concombre', 'tofu']
+let veg = null, vegN = 0
+function newVeg() { if (veg) veg.removeFromParent(); veg = food(VEG[vegN++ % VEG.length]); veg.position.set(.04, TOP + .03, BZ + .33); veg.rotation.y = .3; S.add(veg); onBoard = veg }
+newVeg()
+function onBoardTap() { const f = veg; if (!f) return
+  if (f.userData.cut < 3) { cut(f); return }
+  if (!FIRE) feu(true); onBoard = null; veg = null; toPan(f); setTimeout(newVeg, 1600) }
+PLAY.push({ o: board, fn: onBoardTap }); PLAY.push({ o: knife, fn: onBoardTap })
+// la poêle : on la fait sauter
+function toss() { if (!inPan.length) return toast('La poêle est vide : casse un œuf ou coupe un légume')
+  pan.position.y = PAN.y + .05; pan.rotation.z = .12; setTimeout(() => { pan.position.y = PAN.y; pan.rotation.z = 0 }, 180); plop(150)
+  inPan.forEach(p => { if (p.userData.blanc || p.userData.jaune) return; const a = Math.random() * 6.283, r = Math.random() * .1; tween(p, new THREE.Vector3(PAN.x + Math.cos(a) * r, PAN.y + .008, PAN.z + Math.sin(a) * r), .4); TW[TW.length - 1].arc = .1 + Math.random() * .08 }) }
+PLAY.push({ o: pan, fn: toss })
+// le bol sur la table : on sert
+PLAY.push({ o: bowl, fn: serve })
+// la bouilloire : elle chauffe, elle siffle
+const ketHit = hit(.22, .26, .2, 1.38, TOP + .13, BZ + .4)
+function whistle(sec = 2.2) { const x = ac(), t = x.currentTime, o = x.createOscillator(), o2 = x.createOscillator(), v = x.createOscillator(), vg = x.createGain(), g = x.createGain(); o.frequency.value = 1850; o2.frequency.value = 2010; v.frequency.value = 6; vg.gain.value = 30; v.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency)
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .5); g.gain.setValueAtTime(.05, t + sec - .3); g.gain.linearRampToValueAtTime(0, t + sec); o.connect(g); o2.connect(g); g.connect(SND.m); [o, o2, v].forEach(n => { n.start(t); n.stop(t + sec + .1) }) }
+function kettle() { if (KET.boil) return toast('Elle chauffe…'); KET.boil = 1; toast('L’eau chauffe.'); const x = ac(), t = x.currentTime, n = noise(), lp = x.createBiquadFilter(), g = x.createGain(); lp.type = 'lowpass'; lp.frequency.value = 500; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.08, t + 3); g.gain.linearRampToValueAtTime(0, t + 3.4); n.connect(lp); lp.connect(g); g.connect(SND.m); n.stop(t + 3.5)
+  setTimeout(() => { whistle(); toast('Prête. Un thé ?') }, 3000); setTimeout(() => KET.boil = 0, 7000) }
+PLAY.push({ o: ketHit, fn: kettle })
+// l'évier et son robinet
+const SKX = -.55, SKZ = BZ + .33
+{ const steel = std('#b9bcc0', { metalness: .85, roughness: .3, envMap: ENV })
+  box(.48, .006, .38, steel, SKX, TOP + .003, SKZ); box(.4, .004, .3, std('#5d6064', { metalness: .8, roughness: .35, envMap: ENV }), SKX, TOP + .007, SKZ)
+  put(new THREE.CircleGeometry(.02, 16).rotateX(-Math.PI / 2), std('#222'), SKX, TOP + .01, SKZ) }
+const faucet = new THREE.Group(); faucet.position.set(SKX, TOP, BZ + .1); S.add(faucet)
+{ const steel = std('#d5d8dc', { metalness: 1, roughness: .18, envMap: ENV })
+  put(new THREE.CylinderGeometry(.016, .02, .3, 16), steel, 0, .15, 0, faucet)
+  put(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, .3, 0), new THREE.Vector3(0, .38, .02), new THREE.Vector3(0, .32, .16)), 16, .011, 10), steel, 0, 0, 0, faucet)
+  box(.012, .012, .07, steel, .03, .26, -.01, faucet) }
+const water = put(new THREE.CylinderGeometry(.005, .007, .3, 10), new THREE.MeshStandardMaterial({ color: '#cfe6ff', transparent: true, opacity: .55, roughness: .05, envMap: ENV }), SKX, TOP + .16, BZ + .26); water.visible = false
+let waterN = null
+function robinet() { WATER = !WATER; const x = ac()
+  if (WATER) { const n = noise(), bp = x.createBiquadFilter(), g = x.createGain(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = .6; g.gain.value = 0; g.gain.setTargetAtTime(.1, x.currentTime, .1); n.connect(bp); bp.connect(g); g.connect(SND.m); waterN = { n, g } }
+  else if (waterN) { waterN.g.gain.setTargetAtTime(0, x.currentTime, .08); const w = waterN; setTimeout(() => w.n.stop(), 400); waterN = null } }
+PLAY.push({ o: faucet, fn: robinet }); PLAY.push({ o: hit(.44, .05, .34, SKX, TOP + .02, SKZ), fn: robinet })
 
 /* ======================= se promener ======================= */
 const EYE = 1.6, RAD = .25
-const WALLS = [[-1.0 - RAD, 2.12 + RAD, BZ, BZ + .66 + RAD], [-2.1, -1.3 + RAD, BZ, BZ + .72 + RAD], [-1.42 - RAD, -.38 + RAD, .15 - RAD, 1.35 + RAD], [-.05 - RAD, 1.15 + RAD, RD / 2 - .4 - RAD, RD / 2], [-2.1, -1.5 + RAD, RD / 2 - .6 - RAD, RD / 2], [1.5 - RAD, 2.1, 1.05 - RAD, RD / 2], [1.2 - RAD, 1.7 + RAD, BZ + .78 - RAD, BZ + 1.18 + RAD]]   // le plan de travail, le frigo, la table basse
+const WALLS = [[-1.0 - RAD, 2.12 + RAD, BZ, BZ + .66 + RAD], [-2.1, -1.3 + RAD, BZ, BZ + .72 + RAD], [-1.36 - RAD, -.44 + RAD, .29 - RAD, 1.21 + RAD], [-.03 - RAD, 1.13 + RAD, RD / 2 - .45 - RAD, RD / 2], [-2.1, -1.5 + RAD, RD / 2 - .6 - RAD, RD / 2], [1.5 - RAD, 2.1, 1.05 - RAD, RD / 2]]   // le plan de travail, le frigo, la table basse
 const PLAN = { p: new THREE.Vector3(.35, 1.75, .45), yaw: 0, pitch: -.45 }
 let mode = 'marche', yaw = .05, pitch = -.18, tYaw = yaw, tPitch = pitch
 const me3 = new THREE.Vector3(.35, EYE, .35), camP = me3.clone(), tP = me3.clone()
 function blocked(x, z) { if (Math.abs(x) > RW / 2 - RAD || z < BZ + RAD || z > RD / 2 - RAD) return true; return WALLS.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1) }
 function walk(dx, dz) { const nx = me3.x + dx, nz = me3.z + dz; if (!blocked(nx, me3.z)) me3.x = nx; if (!blocked(me3.x, nz)) me3.z = nz }
-function setMode(m) { mode = m; document.querySelectorAll('.seats button').forEach(b => b.classList.toggle('on', b.dataset.s === m)); $('#joy').classList.toggle('off', m !== 'marche'); $('#cook').classList.toggle('on', m === 'plan' && !!CUR)
-  if (m === 'plan') { tP.copy(PLAN.p); tYaw = PLAN.yaw; tPitch = PLAN.pitch; if (!CUR) toast('Choisis d’abord une recette sur le fil rouge, puis « cuisiner »', 4000) } else { tPitch = -.15 } }
-const setSpot = s => setMode(s === 'plan' ? 'plan' : 'marche')
-document.querySelectorAll('.seats button').forEach(b => b.onclick = () => setMode(b.dataset.s))
 // le joystick (téléphone) et les flèches / ZQSD (ordinateur)
 const JOY = { x: 0, y: 0, id: null }, joy = $('#joy'), knob = joy.querySelector('i')
 joy.addEventListener('pointerdown', e => { ac(); JOY.id = e.pointerId; joy.setPointerCapture(e.pointerId); joyMove(e); e.stopPropagation() })
@@ -456,14 +502,12 @@ cv.addEventListener('pointerup', e => { const d = drag; drag = null; if (d && d.
 const rc = new THREE.Raycaster(), v2 = new THREE.Vector2()
 const HOTS = [
   { id: 'fiches', label: 'NOS RECETTES', objs: () => [cards], pos: new THREE.Vector3(1.45, 1.78, BZ + .05) },
-  { id: 'tablette', label: 'LA VIDÉO', objs: () => [tab], pos: new THREE.Vector3(-.55, TOP + .38, BZ + .3) },
-  { id: 'planche', label: 'CUISINER', objs: () => [board], pos: new THREE.Vector3(.08, TOP + .14, BZ + .33) }
+  { id: 'plats', label: 'NOS PLATS', objs: () => [platsG], pos: new THREE.Vector3(-RW / 2 + .5, .98, BZ + .8) }
 ]
 function pick(e) { v2.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(v2, cam)
   // d'abord les aliments, la poêle, la planche (quand on cuisine)
-  if (mode === 'plan') { const h = rc.intersectObjects([...FOODG, pan, board, ...inPan], true)[0]
-    if (h) { const f = h.object.userData.food; if (f && f.visible) { if (!f.userData.home) f.userData.home = f.position.clone(); if (f.userData.where === 'comptoir') { const k = KIND[f.userData.k]; if (k[1]) toBoard(f); else toPan(f) } else if (f.userData.where === 'planche') cut(f); return }
-      let o = h.object; while (o && o !== pan) o = o.parent; if (o === pan || h.object.userData.piece) { if (onBoard && onBoard.userData.cut >= 3) { const f2 = onBoard; onBoard = null; toPan(f2) } else if (onBoard) toast('Coupe d’abord : touche ce qu’il y a sur la planche'); else stir(); return } } }
+  { const h = rc.intersectObjects(PLAY.map(p => p.o), true)[0]
+    if (h && h.distance < 3.2) { let o = h.object, P = null; while (o && !(P = PLAY.find(p => p.o === o))) o = o.parent; if (P) { ac(); P.fn(h.object); return } } }
   // ensuite ce qu'on peut ouvrir, et les mots cachés dedans
   const all = rc.intersectObjects([...OPEN.map(o => o.obj), ...NOTES.map(n => n.mesh), ...HOTS.flatMap(H => H.objs())], true)[0]
   if (!all) return
@@ -486,7 +530,7 @@ for (const h of HOTS) { const b = document.createElement('button'); b.type = 'bu
 const v3 = new THREE.Vector3()
 function placeChips() { const show = !$('#pan').classList.contains('on') && !document.body.classList.contains('intro')
   for (const h of HOTS) { const el = chipEls[h.id]; v3.copy(h.pos).project(cam); const x = (v3.x * .5 + .5) * innerWidth, y = (-v3.y * .5 + .5) * innerHeight, d = h.pos.distanceTo(cam.position)
-    const vis = show && d < 2.6 && !(mode === 'plan' && h.id === 'planche') && v3.z < 1 && Math.abs(v3.x) < .92 && y > 96 && y < innerHeight - 110; el.classList.toggle('off', !vis); if (vis) { el.style.left = x + 'px'; el.style.top = y + 'px' } } }
+    const vis = show && d < 2.6 && v3.z < 1 && Math.abs(v3.x) < .92 && y > 96 && y < innerHeight - 110; el.classList.toggle('off', !vis); if (vis) { el.style.left = x + 'px'; el.style.top = y + 'px' } } }
 
 /* ======================= les cachettes : Lina cache un mot ou une photo, Evan fouille et trouve ======================= */
 const NOM = { 'tiroir-1': 'le tiroir de gauche', 'tiroir-2': 'le tiroir de droite', 'placard-1': 'le premier placard', 'placard-2': 'le deuxième placard', 'placard-3': 'le placard du milieu', 'placard-4': 'le quatrième placard', 'placard-5': 'le dernier placard', 'haut-gauche': 'le placard du haut, à gauche', 'haut-droite': 'le placard du haut, à droite', 'frigo-haut': 'le congélateur', 'frigo-bas': 'le frigo', 'bocal-1': 'le bocal de riz', 'bocal-2': 'le bocal de miso', 'bocal-3': 'le bocal 1729', 'bocal-4': 'le bocal de thé' }
@@ -527,13 +571,12 @@ import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
     ['pot_enamel_01', 1.0, TOP + .02, BZ + .3, .4, .26],
     ['vintage_electric_kettle', 1.38, TOP, BZ + .4, -.3, .24],
     ['vintage_microwave', 1.86, TOP, BZ + .3, 0, .46, { mur: ['z', BZ] }],
-    ['tea_set_01', -1.05, TT, .72, .3, .34],
-    ['wooden_bowl_01', -.6, TT, .78, 0, .22],
+    ['tea_set_01', -1.0, TT, .9, .3, .32],
+    ['wooden_bowl_01', -.66, TT, .6, 0, .2],
     
-    ['carved_wooden_plate', -.85, TT, 1.0, .2, .24],
     ['wicker_basket_01', 1.75, 0, 1.3, .4, .42, { after: o => { BK.top = new THREE.Box3().setFromObject(o).max.y } }],
     ['yellow_onion', 1.71, () => BK.top - .11, 1.28, 0, .08], ['sweet_potato', 1.79, () => BK.top - .11, 1.33, 1, .17], ['food_ginger_01', 1.77, () => BK.top - .1, 1.24, 2, .11],
-    ['food_avocado_01', -.85, TOP, BZ + .45, 0, .1], ['lemon', -.78, TOP, BZ + .5, 1, .075],
+    ['food_avocado_01', -.15, TOP, BZ + .5, 0, .1], ['lemon', -.06, TOP, BZ + .54, 1, .075],
     ['wooden_spoon', .36, TOP, BZ + .48, 1.2, .26],
     ['jug_01', -1.75, 1.8, BZ + .35, .2, .22],
     ['potted_plant_01', 1.1, 1.45, BZ + .1, 0, .38],
@@ -542,8 +585,7 @@ import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
     ['rubber_duck_toy', cx - CW / 2 + SW * 2.5, .1, BZ + .3, .6, .08],
     ['decorative_book_set_01', UX, UY + .01, BZ + .17, 0, .3],
     // le mur du fond : un vieux meuble, une plante, un cadre, une lampe
-    ['ceramic_vase_02', .55, 1.11, RD / 2 - .2, 0, .24],
-    ['wooden_candlestick', .2, .745, RD / 2 - .2, 0, .18],
+    ['ceramic_vase_02', .64, 1.01, RD / 2 - .24, 0, .24],
     ['hanging_picture_frame_02', .55, 1.9, RD / 2, Math.PI, .6, { mur: ['z', RD / 2], milieu: 1, after: o => toile(o, 'soleil') }],
     ['potted_plant_02', -1.82, 0, RD / 2 - .3, .5, .95],
     ['wooden_broom', RW / 2 - .12, 0, -1.25, 0, 1.2],
@@ -586,7 +628,7 @@ let REC = [], CUR = null, FILTRE = 'tout', PANEL = null
 function panel(id, k, h, html) { PANEL = id; $('#pK').textContent = k; $('#pH').textContent = h; $('#pB').innerHTML = html; $('#pan').classList.add('on') }
 function closePan() { $('#pan').classList.remove('on'); PANEL = null; $('#pB').innerHTML = '' }
 $('#pan .x').onclick = closePan; addEventListener('keydown', e => { if (e.key === 'Escape' && PANEL) closePan() })
-function open(id) { if (id === 'fiches') return openList(); if (id === 'tablette') return CUR ? openRec(CUR.id) : openList(); if (id === 'frigo') return openCourses(); if (id === 'planche') return CUR ? startCook() : openList() }
+function open(id) { if (id === 'fiches') return openList(); if (id === 'plats') return openPlats(); if (id === 'frigo') return openCourses() }
 // lire un lien Insta ou TikTok
 function lien(u) {
   u = String(u || '').trim(); let m
@@ -621,26 +663,27 @@ function conv(t) {
 function openList() {
   const list = REC.filter(r => FILTRE === 'tout' || (FILTRE === 'faites' ? r.faite : !r.faite))
   panel('liste', 'LE FIL ROUGE DE LA CUISINE', 'NOS RECETTES', `<div class="tabs">${[['tout', 'TOUT'], ['essayer', 'À ESSAYER'], ['faites', 'DÉJÀ FAITES']].map(([k, l]) => `<button class="sm${FILTRE === k ? ' on' : ''}" type="button" data-f="${k}">${l}</button>`).join('')}</div>
-    ${list.map(r => `<div class="row" data-id="${r.id}"><div class="t"><b>${esc(r.titre || 'Recette')}${r.faite ? ' · <span style="color:#7fd1c0">FAITE</span>' : ''}</b><small>${esc(r.plateforme || '')} · trouvée par ${esc(NAME[r.by] || '')} · ${(r.ingredients || []).length} ingrédients</small></div><button class="sm" type="button" data-k="cook">CUISINER</button></div>`).join('') || '<p class="empty">Pas encore de recette. Ajoute la première avec le lien de la vidéo.</p>'}
-    <button class="big" type="button" id="rA">AJOUTER UNE RECETTE</button>`)
+    ${list.map(r => `<div class="row" data-id="${r.id}"><div class="t"><b>${esc(r.titre || 'Recette')}${r.faite ? ' · <span style="color:#7fd1c0">FAITE</span>' : ''}</b><small>${esc(r.plateforme || '')} · trouvée par ${esc(NAME[r.by] || '')} · ${(r.ingredients || []).length} ingrédients</small></div><button class="sm" type="button" data-k="cook">OUVRIR</button></div>`).join('') || '<p class="empty">Pas encore de recette. Ajoute la première avec le lien de la vidéo.</p>'}
+    <button class="big" type="button" id="rA">AJOUTER UNE RECETTE</button>${me === 'lina' ? '<button class="big g" type="button" id="rM">LE MOT D’ARRIVÉE D’EVAN</button>' : ''}`)
   $('#pB').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTRE = b.dataset.f; openList() })
-  $('#pB').querySelectorAll('.row').forEach(r => { r.querySelector('.t').onclick = () => openRec(r.dataset.id); r.querySelector('[data-k=cook]').onclick = () => { CUR = REC.find(x => x.id === r.dataset.id); startCook() } })
-  $('#rA').onclick = openAdd
+  $('#pB').querySelectorAll('.row').forEach(r => { r.querySelector('.t').onclick = () => openRec(r.dataset.id); r.querySelector('[data-k=cook]').onclick = () => openRec(r.dataset.id) })
+  $('#rA').onclick = openAdd; if ($('#rM')) $('#rM').onclick = () => motArrivee(true)
 }
 function openAdd(prev) {
   panel('ajout', 'UNE NOUVELLE RECETTE', 'AJOUTER', `<div class="f">
     <label>Le lien de la vidéo</label><input id="aU" type="url" inputmode="url" placeholder="Colle le lien TikTok ou Instagram" autocomplete="off">
     <p class="d" id="aM" style="font-size:13px">Sur TikTok ou Instagram : Partager → Copier le lien.</p>
-    <label>La légende</label><textarea id="aC" placeholder="Colle ici la légende de la vidéo (appui long sur le texte → Copier). Les ingrédients en sont tirés tout seuls."></textarea>
+    <label>La légende <button class="sm" type="button" id="aP" style="margin-left:8px">COLLER</button></label><textarea id="aC" placeholder="TikTok et Instagram ne donnent pas la légende : sur la vidéo, appui long sur la description → Copier, puis COLLER. Les ingrédients en sont tirés tout seuls."></textarea>
     <label>Le nom de la recette</label><input id="aT" placeholder="Oyakodon, gyozas, tarte tatin…" autocomplete="off">
     <label>Les ingrédients</label><textarea id="aI" placeholder="Un par ligne. Ils se remplissent avec la légende, tu peux corriger."></textarea>
     <button class="big" type="button" id="aS">ACCROCHER AU FIL</button></div>`)
   const fill = () => { const ing = ingredients($('#aC').value); if (ing.length && !$('#aI').dataset.touched) $('#aI').value = ing.join('\n'); if (!$('#aT').value.trim()) { const first = String($('#aC').value).split('\n').map(x => x.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/[\p{Extended_Pictographic}\u200d\ufe0f\u{1F1E6}-\u{1F1FF}]/gu, '').trim()).find(x => x.length > 2 && x.length < 60 && !UNITS.test(x)); if (first) $('#aT').value = first.slice(0, 60) } }
   $('#aI').oninput = () => $('#aI').dataset.touched = 1
   $('#aC').oninput = fill
+  $('#aP').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) { $('#aC').value = t; fill(); if (!$('#aI').value.trim()) toast('Je n’ai pas trouvé d’ingrédients dans ce texte : écris-les un par ligne.', 4200) } } catch (e) { toast('Appui long dans la case, puis Coller.') } }
   let meta = {}
   $('#aU').oninput = async () => { const L = lien($('#aU').value); if (!L) { $('#aM').textContent = 'Ce lien n’est ni TikTok ni Instagram.'; return } meta = L; $('#aM').textContent = L.plateforme + (L.vid ? ' · la vidéo est reconnue.' : ' · lien court : je cherche la vidéo…')
-    if (L.plateforme === 'TikTok') { try { const j = await (await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(L.url))).json(); if (j) { if (j.embed_product_id) meta.vid = j.embed_product_id; if (j.thumbnail_url) meta.thumb = j.thumbnail_url; if (j.title && !$('#aC').value.trim()) { $('#aC').value = j.title; fill() } $('#aM').textContent = 'TikTok · vidéo reconnue' + (j.title ? ', légende récupérée.' : '. Colle la légende en dessous pour les ingrédients.') } } catch (e) { if (!L.vid) $('#aM').textContent = 'TikTok · je n’arrive pas à lire ce lien court. Ouvre-le, puis copie l’adresse complète.' } }
+    if (L.plateforme === 'TikTok') { try { const j = await (await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(L.url))).json(); if (j) { if (j.embed_product_id) meta.vid = j.embed_product_id; if (j.thumbnail_url) meta.thumb = j.thumbnail_url; if (j.title && !$('#aC').value.trim()) { $('#aC').value = j.title; fill() } $('#aM').textContent = 'TikTok · vidéo reconnue' + (j.title ? ', légende récupérée.' : '. TikTok ne donne pas la légende : copie-la sur la vidéo, puis COLLER en dessous.') } } catch (e) { if (!L.vid) $('#aM').textContent = 'TikTok · je n’arrive pas à lire ce lien court. Ouvre-le, puis copie l’adresse complète.' } }
     else $('#aM').textContent = 'Instagram · vidéo reconnue. Colle la légende en dessous.' }
   $('#aS').onclick = async () => { const ing = $('#aI').value.split('\n').map(x => x.trim()).filter(Boolean), titre = $('#aT').value.trim()
     if (!meta.plateforme && !titre) return toast('Colle au moins un lien ou un nom')
@@ -652,12 +695,17 @@ function openAdd(prev) {
 function openRec(id) {
   const r = REC.find(x => x.id === id); if (!r) return openList(); CUR = r; drawTab(r)
   panel('recette', (r.plateforme || 'RECETTE') + ' · TROUVÉE PAR ' + (NAME[r.by] || '').toUpperCase(), (r.titre || 'RECETTE').toUpperCase(), `${embed(r)}
-    <div class="grp">Ingrédients</div><ul class="ing">${(r.ingredients || []).map((t, i) => `<li data-i="${i}"><span>${esc(conv(t))}</span></li>`).join('') || '<li class="empty">Pas d’ingrédients notés.</li>'}</ul>
-    <div class="tabs"><button class="sm${r.faite ? ' on' : ''}" type="button" id="rF">${r.faite ? '✓ ON L’A FAITE' : 'ON L’A FAITE ?'}</button><button class="sm" type="button" id="rC">CUISINER DANS LA CUISINE</button><button class="sm" type="button" id="rL">LA LISTE DE COURSES</button>${r.by === me ? '<button class="sm" type="button" id="rE">MODIFIER</button><button class="sm r" type="button" id="rX">RETIRER</button>' : ''}</div>
+    <div class="grp">Ingrédients</div><ul class="ing">${(r.ingredients || []).map((t, i) => `<li data-i="${i}"><span>${esc(conv(t))}</span></li>`).join('')}</ul>${(r.ingredients || []).length ? '' : `<div class="f"><p class="d">TikTok et Instagram ne donnent pas la légende au site. Sur la vidéo : appui long sur la description → Copier, puis colle-la ici.</p><textarea id="rG" placeholder="La légende de la vidéo">${esc(r.legende || '')}</textarea><div class="tabs"><button class="sm" type="button" id="rGp">COLLER</button><button class="sm on" type="button" id="rGs">TROUVER LES INGRÉDIENTS</button></div></div>`}
+    <div class="tabs"><button class="sm${r.faite ? ' on' : ''}" type="button" id="rF">${r.faite ? '✓ ON L’A FAITE' : 'ON L’A FAITE ?'}</button><button class="sm" type="button" id="rL">LA LISTE DE COURSES</button>${r.by === me ? '<button class="sm" type="button" id="rE">MODIFIER</button><button class="sm r" type="button" id="rX">RETIRER</button>' : ''}</div>
     <div class="f"><label>Notre note</label><textarea id="rN" style="min-height:70px" placeholder="Trop salé, à refaire avec plus de gingembre…">${esc(r.note || '')}</textarea></div>
     ${r.legende ? `<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--vio2);font:700 10px 'IBM Plex Mono';letter-spacing:.12em">LA LÉGENDE D’ORIGINE</summary><p class="d" style="white-space:pre-wrap;margin-top:8px">${esc(r.legende)}</p></details>` : ''}`)
   $('#rF').onclick = () => update('recettes', r.id, { faite: !r.faite, faiteLe: Date.now() })
-  $('#rC').onclick = () => startCook(); $('#rL').onclick = openCourses
+  $('#rL').onclick = openCourses
+  if ($('#rGp')) { $('#rGp').onclick = async () => { try { $('#rG').value = await navigator.clipboard.readText() } catch (e) { toast('Appui long dans la case, puis Coller.') } }
+    $('#rGs').onclick = async () => { const cap = $('#rG').value.trim(); if (!cap) return toast('Colle d’abord la légende'); let ing = ingredients(cap)
+      if (!ing.length) ing = cap.split(/\n/).map(l => l.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/^[\s\-–—*•·]+/u, '').trim()).filter(l => l.length > 1 && l.length < 70)
+      const titre = r.titre && r.titre !== 'Recette' ? r.titre : (cap.split('\n').map(x => x.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu, '').trim()).find(x => x.length > 2 && x.length < 60 && !UNITS.test(x)) || 'Recette')
+      await update('recettes', r.id, { legende: cap.slice(0, 4000), ingredients: ing.slice(0, 40).map(x => x.slice(0, 120)), titre: titre.slice(0, 80) }); toast(ing.length + ' ingrédients trouvés. Tu peux corriger avec « modifier ».', 4200) } }
   $('#rN').onchange = () => update('recettes', r.id, { note: $('#rN').value.slice(0, 1000) })
   if ($('#rX')) $('#rX').onclick = () => { if ($('#rX').dataset.ok) { remove('recettes', r.id); closePan(); return } $('#rX').dataset.ok = 1; $('#rX').textContent = 'SÛR ?' }
   if ($('#rE')) $('#rE').onclick = () => { panel('edit', 'MODIFIER', (r.titre || '').toUpperCase(), `<div class="f"><label>Le nom</label><input id="eT" value="${esc(r.titre || '')}"><label>Les ingrédients</label><textarea id="eI">${esc((r.ingredients || []).join('\n'))}</textarea><button class="big" type="button" id="eS">ENREGISTRER</button></div>`)
@@ -672,12 +720,47 @@ function openCourses() {
   $('#pB').querySelectorAll('li[data-i]').forEach(li => li.querySelector('.chk').onclick = () => { c[li.dataset.i] = !c[li.dataset.i]; try { localStorage.setItem('nj-courses', JSON.stringify(COCHE)) } catch (e) { } openCourses() })
 }
 try { COCHE = JSON.parse(localStorage.getItem('nj-courses') || '{}') } catch (e) { }
-// cuisiner : les ingrédients de la recette arrivent sur le comptoir
-function startCook() {
-  if (!CUR) return openList(); closePan(); ac(); layFoods(CUR); setSpot('plan')
-  $('#cook').innerHTML = `<button type="button" id="kS">REMUER</button><button type="button" id="kV" class="r">SERVIR</button><button type="button" id="kR">TOUT RANGER</button>`
-  $('#kS').onclick = stir; $('#kV').onclick = serve; $('#kR').onclick = () => { clearFoods(); layFoods(CUR) }
-  toast('Touche un aliment : il va sur la planche. Touche-le encore pour couper, puis touche la poêle.', 6000)
+
+/* ======================= nos plats : ce qu'on a cuisiné, en photo sur la porte du frigo ======================= */
+let PLATS = []
+const platsG = new THREE.Group(); FRB.add(platsG)
+function polaroid(src, cap, add) { return new Promise(res => { const c = document.createElement('canvas'); c.width = 220; c.height = 262; const g = c.getContext('2d'); g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, 220, 262)
+  const fin = () => { g.fillStyle = '#3a3040'; g.font = '20px Georgia'; g.textAlign = 'center'; g.fillText(String(cap || '').slice(0, 18), 110, 240); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; res(t) }
+  if (add) { g.fillStyle = '#e9e2d4'; g.fillRect(12, 12, 196, 196); g.fillStyle = '#8a7f96'; g.font = 'bold 90px Arial'; g.textAlign = 'center'; g.fillText('+', 110, 140); return fin() }
+  const im = new Image(); im.onload = () => { const k = Math.max(196 / im.width, 196 / im.height); g.save(); g.beginPath(); g.rect(12, 12, 196, 196); g.clip(); g.drawImage(im, 12 + (196 - im.width * k) / 2, 12 + (196 - im.height * k) / 2, im.width * k, im.height * k); g.restore(); fin() }; im.onerror = fin; im.src = src }) }
+async function drawPlats() { while (platsG.children.length) platsG.remove(platsG.children[0])
+  const list = PLATS.slice(0, 3), spots = [[.2, .3, -.08], [.38, .33, .06], [.55, .28, -.04]]
+  const items = list.length ? list : [null]
+  for (let i = 0; i < items.length; i++) { const x = items[i], t = await polaroid(x && x.th, x ? x.cap : 'nos plats', !x); const m = new THREE.Mesh(new THREE.PlaneGeometry(.11, .131), std('#fff', { map: t, roughness: .8 })); const [px, py, r] = spots[i]; m.position.set(px, py, .03); m.rotation.z = r; platsG.add(m)
+    put(new THREE.CylinderGeometry(.008, .008, .006, 14).rotateX(Math.PI / 2), std(['#c4121f', '#e8a33c', '#6b4dff'][i]), px, py + .055, .035, platsG) } }
+const jour = at => new Date(at).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+function openPlats() {
+  panel('plats', 'LA PORTE DU FRIGO', 'NOS PLATS', `<p class="d">Ce qu’on a cuisiné, chacun de son côté ou ensemble. Une photo par plat, quand on en a envie.</p>
+    <label class="big" style="text-align:center;cursor:pointer">+ CE QUE J’AI CUISINÉ<input id="plF" type="file" accept="image/*" hidden></label>
+    <div class="f" id="plN" hidden><img id="plP" alt="" style="width:100%;border-radius:12px;margin:6px 0 8px"><label>C’était quoi ?</label><input id="plC" maxlength="80" placeholder="Oyakodon du dimanche, ramen raté…" autocomplete="off">
+      ${REC.length ? `<label>La recette (si c’en est une du fil)</label><select id="plR" style="width:100%;padding:11px;border-radius:12px;background:#140c2c;color:#fff;border:1px solid rgba(184,172,236,.3);margin:0 0 8px"><option value="">Aucune</option>${REC.map(r => `<option value="${r.id}">${esc(r.titre || 'Recette')}</option>`).join('')}</select>` : ''}
+      <button class="big" type="button" id="plS">L’ACCROCHER AU FRIGO</button></div>
+    ${PLATS.map(x => `<div class="plat" data-id="${x.id}" style="margin:14px 0;border-bottom:1px solid rgba(184,172,236,.12);padding-bottom:12px"><img src="${x.th}" data-full="${x.id}" alt="" style="width:100%;border-radius:12px;cursor:zoom-in"><b style="display:block;color:#fff;margin-top:8px">${esc(x.cap || 'Un plat')}</b><small style="display:block;color:var(--dim);font:500 11px 'IBM Plex Mono';text-transform:uppercase;letter-spacing:.06em">${esc(jour(x.at))} · ${esc(NAME[x.by] || '')}${x.rid && REC.find(r => r.id === x.rid) ? ' · ' + esc(REC.find(r => r.id === x.rid).titre) : ''}</small>${x.by === me ? '<button class="sm r" type="button" data-del="' + x.id + '" style="margin-top:8px">RETIRER</button>' : ''}</div>`).join('') || '<p class="empty">Pas encore de photo. La première ira ici.</p>'}`)
+  let ph = null
+  $('#plF').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const { compress } = await import('./photos-lib.js?v=5'); ph = await compress(f); $('#plP').src = ph.img; $('#plN').hidden = false; $('#plC').focus() } catch (err) { toast('Photo illisible') } }
+  $('#pB').addEventListener('click', async e => { const d = e.target.closest('[data-del]'), im = e.target.closest('[data-full]')
+    if (d) { if (!d.dataset.ok) { d.dataset.ok = 1; d.textContent = 'SÛR ?'; return } await remove('plats', d.dataset.del).catch(() => { }); return }
+    if (im && !im.dataset.big) { const x = await store.db.collection('plats_img').doc(im.dataset.full).get().catch(() => null); if (x && x.img) { im.src = x.img; im.dataset.big = 1 } } })
+  $('#plS').onclick = async () => { if (!ph) return; $('#plS').disabled = true; const cap = $('#plC').value.trim().slice(0, 80), rid = $('#plR') ? $('#plR').value : ''
+    try { const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await store.db.collection('plats_img').doc(id).set({ img: ph.img }); await store.db.collection('plats').doc(id).set({ th: ph.th, cap, rid, by: me, at: Date.now() })
+      if (rid) update('recettes', rid, { faite: true, faiteLe: Date.now() }).catch(() => { })
+      notify({ title: '🍳 ' + NAME[me] + ' a cuisiné', message: cap || 'Une nouvelle photo sur la porte du frigo', tags: ['cook'], page: 'cuisine.html' }); toast('C’est sur le frigo.'); openPlats() } catch (err) { $('#plS').disabled = false; toast('Ça n’a pas marché, réessaie.') } } }
+PLAY.push({ o: platsG, fn: openPlats })
+
+/* ======================= le mot de Lina, la première fois qu'on entre ======================= */
+const MOT = 'On vient d’emménager, alors je n’ai pas encore bien installé la cuisine. Il manque des choses, je l’arrangerai petit à petit.\n\nEn attendant, tu peux déjà tout ouvrir, casser un œuf dans la poêle, faire chauffer l’eau, accrocher au fil rouge les recettes qu’on veut essayer, et mettre sur le frigo la photo de ce que tu as cuisiné.'
+async function motArrivee(force) {
+  const k = 'nj-cuisine-mot-' + me; if (!force) { try { if (localStorage.getItem(k)) return } catch (e) { } }
+  let txt = MOT; try { const d = await store.db.collection('reglages').doc('cuisine').get(); if (d && d.mot) txt = d.mot } catch (e) { }
+  if (me === 'lina') { panel('mot', 'CE QU’EVAN LIRA EN ENTRANT', 'BIENVENUE CHEZ NOUS', `<p class="d">Il le verra une seule fois, la première fois qu’il entre. Tu peux le changer.</p><div class="f"><textarea id="mT" style="min-height:200px">${esc(txt)}</textarea><button class="big" type="button" id="mS">GARDER CE MOT</button></div>`)
+    $('#mS').onclick = async () => { try { await store.db.collection('reglages').doc('cuisine').update({ mot: $('#mT').value.trim().slice(0, 2000) }) } catch (e) { try { await store.db.collection('reglages').doc('cuisine').set({ mot: $('#mT').value.trim().slice(0, 2000) }) } catch (e2) { } } toast('C’est gardé.'); closePan() } }
+  else panel('mot', 'UN MOT DE LINA', 'BIENVENUE CHEZ NOUS', `<div style="background:#fff7e8;color:#2a1f40;border-radius:6px;padding:18px 20px;font:400 17px/1.55 Archivo;white-space:pre-wrap">${esc(txt)}</div><button class="big" type="button" id="mS" style="margin-top:14px">ENTRER</button>`) || ($('#mS').onclick = closePan)
+  try { localStorage.setItem(k, '1') } catch (e) { }
 }
 
 /* ======================= la boucle ======================= */
@@ -695,11 +778,13 @@ function loop() {
   camP.lerp(tP, Math.min(1, dt * (mode === 'marche' ? 10 : 4))); cam.position.copy(camP); cam.rotation.set(pitch, yaw, 0)
   for (const op of OPEN) { op.t += ((op.open ? 1 : 0) - op.t) * Math.min(1, dt * 6); const e = op.t
     if (op.kind === 'porte') op.obj.rotation.y = op.amt * e; else if (op.kind === 'tiroir') op.obj.position.z = op.base + e * .38; else if (op.kind === 'couvercle') { op.obj.position.y = op.base + e * .09; op.obj.rotation.z = e * .5 } }
-  for (let i = TW.length - 1; i >= 0; i--) { const w = TW[i]; w.t += dt; const k = Math.min(1, w.t / w.dur), e = k * (2 - k); w.o.position.lerpVectors(w.from, w.to, e); w.o.position.y += Math.sin(k * Math.PI) * w.arc; if (k >= 1) { TW.splice(i, 1); w.done && w.done() } }
+  for (let i = TW.length - 1; i >= 0; i--) { const w = TW[i]; w.t += dt; const k = Math.min(1, w.t / w.dur), e = k * (2 - k); if (w.grow) { const g = .3 + .7 * e; w.grow.scale.set(g, 1, g); if (k >= 1) TW.splice(i, 1); continue } w.o.position.lerpVectors(w.from, w.to, e); w.o.position.y += Math.sin(k * Math.PI) * w.arc; if (k >= 1) { TW.splice(i, 1); w.done && w.done() } }
   // la poêle chauffe quand il y a quelque chose dedans
-  const hot = inPan.length > 0; flame.material.opacity += ((hot ? .95 : .25) - flame.material.opacity) * Math.min(1, dt * 3)
-  steam.forEach(s => { s.t = (s.t + dt * .25) % 1; s.sp.position.set(PAN.x + Math.sin(t + s.t * 6) * .04, PAN.y + .05 + s.t * .6, PAN.z); s.sp.scale.setScalar(.1 + s.t * .3); s.sp.material.opacity = hot ? (1 - s.t) * .45 : 0 })
-  if (hot) inPan.forEach((p, i) => { if (Math.random() < .01) p.position.y = PAN.y + .02 + Math.random() * .03; else p.position.y += (PAN.y + .008 - p.position.y) * .2 })
+  const hot = FIRE && inPan.length > 0; flame.material.opacity += ((FIRE ? .95 : 0) - flame.material.opacity) * Math.min(1, dt * 4)
+  steam.forEach((s, i) => { const k = i < 5, on = k ? hot : KET.boil > 0, o = k ? PAN : KET.spout; s.t = (s.t + dt * (k ? .25 : .5)) % 1; s.sp.position.set(o.x + Math.sin(t + s.t * 6) * .04, o.y + .05 + s.t * .6, o.z); s.sp.scale.setScalar(.1 + s.t * .3); s.sp.material.opacity = on ? (1 - s.t) * .45 : 0 })
+  water.visible = WATER; if (WATER) water.scale.y = .95 + Math.sin(t * 40) * .05
+  inPan.forEach(p => { if (p.userData.blanc && FIRE) p.userData.cuit = Math.min(1, (p.userData.cuit || 0) + dt * .12); if (p.userData.blanc) p.material.opacity = .55 + (p.userData.cuit || 0) * .45 })
+  if (hot) inPan.forEach((p, i) => { if (p.userData.blanc || p.userData.jaune) return; if (Math.random() < .01) p.position.y = PAN.y + .02 + Math.random() * .03; else p.position.y += (PAN.y + .008 - p.position.y) * .2 })
   placeChips(); C.render()
 }
 
@@ -711,9 +796,10 @@ async function start() {
   if (me !== 'lina' && store.db) { const d = await store.db.collection('reglages').doc('cuisine').get().catch(() => null); if (!(d && d.ouvert)) { $('#locked').classList.add('on'); $('#load').classList.add('off'); return } }
   watch('recettes', a => { REC = a.filter(r => r && !r.hidden && r.at).sort((x, y) => y.at - x.at); drawCards(); if (CUR) CUR = REC.find(r => r.id === CUR.id) || null
     if (PANEL === 'liste') openList(); if (PANEL === 'recette' && CUR && !document.activeElement.closest('#pB')) openRec(CUR.id) })
-  drawCards(); drawTab(null); loop()
+  drawCards(); drawTab(null); drawPlats(); loop()
+  watch('plats', a => { PLATS = a.filter(x => x && x.th).sort((x, y) => y.at - x.at); drawPlats(); if (PANEL === 'plats' && !$('#plN:not([hidden])')) openPlats() })
   if (store.db) store.db.collection('cuisine_cachettes').onSnapshot(sn => { CACHE = {}; sn.docs.forEach(d => { CACHE[d.id] = d.data() }); drawNotes() }, () => { })
-  setTimeout(() => { $('#load').classList.add('off'); document.body.classList.remove('intro'); toast(MOBILE ? 'Le rond en bas à gauche pour marcher · glisse pour regarder · tout s’ouvre' : 'Flèches ou ZQSD pour marcher · glisse pour regarder · tout s’ouvre', 5200) }, 600)
+  setTimeout(() => { $('#load').classList.add('off'); document.body.classList.remove('intro'); toast(MOBILE ? 'Le rond en bas à gauche pour marcher · glisse pour regarder · touche les objets' : 'Flèches ou ZQSD pour marcher · glisse pour regarder · clique sur les objets', 5200); setTimeout(() => motArrivee(), 1400) }, 600)
 }
 start()
 </script>
