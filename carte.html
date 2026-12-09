@@ -171,7 +171,7 @@ body.nophotos .ph{display:none}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script type="module">
-import { store, watch, add, update, who, NAME, notify } from './lib.js?v=15'
+import { store, watch, add, update, who, NAME, notify } from './lib.js?v=16'
 const $ = s => document.querySelector(s)
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600) }
@@ -524,6 +524,6 @@ store.ready.then(() => {
 })
 refresh()
 </script>
-<script type="module" src="cosmos.js?v=53"></script>
+<script type="module" src="cosmos.js?v=55"></script>
 </body>
 </html>

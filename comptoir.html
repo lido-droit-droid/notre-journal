@@ -148,7 +148,7 @@ addEventListener('DOMContentLoaded', () => { const k = new URLSearchParams(locat
   <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="sX" type="button">ANNULER</button><button class="btn red" id="sOk" type="button" disabled>LE POSER SUR LA PLATINE</button></div></div></div>
 <div id="toast" role="status"></div>
 <script type="module">
-import { store, watch, add, update, who, otherWho, NAME, notify } from './lib.js?v=15'
+import { store, watch, add, update, who, otherWho, NAME, notify } from './lib.js?v=16'
 import { NANA, preview as nanaPreview } from './nana.js'
 const $ = s => document.querySelector(s)
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600) }
@@ -289,6 +289,6 @@ store.ready.then(() => {
 })
 drawSoir(); drawCards(); drawRdv()
 </script>
-<script type="module" src="cosmos.js?v=53"></script>
+<script type="module" src="cosmos.js?v=55"></script>
 </body>
 </html>

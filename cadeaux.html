@@ -38,9 +38,9 @@ a.btn{display:inline-block;text-decoration:none}
 <body>
 <main id="m"></main>
 <script type="module">
-import { store, watch, who, NAME } from './lib.js?v=15'
-import { SECRETS, DEFAUT } from './secrets.js?v=14'
-import { compress } from './photos-lib.js?v=5'
+import { store, watch, who, NAME } from './lib.js?v=16'
+import { SECRETS, DEFAUT } from './secrets.js?v=15'
+import { compress } from './photos-lib.js?v=6'
 const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const me = who(), M = $('#m')
 let F = [], G = {}, V = [], T = [], CUI = { pret: false, ouvert: false }
@@ -100,6 +100,6 @@ store.ready.then(() => {
   watch('voeux', a => { V = a.filter(v => v && v.text); render() })
 })
 </script>
-<script type="module" src="cosmos.js?v=53"></script>
+<script type="module" src="cosmos.js?v=55"></script>
 </body>
 </html>

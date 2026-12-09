@@ -49,16 +49,16 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;text-transform:inh
 <canvas id="c" aria-label="Le chantier sous la cuisine"></canvas>
 <div id="load"><div><b>SOUS LA CUISINE · 地下</b><span>ON TOMBE DANS L’ESPACE</span></div></div>
 <div class="dest"><b>LE CHANTIER</b><span>音楽室 · LA SALLE DE MUSIQUE</span></div>
-<div id="top"><a href="cuisine.html">↑ REMONTER</a><button type="button" id="bCut">✂ COUPE</button><button type="button" id="bMot" hidden>✎ LE MOT DE LA FIN</button></div>
+<div id="top"><a href="cuisine.html">↑ REMONTER</a><button type="button" id="bCut">✂ COUPE</button><button type="button" id="bMot" hidden>✎ LE MOT DE LA FIN</button><a href="chambre-noire.html" id="bCN" hidden style="border-color:#ff4a3a;color:#ff8a7a">暗室 LA CHAMBRE NOIRE →</a></div>
 <div id="mot" style="position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(4,3,12,.86);padding:20px"><div style="max-width:440px;width:100%;background:#fff7e8;color:#2a1f40;border-radius:14px;padding:22px 22px 18px;text-transform:none;letter-spacing:0;font:400 16px/1.6 Archivo"><div id="motT" style="white-space:pre-wrap"></div><div style="text-align:right;margin-top:10px;font-style:italic">Lina</div><button type="button" id="motPdf" style="display:block;width:100%;margin-top:16px;border:0;border-radius:12px;padding:14px;background:#c8261e;color:#fff;font:700 12px 'IBM Plex Mono';letter-spacing:.1em">TÉLÉCHARGER LE PLAN (PDF)</button><button type="button" id="motX" style="display:block;width:100%;margin-top:8px;border:0;background:none;color:#6b5f80;font:700 11px 'IBM Plex Mono';letter-spacing:.1em">FERMER</button></div></div>
 <div id="hint" class="off"></div>
 <div id="sheet"><div id="steps"></div><div id="sh"><div><div class="k" id="sK"></div><h2 id="sH"></h2></div><button class="tg" type="button" id="sT" aria-label="Replier">▾</button></div><div id="sB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=53"></script>
+<script type="module" src="cosmos.js?v=55"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { store, watch, who, NAME, notify } from './lib.js?v=15'
+import { store, watch, who, NAME, notify } from './lib.js?v=16'
 import { COULEURS, BOIS, woodCanvas } from './materiaux.js?v=1'
 
 const $ = s => document.querySelector(s), me = who()
@@ -93,6 +93,17 @@ put(new THREE.CircleGeometry(7.4, 48).rotateX(-Math.PI / 2), std('#fff', { map: 
 const ku = new THREE.Group(); ku.position.set(0, 9, 0); S.add(ku); box(6.2, .5, 5.2, std('#3b2d26', { roughness: .9 }), 0, 0, 0, ku)
 put(new THREE.PlaneGeometry(.7, .7).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd9a0' }), 1.0, -.26, .4, ku)
 const beam = put(new THREE.CylinderGeometry(.3, 1.4, 9, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#ffd9a0', transparent: true, opacity: .06, side: THREE.DoubleSide, depthWrite: false }), 1.0, -4.5, .4, ku); beam.castShadow = false
+
+/* ---------- la porte rouge : quand la salle est inaugurée, une porte s'ouvre au bord du rocher, vers la chambre noire ---------- */
+const PR = new THREE.Group(); PR.position.set(-4.9, 0, -5.2); PR.rotation.y = Math.atan2(4.9, 5.2); PR.visible = false; S.add(PR)
+{ const rouge = std('#8e1414', { roughness: .5 }), cadre = std('#1a1214', { roughness: .7 })
+  box(1.2, .12, .22, cadre, 0, 2.3, 0, PR); box(.12, 2.3, .22, cadre, -.56, 1.15, 0, PR); box(.12, 2.3, .22, cadre, .56, 1.15, 0, PR)
+  const pt = box(1, 2.18, .06, rouge, 0, 1.09, .02, PR); pt.userData.porteRouge = true
+  put(new THREE.SphereGeometry(.05, 12, 8), std('#c9a86a', { metalness: .8, roughness: .3 }), .36, 1.05, .08, PR)
+  put(new THREE.SphereGeometry(.09, 16, 12), new THREE.MeshBasicMaterial({ color: '#ff2a1a' }), 0, 2.55, .06, PR)
+  const l = new THREE.PointLight('#ff2a1a', 2.5, 5); l.position.set(0, 2.5, .5); PR.add(l)
+  const sg = ctex(256, 96, (g, w, h) => { g.fillStyle = '#140a0a'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff4a3a'; g.font = '700 46px serif'; g.textAlign = 'center'; g.fillText('暗室', w / 2, 52); g.font = '700 16px monospace'; g.fillText('CHAMBRE NOIRE', w / 2, 82) })
+  const sm = put(new THREE.PlaneGeometry(.7, .26), new THREE.MeshBasicMaterial({ map: sg }), 0, 2.05, .06, PR); sm.userData.porteRouge = true }
 
 /* ---------- l'état du chantier (partagé, collection « studio », document « chantier ») ---------- */
 const ETAPES = [['plan', 'Le plan', '設計'], ['fondations', 'Les fondations', '基礎'], ['murs', 'Les murs', '壁'], ['toit', 'Le toit', '屋根'], ['isolation', 'L’isolation acoustique', '遮音'], ['elec', 'L’électricité', '電気'], ['acoustique', 'Le traitement acoustique', '吸音'], ['finitions', 'Les finitions', '仕上'], ['equipement', 'L’équipement', '機材']]
@@ -296,7 +307,7 @@ function bind() { const B = $('#sB')
   if ($('#bPdf')) $('#bPdf').onclick = planPDF; if ($('#bLire')) $('#bLire').onclick = () => montrerMot()
   const nx = $('#bNext'); if (nx) nx.onclick = () => { const i = ST.etape; etapeOk(i); if (i === 8) { ST.fini = true; save(); after(); ui(); inaugurer(); return } ST.etape++; if (i === 0) { LISTE.nord = LISTE.sud = LISTE.est = LISTE.ouest = null } save(); after(); ui() } }
 let cutAuto = false
-function after() { drawAll(); drawPlanGuide(); if (ST.etape >= 4 && !cutAuto) { cutAuto = true; CUT = true; $('#bCut').classList.add('on') } const y = ST.etape >= 2 ? 1.3 : .3; tgt.set(0, y, 0) }
+function after() { PR.visible = !!ST.fini; $('#bCN').hidden = !ST.fini; drawAll(); drawPlanGuide(); if (ST.etape >= 4 && !cutAuto) { cutAuto = true; CUT = true; $('#bCut').classList.add('on') } const y = ST.etape >= 2 ? 1.3 : .3; tgt.set(0, y, 0) }
 // au plan : le contour de la salle et la porte, dessinés au sol
 const planG = new THREE.Group(); site.add(planG)
 function drawPlanGuide() { clearGroup(planG); if (ST.etape !== 0) return; const l = L(), p = P(), m = new THREE.MeshBasicMaterial({ color: '#7fd1c0', transparent: true, opacity: .25 }); put(new THREE.PlaneGeometry(l, p).rotateX(-Math.PI / 2), m, 0, .02, 0, planG)
@@ -310,7 +321,7 @@ function poser(q) { const m = SEL.mur || MURS.find(mm => ST.murs[mm] < totalMur(
   ST.murs[m] = n; son('brique'); drawMurs(); save(); const t = Date.now(); if (t - lastT > 300) { lastT = t; ui() } else { clearTimeout(poser.t); poser.t = setTimeout(ui, 320) } }
 function focusMur(m) { const { x, z } = murInfo(m); tTh = Math.atan2(x, z); tPh = .9 }
 // toucher la scène : poser une prise, un panneau, un meuble
-function tap(e) { if (!TOOL) return; const l = L(), p = P(), y0 = Y0(), h = rangs() * MOD.h, inn = IN()
+function tap(e) { if (PR.visible && hitAt(e, [PR])) { location.href = 'chambre-noire.html'; return } if (!TOOL) return; const l = L(), p = P(), y0 = Y0(), h = rangs() * MOD.h, inn = IN()
   const surf = [...parts.iso.children, ...parts.fin.children].filter(o => o.isMesh && (o.userData.mur || o.userData.plafond || o.userData.sol))
   const hh = hitAt(e, [...surf, ...parts.murs.children, ...parts.fond.children]); if (!hh) return
   const pt = hh.point, sol = !!hh.object.userData.sol || pt.y < y0 + .06, ceil = !!hh.object.userData.plafond || (pt.y > y0 + h - .2) || (sol && (SEL.prise === 'spot' && TOOL === 'elec' || SEL.ac === 'nuage' && TOOL === 'ac'))
@@ -323,7 +334,7 @@ function tap(e) { if (!TOOL) return; const l = L(), p = P(), y0 = Y0(), h = rang
     son('brique'); drawAc(); save(); ui(); return }
   if (TOOL === 'eq') { if (pt.y > y0 + .3) return toast('Touche le sol de la salle.', 1500); const x = Math.max(-l / 2 + .5, Math.min(l / 2 - .5, pt.x)), z = Math.max(-p / 2 + .5, Math.min(p / 2 - .5, pt.z)); ST.equip.push({ t: SEL.eq, p: [x, 0, z], r: 0 }); son('brique'); drawEquip(); save(); ui() } }
 function inaugurer() { toast('La salle de musique est finie. Inauguration.', 5000); const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5]; notes.forEach((f, i) => setTimeout(() => { try { const x = ac(), t = x.currentTime, o = x.createOscillator(), g = x.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(g); g.connect(x.destination); o.start(t); o.stop(t + .55) } catch (e) { } }, i * 170))
-  setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'studio' } })), 1800); setTimeout(() => montrerMot(), 9000); if (me !== 'lina') notify({ title: '🎹 La salle de musique est finie', message: NAME[me] + ' a inauguré la salle sous la cuisine.', tags: ['musical_keyboard'], page: 'studio.html' }) }
+  setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'studio' } })), 1800); setTimeout(() => montrerMot(), 9000); setTimeout(() => toast('Au bord du rocher, une porte rouge vient de s’allumer.', 6000), 4000); if (me !== 'lina') notify({ title: '🎹 La salle de musique est finie', message: NAME[me] + ' a inauguré la salle sous la cuisine.', tags: ['musical_keyboard'], page: 'studio.html' }) }
 
 
 /* ---------- le mot de Lina, à la fin du chantier (Lina peut le changer) ---------- */

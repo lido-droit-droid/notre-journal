@@ -61,11 +61,11 @@ ul.l img{width:40px;height:40px;object-fit:contain;background:#f2efe8;border-rad
 <div id="bar"><a href="cuisine.html">← CUISINE</a><button type="button" id="bF">FABRIQUER</button><button type="button" id="bC">CATALOGUE</button><button type="button" id="bK">ACHATS</button></div><button type="button" id="bB" hidden>↺ LE CENTRE</button>
 <div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" id="pX" aria-label="Fermer">✕</button></div><div id="pB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=53"></script>
+<script type="module" src="cosmos.js?v=55"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { store, watch, add, remove, who, NAME, notify } from './lib.js?v=15'
+import { store, watch, add, remove, who, NAME, notify } from './lib.js?v=16'
 import { catalogue, charger, chargerURL, musee, MUSEE_Q, RAYONS } from './catalogue.js?v=4'
 import { ENIGMES, COULEURS } from './atelier.js?v=7'
 import { TYPES, defaut, build as fabBuild, reglages, nomFab } from './fabrique.js?v=1'

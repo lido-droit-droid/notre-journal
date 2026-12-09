@@ -113,7 +113,7 @@ aside h2{margin:0 0 4px;font:900 22px/1 'Archivo';font-stretch:125%;color:#fff;l
 <div class="mark">DOUBLE EXPOSITION</div>
 
 <script type="module">
-import { store, watch, add, who, otherWho, NAME, notify, remove } from './lib.js?v=15'
+import { store, watch, add, who, otherWho, NAME, notify, remove } from './lib.js?v=16'
 const $ = s => document.querySelector(s)
 const me = who(), them = otherWho()
 const CITY = { lina: 'PARIS', evan: 'TOKYO' }, TZ = { lina: 'Europe/Paris', evan: 'Asia/Tokyo' }
@@ -235,6 +235,6 @@ watch('vues', a => { EXP = a.filter(v => v && v.img && !v.day); render() })
 watch('vues_rep', a => { REP = a.filter(r => r && r.vid); render() })
 render()
 </script>
-<script type="module" src="cosmos.js?v=53"></script>
+<script type="module" src="cosmos.js?v=55"></script>
 </body>
 </html>

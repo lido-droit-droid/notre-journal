@@ -169,7 +169,7 @@ textarea.in{min-height:90px;resize:vertical}
 </div></div>
 
 <script type="module">
-import { store, watch, add, update, who, otherWho, NAME, notify } from './lib.js?v=15'
+import { store, watch, add, update, who, otherWho, NAME, notify } from './lib.js?v=16'
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const big = u => (u || '').replace(/\/\d+x\d+bb\./, '/600x600bb.')
 const stars = r => r ? '★'.repeat(Math.floor(r / 2)) + (r % 2 ? '½' : '') : ''
@@ -346,6 +346,6 @@ store.ready.then(() => {
   watch('plays', a => { PLAYS = a.filter(p => p && p.artist); if (view === 'top') top() })
 })
 </script>
-<script type="module" src="cosmos.js?v=53"></script>
+<script type="module" src="cosmos.js?v=55"></script>
 </body>
 </html>

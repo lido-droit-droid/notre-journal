@@ -1,6 +1,6 @@
 // Les secrets du site : des étoiles cachées, des énigmes et des moments rares.
 // Chaque trouvaille ouvre un petit cadeau que Lina a préparé (page « Le coffre »).
-import { store, watch, add, who, NAME, notify } from './lib.js?v=15'
+import { store, watch, add, who, NAME, notify } from './lib.js?v=16'
 
 export const SECRETS = [
   { id: 'etoile-1', page: 'index.html', nom: 'Étoile 1', ou: 'Accueil, à droite, sous les constellations' },
@@ -41,6 +41,7 @@ export const SECRETS = [
   { id: 'studio', page: 'studio.html', nom: 'La salle de musique', ou: 'Sous la cuisine : construire la salle de musique jusqu’au bout et l’inaugurer' },
   { id: 'round-midnight', page: 'cuisine.html', nom: 'Round Midnight', ou: 'La cuisine : régler l’horloge sur minuit (le post-it : « Monk attend minuit. »)' },
   { id: 'nombre-or', page: 'magasin.html', nom: 'Le nombre d’or', ou: 'Le magasin : fabriquer à l’établi une table dont la longueur divisée par la largeur fait 1,618' },
+  { id: 'chambre-noire', page: 'chambre-noire.html', nom: 'La chambre noire', ou: 'Derrière la porte rouge : tirer sur papier une photo de votre pellicule, avec un vrai noir et un vrai blanc' },
   { id: 'filante', nom: 'Les étoiles filantes', ou: 'Pleine lune, pluies d’étoiles filantes, et à 11 h 11 : une étoile traverse l’écran. Un cadeau par étoile attrapée' },
 ]
 export const DEFAUT = {
@@ -82,6 +83,7 @@ export const DEFAUT = {
   studio: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 36.',
   'round-midnight': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 37.',
   'nombre-or': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 38.',
+  'chambre-noire': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 39.',
   filante: 'Un vœu de plus. Dans ta boîte, pour ton retour, je t’ai mis un paquet marqué d’une étoile filante.',
 }
 // où se cache chaque étoile, en pourcentage de l'écran
@@ -253,7 +255,7 @@ function filante() {
 }
 
 /* ---------- 6. les cachettes des univers : chaque page envoie « nj-secret » quand on trouve ---------- */
-const LABEL = { 'round-midnight': 'ROUND MIDNIGHT · THELONIOUS MONK', 'nombre-or': 'LE NOMBRE D’OR · 1,618', studio: 'LA SALLE DE MUSIQUE · 音楽室', mojo: 'THE ELECTRIFYING MOJO · WGPR 107.5', 'detroit-313': '313 · DETROIT', house: 'JACK YOUR BODY · 4/4', vitesse: 'LE DISQUE · 45 TOURS', countdown: 'COUNTDOWN · JOHN COLTRANE, 2:21', epices: 'LE CYCLE DES QUINTES', 'giant-steps': 'GIANT STEPS · SI, SOL, MI♭', naima: 'NAIMA · JOHN COLTRANE', sentimental: 'IN A SENTIMENTAL MOOD · ELLINGTON & COLTRANE', 'interstellar-space': 'INTERSTELLAR SPACE · MARS, VENUS, JUPITER, SATURN', 'disque-or': 'LE DISQUE D’OR · VOYAGER, 1977', 'sun-ra': '14.06 MHz · SPACE IS THE PLACE', 'nouvelle-lune': 'LA NUIT SANS LUNE', titan: 'LE PASSAGE DE TITAN', pleiades: 'すばる · LES PLÉIADES', 'love-supreme': 'A LOVE SUPREME', arcade: 'LA BORNE D’ARCADE', ascenseur: 'ASCENSEUR POUR L’ÉCHAFAUD · 1958', 'cabine-1406': '1406 · LE 14 JUIN', otsuchi: 'LA ROUTE D’ŌTSUCHI', lampe: 'LA LAMPE DE NUIT', vinyle: 'LE DISQUE À L’ENVERS', comete: 'TU AS ATTRAPÉ LA COMÈTE', 'quatorze-juin': '14 JUIN · LE JOUR OÙ ON S’EST RENCONTRÉS' }
+const LABEL = { 'chambre-noire': 'LE PREMIER TIRAGE · 暗室', 'round-midnight': 'ROUND MIDNIGHT · THELONIOUS MONK', 'nombre-or': 'LE NOMBRE D’OR · 1,618', studio: 'LA SALLE DE MUSIQUE · 音楽室', mojo: 'THE ELECTRIFYING MOJO · WGPR 107.5', 'detroit-313': '313 · DETROIT', house: 'JACK YOUR BODY · 4/4', vitesse: 'LE DISQUE · 45 TOURS', countdown: 'COUNTDOWN · JOHN COLTRANE, 2:21', epices: 'LE CYCLE DES QUINTES', 'giant-steps': 'GIANT STEPS · SI, SOL, MI♭', naima: 'NAIMA · JOHN COLTRANE', sentimental: 'IN A SENTIMENTAL MOOD · ELLINGTON & COLTRANE', 'interstellar-space': 'INTERSTELLAR SPACE · MARS, VENUS, JUPITER, SATURN', 'disque-or': 'LE DISQUE D’OR · VOYAGER, 1977', 'sun-ra': '14.06 MHz · SPACE IS THE PLACE', 'nouvelle-lune': 'LA NUIT SANS LUNE', titan: 'LE PASSAGE DE TITAN', pleiades: 'すばる · LES PLÉIADES', 'love-supreme': 'A LOVE SUPREME', arcade: 'LA BORNE D’ARCADE', ascenseur: 'ASCENSEUR POUR L’ÉCHAFAUD · 1958', 'cabine-1406': '1406 · LE 14 JUIN', otsuchi: 'LA ROUTE D’ŌTSUCHI', lampe: 'LA LAMPE DE NUIT', vinyle: 'LE DISQUE À L’ENVERS', comete: 'TU AS ATTRAPÉ LA COMÈTE', 'quatorze-juin': '14 JUIN · LE JOUR OÙ ON S’EST RENCONTRÉS' }
 window.__njHas = sid => has(sid)
 addEventListener('nj-secret', e => { const sid = e.detail && e.detail.sid, s = SECRETS.find(x => x.id === sid); if (!s || has(sid)) return; reveal(sid, LABEL[sid] || s.nom.toUpperCase()); found(sid, s.nom) })
 // la nouvelle lune (à un jour près), la nuit chez celui qui regarde : une étoile de plus
