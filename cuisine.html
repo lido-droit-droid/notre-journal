@@ -100,7 +100,7 @@ body.moving #mv button{background:#fff;color:#140c2c}body.moving #joy{opacity:.3
 <div id="chips"></div>
 <div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" aria-label="Fermer">✕</button></div><div class="bd" id="pB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=55"></script>
+<script type="module" src="cosmos.js?v=56"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -109,7 +109,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { store, watch, add, update, remove, who, otherWho, NAME, notify } from './lib.js?v=16'
+import { store, watch, add, update, remove, who, otherWho, NAME, notify } from './lib.js?v=17'
 
 const $ = s => document.querySelector(s)
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
@@ -877,7 +877,7 @@ function openCache(id) { const c = CACHE[id] || {}
     ${c.img ? `<img src="${c.img}" alt="" style="width:100%;border-radius:12px;margin:0 0 8px">` : ''}<label class="sm" style="display:inline-block;cursor:pointer;margin:0 0 10px">${c.img ? 'CHANGER LA PHOTO' : '+ UNE PHOTO'}<input id="cI" type="file" accept="image/*" hidden></label>
     <button class="big" type="button" id="cS">CACHER ICI</button>${c.text || c.img ? '<button class="big g" type="button" id="cX">RETIRER</button>' : ''}</div>`)
   let img = c.img || ''
-  $('#cI').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const { compress } = await import('./photos-lib.js?v=6'); img = (await compress(f)).img; toast('Photo prête, appuie sur « cacher ici »') } catch (err) { toast('Photo illisible') } }
+  $('#cI').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const { compress } = await import('./photos-lib.js?v=7'); img = (await compress(f)).img; toast('Photo prête, appuie sur « cacher ici »') } catch (err) { toast('Photo illisible') } }
   $('#cS').onclick = async () => { const text = $('#cT').value.trim().slice(0, 2000); try { await store.db.collection('cuisine_cachettes').doc(id).set({ id, text, img, by: me, at: Date.now() }); toast('C’est caché.'); closePan() } catch (e) { toast('Ça n’a pas marché, réessaie.') } }
   if ($('#cX')) $('#cX').onclick = async () => { try { await store.db.collection('cuisine_cachettes').doc(id).set({ id, text: '', img: '', by: me, at: Date.now() }) } catch (e) { } closePan() }
 }
@@ -1080,7 +1080,7 @@ function openPlats() {
       <button class="big" type="button" id="plS">L’ACCROCHER AU FRIGO</button></div>
     ${PLATS.map(x => `<div class="plat" data-id="${x.id}" style="margin:14px 0;border-bottom:1px solid rgba(184,172,236,.12);padding-bottom:12px"><img src="${x.th}" data-full="${x.id}" alt="" style="width:100%;border-radius:12px;cursor:zoom-in"><b style="display:block;color:#fff;margin-top:8px">${esc(x.cap || 'Un plat')}</b><small style="display:block;color:var(--dim);font:500 11px 'IBM Plex Mono';text-transform:uppercase;letter-spacing:.06em">${esc(jour(x.at))} · ${esc(NAME[x.by] || '')}${x.rid && REC.find(r => r.id === x.rid) ? ' · ' + esc(REC.find(r => r.id === x.rid).titre) : ''}</small>${x.by === me ? '<button class="sm r" type="button" data-del="' + x.id + '" style="margin-top:8px">RETIRER</button>' : ''}</div>`).join('') || '<p class="empty">Pas encore de photo. La première ira ici.</p>'}`)
   let ph = null
-  $('#plF').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const { compress } = await import('./photos-lib.js?v=6'); ph = await compress(f); $('#plP').src = ph.img; $('#plN').hidden = false; $('#plC').focus() } catch (err) { toast('Photo illisible') } }
+  $('#plF').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const { compress } = await import('./photos-lib.js?v=7'); ph = await compress(f); $('#plP').src = ph.img; $('#plN').hidden = false; $('#plC').focus() } catch (err) { toast('Photo illisible') } }
   $('#pB').addEventListener('click', async e => { const d = e.target.closest('[data-del]'), im = e.target.closest('[data-full]')
     if (d) { if (!d.dataset.ok) { d.dataset.ok = 1; d.textContent = 'SÛR ?'; return } await remove('plats', d.dataset.del).catch(() => { }); return }
     if (im && !im.dataset.big) { const x = await store.db.collection('plats_img').doc(im.dataset.full).get().catch(() => null); if (x && x.img) { im.src = x.img; im.dataset.big = 1 } } })

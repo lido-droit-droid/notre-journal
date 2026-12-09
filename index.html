@@ -56,7 +56,7 @@ a{color:inherit;text-decoration:none}
 <div class="veil" id="veil"></div>
 
 <script type="module">
-import { store, watch } from './lib.js?v=16'
+import { store, watch } from './lib.js?v=17'
 // son départ (23 septembre 2026) et son retour (fin juillet 2027, date exacte à confirmer)
 const DEPART = new Date('2026-09-23T12:00:00+02:00'), RETOUR = new Date('2027-07-31T12:00:00+02:00')
 // l'orbite fait une vraie année (365 jours depuis son départ) ; son retour arrive avant la fin du tour
@@ -212,6 +212,6 @@ const easeOut = x => 1 - Math.pow(1 - x, 3)
 requestAnimationFrame(frame)
 setTimeout(() => $('#veil').classList.add('off'), 100)
 </script>
-<script type="module" src="cosmos.js?v=55"></script>
+<script type="module" src="cosmos.js?v=56"></script>
 </body>
 </html>

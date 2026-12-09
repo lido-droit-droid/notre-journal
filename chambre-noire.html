@@ -83,13 +83,13 @@ table.t{width:100%;border-collapse:collapse;font-size:10px;margin:8px 0}table.t 
 <div id="hint" class="off"></div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden><input type="file" id="fGal" accept="image/*" hidden>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=55"></script>
+<script type="module" src="cosmos.js?v=56"></script>
 <script type="module">
 import * as THREE from 'three'
-import { store, watch, who, NAME, notify } from './lib.js?v=16'
+import { store, watch, who, NAME, notify } from './lib.js?v=17'
 import * as LAB from './chambre-lab.js?v=1'
 import { COURS, FORMULES } from './chambre-cours.js?v=1'
-import { compress } from './photos-lib.js?v=6'
+import { compress } from './photos-lib.js?v=7'
 
 const $ = s => document.querySelector(s), me = who()
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }

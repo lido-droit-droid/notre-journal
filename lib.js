@@ -34,7 +34,7 @@ async function fs() {
   // une seule base par page, même si deux versions de ce fichier sont chargées
   if (window.__njFS) return FS = window.__njFS
   const app = getApps().length ? getApp() : initializeApp(FB)
-  let db; try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache() }) } catch (e) { db = F.getFirestore(app) }
+  let db; try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }) } catch (e) { try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache() }) } catch (e2) { db = F.getFirestore(app) } }
   return FS = window.__njFS = { F, db }
 }
 async function derive(pw) {
@@ -73,6 +73,10 @@ function gate() {
     setTimeout(() => o.querySelector('#g1').focus(), 50)
   })
 }
+// lire un document : le serveur s'il répond vite, sinon la copie gardée sur le téléphone
+async function lit(F, r) { const data = d => d && d.exists() ? d.data() : null
+  try { return data(await Promise.race([F.getDoc(r), new Promise((_, j) => setTimeout(() => j(new Error('lent')), navigator.onLine === false ? 0 : 3000))])) }
+  catch (e) { try { return data(await F.getDocFromCache(r)) } catch (e2) { return null } } }
 async function firebaseDB() {
   if (/[?&]sortir\b/.test(location.search)) { try { localStorage.removeItem('nj-cle') } catch (e) { } history.replaceState(null, '', location.pathname) }
   let key = /[?&]nouveau\b/.test(location.search) ? null : ls2('nj-cle')
@@ -82,12 +86,15 @@ async function firebaseDB() {
   // si le mot de passe a été changé ailleurs, cet appareil redemande le nouveau
   if (stored && key !== 'essai-claude-verification-2026') F.getDocFromServer(F.doc(db, 'espaces', key, 'meta', 'cle')).then(d => { if (d.exists() && d.data().moved) { try { localStorage.removeItem('nj-cle') } catch (e) { } location.reload() } }).catch(() => { })
   const clean = o => JSON.parse(JSON.stringify(o))
+  // hors connexion ou réseau lent : l'écriture est déjà enregistrée sur le téléphone, elle partira toute seule au retour du réseau.
+  // On n'attend donc pas la réponse du serveur plus d'une seconde et demie (une vraie erreur arrive avant).
+  const ecrit = w => { w.catch(() => { }); return Promise.race([w, new Promise(r => setTimeout(r, 1500))]) }
   return {
     collection(col) {
       const ref = F.collection(db, 'espaces', key, col)
       return {
         onSnapshot: (cb, err) => F.onSnapshot(ref, s => cb({ docs: s.docs.filter(d => !d.data().hidden).map(d => ({ id: d.id, data: () => d.data() })) }), err),
-        doc: id => { const r = id ? F.doc(ref, id) : F.doc(ref); return { id: r.id, set: o => F.setDoc(r, clean(o)), update: p => F.updateDoc(r, clean(p)), get: () => F.getDoc(r).then(d => d.exists() ? d.data() : null) } }
+        doc: id => { const r = id ? F.doc(ref, id) : F.doc(ref); return { id: r.id, set: o => ecrit(F.setDoc(r, clean(o))), update: p => ecrit(F.updateDoc(r, clean(p))), get: () => lit(F, r) } }
       }
     }
   }
@@ -151,8 +158,13 @@ export async function notify({ to = otherWho(), title, message, tags = [], at = 
   const body = { topic: topicOf(to), title: String(title).slice(0, 120), message: String(message || '').slice(0, 300), tags }
   if (at && at - Date.now() > 20e3) body.delay = String(Math.round(at / 1000))
   if (page && /^https:$/.test(location.protocol) && !/claudeusercontent|claude\.ai/.test(location.hostname)) { try { body.click = new URL(page, location.href).href } catch (e) { } }
-  try { const r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(body) }); return r.ok } catch (e) { return false }
+  try { const r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(body) }); return r.ok } catch (e) { enAttente(body); return false }
 }
+// une notification qui n'a pas pu partir (pas de réseau) attend sur le téléphone, et part au retour du réseau
+function enAttente(b) { try { const q = JSON.parse(localStorage.getItem('nj-ntfy-file') || '[]'); q.push({ ...b, t: Date.now() }); localStorage.setItem('nj-ntfy-file', JSON.stringify(q.slice(-30))) } catch (e) { } }
+async function vider() { let q; try { q = JSON.parse(localStorage.getItem('nj-ntfy-file') || '[]') } catch (e) { return } if (!q.length) return; localStorage.setItem('nj-ntfy-file', '[]')
+  for (const { t, ...b } of q) { if (Date.now() - t > 2 * 86400e3) continue; try { await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(b) }) } catch (e) { enAttente(b) } } }
+try { addEventListener('online', vider); setTimeout(vider, 4000) } catch (e) { }
 export async function resolveNames(ids) {
   if (!store.user || !store.user.profiles) return
   try { const ps = await store.user.profiles([...new Set(ids.concat([store.me]))]); for (const id in ps) { const n = ((ps[id] && ps[id].name) || '').split(' ')[0]; if (n) store.names[id] = n } } catch (e) { }
