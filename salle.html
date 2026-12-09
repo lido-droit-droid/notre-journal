@@ -99,7 +99,7 @@ a{color:inherit}
 </div></section>
 <div id="toast" role="status"></div>
 <script type="module">
-import { store, watch, add, who, NAME, notify, remove } from './lib.js?v=13'
+import { store, watch, add, who, NAME, notify, remove } from './lib.js?v=14'
 import { search, details, IMG } from './tmdb.js'
 import { SEEN_FILMS, WATCHLIST, lbLink } from './evan-films.js'
 const E = who() === 'evan', TA = E ? 'TA NOTE ' : 'SA NOTE '
@@ -228,6 +228,6 @@ $('#asc').onclick = () => { code = ''; show(); $('#ascP').classList.add('on') }
 $('#ascX').onclick = () => $('#ascP').classList.remove('on')
 $('#ascP').onclick = e => { if (e.target.id === 'ascP') $('#ascP').classList.remove('on') }
 </script>
-<script type="module" src="cosmos.js?v=48"></script>
+<script type="module" src="cosmos.js?v=49"></script>
 </body>
 </html>

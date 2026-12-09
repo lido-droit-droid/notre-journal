@@ -141,7 +141,7 @@ body.placing .form{display:block}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script type="module">
-import { store, watch, who, NAME, notify, add, update } from './lib.js?v=13'
+import { store, watch, who, NAME, notify, add, update } from './lib.js?v=14'
 import { compress, exif, placeName, geocode, save, fullImage, hide } from './photos-lib.js?v=5'
 const $ = s => document.querySelector(s)
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600) }
@@ -377,6 +377,6 @@ let firstCity = false
 // lien direct vers une photo : photos.html#id
 addEventListener('load', () => setTimeout(() => { const id = location.hash.slice(1); const p = P.find(x => x.id === id); if (p) open(p) }, 2500))
 </script>
-<script type="module" src="cosmos.js?v=48"></script>
+<script type="module" src="cosmos.js?v=49"></script>
 </body>
 </html>

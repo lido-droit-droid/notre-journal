@@ -54,11 +54,11 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;text-transform:inh
 <div id="hint" class="off"></div>
 <div id="sheet"><div id="steps"></div><div id="sh"><div><div class="k" id="sK"></div><h2 id="sH"></h2></div><button class="tg" type="button" id="sT" aria-label="Replier">▾</button></div><div id="sB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=48"></script>
+<script type="module" src="cosmos.js?v=49"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { store, watch, who, NAME, notify } from './lib.js?v=13'
+import { store, watch, who, NAME, notify } from './lib.js?v=14'
 import { COULEURS, BOIS, woodCanvas } from './materiaux.js?v=1'
 
 const $ = s => document.querySelector(s), me = who()
@@ -458,7 +458,8 @@ async function start() { try { await store.ready } catch (e) { }
     if (!ok) { $('#load').innerHTML = '<div><b>FERMÉ</b><span>LA TRAPPE NE S’OUVRE PAS ENCORE.</span><p><a href="cuisine.html" style="color:#ffcf7a">REMONTER</a></p></div>'; return } }
   let first = true
   watch('studio', a => { const mt = a.find(x => x && x.id === 'mot'); if (mt && mt.text) MOT = mt.text; const d = a.find(x => x && x.id === 'chantier'); if (d && (first || d.by !== me)) { const { id, by, at, ...rest } = d; ST = Object.assign(ST, rest); ST.murs = Object.assign({ nord: 0, sud: 0, est: 0, ouest: 0 }, rest.murs || {}); ST.fin = Object.assign({ sol: 'chene', murs: 'platre', plafond: 'sumi', led: 'chaude' }, rest.fin || {}); for (const k of ['fond', 'toit', 'iso', 'elec', 'ac', 'equip']) if (!Array.isArray(ST[k])) ST[k] = []; after(); ui() } if (first) { first = false; LOADED = true } })
-  after(); ui(); loop(); setTimeout(() => $('#load').classList.add('off'), 400)
+  const NAVETTE = /[?&]navette\b/.test(location.search); if (NAVETTE) { dist = 60; th = -1.2; ph = .35; $('#load').style.transition = 'none'; $('#load').style.background = '#fff6dc'; $('#load').innerHTML = ''; history.replaceState(null, '', location.pathname) }
+  after(); ui(); loop(); setTimeout(() => { $('#load').style.transition = 'opacity 1.2s'; $('#load').classList.add('off') }, NAVETTE ? 60 : 400); if (NAVETTE) setTimeout(() => toast('La navette se pose sous la cuisine.', 3000), 900)
   toast(MOBILE ? 'Glisse pour tourner autour, pince pour t’approcher.' : 'Fais glisser pour tourner, molette pour t’approcher.', 3800) }
 start()
 </script>

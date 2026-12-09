@@ -1,6 +1,6 @@
 // Les secrets du site : des étoiles cachées, des énigmes et des moments rares.
 // Chaque trouvaille ouvre un petit cadeau que Lina a préparé (page « Le coffre »).
-import { store, watch, add, who, NAME, notify } from './lib.js?v=13'
+import { store, watch, add, who, NAME, notify } from './lib.js?v=14'
 
 export const SECRETS = [
   { id: 'etoile-1', page: 'index.html', nom: 'Étoile 1', ou: 'Accueil, à droite, sous les constellations' },
@@ -280,9 +280,25 @@ let started = false
 store.ready.then(() => {
   const NAV = ['love-supreme', 'countdown', 'epices', 'mojo', 'detroit-313', 'house', 'vitesse', 'round-midnight', 'nombre-or']
   const navette = () => { if (here !== 'index.html' && here !== '') return; if (!NAV.every(id => FOUND.some(f => f.sid === id))) return; if (document.getElementById('navette')) return
-    const a = document.createElement('a'); a.id = 'navette'; a.href = 'studio.html'; a.innerHTML = '<span style="font-size:20px">🚀</span><span><b style="display:block;font:900 13px Archivo;letter-spacing:.02em">LA NAVETTE</b><small style="opacity:.7">sous la cuisine · 音楽室</small></span>'
-    a.style.cssText = 'position:fixed;z-index:30;left:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px);display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:rgba(10,6,20,.72);border:1px solid rgba(255,212,90,.55);color:#fff;text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 24px rgba(255,212,90,.25)'
-    document.body.appendChild(a) }
+    const SH = `<svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="nvB" x1="0" x2="1"><stop offset="0" stop-color="#d9dde6"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#c2c8d4"/></linearGradient><radialGradient id="nvF" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".35" stop-color="#ffb43a"/><stop offset="1" stop-color="#ff3a1a" stop-opacity="0"/></radialGradient></defs>
+      <g class="nv-fl"><path d="M48 92 Q60 128 72 92 Z" fill="url(#nvF)"/></g><path d="M60 8 C76 24 80 52 78 84 L42 84 C40 52 44 24 60 8 Z" fill="url(#nvB)" stroke="#9aa2b2" stroke-width="1.2"/>
+      <path d="M42 62 L24 88 L26 94 L42 86 Z" fill="#c8261e"/><path d="M78 62 L96 88 L94 94 L78 86 Z" fill="#c8261e"/><path d="M52 84 L50 92 L70 92 L68 84 Z" fill="#3a3f4a"/>
+      <circle cx="60" cy="40" r="8" fill="#1f2a4a" stroke="#c9a86a" stroke-width="2"/><circle cx="57" cy="37" r="2.4" fill="#9fc0ff" opacity=".8"/><rect x="44" y="58" width="32" height="4" fill="#c8261e"/><text x="60" y="76" text-anchor="middle" font-family="serif" font-size="11" fill="#1a1520">音</text></svg>`
+    const css = document.createElement('style'); css.textContent = `#navette{position:fixed;z-index:30;left:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 66px);width:78px;height:96px;border:0;background:none;padding:0;cursor:pointer;animation:nvBob 3.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,212,90,.45))}
+      #navette .lbl{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);white-space:nowrap;font:700 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#ffd45a;text-shadow:0 1px 6px #000}
+      @keyframes nvBob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(4deg)}} .nv-fl{transform-origin:60px 92px;animation:nvFl .18s ease-in-out infinite alternate}@keyframes nvFl{from{transform:scaleY(.7)}to{transform:scaleY(1.15)}}
+      #nvGo{position:fixed;inset:0;z-index:100000;pointer-events:none}#nvGo canvas{position:absolute;inset:0;width:100%;height:100%}#nvGo .sh{position:absolute;width:78px;height:96px;transition:transform .8s cubic-bezier(.2,.8,.3,1)}`
+    document.head.appendChild(css)
+    const a = document.createElement('button'); a.id = 'navette'; a.type = 'button'; a.title = 'La navette'; a.innerHTML = SH + '<span class="lbl">LA NAVETTE</span>'; document.body.appendChild(a)
+    a.onclick = () => { const r = a.getBoundingClientRect(); a.style.visibility = 'hidden'
+      const o = document.createElement('div'); o.id = 'nvGo'; o.innerHTML = `<canvas></canvas><div class="sh" style="left:${r.left}px;top:${r.top}px">${SH}</div>`; document.body.appendChild(o)
+      const c = o.querySelector('canvas'), g = c.getContext('2d'), W = c.width = innerWidth * devicePixelRatio, H = c.height = innerHeight * devicePixelRatio, st = Array.from({ length: 420 }, () => ({ a: Math.random() * 6.283, d: Math.random() * .1, v: .4 + Math.random() }))
+      try { const x = new (window.AudioContext || window.webkitAudioContext)(), t = x.currentTime, n = x.createBufferSource(), b = x.createBuffer(1, x.sampleRate * 2.2, x.sampleRate), dd = b.getChannelData(0); for (let i = 0; i < dd.length; i++) dd[i] = (Math.random() * 2 - 1) * Math.min(1, i / (x.sampleRate * .4)); n.buffer = b; const f = x.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(200, t); f.frequency.exponentialRampToValueAtTime(3000, t + 1.8); const gg = x.createGain(); gg.gain.value = .25; n.connect(f); f.connect(gg); gg.connect(x.destination); n.start(t) } catch (e) { }
+      const sh = o.querySelector('.sh'), cx = innerWidth / 2 - r.left - 39, cy = innerHeight / 2 - r.top - 48
+      requestAnimationFrame(() => { sh.style.transform = `translate(${cx}px,${cy}px) scale(1.6)` }); setTimeout(() => { sh.style.transition = 'transform 1s cubic-bezier(.6,0,1,.4)'; sh.style.transform = `translate(${cx}px,${cy - innerHeight}px) scale(9)` }, 900)
+      const t0 = performance.now(); const step = () => { const k = (performance.now() - t0) / 1000; g.fillStyle = `rgba(3,2,10,${Math.min(1, .15 + k * .5)})`; g.fillRect(0, 0, W, H)
+        const sp = Math.min(1, k / 1.6) ** 2; g.strokeStyle = '#fff'; for (const s of st) { s.d += s.v * (.004 + sp * .06); if (s.d > 1.2) s.d = Math.random() * .05; const r1 = s.d * Math.hypot(W, H) * .6, r2 = r1 * (1 + sp * .5); g.globalAlpha = Math.min(1, s.d * 3); g.lineWidth = 1 + sp * 2.5; g.beginPath(); g.moveTo(W / 2 + Math.cos(s.a) * r1, H / 2 + Math.sin(s.a) * r1); g.lineTo(W / 2 + Math.cos(s.a) * r2, H / 2 + Math.sin(s.a) * r2); g.stroke() } g.globalAlpha = 1
+        if (k > 1.75) { g.fillStyle = `rgba(255,246,220,${Math.min(1, (k - 1.75) * 3)})`; g.fillRect(0, 0, W, H) } if (k < 2.2) requestAnimationFrame(step); else location.href = 'studio.html?navette' }; step() } }
   watch('trouvailles', a => { FOUND = a.filter(f => f && f.sid); hide(); navette(); if (!started) { started = true; placeStar(); morse(); coords(); tanabata(); quatorze(); filante(); nouvelleLune() } })
   watch('cadeaux', a => { GIFTS = {}; a.forEach(g => { if (g && g.sid) GIFTS[g.sid] = g }) })
   watch('tanzaku', a => { TZK = a.filter(t => t && t.text) })
