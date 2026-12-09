@@ -262,7 +262,7 @@ frDoors.forEach(([y0, y1, id, cy]) => { const pv = new THREE.Group(); pv.positio
   box(.7, h, .05, frW, .35, 0, 0, pv); box(.025, Math.min(.35, h * .5), .03, std('#c9c6bf', { metalness: .8, roughness: .25 }), .63, id === 'frigo-bas' ? .25 : -.1, .04, pv)
   box(.62, h - .08, .01, frIn, .35, 0, -.03, pv); box(.56, .012, .08, frIn, .35, -h / 4, -.07, pv)
   if (id === 'frigo-bas') { const pi = put(new THREE.PlaneGeometry(.09, .09), std('#fff', { map: morseT }), .5, .35, -.036, pv); pi.rotation.y = Math.PI
-    ;[['#c4121f', .22, .3], ['#e8a33c', .42, .1], ['#6b4dff', .2, -.05]].forEach(([c, x, y], i) => { const m = box(.12, .15, .005, std(c), x, y, .028, pv); m.rotation.z = (i - 1) * .12 }) }
+ }
   else { const m = box(.12, .1, .005, std('#f6efe1'), .3, 0, .028, pv); m.rotation.z = .1 }
   OPEN.push({ id, obj: pv, kind: 'porte', t: 0, open: 0, amt: -1.9, light: fridgeL, pos: new THREE.Vector3(fr.position.x, cy, fr.position.z) }) })
 // le noren à l'entrée
@@ -471,12 +471,12 @@ const faucet = new THREE.Group(); faucet.position.set(SKX, TOP, BZ + .1); S.add(
   put(new THREE.CylinderGeometry(.016, .02, .3, 16), steel, 0, .15, 0, faucet)
   put(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, .3, 0), new THREE.Vector3(0, .38, .02), new THREE.Vector3(0, .32, .16)), 16, .011, 10), steel, 0, 0, 0, faucet)
   box(.012, .012, .07, steel, .03, .26, -.01, faucet) }
-const water = put(new THREE.CylinderGeometry(.005, .007, .3, 10), new THREE.MeshStandardMaterial({ color: '#cfe6ff', transparent: true, opacity: .55, roughness: .05, envMap: ENV }), SKX, TOP + .16, BZ + .26); water.visible = false
+const water = put(new THREE.CylinderGeometry(.007, .009, .3, 12), new THREE.MeshStandardMaterial({ color: '#d8ecff', emissive: '#4a6a8a', emissiveIntensity: .4, transparent: true, opacity: .75, roughness: .05, envMap: ENV }), SKX, TOP + .16, BZ + .26); water.visible = false
 let waterN = null
 function robinet() { WATER = !WATER; const x = ac()
   if (WATER) { const n = noise(), bp = x.createBiquadFilter(), g = x.createGain(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = .6; g.gain.value = 0; g.gain.setTargetAtTime(.1, x.currentTime, .1); n.connect(bp); bp.connect(g); g.connect(SND.m); waterN = { n, g } }
   else if (waterN) { waterN.g.gain.setTargetAtTime(0, x.currentTime, .08); const w = waterN; setTimeout(() => w.n.stop(), 400); waterN = null } }
-PLAY.push({ o: faucet, fn: robinet }); PLAY.push({ o: hit(.44, .05, .34, SKX, TOP + .02, SKZ), fn: robinet })
+PLAY.push({ o: faucet, fn: robinet }); PLAY.push({ o: hit(.12, .42, .26, SKX, TOP + .2, BZ + .17), fn: robinet }); PLAY.push({ o: hit(.44, .05, .34, SKX, TOP + .02, SKZ), fn: robinet })
 
 /* ======================= se promener ======================= */
 const EYE = 1.6, RAD = .25
@@ -502,7 +502,7 @@ cv.addEventListener('pointerup', e => { const d = drag; drag = null; if (d && d.
 const rc = new THREE.Raycaster(), v2 = new THREE.Vector2()
 const HOTS = [
   { id: 'fiches', label: 'NOS RECETTES', objs: () => [cards], pos: new THREE.Vector3(1.45, 1.78, BZ + .05) },
-  { id: 'plats', label: 'NOS PLATS', objs: () => [platsG], pos: new THREE.Vector3(-RW / 2 + .5, .98, BZ + .8) }
+  { id: 'plats', label: 'NOS PLATS', objs: () => [platsG], pos: new THREE.Vector3(-RW / 2 + .45, 1.14, BZ + .8) }
 ]
 function pick(e) { v2.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(v2, cam)
   // d'abord les aliments, la poêle, la planche (quand on cuisine)
@@ -729,7 +729,7 @@ function polaroid(src, cap, add) { return new Promise(res => { const c = documen
   if (add) { g.fillStyle = '#e9e2d4'; g.fillRect(12, 12, 196, 196); g.fillStyle = '#8a7f96'; g.font = 'bold 90px Arial'; g.textAlign = 'center'; g.fillText('+', 110, 140); return fin() }
   const im = new Image(); im.onload = () => { const k = Math.max(196 / im.width, 196 / im.height); g.save(); g.beginPath(); g.rect(12, 12, 196, 196); g.clip(); g.drawImage(im, 12 + (196 - im.width * k) / 2, 12 + (196 - im.height * k) / 2, im.width * k, im.height * k); g.restore(); fin() }; im.onerror = fin; im.src = src }) }
 async function drawPlats() { while (platsG.children.length) platsG.remove(platsG.children[0])
-  const list = PLATS.slice(0, 3), spots = [[.2, .3, -.08], [.38, .33, .06], [.55, .28, -.04]]
+  const list = PLATS.slice(0, 3), spots = [[.2, .36, -.08], [.37, .39, .06], [.54, .34, -.04]]
   const items = list.length ? list : [null]
   for (let i = 0; i < items.length; i++) { const x = items[i], t = await polaroid(x && x.th, x ? x.cap : 'nos plats', !x); const m = new THREE.Mesh(new THREE.PlaneGeometry(.11, .131), std('#fff', { map: t, roughness: .8 })); const [px, py, r] = spots[i]; m.position.set(px, py, .03); m.rotation.z = r; platsG.add(m)
     put(new THREE.CylinderGeometry(.008, .008, .006, 14).rotateX(Math.PI / 2), std(['#c4121f', '#e8a33c', '#6b4dff'][i]), px, py + .055, .035, platsG) } }
