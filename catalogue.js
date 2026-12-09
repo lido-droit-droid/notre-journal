@@ -94,7 +94,7 @@ export const MUSEE_Q = ['vase', 'teapot', 'bowl', 'jar', 'mask', 'sculpture', 'f
 const MC = new Map()
 export async function musee(q) { q = String(q || '').trim().toLowerCase() || 'vase'; if (MC.has(q)) return MC.get(q)
   const p = (async () => { const r = await (await fetch('https://3d-api.si.edu/api/v1.0/content/file/search?q=' + encodeURIComponent(q) + '&file_type=glb&model_type=glb&rows=200')).json()
-    const by = new Map(); for (const row of r.rows || []) { if (row.usage && row.usage !== 'Web3D') continue; const k = row.model_url || row.uri; if (!k) continue; const e = by.get(k) || { id: 'si:' + k, nom: row.title || 'Objet', en: row.title || '', rayon: 'musee', src: 'si', urls: {} }; e.urls[(row.quality || '').toLowerCase()] = row.uri; by.set(k, e) }
+    const by = new Map(); for (const r0 of r.rows || []) { const row = { ...r0, ...(r0.content || {}) }; if (row.usage && row.usage !== 'Web3D') continue; const k = row.model_url || row.uri; if (!k) continue; const e = by.get(k) || { id: 'si:' + k, nom: row.title || 'Objet', en: row.title || '', rayon: 'musee', src: 'si', urls: {} }; e.urls[(row.quality || '').toLowerCase()] = row.uri; by.set(k, e) }
     return [...by.values()].map(e => ({ ...e, url: e.urls.low || e.urls.medium || e.urls.thumb, thumbGlb: e.urls.thumb || e.urls.low })).filter(e => e.url) })().catch(e => { MC.delete(q); throw e })
   MC.set(q, p); return p }
 let DR = null
