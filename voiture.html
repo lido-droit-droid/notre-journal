@@ -388,7 +388,7 @@ function fitOut(gl) {
   dash = new THREE.PointLight('#ff9a5a', 0, 10, 2); dash.position.copy(P(-3.5, 7.2, -1.8)); S.add(dash)
   // phares pour la nuit
   // la buée sur la vitre arrière : une énigme écrite au doigt (n'apparaît que quand Lina l'a mise en place)
-  FOG = makeFog(); FOG.position.copy(P(-.32, 7.95, -23.0)); FOG.visible = false; S.add(FOG); fogShow()
+  FOG = makeFog(); FOG.position.copy(P(-.32, 8.94, -23.0)); FOG.visible = false; S.add(FOG); fogShow()
   for (const x of [-5.3, 4.7]) { const h = new THREE.SpotLight('#fff3dc', 0, 900, .45, .5, 1.2); h.position.copy(P(x, 5.5, 11.5)); h.target.position.copy(P(x * .6, -1, 200)); S.add(h, h.target); heads.push(h) }
 }
 
@@ -406,7 +406,7 @@ function makeFog() {
   for (let i = 0; i < 14; i++) { const x = 140 + Math.random() * 740, y0 = 290 + Math.random() * 20, l = 40 + Math.random() * 140; g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(x, y0, 3 + Math.random() * 2, l); g.beginPath(); g.arc(x + 2, y0 + l, 4, 0, 6.283); g.fill() }
   g.globalCompositeOperation = 'source-over'
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(5.9, 3.1), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.FrontSide }))
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 3.0), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.FrontSide }))
   m.userData.fog = true; return m
 }
 // Lina voit la buée tout de suite (pour la vérifier) ; Evan seulement quand Lina l'a mise en place
@@ -424,6 +424,8 @@ function openBuee() {
 }
 
 /* ======================= caméra et regards ======================= */
+// en se retournant depuis la place passager, on se penche entre les deux sièges pour voir la vitre arrière
+const LOOK = new THREE.Vector3(), TURN = new THREE.Vector3(-2.6, 1.5, 1.2)
 const SEATS = { conducteur: new THREE.Vector3(-4.2, 9.7, -5.0), passager: new THREE.Vector3(3.5, 9.7, -5.0) }
 let seat = ls('nj-4x4-seat') || 'conducteur', yaw = 0, pitch = -.1, tYaw = 0, tPitch = -.1, fov = 64, tFov = 64, orbit = 0
 const camPos = SEATS.conducteur.clone(), tPos = camPos.clone()
@@ -729,7 +731,7 @@ function loop() {
   // regard
   yaw += (tYaw - yaw) * Math.min(1, dt * 7); pitch += (tPitch - pitch) * Math.min(1, dt * 7); fov += (tFov - fov) * Math.min(1, dt * 5)
   if (orbit) { const r = 62, a = yaw + t * .05; cam.position.set(Math.sin(a) * r, 22 - pitch * 30, Math.cos(a) * r - 6); cam.lookAt(0, 6, -6) }
-  else { camPos.lerp(tPos, Math.min(1, dt * 4)); const bob = Math.sin(t * 9.5) * .015 + Math.sin(t * 3.1) * .02; cam.position.set(camPos.x, camPos.y + bob, camPos.z); cam.rotation.set(pitch, Math.PI + yaw, 0) }
+  else { const back = seat === 'passager' ? Math.max(0, Math.min(1, (Math.abs(yaw) - 1.9) / .7)) : 0; LOOK.copy(tPos).add(TURN.clone().multiplyScalar(back)); camPos.lerp(LOOK, Math.min(1, dt * 4)); const bob = Math.sin(t * 9.5) * .015 + Math.sin(t * 3.1) * .02; cam.position.set(camPos.x, camPos.y + bob, camPos.z); cam.rotation.set(pitch, Math.PI + yaw, 0) }
   if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix() }
   if (visor) visor.rotation.x += ((vT ? -.15 : -1.45) - visor.rotation.x) * Math.min(1, dt * 5)
   if (car) car.position.y = 1 + Math.sin(t * 9.5) * .02
