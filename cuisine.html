@@ -299,7 +299,7 @@ for (let i = 0; i < 2; i++) box(.22, .006, .006, std('#4a2c1a'), .1, TT + .006, 
 const BK0 = { cx: .55, cz: RD / 2 - .2, top: 1.14 }
 { const sh = new THREE.Group(); sh.position.set(.55, 0, RD / 2 - .2); S.add(sh)
   const cub = (x, y, c, ouvert = true) => { const g = new THREE.Group(); g.position.set(x, y, 0); sh.add(g); const m = lacq(c), t = .02, w = .36
-    box(w, t, .36, m, 0, -w / 2 + t / 2, 0, g); box(w, t, .36, m, 0, w / 2 - t / 2, 0, g); box(t, w, .36, m, -w / 2 + t / 2, 0, 0, g); box(t, w, .36, m, w / 2 - t / 2, 0, 0, g); box(w, w, t, m, 0, 0, -.17, g); if (!ouvert) box(w - .01, w - .01, t, m, 0, 0, .17, g) }
+    box(w, t, .36, m, 0, -w / 2 + t / 2, 0, g); box(w, t, .36, m, 0, w / 2 - t / 2, 0, g); box(t, w, .36, m, -w / 2 + t / 2, 0, 0, g); box(t, w, .36, m, w / 2 - t / 2, 0, 0, g); box(w, w, t, m, 0, 0, .17, g) }
   ;[[-.38, .19, RED], [0, .19, '#f2efe8'], [.38, .19, BLU], [-.19, .56, YEL], [.19, .56, BLK], [0, .93, '#f2efe8']].forEach(([x, y, c]) => cub(x, y, c))
   box(1.16, .02, .38, chrome, 0, .005, 0, sh) }
 // des clins d'œil à ses films, avec des objets seulement
