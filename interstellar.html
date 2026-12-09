@@ -71,6 +71,7 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 @media(max-width:760px){#sph{align-items:flex-start;overflow-y:auto;padding:58px 0 calc(20px + env(safe-area-inset-bottom))}#sph .box{gap:8px}#sphC{max-height:46vh;width:auto;justify-self:center}#sph .x{top:-46px}#sph .pl{grid-template-columns:1fr 1fr}#sph h2{font-size:22px}#sph p{font-size:13px}}
 @media(max-height:500px) and (orientation:landscape){#sph{overflow-y:auto;align-items:flex-start;padding:50px 0 12px}#sph .box{grid-template-columns:minmax(0,1fr) 260px}#sphC{max-height:78vh}#sph .pl{grid-template-columns:1fr 1fr}#sph p{display:none}}
 .oc{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}.oc span{font-size:10px;letter-spacing:.1em;color:var(--dim);width:100%}.oc input{flex:1;min-width:120px;accent-color:#ff5a66}.oc button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(236,232,255,.3);background:none;color:inherit}.oc b{font:700 12px 'IBM Plex Mono';color:#ff5a66;min-width:84px}
+#circ{position:fixed;inset:0;z-index:46;display:none;align-items:center;justify-content:center;background:rgba(4,3,12,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}#circ.on{display:flex}#circ .box{position:relative;width:min(440px,92vw);text-align:center}#circ .k{font:700 12px 'IBM Plex Mono';letter-spacing:.12em;color:#ffb070;margin-bottom:8px}#circC{width:100%;aspect-ratio:1;touch-action:manipulation}#circ .x{position:absolute;right:0;top:-44px;background:none;border:1px solid rgba(236,232,255,.3);border-radius:18px;padding:7px 11px}
 </style>
 </head>
 <body data-page="musique">
@@ -80,6 +81,7 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 <button class="ui join" id="join" type="button"></button>
 <div class="ui now" id="now"><div class="yt" id="yt"></div><span class="k" id="nK">SUR LA PLATINE</span><h2 id="nT"></h2><div class="a" id="nA"></div><div class="row"><button class="btn red" id="nP" type="button">❚❚ PAUSE</button><button class="btn" id="nS" type="button">EN FAIRE LE DISQUE DU SOIR</button></div></div>
 <div class="ui radio" id="radio"><span class="on"></span><span id="rK">LA RADIO DE SATURNE · ÉTEINTE</span><b id="rT">On entend la même chose à Paris et à Tokyo.</b><div class="a" id="rA">Allume-la : le morceau qui passe est le même pour nous deux, à la même seconde.</div><div class="p"><i id="rP"></i></div><div class="nx" id="rN"></div><button class="btn red" id="rB" type="button">ALLUMER LA RADIO</button><div class="oc"><span>ONDES COURTES</span><button type="button" id="ocM" aria-label="Descendre">−</button><input type="range" id="ocR" min="2" max="30" step="0.01" value="9.5" aria-label="Fréquence"><button type="button" id="ocP" aria-label="Monter">+</button><b id="ocF">9.50 MHz</b></div></div>
+<div id="circ" role="dialog" aria-label="Douze notes"><div class="box"><button class="x" id="circX" type="button">FERMER ×</button><div class="k">DOUZE NOTES · TROIS PAS DE GÉANT</div><canvas id="circC"></canvas></div></div>
 <div id="sph" role="dialog" aria-label="La machine des sphères"><div class="box"><button class="x" id="sphX" type="button">FERMER ×</button><canvas id="sphC"></canvas>
   <div><h2>LA MUSIQUE DES SPHÈRES</h2><p>Chaque planète joue une note quand elle passe en haut de son orbite, à la vitesse de sa vraie année. Touche une planète ou son orbite, sur le dessin ou dans la liste, pour l’allumer ou l’éteindre. Coltrane en a fait un album : Mars, Venus, Jupiter, Saturn.</p><div class="pl" id="sphL"></div></div></div></div>
 <div class="bar"><i id="bar"></i></div>
@@ -255,18 +257,36 @@ const orrStem = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .3), chrom
 const ORB = []
 ;['#c9c4d8', '#ffd9a8', '#7fb6ff', '#ff8a6b', '#e8c48f', '#e9d7a8'].forEach((c, i) => { const r = .1 + i * .045; const ringM = new THREE.Mesh(new THREE.TorusGeometry(r, .002, 6, 64), new THREE.MeshBasicMaterial({ color: '#8d7bd6', transparent: true, opacity: .5 })); ringM.rotation.x = Math.PI / 2; ringM.position.y = .32; orr.add(ringM); const pl = new THREE.Mesh(new THREE.SphereGeometry(.013 + i * .002, 12, 8), neonM(c)); pl.position.y = .32; orr.add(pl); ORB.push({ pl, r, sp: [4.15, 1.62, 1, .53, .084, .034][i] }) })
 
+/* ---------- le dessin aux douze notes, posé sur le comptoir ---------- */
+const NOTES12 = ['DO', 'DO♯', 'RÉ', 'MI♭', 'MI', 'FA', 'FA♯', 'SOL', 'LA♭', 'LA', 'SI♭', 'SI']
+const circT = ctex(512, 512, (g, w, h) => { g.fillStyle = '#f2ead6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2a1f40'; g.lineWidth = 2; g.beginPath(); g.arc(256, 256, 180, 0, 6.283); g.stroke()
+  for (let i = 0; i < 12; i++) { const a = -Math.PI / 2 + i / 12 * 6.283, x = 256 + Math.cos(a) * 180, y = 256 + Math.sin(a) * 180; g.fillStyle = '#2a1f40'; g.beginPath(); g.arc(x, y, 6, 0, 6.283); g.fill(); g.font = '600 22px Georgia'; g.textAlign = 'center'; g.fillText(NOTES12[i], 256 + Math.cos(a) * 218, 256 + Math.sin(a) * 218 + 8) }
+  g.strokeStyle = 'rgba(42,31,64,.35)'; g.lineWidth = 1; for (let i = 0; i < 12; i++) for (const j of [i + 5, i + 7]) { const a = -Math.PI / 2 + i / 12 * 6.283, b = -Math.PI / 2 + (j % 12) / 12 * 6.283; g.beginPath(); g.moveTo(256 + Math.cos(a) * 180, 256 + Math.sin(a) * 180); g.lineTo(256 + Math.cos(b) * 180, 256 + Math.sin(b) * 180); g.stroke() }
+  g.fillStyle = '#6b4dff'; g.font = 'italic 20px Georgia'; g.fillText('J. C.', 450, 490) })
+const circ = new THREE.Mesh(new THREE.PlaneGeometry(.42, .42), new THREE.MeshStandardMaterial({ map: circT, roughness: .85 })); circ.position.set(1.4, 1.3, -.42); circ.rotation.set(-.12, -.18, 0); S.add(circ)
+const circF = new THREE.Mesh(new THREE.BoxGeometry(.46, .46, .02), new THREE.MeshStandardMaterial({ color: '#1b1030', roughness: .4 })); circF.position.set(0, 0, -.012); circ.add(circF)
+let circSel = []
+function openCircle() { circSel = []; $('#circ').classList.add('on'); drawCirc() }
+function drawCirc() { const c = $('#circC'), d = Math.min(devicePixelRatio, 2), W = c.clientWidth; c.width = c.height = W * d; const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); const R = W * .36, m = W / 2
+  g.clearRect(0, 0, W, W); g.strokeStyle = 'rgba(236,232,255,.35)'; g.beginPath(); g.arc(m, m, R, 0, 6.283); g.stroke()
+  if (circSel.length > 1) { g.strokeStyle = '#ff5a66'; g.lineWidth = 2; g.beginPath(); circSel.concat(circSel.length === 3 ? [circSel[0]] : []).forEach((i, n) => { const a = -Math.PI / 2 + i / 12 * 6.283; n ? g.lineTo(m + Math.cos(a) * R, m + Math.sin(a) * R) : g.moveTo(m + Math.cos(a) * R, m + Math.sin(a) * R) }); g.stroke(); g.lineWidth = 1 }
+  NOTES12.forEach((n, i) => { const a = -Math.PI / 2 + i / 12 * 6.283, on = circSel.includes(i); g.fillStyle = on ? '#ff5a66' : '#ece8ff'; g.beginPath(); g.arc(m + Math.cos(a) * R, m + Math.sin(a) * R, on ? 9 : 6, 0, 6.283); g.fill(); g.font = "600 13px 'IBM Plex Mono'"; g.textAlign = 'center'; g.fillText(n, m + Math.cos(a) * (R + 26), m + Math.sin(a) * (R + 26) + 5) }) }
+function circTap(e) { const c = $('#circC'), r = c.getBoundingClientRect(), W = r.width, R = W * .36, m = W / 2, x = e.clientX - r.left, y = e.clientY - r.top; let best = -1, bd = 26
+  NOTES12.forEach((n, i) => { const a = -Math.PI / 2 + i / 12 * 6.283, dd = Math.hypot(m + Math.cos(a) * R - x, m + Math.sin(a) * R - y); if (dd < bd) { bd = dd; best = i } }); if (best < 0 || circSel.includes(best)) return
+  circSel.push(best); bell(261.63 * Math.pow(2, best / 12), .2); drawCirc()
+  if (circSel.length === 3) { const ok = [3, 7, 11].every(i => circSel.includes(i)); if (ok) { [11, 7, 3].forEach((i, k) => setTimeout(() => bell(261.63 * Math.pow(2, i / 12), .25), 300 + k * 260)); setTimeout(() => { $('#circ').classList.remove('on'); secret('giant-steps') }, 1800) } else setTimeout(() => { circSel = []; drawCirc() }, 900) } }
 /* ---------- interaction : survoler, attraper, poser ---------- */
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('#tip')
 const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -.9), hitP = new THREE.Vector3()
 let drag = null, hover = null
 const pick = e => { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, cam) }
-const targets = () => covers.concat(cards.children, stools.map(s => s.seat), [plinth, vinyl, platter, rBody, rScr, orrBase, orrSun])
+const targets = () => covers.concat(cards.children, stools.map(s => s.seat), [plinth, vinyl, platter, rBody, rScr, orrBase, orrSun, circ])
 function overDeck() { const p = new THREE.Vector3(); vinyl.getWorldPosition(p); p.project(cam); return Math.hypot(p.x - mouse.x, (p.y - mouse.y) * innerHeight / innerWidth) < .14 }
 addEventListener('pointermove', e => {
   pick(e)
   if (drag) { if (ray.ray.intersectPlane(dragPlane, hitP)) { drag.m.position.lerp(hitP, .5) } glowIn.material.color.set(overDeck() ? '#ffb070' : '#7b5cff'); return }
   const h = ray.intersectObjects(targets(), false)[0]; hover = h ? h.object : null
-  if (hover) { let t = '', s = ''; if (hover.userData.rec) { t = hover.userData.rec.title; s = hover.userData.rec.artist } else if (cards.children.includes(hover)) { t = 'Les cartes de demande'; s = 'écris le morceau que tu veux entendre' } else if (stools.some(x => x.seat === hover)) { t = 'Le rendez-vous d’écoute'; s = 'on écoute le même album, chacun de son côté' } else if (hover === rBody || hover === rScr) { t = 'La radio de Saturne'; s = 'le même morceau pour nous deux, à la même seconde' } else if (hover === orrBase || hover === orrSun) { t = 'La machine des sphères'; s = 'les planètes jouent de la musique' } else { t = 'La platine'; s = current ? current.title : 'pose un disque dessus' }
+  if (hover) { let t = '', s = ''; if (hover.userData.rec) { t = hover.userData.rec.title; s = hover.userData.rec.artist } else if (hover === circ) { t = 'Un dessin aux douze notes'; s = 'signé J. C.' } else if (cards.children.includes(hover)) { t = 'Les cartes de demande'; s = 'écris le morceau que tu veux entendre' } else if (stools.some(x => x.seat === hover)) { t = 'Le rendez-vous d’écoute'; s = 'on écoute le même album, chacun de son côté' } else if (hover === rBody || hover === rScr) { t = 'La radio de Saturne'; s = 'le même morceau pour nous deux, à la même seconde' } else if (hover === orrBase || hover === orrSun) { t = 'La machine des sphères'; s = 'les planètes jouent de la musique' } else { t = 'La platine'; s = current ? current.title : 'pose un disque dessus' }
     tip.innerHTML = `<b>${t}</b>${s}`; tip.style.left = Math.min(innerWidth - 270, e.clientX + 14) + 'px'; tip.style.top = e.clientY + 14 + 'px'; tip.classList.add('on'); document.body.style.cursor = 'pointer' }
   else { tip.classList.remove('on'); document.body.style.cursor = '' }
 })
@@ -278,6 +298,7 @@ addEventListener('pointerdown', e => {
   else if (stools.some(x => x.seat === o)) openModal('rdv')
   else if (o === rBody || o === rScr) toggleRadio()
   else if (o === orrBase || o === orrSun) openSpheres()
+  else if (o === circ) openCircle()
   else openModal('soir')
 })
 addEventListener('pointerup', e => {
@@ -299,7 +320,7 @@ async function placeOnDeck(m, join = null) {
   if (audio) { audio.pause(); audio = null }
   if (radioOn) toggleRadio()
   $('#nP').textContent = '…'
-  const ended = () => { G.to(arm.rotation, { y: -.35, duration: 1 }); $('#nP').textContent = '▶ ÉCOUTER'; addRing(rec, img) }
+  const ended = () => { G.to(arm.rotation, { y: -.35, duration: 1 }); $('#nP').textContent = '▶ ÉCOUTER'; addRing(rec, img); if (/sentimental mood/i.test(rec.title) && /coltrane/i.test(rec.artist)) setTimeout(() => secret('sentimental'), 1500) }
   if (!join) { add('kissa_platine', { by: who(), trackId: rec.trackId || 0, title: rec.title, artist: rec.artist, art: rec.art || '', at: Date.now() }).catch(() => { }); notify({ title: '🎶 ' + NAME[who()] + ' a posé un disque', message: rec.title + ' · ' + rec.artist + ' — viens écouter avec ' + (who() === 'lina' ? 'elle' : 'lui'), tags: ['notes'], page: 'interstellar.html' }) }
   $('#join').classList.remove('on')
   const t = await L.track(rec).catch(() => null); if (current !== rec) return
@@ -390,6 +411,7 @@ const secret = sid => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid
 function sphCheck() { const want = ['VÉNUS', 'MARS', 'JUPITER', 'SATURNE']; if (PLANETS.every(([n], i) => sphOn[i] === want.includes(n))) setTimeout(() => secret('interstellar-space'), 1500) }
 function openSpheres() { sphOpen = true; $('#sph').classList.add('on'); sphList(); if (radioOn) toggleRadio(); if (audio && !audio.paused) { audio.pause(); $('#nP').textContent = '▶ ÉCOUTER' } }
 $('#sphX').onclick = () => { sphOpen = false; $('#sph').classList.remove('on') }
+$('#circX').onclick = () => $('#circ').classList.remove('on'); $('#circC').addEventListener('click', circTap)
 const sphPos = PLANETS.map(() => [0, 0])
 $('#sphC').addEventListener('click', e => { const r = $('#sphC').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = -1, bd = 30; sphPos.forEach(([px, py], i) => { const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = i } })
   // ou n'importe où sur son orbite : plus besoin d'attraper la planète en vol
@@ -434,6 +456,6 @@ requestAnimationFrame(frame)
 G.fromTo(cam.position, { z: 13, y: 4 }, { z: CAM.z, y: CAM.y, duration: 2.6, ease: 'power3.out' })
 setTimeout(() => $('#load').classList.add('out'), 400)
 </script>
-<script type="module" src="cosmos.js?v=41"></script>
+<script type="module" src="cosmos.js?v=42"></script>
 </body>
 </html>

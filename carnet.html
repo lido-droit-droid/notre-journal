@@ -405,6 +405,6 @@ function draw(t = 0) { const c = $('#lunC'), d = Math.min(devicePixelRatio, 2), 
 $('#lunC').addEventListener('click', e => { let best = -1, bd = 26; PL.forEach(([x, y], i) => { const dd = Math.hypot(cx + x * k - e.clientX, cy + y * k - e.clientY); if (dd < bd) { bd = dd; best = i } }); if (best < 0 || hit.has(best)) return; hit.add(best); if (hit.size === PL.length) setTimeout(() => secret('pleiades'), 1200) })
 $('#lunX').onclick = () => { $('#lun').classList.remove('on'); cancelAnimationFrame(raf) }
 </script>
-<script type="module" src="cosmos.js?v=41"></script>
+<script type="module" src="cosmos.js?v=42"></script>
 </body>
 </html>

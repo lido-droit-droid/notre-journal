@@ -204,6 +204,7 @@ $('#paOk').onclick = async () => {
   try { await add('songs', { ...found, note: $('#paN').value.trim().slice(0, 200), by: store.me, byWho: who(), at: Date.now() }) } catch (e) { $('#paOk').disabled = false; return }
   $('#pa').classList.remove('on')
   notify({ title: '🪐 ' + NAME[who()] + ' a ajouté un son', message: found.title + ' · ' + found.artist, tags: ['notes'], page: 'musique.html' })
+  if (/naima/i.test(found.title) && /coltrane/i.test(found.artist)) setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'naima' } })), 1200)
 }
 $('#enter').onclick = e => { e.preventDefault(); if (audio) audio.pause(); const p = $('#planet'); p.style.transition = 'transform 1.2s cubic-bezier(.6,0,.3,1)'; p.style.transform = 'scale(9)'; p.style.zIndex = 50; document.querySelectorAll('.cov').forEach(c => { c.style.transition = 'opacity .6s'; c.style.opacity = 0 }); setTimeout(() => location.href = 'interstellar.html', 1100) }
 $('#cNext').onclick = () => pick((cur + 1) % SONGS.length)
@@ -254,6 +255,6 @@ $('#bPl').onclick = () => { plHome(); $('#pl').classList.add('on') }
 $('#plX').onclick = () => $('#pl').classList.remove('on')
 $('#pl').onclick = e => { if (e.target.id === 'pl') $('#pl').classList.remove('on') }
 </script>
-<script type="module" src="cosmos.js?v=41"></script>
+<script type="module" src="cosmos.js?v=42"></script>
 </body>
 </html>
