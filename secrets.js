@@ -32,6 +32,8 @@ export const SECRETS = [
   { id: 'giant-steps', page: 'interstellar.html', nom: 'Giant Steps', ou: 'Le kissa, le dessin aux douze notes sur le comptoir : toucher Si, Sol et Mi♭ (les trois tonalités de Giant Steps)' },
   { id: 'naima', page: 'musique.html', nom: 'Naima', ou: 'Saturne : ajouter « Naima » de John Coltrane aux anneaux (l’exemple est écrit dans la case de recherche)' },
   { id: 'sentimental', page: 'interstellar.html', nom: 'In a Sentimental Mood', ou: 'Le kissa : poser le disque de Duke Ellington et John Coltrane sur la platine et l’écouter jusqu’au bout' },
+  { id: 'countdown', page: 'cuisine.html', nom: 'Countdown', ou: 'La cuisine : régler le micro-ondes sur 2:21 et le laisser aller jusqu’au bout' },
+  { id: 'epices', page: 'cuisine.html', nom: 'Le cycle des quintes', ou: 'La cuisine : ranger les épices dans l’ordre des quintes' },
   { id: 'filante', nom: 'Les étoiles filantes', ou: 'Pleine lune, pluies d’étoiles filantes, et à 11 h 11 : une étoile traverse l’écran. Un cadeau par étoile attrapée' },
 ]
 export const DEFAUT = {
@@ -64,6 +66,8 @@ export const DEFAUT = {
   'giant-steps': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 27.',
   naima: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 28.',
   sentimental: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 29.',
+  countdown: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 30.',
+  epices: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 31.',
   filante: 'Un vœu de plus. Dans ta boîte, pour ton retour, je t’ai mis un paquet marqué d’une étoile filante.',
 }
 // où se cache chaque étoile, en pourcentage de l'écran
@@ -235,7 +239,7 @@ function filante() {
 }
 
 /* ---------- 6. les cachettes des univers : chaque page envoie « nj-secret » quand on trouve ---------- */
-const LABEL = { 'giant-steps': 'GIANT STEPS · SI, SOL, MI♭', naima: 'NAIMA · JOHN COLTRANE', sentimental: 'IN A SENTIMENTAL MOOD · ELLINGTON & COLTRANE', 'interstellar-space': 'INTERSTELLAR SPACE · MARS, VENUS, JUPITER, SATURN', 'disque-or': 'LE DISQUE D’OR · VOYAGER, 1977', 'sun-ra': '14.06 MHz · SPACE IS THE PLACE', 'nouvelle-lune': 'LA NUIT SANS LUNE', titan: 'LE PASSAGE DE TITAN', pleiades: 'すばる · LES PLÉIADES', 'love-supreme': 'A LOVE SUPREME', arcade: 'LA BORNE D’ARCADE', ascenseur: 'ASCENSEUR POUR L’ÉCHAFAUD · 1958', 'cabine-1406': '1406 · LE 14 JUIN', otsuchi: 'LA ROUTE D’ŌTSUCHI', lampe: 'LA LAMPE DE NUIT', vinyle: 'LE DISQUE À L’ENVERS', comete: 'TU AS ATTRAPÉ LA COMÈTE', 'quatorze-juin': '14 JUIN · LE JOUR OÙ ON S’EST RENCONTRÉS' }
+const LABEL = { countdown: 'COUNTDOWN · JOHN COLTRANE, 2:21', epices: 'LE CYCLE DES QUINTES', 'giant-steps': 'GIANT STEPS · SI, SOL, MI♭', naima: 'NAIMA · JOHN COLTRANE', sentimental: 'IN A SENTIMENTAL MOOD · ELLINGTON & COLTRANE', 'interstellar-space': 'INTERSTELLAR SPACE · MARS, VENUS, JUPITER, SATURN', 'disque-or': 'LE DISQUE D’OR · VOYAGER, 1977', 'sun-ra': '14.06 MHz · SPACE IS THE PLACE', 'nouvelle-lune': 'LA NUIT SANS LUNE', titan: 'LE PASSAGE DE TITAN', pleiades: 'すばる · LES PLÉIADES', 'love-supreme': 'A LOVE SUPREME', arcade: 'LA BORNE D’ARCADE', ascenseur: 'ASCENSEUR POUR L’ÉCHAFAUD · 1958', 'cabine-1406': '1406 · LE 14 JUIN', otsuchi: 'LA ROUTE D’ŌTSUCHI', lampe: 'LA LAMPE DE NUIT', vinyle: 'LE DISQUE À L’ENVERS', comete: 'TU AS ATTRAPÉ LA COMÈTE', 'quatorze-juin': '14 JUIN · LE JOUR OÙ ON S’EST RENCONTRÉS' }
 window.__njHas = sid => has(sid)
 addEventListener('nj-secret', e => { const sid = e.detail && e.detail.sid, s = SECRETS.find(x => x.id === sid); if (!s || has(sid)) return; reveal(sid, LABEL[sid] || s.nom.toUpperCase()); found(sid, s.nom) })
 // la nouvelle lune (à un jour près), la nuit chez celui qui regarde : une étoile de plus

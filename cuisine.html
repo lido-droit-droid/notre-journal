@@ -100,7 +100,7 @@ body.moving #mv button{background:#fff;color:#140c2c}body.moving #joy{opacity:.3
 <div id="chips"></div>
 <div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" aria-label="Fermer">✕</button></div><div class="bd" id="pB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=42"></script>
+<script type="module" src="cosmos.js?v=43"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -274,8 +274,8 @@ for (let k = 0; k < 6; k++) put(new THREE.SphereGeometry(.022, 12, 8).scale(1, 1
 put(new THREE.CylinderGeometry(.07, .07, .06, 24), std('#d85a3a', { roughness: .5 }), .18, .835, -.08, fr); box(.16, .07, .1, std('#7fb3d8', { roughness: .3, transparent: true, opacity: .8 }), -.15, .84, -.05, fr)
 const morseT = tex(200, 200, g => { g.fillStyle = '#ffe97a'; g.fillRect(0, 0, 200, 200); g.fillStyle = '#2a1f40'; g.font = 'bold 34px "IBM Plex Mono",monospace'; g.textAlign = 'center'; g.fillText('-. .-', 100, 90); g.fillText('-. .-', 100, 140) })
 const frDoors = [[.05, 1.17, 'frigo-bas', .62], [1.245, 1.76, 'frigo-haut', 1.5]]
-let FRB = null
-frDoors.forEach(([y0, y1, id, cy]) => { const pv = new THREE.Group(); pv.position.set(-.35, (y0 + y1) / 2, .345); fr.add(pv); if (id === 'frigo-bas') FRB = pv; const h = y1 - y0
+let FRB = null, FRH = null
+frDoors.forEach(([y0, y1, id, cy]) => { const pv = new THREE.Group(); pv.position.set(-.35, (y0 + y1) / 2, .345); fr.add(pv); if (id === 'frigo-bas') FRB = pv; if (id === 'frigo-haut') FRH = pv; const h = y1 - y0
   box(.7, h, .05, frW, .35, 0, 0, pv); box(.025, Math.min(.35, h * .5), .03, std('#c9c6bf', { metalness: .8, roughness: .25 }), .63, id === 'frigo-bas' ? .25 : -.1, .04, pv)
   box(.62, h - .08, .01, frIn, .35, 0, -.03, pv); box(.56, .012, .08, frIn, .35, -h / 4, -.07, pv)
   if (id === 'frigo-bas') { const pi = put(new THREE.PlaneGeometry(.09, .09), std('#fff', { map: morseT }), .5, .35, -.036, pv); pi.rotation.y = Math.PI
@@ -682,6 +682,61 @@ function placeChips() { const show = !$('#pan').classList.contains('on') && !doc
 const cB = document.createElement('button'); cB.type = 'button'; cB.id = 'cB'; document.body.appendChild(cB)
 function cacheBtn(id) { cB.textContent = '+ CACHER UN MOT DANS ' + (NOM[id] || 'ICI').toUpperCase(); cB.classList.add('on'); cB.onclick = () => { cB.classList.remove('on'); openCache(id) }; clearTimeout(cB.t); cB.t = setTimeout(() => cB.classList.remove('on'), 6000) }
 
+
+/* ======================= le micro-ondes : un minuteur (Countdown, 2:21) ======================= */
+const MW = { left: 0, set: 0, run: false, iv: null, hum: null, disp: null }
+const mwTxt = () => Math.floor(MW.left / 60) + ':' + String(MW.left % 60).padStart(2, '0')
+const mwT = tex(256, 96, g => { g.fillStyle = '#0c1410'; g.fillRect(0, 0, 256, 96) })
+function mwDraw() { const g = mwT.image.getContext('2d'); g.fillStyle = '#0c1410'; g.fillRect(0, 0, 256, 96); g.fillStyle = MW.run ? '#7dffb0' : '#3fae74'; g.font = 'bold 64px "IBM Plex Mono",monospace'; g.textAlign = 'center'; g.fillText(mwTxt(), 128, 72); mwT.needsUpdate = true
+  const d = $('#mwD'); if (d) { d.textContent = mwTxt(); $('#mwGo').textContent = MW.run ? 'STOP' : 'DÉMARRER' } }
+function micro(o) { const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3())
+  const d = new THREE.Mesh(new THREE.PlaneGeometry(sz.x * .16, sz.x * .06), new THREE.MeshBasicMaterial({ map: mwT })); d.position.set(b.max.x - sz.x * .14, b.min.y + sz.y * .78, b.max.z + .004); S.add(d); MW.disp = d
+  mwDraw(); PLAY.push({ o, fn: openMicro }); PLAY.push({ o: d, fn: openMicro }) }
+function mwHum(on) { if (on && !MW.hum) { const x = ac(), os = x.createOscillator(), g = x.createGain(); os.type = 'sawtooth'; os.frequency.value = 58; g.gain.value = .018; os.connect(g); g.connect(SND.m); os.start(); MW.hum = { os, g } }
+  if (!on && MW.hum) { try { MW.hum.os.stop() } catch (e) { } MW.hum = null } }
+function mwStart() { if (MW.run) { MW.run = false; clearInterval(MW.iv); mwHum(false); return mwDraw() }
+  if (!MW.left) return toast('Règle d’abord le temps')
+  MW.set = MW.left; MW.run = true; mwHum(true); let last = Date.now(), acc = 0
+  MW.iv = setInterval(() => { const n = Date.now(); acc += n - last; last = n; while (acc >= 1000 && MW.left > 0) { acc -= 1000; MW.left-- }
+    if (MW.left <= 0) { clearInterval(MW.iv); MW.run = false; mwHum(false); [0, .35, .7].forEach(d => setTimeout(() => note(1318.5, .25, .18), d * 1000))
+      if (MW.set === 141) setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'countdown' } })), 1200) }
+    mwDraw() }, 200); mwDraw() }
+function openMicro() { panel('micro', 'LE MICRO-ONDES', 'MINUTEUR', `<div id="mwD" style="background:#0c1410;color:#7dffb0;font:700 54px 'IBM Plex Mono',monospace;text-align:center;border-radius:8px;padding:16px 0;letter-spacing:2px">${mwTxt()}</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">${[['+1 MIN', 60], ['+10 S', 10], ['+1 S', 1]].map(([l, v]) => `<button class="big" type="button" data-mw="${v}" style="margin:0">${l}</button>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:8px"><button class="big" type="button" id="mwGo" style="margin:0">${MW.run ? 'STOP' : 'DÉMARRER'}</button><button class="big" type="button" id="mwC" style="margin:0;background:#3a3550">EFFACER</button></div>`)
+  $('#pB').querySelectorAll('[data-mw]').forEach(b => b.onclick = () => { if (MW.run) return; MW.left = Math.min(5999, MW.left + +b.dataset.mw); plop(700); mwDraw() })
+  $('#mwGo').onclick = mwStart; $('#mwC').onclick = () => { if (MW.run) mwStart(); MW.left = 0; mwDraw() } }
+// sur la porte du congélateur, un post-it
+{ const pt = tex(200, 200, g => { g.fillStyle = '#ffe97a'; g.fillRect(0, 0, 200, 200); g.fillStyle = '#2a1f40'; g.font = 'italic 30px Georgia'; g.textAlign = 'center'; g.fillText('Compte', 100, 88); g.fillText('à rebours.', 100, 128) })
+  const pm = new THREE.Mesh(new THREE.PlaneGeometry(.09, .09), std('#fff', { map: pt, roughness: .9 })); pm.position.set(.5, .06, .027); pm.rotation.z = -.06; FRH.add(pm) }
+
+/* ======================= l'étagère à épices : le cycle des quintes ======================= */
+const NOTES7 = { DO: 261.63, 'RÉ': 293.66, MI: 329.63, FA: 349.23, SOL: 392, LA: 440, SI: 493.88 }
+const EPI = [['LA', '七味', '#b8321e'], ['FA', '山椒', '#6b7a2a'], ['SI', '胡麻', '#d9c9a0'], ['DO', '柚子', '#e0b21c'], ['MI', '生姜', '#c98a3c'], ['SOL', '抹茶', '#5f8f3a'], ['RÉ', '唐辛子', '#8a1f14']]
+const EX = -.91, EY = 1.6, EZ = BZ + .07, ESP = .1
+box(.76, .018, .1, wood, EX, EY - .009, EZ); box(.76, .03, .008, wood, EX, EY + .012, EZ + .06)
+let ORD = (() => { try { const o = JSON.parse(localStorage.getItem('nj-epices-' + me)); if (Array.isArray(o) && o.length === 7) return o } catch (e) { } return EPI.map(e => e[0]) })()
+const JARS = {}
+EPI.forEach(([n, kj, col]) => { const g = new THREE.Group(); g.scale.setScalar(1.3); S.add(g); g.userData.n = n
+  put(new THREE.CylinderGeometry(.026, .026, .075, 20), jarG, 0, .0375, 0, g); put(new THREE.CylinderGeometry(.023, .023, .05, 16), std(col, { roughness: .9 }), 0, .027, 0, g)
+  put(new THREE.CylinderGeometry(.027, .027, .016, 20), std('#2a2420', { roughness: .4 }), 0, .083, 0, g)
+  const lt = tex(128, 128, c => { c.fillStyle = '#f4ecd8'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#2a1f40'; c.textAlign = 'center'; c.font = 'bold 46px Georgia'; c.fillText(n, 64, 62); c.font = '26px serif'; c.fillStyle = '#c4121f'; c.fillText(kj, 64, 106) })
+  const l = put(new THREE.PlaneGeometry(.04, .04), std('#fff', { map: lt, roughness: .8 }), 0, .035, .0265, g); JARS[n] = g
+  PLAY.push({ o: g, fn: () => epice(n) }) })
+const jarPos = i => new THREE.Vector3(EX - 3 * ESP + i * ESP, EY, EZ)
+ORD.forEach((n, i) => JARS[n].position.copy(jarPos(i)))
+let ESEL = null, EOK = false
+function epice(n) { note(NOTES7[n], .5, .2); const g = JARS[n]
+  if (!ESEL) { ESEL = n; g.position.y = EY + .04; return }
+  if (ESEL === n) { ESEL = null; g.position.y = EY; return }
+  const a = ORD.indexOf(ESEL), b = ORD.indexOf(n); ORD[a] = n; ORD[b] = ESEL; const ga = JARS[ESEL]; ESEL = null
+  for (let i = TW.length - 1; i >= 0; i--) if (TW[i].o === g || TW[i].o === ga) TW.splice(i, 1)
+  tween(ga, jarPos(b), .35); tween(g, jarPos(a), .35); TW[TW.length - 1].arc = .06
+  try { localStorage.setItem('nj-epices-' + me, JSON.stringify(ORD)) } catch (e) { }
+  const q = ['FA', 'DO', 'SOL', 'RÉ', 'LA', 'MI', 'SI'], s = ORD.join()
+  if (!EOK && (s === q.join() || s === q.slice().reverse().join())) { EOK = true; ORD.forEach((m, i) => setTimeout(() => note(NOTES7[m], .5, .2), 600 + i * 260))
+    setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'epices' } })), 600 + 7 * 260 + 600) } }
+
 /* ======================= les plantes : on les arrose (pour nous deux) ======================= */
 const ARR = {}, PLANTES = {}
 const canG = new THREE.Group(); canG.visible = false; S.add(canG)
@@ -752,7 +807,7 @@ import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
     ['wooden_cutting_board', .08, TOP, BZ + .33, 0, .42, { fixe: 1, after: o => { board.material.visible = false; PLAY.push({ o, fn: onBoardTap }) } }],
     ['pot_enamel_01', 1.0, TOP + .02, BZ + .3, .4, .26],
     ['vintage_electric_kettle', 1.38, TOP, BZ + .4, -.3, .24, { after: o => { KETO = o; ketHit.removeFromParent(); PLAY.push({ o, fn: kettle }) } }],
-    ['vintage_microwave', 1.86, TOP, BZ + .3, 0, .46, { mur: ['z', BZ] }],
+    ['vintage_microwave', 1.86, TOP, BZ + .3, 0, .46, { mur: ['z', BZ], after: o => micro(o) }],
     ['tea_set_01', -1.0, TT, .9, .3, .32],
     ['wooden_bowl_01', -.66, TT, .6, 0, .2],
     
