@@ -489,7 +489,7 @@ import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
   ]
   // ce qu'on met dans les cadres (dessiné ici, rien de copié)
   const toile = (o, quoi) => { const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3()), surX = sz.x < sz.z
-    const W = (surX ? sz.z : sz.x) * .7, H = sz.y * .68, t = tex(512, Math.round(512 * H / W), (g, w, h) => {
+    const W = (surX ? sz.z : sz.x) * .8, H = sz.y * .7, t = tex(512, Math.round(512 * H / W), (g, w, h) => {
       if (quoi === 'soleil') { g.fillStyle = '#efe4cc'; g.fillRect(0, 0, w, h); g.fillStyle = '#c4121f'; g.beginPath(); g.arc(w * .62, h * .38, w * .17, 0, 6.283); g.fill()
         g.strokeStyle = '#1f2a4a'; g.lineWidth = 5; for (let k = 0; k < 7; k++) { g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, h * .62 + k * h * .05 + Math.sin(x / 38 + k) * 7); g.stroke() }
         g.strokeStyle = '#c4121f'; g.lineWidth = 2; g.beginPath(); g.moveTo(w * .08, h * .9); g.bezierCurveTo(w * .3, h * .2, w * .7, h * 1.1, w * .92, h * .1); g.stroke() }
