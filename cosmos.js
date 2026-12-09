@@ -12,6 +12,11 @@
     if (old && old !== v) { ss.setItem('nj-frais', String(Date.now() + 12 * 60e3)); ss.setItem('nj-ver-frais', v); const p = new URLSearchParams(location.search); p.set('u', v); location.replace(location.pathname + '?' + p + location.hash) } }).catch(() => { })
   check(); document.addEventListener('visibilitychange', () => { if (!document.hidden) check() })
 } catch (e) { } })()
+// les dernières erreurs techniques de la page, jointes automatiquement à un signalement de problème
+;(() => { try { const E = window.__njErreurs = []; const add = t => { E.push(new Date().toLocaleTimeString('fr-FR') + ' ' + String(t).slice(0, 300)); if (E.length > 20) E.shift() }
+  addEventListener('error', e => add((e.message || 'erreur') + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')))
+  addEventListener('unhandledrejection', e => add('promesse : ' + (e.reason && (e.reason.message || e.reason))))
+} catch (e) { } })()
 // HORS CONNEXION : le téléphone garde une copie du site (sw.js), et un petit bandeau dit quand le réseau manque
 ;(() => { try {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1') && !/claudeusercontent|claude\.ai/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }))
@@ -127,7 +132,7 @@ const SKY = [
   ['cuisine.html', 'LA CUISINE', '台所', .6, 0, 'cuisine']
 ]
 const sky = document.createElement('div'); sky.id = 'cx-sky'; sky.setAttribute('role', 'dialog'); sky.setAttribute('aria-label', 'La carte du ciel')
-sky.innerHTML = `<svg aria-hidden="false"></svg><div class="top"><div><b>LA CARTE DU CIEL</b><div style="margin-top:6px;opacity:.7">ESPACE ${(() => { try { return (localStorage.getItem('nj-cle') || '').slice(0, 4).toUpperCase() || '—' } catch (e) { return '—' } })()}</div></div><button type="button" aria-label="Fermer">FERMER</button></div><div class="foot">TOUCHE UN ASTRE POUR T’Y POSER</div>`
+sky.innerHTML = `<svg aria-hidden="false"></svg><div class="top"><div><b>LA CARTE DU CIEL</b><div style="margin-top:6px;opacity:.7">ESPACE ${(() => { try { return (localStorage.getItem('nj-cle') || '').slice(0, 4).toUpperCase() || '—' } catch (e) { return '—' } })()}</div></div><div style="display:flex;gap:8px"><button type="button" class="cx-bug">🐞 UN BUG ?</button><button type="button" aria-label="Fermer" class="cx-fermer">FERMER</button></div></div><div class="foot">TOUCHE UN ASTRE POUR T’Y POSER</div>`
 document.body.appendChild(sky)
 const SVGNS = 'http://www.w3.org/2000/svg'
 function bodySvg(kind, r) {
@@ -217,7 +222,8 @@ function comete() {
 document.addEventListener('cx-menu', e => { if (e.detail) comete(); else { clearTimeout(comT); sky.querySelector('.cx-com')?.remove() } })
 ;(window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => readySky())
 bar.querySelector('.cx-burger').addEventListener('pointerup', e => { e.preventDefault(); openSky(true) }); bar.querySelector('.cx-burger').onclick = () => { if (!skyOn) openSky(true) }
-sky.querySelector('.top button').onclick = () => openSky(false)
+sky.querySelector('.cx-fermer').onclick = () => openSky(false)
+sky.querySelector('.cx-bug').onclick = () => { openSky(false); import('./signaler.js?v=1').then(m => m.ouvrir(document.title.replace(/ — AKAI ITO$/, ''))).catch(() => { }) }
 addEventListener('keydown', e => { if (e.key === 'Escape' && skyOn) openSky(false) })
 addEventListener('resize', () => { if (skyOn) readySky() })
 const hm = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
@@ -361,4 +367,26 @@ if ((WHO === 'evan' || WHO === 'lina') && !/cabine\.html/.test(location.pathname
     e.innerHTML = `<span style="font-size:18px">📞</span><span style="flex:1">LA CABINE SONNE<br><span style="font-weight:500;color:#ffb3ba">${NAME[WHO === 'evan' ? 'lina' : 'evan']} t’a laissé ${n > 1 ? n + ' messages' : 'un message'}. Décroche →</span></span><button type="button" aria-label="Plus tard" style="margin-left:6px;background:none;border:0;color:#aaa;font-size:16px;cursor:pointer">×</button>`
     e.querySelector('button').onclick = ev => { ev.preventDefault(); ev.stopPropagation(); try { sessionStorage.setItem('cx-sonne-x', String(n)) } catch (x) { } e.remove() } }
   watch('appels', peint)
+}).catch(() => { })
+
+/* ---------- les annonces : un mot important (une nouveauté, une explication) reste affiché à chaque visite, sur n'importe quelle page,
+   jusqu'à ce qu'on appuie sur « j'ai compris ». Avec une mauvaise connexion, il finit toujours par arriver. ---------- */
+if ((WHO === 'evan' || WHO === 'lina') && !/claudeusercontent|claude\.ai/.test(location.hostname)) import('./lib.js?v=17').then(async ({ store, watch, update }) => {
+  await store.ready; if (!store.db) return
+  let vus = new Set()
+  watch('annonces', list => { const a = list.filter(x => x && !x.hidden && x.to === WHO && !x.vu && !vus.has(x.id)).sort((p, q) => p.at - q.at)[0]; let e = document.getElementById('cx-annonce')
+    if (!a) { e && e.remove(); return } if (e && e.dataset.id === a.id) return; e && e.remove()
+    const esc = t => { const d = document.createElement('div'); d.textContent = t || ''; return d.innerHTML }
+    e = document.createElement('div'); e.id = 'cx-annonce'; e.dataset.id = a.id
+    e.style.cssText = 'position:fixed;inset:0;z-index:2147483550;display:grid;place-items:center;padding:20px;background:rgba(4,3,12,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)'
+    e.innerHTML = `<div style="text-transform:none;letter-spacing:0;width:min(440px,100%);max-height:calc(100vh - 60px);overflow:auto;padding:22px 20px;border-radius:18px;background:#120b2c;border:1px solid rgba(255,140,190,.45);box-shadow:0 20px 60px rgba(0,0,0,.6);color:#ece8ff">
+      <div style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#ff9ac4;text-transform:uppercase">${esc(a.kicker || 'Un mot de Lina')}</div>
+      <div style="margin:6px 0 12px;font:900 24px/1.05 Archivo,sans-serif;color:#fff">${esc(a.titre)}</div>
+      <div style="font:400 15px/1.55 Archivo,sans-serif;white-space:pre-wrap">${esc(a.texte)}</div>
+      ${a.lien ? `<a href="${esc(a.lien)}" style="display:block;margin-top:16px;padding:13px;border-radius:12px;background:#ff5f8f;color:#fff;text-align:center;text-decoration:none;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em">${esc(a.lienTexte || 'Y ALLER')}</a>` : ''}
+      <button type="button" style="display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:none;color:#fff;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;cursor:pointer">J’AI COMPRIS</button></div>`
+    document.body.appendChild(e)
+    const ok = () => { vus.add(a.id); update('annonces', a.id, { vu: Date.now() }).catch(() => { }); e.remove() }
+    e.querySelector('button').onclick = ok; const ln = e.querySelector('a'); if (ln) ln.addEventListener('click', () => { vus.add(a.id); update('annonces', a.id, { vu: Date.now() }).catch(() => { }) })
+  })
 }).catch(() => { })
