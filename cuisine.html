@@ -100,7 +100,7 @@ body.moving #mv button{background:#fff;color:#140c2c}body.moving #joy{opacity:.3
 <div id="chips"></div>
 <div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" aria-label="Fermer">✕</button></div><div class="bd" id="pB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=43"></script>
+<script type="module" src="cosmos.js?v=44"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -159,7 +159,7 @@ function grp(k, f) { const n0 = S.children.length; f(); const added = S.children
 const RW = 4.2, RD = 3.4, RH = 2.6, BZ = -RD / 2, TOP = .91
 // le sol, les murs
 const floorT = tex(512, 512, (g, w) => { for (let i = 0; i < 8; i++) { g.fillStyle = `hsl(28,${30 + Math.random() * 10}%,${24 + Math.random() * 8}%)`; g.fillRect(0, i * 64, w, 64); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, i * 64, w, 2); for (let k = 0; k < 60; k++) { g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(Math.random() * w, i * 64 + Math.random() * 64, 40 + Math.random() * 120, 1) } g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect((i * 173) % w, i * 64, 2, 64) } }, [3, 3])
-put(new THREE.PlaneGeometry(RW, RD).rotateX(-Math.PI / 2), std('#fff', { map: floorT, roughness: .55 }), 0, 0, 0)
+const floorM = std('#fff', { map: floorT, roughness: .55 }); put(new THREE.PlaneGeometry(RW, RD).rotateX(-Math.PI / 2), floorM, 0, 0, 0)
 const plaster = std('#d9cdb8', { roughness: .95 })
 put(new THREE.PlaneGeometry(RW, RH), plaster, 0, RH / 2, BZ)
 put(new THREE.PlaneGeometry(RD, RH), plaster, -RW / 2, RH / 2, 0).rotation.y = Math.PI / 2
@@ -299,8 +299,9 @@ box(.5, .07, .5, std('#7a1a22', { roughness: .95 }), 0, .035, .62, tb); box(.5, 
 const bowl = put(new THREE.SphereGeometry(.075, 24, 12, 0, 6.283, Math.PI / 2, Math.PI / 2), std('#efe9dc', { roughness: .3, side: THREE.DoubleSide }), .06, TT + .075, .28, tb)
 const bowlFill = put(new THREE.CircleGeometry(.066, 24).rotateX(-Math.PI / 2), std('#f6efe1'), .06, TT + .05, .28, tb); bowlFill.visible = false
 for (let i = 0; i < 2; i++) box(.22, .006, .006, std('#4a2c1a'), .24, TT + .006, .2 + i * .02, tb)
+const TANSUM = []
 // le tansu contre le mur du fond
-{ const ts = new THREE.Group(); ts.position.set(.55, 0, RD / 2 - .22); S.add(ts); const kiri = std('#7a5232', { roughness: .5 }), fr2 = std('#3b2516', { roughness: .5 })
+{ const ts = new THREE.Group(); ts.position.set(.55, 0, RD / 2 - .22); S.add(ts); const kiri = std('#7a5232', { roughness: .5 }), fr2 = std('#3b2516', { roughness: .5 }); TANSUM.push(kiri, fr2)
   box(1.12, .96, .42, fr2, 0, .5, 0, ts); box(1.14, .03, .44, kiri, 0, .995, 0, ts); box(1.12, .04, .42, fr2, 0, .02, 0, ts)
   const rows = [[.18, 2], [.42, 2], [.66, 1], [.86, 3]]
   for (const [y, n] of rows) for (let k = 0; k < n; k++) { const w = 1.06 / n; box(w - .02, .2, .02, kiri, -.53 + w * (k + .5), y, -.215, ts); box(.07, .012, .02, iron, -.53 + w * (k + .5), y + .02, -.23, ts); put(new THREE.TorusGeometry(.022, .004, 8, 20, Math.PI), iron, -.53 + w * (k + .5), y + .005, -.232, ts).rotation.z = Math.PI } }
@@ -574,6 +575,50 @@ async function openColis() { let st = {}; try { st = (await store.db.collection(
     const d = { style: r.value, styleAutre: autre, styleBy: me, styleAt: Date.now() }; try { await store.db.collection('reglages').doc('cuisine').update(d) } catch (e) { try { await store.db.collection('reglages').doc('cuisine').set(d) } catch (e2) { return toast('Ça n’a pas marché, réessaie.') } }
     notify({ title: '📦 ' + NAME[me] + ' a choisi le style de la cuisine', message: autre || (STYLES.find(x => x[0] === r.value) || [, r.value])[1], tags: ['package'], page: 'cuisine.html' }); toast('Commande envoyée.'); openColis() } }
 PLAY.push({ o: MOV.get('colis'), fn: openColis })
+/* ======================= les bois : Evan choisit le bois de la cuisine ======================= */
+const BOIS = [
+  ['hinoki', 'Hinoki', '檜', '#e8cf9f', '#c9a46a', 'Cyprès du Japon. Le bois des temples et des bains : il sent le citron et ne craint pas l’eau. Le sanctuaire d’Ise est reconstruit en hinoki tous les vingt ans.'],
+  ['sugi', 'Sugi', '杉', '#d9a877', '#a8683c', 'Cèdre du Japon, l’arbre le plus planté du pays. Brûlé en surface, il devient le yakisugi : noir, et protégé des insectes et de la pluie.'],
+  ['kiri', 'Kiri', '桐', '#e9dcc4', '#c8b48f', 'Paulownia. Le plus léger des bois durs. On en fait les tansu et les boîtes à kimono, parce qu’il protège de l’humidité et brûle mal. Sa feuille est l’emblème du gouvernement japonais.'],
+  ['keyaki', 'Keyaki', '欅', '#c48a52', '#8a5228', 'Zelkova. Dur, au veinage flamboyant. On le garde pour les piliers des temples et le fût des grands tambours taiko.'],
+  ['chene', 'Chêne', '', '#c9a273', '#94693e', 'Le bois de l’Europe. Scié sur quartier, il montre des reflets argentés, les maillures. Il a servi aux charpentes des cathédrales et aux fûts de vin.'],
+  ['noyer', 'Noyer', '', '#6e4a30', '#3e2616', 'Brun profond, presque chocolat. Le bois des meubles de designers du milieu du siècle, la Lounge Chair des Eames en tête.'],
+  ['teck', 'Teck', '', '#a8743f', '#6f4720', 'Plein d’huiles naturelles, il ne pourrit pas. Les ponts des bateaux, et les meubles danois des années cinquante.'],
+  ['frene', 'Frêne', '', '#e3cfa8', '#b29266', 'Souple et nerveux. Manches d’outils, arcs, battes de base-ball. Il plie sans casser.'],
+  ['erable', 'Érable', '', '#f0dfc0', '#d2b98f', 'Très clair et très dense. Les parquets des terrains de basket et les manches de guitare électrique.'],
+  ['cerisier', 'Merisier', '', '#b8744a', '#7d4224', 'Il fonce à la lumière : rose pâle à la coupe, brun rouge quelques mois plus tard.'],
+  ['bouleau', 'Bouleau', '', '#eadbbd', '#c9b48c', 'En contreplaqué, Alvar Aalto le cintrait à la vapeur pour ses fauteuils. Le Bauhaus l’aimait pour ça.'],
+  ['bambou', 'Bambou', '竹', '#dcc286', '#a88d4e', 'Ce n’est pas un arbre mais une herbe. Certaines espèces poussent de près d’un mètre par jour.'],
+  ['wenge', 'Wengé', '', '#3b2b22', '#1d1410', 'Presque noir, d’Afrique centrale. Très dur, très lourd, veiné de fines lignes claires.'],
+  ['olivier', 'Olivier', '', '#d6bf8f', '#7a5a33', 'Veines tourmentées, jamais deux planches pareilles. Certains oliviers ont plus de mille ans.'] ]
+const BOISK = Object.fromEntries(BOIS.map(b => [b[0], b]))
+function woodCanvas(k, w = 512, h = 512, lames = 0) { const [, , , c1, c2] = BOISK[k], cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d')
+  g.fillStyle = c1; g.fillRect(0, 0, w, h); let seed = k.length * 97; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (let i = 0; i < 90; i++) { const y0 = R() * h, a = 2 + R() * 7, f = .004 + R() * .012, ph = R() * 6; g.strokeStyle = c2; g.globalAlpha = .08 + R() * .22; g.lineWidth = .6 + R() * 2.4; g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, y0 + Math.sin(x * f + ph) * a + Math.sin(x * f * 3.1) * a * .3); g.stroke() }
+  g.globalAlpha = 1; if (lames) { g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; for (let y = 0; y <= h; y += h / lames) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke() } for (let r = 0; r < lames; r++) { const x = ((r * 211) % w); g.beginPath(); g.moveTo(x, r * h / lames); g.lineTo(x, (r + 1) * h / lames); g.stroke() } }
+  return cv }
+const SURF = { plan: { nom: 'Le plan de travail', m: topM, rep: [3, 1] }, sol: { nom: 'Le sol', m: floorM, rep: [3, 2.5], lames: 6 }, portes: { nom: 'Les placards', m: doorM, rep: [1, 1] }, tansu: { nom: 'Le coffre', m: null, rep: [1, 1] } }
+let CHOIX = { plan: '', sol: '', portes: '', tansu: '' }
+function bois(surf, k) { const S0 = SURF[surf]; CHOIX[surf] = k; const mats = surf === 'tansu' ? TANSUM : [S0.m]
+  mats.forEach(m => { if (!m) return; if (!m.userData.c0) m.userData.c0 = { c: m.color.clone(), map: m.map }
+    if (!k) { m.color.copy(m.userData.c0.c); m.map = m.userData.c0.map; m.needsUpdate = true; return }
+    const t = new THREE.CanvasTexture(woodCanvas(k, 512, 512, S0.lames || 0)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...S0.rep); t.anisotropy = R.capabilities.getMaxAnisotropy ? R.capabilities.getMaxAnisotropy() : 4
+    m.map = t; m.color.set('#fff'); m.needsUpdate = true }) }
+function openBois(surf = 'plan') { const cur = CHOIX[surf], b = BOISK[cur]
+  panel('bois', 'LA CUISINE', 'LE BOIS', `<div class="tabs">${Object.entries(SURF).map(([k, v]) => `<button class="sm${k === surf ? ' on' : ''}" type="button" data-s="${k}">${v.nom.toUpperCase()}</button>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px">${BOIS.map(([k, n, kj]) => `<button type="button" data-b="${k}" style="border:${k === cur ? '2px solid #ffd45a' : '1px solid rgba(255,255,255,.18)'};border-radius:8px;padding:0;overflow:hidden;background:#1b1530;color:#fff;font:600 12px Archivo;text-align:left"><canvas data-c="${k}" width="120" height="70" style="display:block;width:100%;height:56px"></canvas><span style="display:block;padding:6px 7px">${esc(n)}${kj ? ` <span style="opacity:.6">${kj}</span>` : ''}</span></button>`).join('')}</div>
+    ${b ? `<div style="background:#fff7e8;color:#2a1f40;border-radius:6px;padding:14px 16px;margin-top:12px;font:400 15px/1.5 Archivo"><b>${esc(b[1])}${b[2] ? ' · ' + b[2] : ''}</b><br>${esc(b[5])}</div>` : ''}
+    ${cur ? '<button class="sm" type="button" id="bO" style="margin-top:10px">REMETTRE COMME AVANT</button>' : ''}`)
+  $('#pB').querySelectorAll('canvas[data-c]').forEach(c => c.getContext('2d').drawImage(woodCanvas(c.dataset.c, 240, 140), 0, 0, 120, 70))
+  $('#pB').querySelectorAll('[data-s]').forEach(x => x.onclick = () => openBois(x.dataset.s))
+  const save = () => store.db && store.db.collection('reglages').doc('cuisine').update({ bois: CHOIX, boisBy: me }).catch(() => store.db.collection('reglages').doc('cuisine').set({ bois: CHOIX, boisBy: me }).catch(() => { }))
+  $('#pB').querySelectorAll('[data-b]').forEach(x => x.onclick = () => { bois(surf, x.dataset.b); plop(500); save(); openBois(surf) })
+  if ($('#bO')) $('#bO').onclick = () => { bois(surf, ''); save(); openBois(surf) } }
+// les échantillons, posés sur le carton de la commande
+{ const co = MOV.get('colis'), ech = new THREE.Group(); ech.position.set(-.06, .424, -.08); co.add(ech)
+  ;['hinoki', 'keyaki', 'noyer', 'wenge', 'kiri'].forEach((k, i) => { const t = new THREE.CanvasTexture(woodCanvas(k, 128, 64)); t.colorSpace = THREE.SRGBColorSpace; const m = put(new THREE.BoxGeometry(.16, .012, .06), std('#fff', { map: t, roughness: .6 }), i * .012, .007 + i * .012, (i - 2) * .012, ech); m.rotation.y = (i - 2) * .18 })
+  PLAY.push({ o: ech, fn: () => openBois() }) }
+
 cadre('kakejiku', MOV.get('kakejiku'))
 
 /* ======================= la radio : notre musique, en entier ======================= */
@@ -599,12 +644,90 @@ $('#muX').onclick = () => { if (MU) MU.pause(); MU = null; radioUI.classList.rem
 async function openRadio(src) { await lecteur().catch(() => { }); if (src) MUSRC = src
   const lists = [{ id: 'nana', name: 'Nana', n: NANA0.length }].concat(PLSK.map(p => ({ id: p.id, name: p.name, n: p.n })))
   const pl = PLSK.find(p => p.id === MUSRC), songs = pl ? pl.tracks.map(t => ({ id: 'dz' + t.d, title: t.t, artist: t.a, art: t.art || pl.cover })) : NANA0
-  panel('radio', 'LA RADIO DE LA CUISINE', 'NOTRE MUSIQUE', `<div class="tabs">${lists.map(l => `<button class="sm${l.id === MUSRC ? ' on' : ''}" type="button" data-l="${esc(l.id)}">${esc(l.name)}</button>`).join('')}</div>
+  panel('radio', 'LA RADIO DE LA CUISINE', 'NOTRE MUSIQUE', `<div style="background:#1b1530;border-radius:8px;padding:12px 14px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;font:600 12px 'IBM Plex Mono',monospace;color:#9a8fae"><span>FM</span><span id="fmV" style="color:#ffd45a;font-size:18px">${(FM / 10).toFixed(1)}</span><span>MHz</span></div><input id="fmR" type="range" min="875" max="1080" step="1" value="${FM}" style="width:100%;margin-top:8px;accent-color:#ffd45a"></div>
+    <div class="tabs">${lists.map(l => `<button class="sm${l.id === MUSRC ? ' on' : ''}" type="button" data-l="${esc(l.id)}">${esc(l.name)}</button>`).join('')}</div>
     <p class="d">Touche un morceau : il se joue en entier, puis la suite. Tu importes d’autres playlists sur Saturne.</p>
     ${songs.map((s2, i) => `<div class="row" data-i="${i}"><img src="${esc(s2.art)}" alt="" style="width:42px;height:42px;border-radius:5px;object-fit:cover"><div class="t"><b>${esc(s2.title)}</b><small>${esc(s2.artist)}</small></div></div>`).join('')}`)
+  $('#fmR').oninput = e => { FM = +e.target.value; $('#fmV').textContent = (FM / 10).toFixed(1); fmTune() }
   $('#pB').querySelectorAll('[data-l]').forEach(b => b.onclick = () => openRadio(b.dataset.l))
   $('#pB').querySelectorAll('.row[data-i]').forEach(r => r.onclick = () => { MUS = songs.slice(); closePan(); joue(+r.dataset.i) }) }
 PLAY.push({ o: MOV.get('radio'), fn: () => openRadio() })
+/* ======================= Detroit : la radio de Mojo (107.5), le carton 313, la boîte à rythmes, le disque à la bonne vitesse ======================= */
+let FM = 921, FMN = null, FMT = null
+function fmTune() { const x = ac(); if (!FMN) { const n = noise(), f = x.createBiquadFilter(), g = x.createGain(); g.gain.value = 0; f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = .7; g.gain.value = 0; n.connect(f); f.connect(g); g.connect(SND.m); FMN = { n, g } }
+  FMN.g.gain.cancelScheduledValues(x.currentTime); FMN.g.gain.setValueAtTime(FM === 1075 ? 0 : .07, x.currentTime); FMN.g.gain.linearRampToValueAtTime(0, x.currentTime + .5)
+  clearTimeout(FMT); if (FM === 1075) FMT = setTimeout(mojo, 900) }
+async function mojo() { if (FM !== 1075) return; toast('WGPR · 107.5 · Detroit', 3500)
+  MUS = [{ id: 'mojo1', title: 'Shades of Jae', artist: 'Moodymann', art: '' }, { id: 'mojo2', title: 'Sunday Morning', artist: 'Theo Parrish', art: '' }, { id: 'mojo3', title: 'Strings of Life', artist: 'Rhythim Is Rhythim', art: '' }]
+  joue(0); setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'mojo' } })), 2500) }
+// sur la vitre, au-dessus de la radio, un post-it
+{ const pt = tex(200, 200, g => { g.fillStyle = '#ffe97a'; g.fillRect(0, 0, 200, 200); g.fillStyle = '#2a1f40'; g.font = 'italic 34px Georgia'; g.textAlign = 'center'; g.fillText('Écoute', 100, 92); g.fillText('Mojo.', 100, 134) })
+  grp('postit-mojo', () => { const m = put(new THREE.PlaneGeometry(.07, .07), std('#fff', { map: pt, roughness: .9 }), .64, 1.6, BZ + .045); m.rotation.z = .08 }) }
+
+// le carton de vinyles, avec un cadenas à trois chiffres, et la platine posée dessus
+const VX = 1.33, VZ = RD / 2 - .26
+let CAD = [0, 0, 0], VOPEN = (() => { try { return localStorage.getItem('nj-vinyles-' + me) === '1' } catch (e) { return false } })()
+const vinT = tex(512, 256, (g, w, h) => { g.fillStyle = '#b98d5a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(80,50,20,${Math.random() * .1})`; g.fillRect(Math.random() * w, Math.random() * h, 3, 1) }
+  g.fillStyle = '#1a1520'; g.font = 'bold 54px Arial'; g.textAlign = 'center'; g.fillText('VINYLES', w / 2, 100); g.font = 'bold 30px "IBM Plex Mono",monospace'; g.fillStyle = '#c8261e'; g.fillText('MADE IN DETROIT', w / 2, 160); g.font = '22px Arial'; g.fillStyle = '#1a1520'; g.fillText('FRAGILE · NE PAS PLIER', w / 2, 208) })
+let vinLid = null, platter = null
+grp('vinyles', () => { const c = new THREE.Group(); c.position.set(VX, 0, VZ); c.rotation.y = Math.PI; S.add(c); const k = std('#b98d5a', { roughness: .95 })
+  box(.38, .3, .36, k, 0, .15, 0, c); put(new THREE.PlaneGeometry(.36, .18), std('#fff', { map: vinT, roughness: .9 }), 0, .16, .181, c)
+  for (let i = 0; i < 9; i++) box(.32, .3, .006, std(['#1a1520', '#c8261e', '#e8dcc0', '#2a4a7a', '#d9a03a'][i % 5], { roughness: .6 }), 0, .24, -.14 + i * .03, c)
+  vinLid = new THREE.Group(); vinLid.position.set(0, .3, -.18); c.add(vinLid); box(.385, .012, .365, k, 0, .006, .18, vinLid)
+  // le cadenas
+  const lock = new THREE.Group(); lock.position.set(0, .2, .19); c.add(lock); box(.06, .05, .02, std('#c9a86a', { metalness: .9, roughness: .3 }), 0, 0, 0, lock); put(new THREE.TorusGeometry(.02, .004, 8, 16, Math.PI), std('#cfd2d6', { metalness: .9, roughness: .25 }), 0, .025, 0, lock)
+  // la platine
+  const tt = new THREE.Group(); tt.position.set(0, .312, .02); vinLid.add(tt); box(.34, .05, .28, std('#2a2420', { roughness: .4 }), 0, .025, 0, tt)
+  platter = new THREE.Group(); platter.position.set(-.04, .055, 0); tt.add(platter); put(new THREE.CylinderGeometry(.11, .11, .008, 40), std('#111', { roughness: .3 }), 0, 0, 0, platter)
+  const lab = tex(128, 128, g => { g.fillStyle = '#111'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#c8261e'; g.beginPath(); g.arc(64, 64, 34, 0, 6.283); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 13px Arial'; g.textAlign = 'center'; g.fillText('313', 64, 60); g.font = '10px Arial'; g.fillText('45 RPM', 64, 76) })
+  put(new THREE.CircleGeometry(.11, 40).rotateX(-Math.PI / 2), std('#fff', { map: lab, roughness: .4 }), 0, .0045, 0, platter)
+  box(.012, .012, .16, std('#cfd2d6', { metalness: .9, roughness: .3 }), .12, .07, .02, tt).rotation.y = .35 })
+const VIN = MOV.get('vinyles')
+function openCadenas() { if (VOPEN) return toast('Il est ouvert.')
+  panel('cadenas', 'LE CARTON DE VINYLES', 'LE CADENAS', `<p class="d" style="text-align:center">Trois chiffres.</p><div style="display:flex;justify-content:center;gap:14px;margin:10px 0">${CAD.map((d, i) => `<div style="display:flex;flex-direction:column;gap:6px;align-items:center"><button class="sm" type="button" data-u="${i}">▲</button><div style="font:700 44px 'IBM Plex Mono',monospace;color:#ffd45a;background:#1b1530;border-radius:8px;width:62px;text-align:center;padding:6px 0">${d}</div><button class="sm" type="button" data-d="${i}">▼</button></div>`).join('')}</div>`)
+  $('#pB').querySelectorAll('[data-u],[data-d]').forEach(b => b.onclick = () => { const i = +(b.dataset.u ?? b.dataset.d); CAD[i] = (CAD[i] + (b.dataset.u != null ? 1 : 9)) % 10; plop(900); if (CAD.join('') === '313') { VOPEN = true; try { localStorage.setItem('nj-vinyles-' + me, '1') } catch (e) { } closePan(); note(523.25, .3); setTimeout(() => note(659.25, .4), 150); toast('Le cadenas s’ouvre.'); setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'detroit-313' } })), 900) } else openCadenas() }) }
+
+// le disque : 45 tours, mais la platine est sur 33
+let RPM = 33, DISC = null
+function openDisque() { panel('disque', 'LA PLATINE', 'LE DISQUE', `<p class="d">Un maxi sans pochette, l’étiquette rouge. Il était dans le carton.</p>
+  <div class="tabs"><button class="sm${RPM === 33 ? ' on' : ''}" type="button" data-r="33">33 TOURS</button><button class="sm${RPM === 45 ? ' on' : ''}" type="button" data-r="45">45 TOURS</button></div>
+  <button class="big" type="button" id="dP">${DISC ? '❚❚ ARRÊTER' : '▶ POSER LE DIAMANT'}</button>`)
+  $('#pB').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { RPM = +b.dataset.r; if (DISC) { stopDisque(); jouerDisque() } openDisque() })
+  $('#dP').onclick = () => { DISC ? stopDisque() : jouerDisque(); openDisque() } }
+function stopDisque() { if (!DISC) return; DISC.stop(); DISC = null }
+function jouerDisque() { const x = ac(), r = RPM / 45, out = x.createGain(); out.gain.value = .9; out.connect(SND.m); const t0 = x.currentTime + .1, beat = .5 / r, bars = 8, srcs = []
+  const kick = t => { const o = x.createOscillator(), g = x.createGain(); o.frequency.setValueAtTime(150 * r, t); o.frequency.exponentialRampToValueAtTime(45 * r, t + .12); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); g.connect(out); o.start(t); o.stop(t + .32); srcs.push(o) }
+  const hat = t => { const n = noise(), f = x.createBiquadFilter(), g = x.createGain(); g.gain.value = 0; f.type = 'highpass'; f.frequency.value = 7000 * r; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .05); n.connect(f); f.connect(g); g.connect(out); n.stop(t + .06); srcs.push(n) }
+  const chord = (t, fs) => fs.forEach(fq => { const o = x.createOscillator(), g = x.createGain(), f = x.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = fq * r; f.type = 'lowpass'; f.frequency.value = 1600 * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + beat * .9); o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + beat); srcs.push(o) })
+  const CH = [[220, 261.63, 329.63, 392], [174.61, 220, 261.63, 329.63], [196, 246.94, 293.66, 349.23], [164.81, 196, 246.94, 293.66]]
+  for (let b = 0; b < bars * 4; b++) { const t = t0 + b * beat; kick(t); hat(t + beat / 2); if (b % 2 === 1) chord(t + beat / 2, CH[Math.floor(b / 4) % 4]); else if (b % 4 === 0) chord(t, CH[Math.floor(b / 4) % 4]) }
+  const dur = bars * 4 * beat + .4, me45 = RPM === 45, id = setTimeout(() => { DISC = null; if (me45) dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'vitesse' } })); else toast('Ça traîne, non ?'); if (PANEL === 'disque') openDisque() }, dur * 1000)
+  DISC = { r, stop: () => { clearTimeout(id); srcs.forEach(o => { try { o.stop() } catch (e) { } }); out.disconnect() } } }
+PLAY.push({ o: VIN, fn: h => { let o = h; while (o && o !== platter) o = o.parent; if (o === platter || (h && h.parent && h.parent.parent === vinLid)) return VOPEN ? openDisque() : toast('La platine est posée sur le carton. Le carton est fermé.'); openCadenas() } })
+
+// la boîte à rythmes, sur le rebord de la fenêtre
+const BAR = { on: false, it: null, step: 0, g: [Array(16).fill(0), Array(16).fill(0), Array(16).fill(0)], ok: 0 }
+grp('boite-rythmes', () => { const b = new THREE.Group(); b.position.set(.12, 1.47, BZ + .1); b.rotation.x = .55; S.add(b); box(.22, .035, .11, std('#d8d4cc', { roughness: .5 }), 0, .0175, 0, b)
+  const t = tex(512, 256, g => { g.fillStyle = '#d8d4cc'; g.fillRect(0, 0, 512, 256); g.fillStyle = '#2a2420'; g.fillRect(0, 0, 512, 90); g.fillStyle = '#ff7a1a'; g.font = 'bold 30px Arial'; g.fillText('BOÎTE À RYTHMES', 20, 56); g.fillStyle = '#fff'; g.font = '20px Arial'; g.fillText('4/4', 440, 56)
+    const cs = ['#c8261e', '#ff7a1a', '#ffd45a', '#f2ead6']; for (let i = 0; i < 16; i++) { g.fillStyle = cs[Math.floor(i / 4)]; g.fillRect(14 + i * 31, 160, 24, 60) } })
+  put(new THREE.PlaneGeometry(.22, .11).rotateX(-Math.PI / 2), std('#fff', { map: t, roughness: .5 }), 0, .0355, 0, b) })
+const SONS = [t => { const x = ac(), o = x.createOscillator(), g = x.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(.8, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); g.connect(SND.m); o.start(t); o.stop(t + .32) },
+  t => { const x = ac(); for (const d of [0, .012, .024]) { const n = noise(), f = x.createBiquadFilter(), g = x.createGain(); g.gain.value = 0; f.type = 'bandpass'; f.frequency.value = 1200; g.gain.setValueAtTime(.35, t + d); g.gain.exponentialRampToValueAtTime(.001, t + d + .12); n.connect(f); f.connect(g); g.connect(SND.m); n.stop(t + d + .13) } },
+  t => { const x = ac(), n = noise(), f = x.createBiquadFilter(), g = x.createGain(); g.gain.value = 0; f.type = 'highpass'; f.frequency.value = 7000; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .09); n.connect(f); f.connect(g); g.connect(SND.m); n.stop(t + .1) }]
+const BON = [[0, 4, 8, 12], [4, 12], [2, 6, 10, 14]]
+const barOk = () => BAR.g.every((row, r) => row.every((v, i) => !!v === BON[r].includes(i)))
+function barTick() { const x = ac(), t = x.currentTime + .02; BAR.g.forEach((row, r) => row[BAR.step] && SONS[r](t))
+  document.querySelectorAll('#bar [data-c]').forEach(c => c.style.outline = +c.dataset.c === BAR.step ? '2px solid #fff' : 'none')
+  if (BAR.step === 15) { BAR.ok = barOk() ? BAR.ok + 1 : 0; if (BAR.ok === 2) dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'house' } })) }
+  BAR.step = (BAR.step + 1) % 16 }
+function openBAR() { const noms = ['GROSSE CAISSE', 'CLAP', 'CHARLESTON']
+  panel('rythmes', 'LA BOÎTE À RYTHMES', '4/4 · 122 BPM', `<div id="bar">${BAR.g.map((row, r) => `<div style="font:600 11px 'IBM Plex Mono',monospace;color:#9a8fae;margin:10px 0 4px">${noms[r]}</div><div style="display:grid;grid-template-columns:repeat(16,1fr);gap:3px">${row.map((v, i) => `<button type="button" data-r="${r}" data-i="${i}" data-c="${i}" style="aspect-ratio:1/1.6;border-radius:4px;border:0;padding:0;background:${v ? ['#c8261e', '#ff7a1a', '#ffd45a'][r] : (Math.floor(i / 4) % 2 ? '#2e2748' : '#3d3560')}"></button>`).join('')}</div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:14px"><button class="big" type="button" id="bP" style="margin:0">${BAR.on ? '■ STOP' : '▶ LANCER'}</button><button class="big" type="button" id="bE" style="margin:0;background:#3a3550">EFFACER</button></div>`)
+  $('#pB').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const r = +b.dataset.r, i = +b.dataset.i; BAR.g[r][i] ^= 1; if (!BAR.on) SONS[r](ac().currentTime + .01); BAR.ok = 0; openBAR() })
+  $('#bP').onclick = () => { if (BAR.on) { clearInterval(BAR.it); BAR.on = false } else { BAR.on = true; BAR.step = 0; BAR.ok = 0; BAR.it = setInterval(barTick, 60000 / 122 / 4) } openBAR() }
+  $('#bE').onclick = () => { BAR.g = BAR.g.map(() => Array(16).fill(0)); BAR.ok = 0; openBAR() } }
+PLAY.push({ o: MOV.get('boite-rythmes'), fn: openBAR })
+
 
 /* ======================= déplacer les objets ======================= */
 let MOVE = false, SELK = null
@@ -626,7 +749,7 @@ function placeAt(o, h) { const n = h.face.normal.clone().transformDirection(h.ob
 
 /* ======================= se promener ======================= */
 const EYE = 1.6, RAD = .25
-const WALLS = [[-1.0 - RAD, 2.12 + RAD, BZ, BZ + .74], [-2.1, -1.3 + RAD, BZ, BZ + .72 + RAD], [-1.36 - RAD, -.44 + RAD, .29 - RAD, 1.21 + RAD], [-.03 - RAD, 1.13 + RAD, RD / 2 - .45 - RAD, RD / 2], [-2.1, -1.5 + RAD, RD / 2 - .6 - RAD, RD / 2], [1.5 - RAD, 2.1, 1.05 - RAD, RD / 2], [1.5 - RAD, 2.1, -.58 - RAD, -.02 + RAD], [1.6 - RAD, 2.1, .55 - RAD, 1.0 + RAD]]   // le plan de travail, le frigo, la table basse
+const WALLS = [[-1.0 - RAD, 2.12 + RAD, BZ, BZ + .74], [-2.1, -1.3 + RAD, BZ, BZ + .72 + RAD], [-1.36 - RAD, -.44 + RAD, .29 - RAD, 1.21 + RAD], [-.03 - RAD, 1.13 + RAD, RD / 2 - .45 - RAD, RD / 2], [-2.1, -1.5 + RAD, RD / 2 - .6 - RAD, RD / 2], [1.5 - RAD, 2.1, 1.05 - RAD, RD / 2], [1.5 - RAD, 2.1, -.58 - RAD, -.02 + RAD], [1.6 - RAD, 2.1, .55 - RAD, 1.0 + RAD], [VX - .2 - RAD, VX + .2 + RAD, VZ - .2 - RAD, RD / 2]]   // le plan de travail, le frigo, la table basse
 const PLAN = { p: new THREE.Vector3(.35, 1.75, .45), yaw: 0, pitch: -.45 }
 let mode = 'marche', yaw = .05, pitch = -.18, tYaw = yaw, tPitch = pitch
 const me3 = new THREE.Vector3(.35, EYE, .35), camP = me3.clone(), tP = me3.clone()
@@ -934,7 +1057,7 @@ function openRec(id) {
   const r = REC.find(x => x.id === id); if (!r) return openList(); CUR = r; drawTab(r)
   panel('recette', (r.plateforme || 'RECETTE') + ' · TROUVÉE PAR ' + (NAME[r.by] || '').toUpperCase(), (r.titre || 'RECETTE').toUpperCase(), `${embed(r)}
     <div class="grp">Ingrédients</div><ul class="ing">${(r.ingredients || []).map((t, i) => `<li data-i="${i}"><span>${esc(conv(t))}</span></li>`).join('')}</ul>${(r.ingredients || []).length ? '' : `<div class="f"><p class="d">TikTok et Instagram ne donnent pas la légende au site. Sur la vidéo : appui long sur la description → Copier, puis colle-la ici.</p><textarea id="rG" placeholder="La légende de la vidéo">${esc(r.legende || '')}</textarea><div class="tabs"><button class="sm" type="button" id="rGp">COLLER</button><button class="sm on" type="button" id="rGs">TROUVER LES INGRÉDIENTS</button></div></div>`}
-    <div class="tabs"><button class="sm${r.faite ? ' on' : ''}" type="button" id="rF">${r.faite ? '✓ ON L’A FAITE' : 'ON L’A FAITE ?'}</button><button class="sm" type="button" id="rL">LA LISTE DE COURSES</button>${r.by === me ? '<button class="sm" type="button" id="rE">MODIFIER</button><button class="sm r" type="button" id="rX">RETIRER</button>' : ''}</div>
+    <div class="tabs"><button class="sm${r.faite ? ' on' : ''}" type="button" id="rF">${r.faite ? '✓ ON L’A FAITE' : 'ON L’A FAITE ?'}</button><button class="sm" type="button" id="rL">+ AUX COURSES</button>${r.by === me ? '<button class="sm" type="button" id="rE">MODIFIER</button><button class="sm r" type="button" id="rX">RETIRER</button>' : ''}</div>
     <div class="f"><label>Notre note</label><textarea id="rN" style="min-height:70px" placeholder="Trop salé, à refaire avec plus de gingembre…">${esc(r.note || '')}</textarea></div>
     ${r.legende ? `<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--vio2);font:700 10px 'IBM Plex Mono';letter-spacing:.12em">LA LÉGENDE D’ORIGINE</summary><p class="d" style="white-space:pre-wrap;margin-top:8px">${esc(r.legende)}</p></details>` : ''}`)
   $('#rF').onclick = () => update('recettes', r.id, { faite: !r.faite, faiteLe: Date.now() })
@@ -949,15 +1072,31 @@ function openRec(id) {
   if ($('#rE')) $('#rE').onclick = () => { panel('edit', 'MODIFIER', (r.titre || '').toUpperCase(), `<div class="f"><label>Le nom</label><input id="eT" value="${esc(r.titre || '')}"><label>Les ingrédients</label><textarea id="eI">${esc((r.ingredients || []).join('\n'))}</textarea><button class="big" type="button" id="eS">ENREGISTRER</button></div>`)
     $('#eS').onclick = async () => { await update('recettes', r.id, { titre: $('#eT').value.trim().slice(0, 80), ingredients: $('#eI').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 40) }); openRec(r.id) } }
 }
-// le frigo : la liste de courses de la recette choisie
-let COCHE = {}
+// le frigo : notre liste de courses, partagée
+let COURSES = []
 function openCourses() {
-  if (!CUR) return panel('frigo', 'LE FRIGO', 'LES COURSES', '<p class="empty">Choisis une recette sur le fil rouge : ses ingrédients deviennent ta liste de courses ici.</p><button class="big g" type="button" id="cL">VOIR NOS RECETTES</button>') || ($('#cL').onclick = openList)
-  const k = CUR.id, c = COCHE[k] || (COCHE[k] = {})
-  panel('frigo', 'LE FRIGO · ' + (CUR.titre || '').toUpperCase(), 'LES COURSES', `<p class="d">Coche ce que tu as déjà ou ce que tu as acheté.</p><ul class="ing">${(CUR.ingredients || []).map((t, i) => `<li data-i="${i}" class="${c[i] ? 'fait' : ''}"><button class="chk${c[i] ? ' on' : ''}" type="button">${c[i] ? '✓' : ''}</button><span>${esc(conv(t))}</span></li>`).join('')}</ul>`)
-  $('#pB').querySelectorAll('li[data-i]').forEach(li => li.querySelector('.chk').onclick = () => { c[li.dataset.i] = !c[li.dataset.i]; try { localStorage.setItem('nj-courses', JSON.stringify(COCHE)) } catch (e) { } openCourses() })
+  const reste = COURSES.filter(c => !c.fait), faits = COURSES.filter(c => c.fait)
+  const li = c => `<li data-id="${c.id}" class="${c.fait ? 'fait' : ''}"><button class="chk${c.fait ? ' on' : ''}" type="button">${c.fait ? '✓' : ''}</button><span>${esc(c.t)}${c.by !== me ? ` <small style="opacity:.55">· ${esc(NAME[c.by] || '')}</small>` : ''}</span><button class="sm" type="button" data-x="${c.id}" style="margin-left:auto;padding:4px 9px">✕</button></li>`
+  panel('frigo', 'LE FRIGO', 'LES COURSES', `<div class="f" style="display:flex;gap:8px"><input id="coI" placeholder="Ajouter quelque chose" maxlength="80" style="flex:1"><button class="big" type="button" id="coA" style="margin:0;width:auto;padding:0 18px">+</button></div>
+    ${CUR && (CUR.ingredients || []).length ? `<button class="sm" type="button" id="coR" style="margin:10px 0 0">+ LES INGRÉDIENTS DE « ${esc((CUR.titre || 'la recette').toUpperCase())} »</button>` : ''}
+    ${COURSES.length ? `<ul class="ing">${reste.map(li).join('')}${faits.map(li).join('')}</ul>${faits.length ? '<button class="sm" type="button" id="coV">ENLEVER CE QUI EST ACHETÉ</button>' : ''}` : '<p class="empty">La liste est vide.</p>'}`)
+  const ajoute = async t => { t = String(t).trim().slice(0, 80); if (!t || COURSES.some(c => !c.fait && c.t.toLowerCase() === t.toLowerCase())) return; await add('courses', { t, by: me, at: Date.now(), fait: false }).catch(() => { }) }
+  $('#coA').onclick = async () => { const v = $('#coI').value; if (!v.trim()) return; await ajoute(v); $('#coI').value = ''; courseNotif(); setTimeout(() => $('#coI') && $('#coI').focus(), 60) }
+  $('#coI').onkeydown = e => { if (e.key === 'Enter') $('#coA').click() }
+  if ($('#coR')) $('#coR').onclick = async () => { for (const t of CUR.ingredients) await ajoute(conv(t)); courseNotif(); toast('C’est sur la liste.') }
+  if ($('#coV')) $('#coV').onclick = () => faits.forEach(c => remove('courses', c.id).catch(() => { }))
+  $('#pB').querySelectorAll('li[data-id]').forEach(l => { const c = COURSES.find(x => x.id === l.dataset.id); l.querySelector('.chk').onclick = () => update('courses', c.id, { fait: !c.fait }).catch(() => { }) })
+  $('#pB').querySelectorAll('[data-x]').forEach(b => b.onclick = () => remove('courses', b.dataset.x).catch(() => { }))
 }
-try { COCHE = JSON.parse(localStorage.getItem('nj-courses') || '{}') } catch (e) { }
+let coT = 0
+function courseNotif() { if (Date.now() - coT < 6e5) return; coT = Date.now(); notify({ title: '🛒 ' + NAME[me] + ' a ajouté des courses', message: 'La liste est sur le frigo.', tags: ['shopping_cart'], page: 'cuisine.html' }) }
+// sur la porte du congélateur : le bloc des courses
+const coT2 = tex(256, 330, () => { })
+function drawCoursesPad() { const g = coT2.image.getContext('2d'), w = 256, h = 330; g.fillStyle = '#fbf8f0'; g.fillRect(0, 0, w, h); g.fillStyle = '#c4121f'; g.fillRect(0, 0, w, 44); g.fillStyle = '#fff'; g.font = 'bold 22px Arial'; g.textAlign = 'center'; g.fillText('COURSES · 買い物', w / 2, 30)
+  g.textAlign = 'left'; g.font = '20px Georgia'; const r = COURSES.filter(c => !c.fait).slice(0, 9); r.forEach((c, k) => { g.fillStyle = '#2a1f40'; g.fillText('· ' + c.t.slice(0, 20), 16, 80 + k * 27) })
+  if (!r.length) { g.fillStyle = '#9a8fae'; g.fillText('rien pour l’instant', 16, 84) }; coT2.needsUpdate = true }
+const coPad = new THREE.Mesh(new THREE.PlaneGeometry(.13, .167), std('#fff', { map: coT2, roughness: .9 })); coPad.position.set(.18, -.02, .027); FRH.add(coPad); drawCoursesPad()
+PLAY.push({ o: coPad, fn: () => openCourses() })
 
 /* ======================= nos plats : ce qu'on a cuisiné, en photo sur la porte du frigo ======================= */
 let PLATS = []
@@ -1037,6 +1176,8 @@ async function start() {
     if (PANEL === 'liste') openList(); if (PANEL === 'recette' && CUR && !document.activeElement.closest('#pB')) openRec(CUR.id) })
   drawCards(); drawTab(null); drawPlats(); loop()
   watch('arrosage', a => { a.forEach(d => { if (d && d.id) { ARR[d.id] = d; fane(d.id) } }) })
+  store.db && store.db.collection('reglages').doc('cuisine').get().then(d => { if (d && d.bois) Object.entries(d.bois).forEach(([k, v]) => v && SURF[k] && bois(k, v)) }).catch(() => { })
+  watch('courses', a => { COURSES = a.filter(c => c && !c.hidden && c.t).sort((x, y) => (x.at || 0) - (y.at || 0)); drawCoursesPad(); if (PANEL === 'frigo' && !(document.activeElement && document.activeElement.id === 'coI')) openCourses() })
   watch('cuisine_place', a => { a.forEach(d => { if (d && d.id && d.p) { PLACE[d.id] = d; applyPlace(d.id) } }) })
   watch('playlists', a => { PLSK = a.filter(x => x && x.tracks && x.tracks.length) })
   watch('plats', a => { PLATS = a.filter(x => x && x.th).sort((x, y) => y.at - x.at); drawPlats(); if (PANEL === 'plats' && !$('#plN:not([hidden])')) openPlats() })
