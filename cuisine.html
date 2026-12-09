@@ -364,7 +364,7 @@ const EYE = 1.6, RAD = .25
 const WALLS = [[-1.0 - RAD, 2.12 + RAD, BZ, BZ + .66 + RAD], [-2.1, -1.3 + RAD, BZ, BZ + .72 + RAD], [-1.38 - RAD, -.42 + RAD, .43 - RAD, 1.07 + RAD], [.0 - RAD, 1.1 + RAD, RD / 2 - .5 - RAD, RD / 2], [-2.1, -1.5 + RAD, RD / 2 - .6 - RAD, RD / 2], [1.5 - RAD, 2.1, 1.05 - RAD, RD / 2]]   // le plan de travail, le frigo, la table basse
 const PLAN = { p: new THREE.Vector3(.35, 1.75, .45), yaw: 0, pitch: -.45 }
 let mode = 'marche', yaw = .05, pitch = -.18, tYaw = yaw, tPitch = pitch
-const me3 = new THREE.Vector3(.35, EYE, 1.25), camP = me3.clone(), tP = me3.clone()
+const me3 = new THREE.Vector3(.35, EYE, .35), camP = me3.clone(), tP = me3.clone()
 function blocked(x, z) { if (Math.abs(x) > RW / 2 - RAD || z < BZ + RAD || z > RD / 2 - RAD) return true; return WALLS.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1) }
 function walk(dx, dz) { const nx = me3.x + dx, nz = me3.z + dz; if (!blocked(nx, me3.z)) me3.x = nx; if (!blocked(me3.x, nz)) me3.z = nz }
 function setMode(m) { mode = m; document.querySelectorAll('.seats button').forEach(b => b.classList.toggle('on', b.dataset.s === m)); $('#joy').classList.toggle('off', m !== 'marche'); $('#cook').classList.toggle('on', m === 'plan' && !!CUR)
@@ -602,7 +602,7 @@ function startCook() {
 
 /* ======================= la boucle ======================= */
 const C = new EffectComposer(R); C.addPass(new RenderPass(S, cam)); C.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), .22, .4, .9)); C.addPass(new OutputPass())
-function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); C.setSize(w, h); cam.aspect = w / h; cam.fov = w < h ? 74 : 56; cam.updateProjectionMatrix() }
+function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); C.setSize(w, h); cam.aspect = w / h; cam.fov = w < h ? Math.min(98, 2 * Math.atan(Math.tan(29 * Math.PI / 180) / (w / h)) * 180 / Math.PI) : 56; cam.updateProjectionMatrix() }
 addEventListener('resize', resize); resize()
 const clock = new THREE.Clock()
 function loop() {
