@@ -101,6 +101,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { store, watch, add, update, remove, who, otherWho, NAME, notify } from './lib.js?v=13'
 
 const $ = s => document.querySelector(s)
@@ -269,30 +270,93 @@ frDoors.forEach(([y0, y1, id, cy]) => { const pv = new THREE.Group(); pv.positio
 const norT = tex(512, 512, (g, w, h) => { g.fillStyle = '#1f2a4a'; g.fillRect(0, 0, w, h); g.fillStyle = '#efe6d2'; g.font = 'bold 150px serif'; g.textAlign = 'center'; g.fillText('台', w / 4, 300); g.fillText('所', w * 3 / 4, 300) })
 for (let i = 0; i < 2; i++) { const t = norT.clone(); t.offset.x = i * .5; t.repeat.x = .5; t.needsUpdate = true; const n = put(new THREE.PlaneGeometry(.42, .9, 1, 8), std('#fff', { map: t, side: THREE.DoubleSide, roughness: .95 }), RW / 2 - .02, 1.95, .1 + i * .44); n.rotation.y = -Math.PI / 2 }
 put(new THREE.CylinderGeometry(.012, .012, .95, 8), std('#6b4a2e'), RW / 2 - .03, 2.41, .32).rotation.x = Math.PI / 2
-// la table basse et ses coussins
+// le coin repas, esprit Bauhaus : tube d'acier chromé, laque, rouge / jaune / bleu
+const ENV = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture
+const chrome = new THREE.MeshStandardMaterial({ color: '#e8e8ee', metalness: 1, roughness: .12, envMap: ENV, envMapIntensity: 1.1 })
+const lacq = c => new THREE.MeshStandardMaterial({ color: c, roughness: .28, envMap: ENV, envMapIntensity: .35 })
+const RED = '#c8261e', YEL = '#e9b31c', BLU = '#1f4fa3', BLK = '#141416'
+const tube = (pts, r = .011, par = S, closed = false) => { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), closed, 'catmullrom', .02); return put(new THREE.TubeGeometry(c, Math.max(24, pts.length * 12), r, 10, closed), chrome, 0, 0, 0, par) }
+const TT = .74
 const tb = new THREE.Group(); tb.position.set(-.9, 0, .75); S.add(tb)
-box(.9, .04, .6, wood, 0, .34, 0, tb); for (const [x, z] of [[-.4, -.25], [.4, -.25], [-.4, .25], [.4, .25]]) box(.05, .32, .05, wood, x, .16, z, tb)
-box(.4, .06, .4, std('#7a1a22', { roughness: .95 }), 0, .03, .55, tb); box(.4, .06, .4, std('#2d3f6b', { roughness: .95 }), 0, .03, -.55, tb)
-const bowl = put(new THREE.SphereGeometry(.08, 24, 12, 0, 6.283, Math.PI / 2, Math.PI / 2), std('#efe9dc', { roughness: .3, side: THREE.DoubleSide }), -.15, .44, 0, tb)
-const bowlFill = put(new THREE.CircleGeometry(.07, 24).rotateX(-Math.PI / 2), std('#f6efe1'), -.15, .41, 0, tb); bowlFill.visible = false
-for (let i = 0; i < 2; i++) box(.22, .006, .006, std('#4a2c1a'), .12, .365, -.05 + i * .02, tb)
+box(1.0, .025, .64, lacq('#f2efe8'), 0, TT - .012, 0, tb); box(1.0, .006, .64, lacq(BLK), 0, TT - .028, 0, tb)
+for (const sx of [-1, 1]) tube([[sx * .44, .01, -.28], [sx * .44, .01, .28], [sx * .44, .05, .3], [sx * .44, TT - .04, .28], [sx * .44, TT - .04, -.28], [sx * .44, .05, -.3], [sx * .44, .01, -.28]], .013, tb)
+tube([[-.44, TT - .05, 0], [.44, TT - .05, 0]], .009, tb)
+// deux chaises en porte-à-faux : un seul tube, assise et dossier laqués
+const chaise = (x, z, ry, col) => { const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; tb.add(c)
+  for (const sx of [-1, 1]) tube([[sx * .2, .45, -.21], [sx * .2, .45, .2], [sx * .2, .3, .24], [sx * .2, .02, .22], [sx * .2, .01, -.2], [sx * .2, .015, -.24]].map(([a, b, d]) => [a, b, d]), .011, c)
+  for (const sx of [-1, 1]) tube([[sx * .2, .45, -.21], [sx * .2, .5, -.24], [sx * .2, .86, -.27]], .011, c)
+  tube([[-.2, .015, -.24], [.2, .015, -.24]], .011, c)
+  box(.4, .025, .38, lacq(col), 0, .465, -.01, c); const dos = box(.4, .2, .02, lacq(col), 0, .76, -.26, c); dos.rotation.x = -.12 }
+chaise(0, .5, Math.PI, RED); chaise(0, -.5, 0, BLU)
+const bowl = put(new THREE.SphereGeometry(.08, 24, 12, 0, 6.283, Math.PI / 2, Math.PI / 2), std('#efe9dc', { roughness: .3, side: THREE.DoubleSide }), -.18, TT + .08, .05, tb)
+const bowlFill = put(new THREE.CircleGeometry(.07, 24).rotateX(-Math.PI / 2), std('#f6efe1'), -.18, TT + .05, .05, tb); bowlFill.visible = false
+for (let i = 0; i < 2; i++) box(.22, .006, .006, std('#4a2c1a'), .1, TT + .006, -.02 + i * .02, tb)
+// la desserte en tube, avec ses deux plateaux jaune et noir
+{ const d = new THREE.Group(); d.position.set(1.45, 0, BZ + .98); S.add(d)
+  for (const [x, z] of [[-.2, -.17], [.2, -.17], [-.2, .17], [.2, .17]]) tube([[x, .02, z], [x, .62, z]], .01, d)
+  box(.44, .02, .38, lacq(YEL), 0, .62, 0, d); box(.44, .02, .38, lacq(BLK), 0, .28, 0, d) }
+// l'étagère en cubes de couleur, contre le mur du fond (à la place du vieux meuble)
+const BK0 = { cx: .55, cz: RD / 2 - .2, top: 1.14 }
+{ const sh = new THREE.Group(); sh.position.set(.55, 0, RD / 2 - .2); S.add(sh)
+  const cub = (x, y, c, ouvert = true) => { const g = new THREE.Group(); g.position.set(x, y, 0); sh.add(g); const m = lacq(c), t = .02, w = .36
+    box(w, t, .36, m, 0, -w / 2 + t / 2, 0, g); box(w, t, .36, m, 0, w / 2 - t / 2, 0, g); box(t, w, .36, m, -w / 2 + t / 2, 0, 0, g); box(t, w, .36, m, w / 2 - t / 2, 0, 0, g); box(w, w, t, m, 0, 0, -.17, g); if (!ouvert) box(w - .01, w - .01, t, m, 0, 0, .17, g) }
+  ;[[-.38, .19, RED], [0, .19, '#f2efe8'], [.38, .19, BLU], [-.19, .56, YEL], [.19, .56, BLK], [0, .93, '#f2efe8']].forEach(([x, y, c]) => cub(x, y, c))
+  box(1.16, .02, .38, chrome, 0, .005, 0, sh) }
+// des clins d'œil à ses films, avec des objets seulement
+{ const glass = new THREE.MeshPhysicalMaterial({ color: '#f4f8ff', roughness: .04, transmission: .9, thickness: .01, transparent: true, opacity: .45, envMap: ENV })
+  const Z = RD / 2 - .2
+  // Lost in Translation : un whisky et un verre, dans le cube rouge
+  put(new THREE.CylinderGeometry(.032, .036, .2, 20), std('#7a3d12', { roughness: .15, transparent: true, opacity: .9 }), .1, .14, Z); put(new THREE.CylinderGeometry(.012, .02, .06, 16), std('#7a3d12', { roughness: .15 }), .1, .27, Z); put(new THREE.CylinderGeometry(.013, .013, .02, 12), std('#1a1a1a'), .1, .305, Z)
+  put(new THREE.PlaneGeometry(.05, .05), std('#f1e6c8', { roughness: .8 }), .1, .14, Z + .0365)
+  put(new THREE.CylinderGeometry(.03, .028, .065, 20, 1, true), glass, .24, .07, Z + .05); put(new THREE.CylinderGeometry(.026, .026, .025, 16), std('#b8742a', { transparent: true, opacity: .75 }), .24, .052, Z + .05); box(.025, .025, .025, glass, .245, .07, Z + .05)
+  // Parasite : la pierre, dans le cube blanc
+  { const g = new THREE.IcosahedronGeometry(.075, 2), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(q, i); v.multiplyScalar(1 + Math.sin(v.x * 40) * .08 + Math.cos(v.z * 33 + v.y * 20) * .08); v.y *= .75; q.setXYZ(i, v.x, v.y, v.z) } g.computeVertexNormals(); put(g, std('#6f6e6a', { roughness: .95 }), .55, .09, Z) }
+  // Mulholland Drive : la petite boîte bleue et sa clé, dans le cube bleu
+  box(.09, .09, .09, lacq('#1d3fbf'), .93, .075, Z); put(new THREE.TorusGeometry(.012, .003, 8, 20), std('#c9a86a', { metalness: .9, roughness: .3 }), .99, .035, Z + .06).rotation.x = Math.PI / 2; box(.04, .004, .008, std('#c9a86a', { metalness: .9, roughness: .3 }), 1.02, .033, Z + .06)
+  // 2001 : un monolithe noir, dans le cube jaune
+  box(.05, .22, .012, lacq('#050506'), .36, .5, Z)
+  // Le Parrain : des oranges sur la table
+  for (const [x, z] of [[-.6, .78], [-.56, .74], [-.64, .73], [-.6, .74]]) put(new THREE.SphereGeometry(.036, 20, 14), std('#e8721c', { roughness: .65 }), x, TT + .05 + (z === .74 && x === -.6 ? .045 : 0), z)
+  // Twin Peaks : une part de tarte aux cerises et un café noir
+  const pie = new THREE.Group(); pie.position.set(-.68, TT, .55); S.add(pie)
+  put(new THREE.CylinderGeometry(.09, .09, .008, 28), lacq('#f2efe8'), 0, .004, 0, pie)
+  const sl = put(new THREE.CylinderGeometry(.075, .075, .04, 16, 1, false, 0, .9), std('#d9a55e', { roughness: .8 }), 0, .03, 0, pie); put(new THREE.CylinderGeometry(.074, .074, .006, 16, 1, false, 0, .9), std('#8e0f1c', { roughness: .35 }), 0, .052, 0, pie)
+  const cup = new THREE.Group(); cup.position.set(-.5, TT, .6); S.add(cup)
+  put(new THREE.CylinderGeometry(.065, .065, .006, 24), lacq('#f2efe8'), 0, .003, 0, cup); put(new THREE.CylinderGeometry(.04, .033, .07, 24, 1, true), std('#f2efe8', { side: THREE.DoubleSide, roughness: .3 }), 0, .04, 0, cup)
+  put(new THREE.CircleGeometry(.038, 24).rotateX(-Math.PI / 2), std('#1a0d06', { roughness: .1 }), 0, .066, 0, cup); put(new THREE.TorusGeometry(.018, .005, 8, 16, Math.PI), std('#f2efe8'), .045, .045, 0, cup).rotation.z = -Math.PI / 2
+  // Pulp Fiction : le milkshake à 5 $, sur le plan de travail
+  const mk = new THREE.Group(); mk.position.set(-.32, TOP, BZ + .48); S.add(mk)
+  put(new THREE.CylinderGeometry(.04, .022, .16, 24, 1, true), glass, 0, .09, 0, mk); put(new THREE.CylinderGeometry(.037, .022, .13, 24), std('#f3e6d8', { roughness: .6 }), 0, .075, 0, mk); put(new THREE.SphereGeometry(.03, 16, 10), std('#fbf6ee'), 0, .16, 0, mk); put(new THREE.SphereGeometry(.012, 12, 8), std('#b3001b', { roughness: .2 }), 0, .19, 0, mk)
+  put(new THREE.CylinderGeometry(.004, .004, .2, 8), std('#ffffff'), .012, .2, 0, mk).rotation.z = -.2; put(new THREE.CylinderGeometry(.022, .03, .012, 20), glass, 0, .006, 0, mk)
+  // The Shining : une clé avec l'étiquette 237, au crochet près de l'entrée
+  const tg = tex(128, 192, g => { g.fillStyle = '#7a1f1f'; g.fillRect(0, 0, 128, 192); g.fillStyle = '#f0d8a0'; g.font = 'bold 54px Georgia'; g.textAlign = 'center'; g.fillText('237', 64, 118) })
+  put(new THREE.CylinderGeometry(.006, .006, .05, 8), chrome, RW / 2 - .025, 1.42, .82).rotation.z = Math.PI / 2
+  const tag = put(new RoundedBoxGeometry(.05, .085, .008, 2, .008), std('#fff', { map: tg, roughness: .5 }), RW / 2 - .045, 1.33, .82); tag.rotation.y = -Math.PI / 2
+  box(.004, .07, .016, std('#c9a86a', { metalness: .9, roughness: .3 }), RW / 2 - .045, 1.25, .82)
+  // Uncut Gems : un poisson au frigo… avec une opale dedans
+  const fish = new THREE.Group(); fish.position.set(.02, .1, -.02); fr.add(fish)
+  put(new THREE.SphereGeometry(.05, 20, 12).scale(2.4, .8, .9), std('#9fb2b8', { metalness: .4, roughness: .3 }), 0, 0, 0, fish); put(new THREE.ConeGeometry(.04, .06, 4).rotateZ(Math.PI / 2), std('#8a9ca2', { metalness: .4, roughness: .3 }), .14, 0, 0, fish)
+  put(new THREE.OctahedronGeometry(.018, 1), new THREE.MeshPhysicalMaterial({ color: '#cfe8ff', roughness: .1, iridescence: 1, iridescenceIOR: 1.8, sheen: 1, sheenColor: '#ff7ad9', envMap: ENV, emissive: '#3a6bff', emissiveIntensity: .25 }), -.06, .03, .03, fish) }
 // le kakejiku au-dessus de la table : 縁, le lien
 { const kt = tex(256, 640, (g, w, h) => { g.fillStyle = '#6b4a2e'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2ead6'; g.fillRect(22, 70, w - 44, h - 140); g.fillStyle = '#1a1520'; g.font = 'bold 150px serif'; g.textAlign = 'center'; g.fillText('縁', w / 2, 330); g.fillStyle = '#c4121f'; g.fillRect(w / 2 - 14, 470, 28, 28)
     g.strokeStyle = '#c4121f'; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2, 380); g.bezierCurveTo(60, 420, 200, 440, w / 2, 468); g.stroke() })
   put(new THREE.PlaneGeometry(.42, 1.05), std('#fff', { map: kt, roughness: .95 }), -.9, 1.62, RD / 2 - .006).rotation.y = Math.PI
   for (const y of [2.15, 1.09]) put(new THREE.CylinderGeometry(.012, .012, .5, 10), std('#2b1d14'), -.9, y, RD / 2 - .02).rotation.z = Math.PI / 2 }
-// un tapis tissé sous la table, des plinthes, une poutre au plafond
-{ const rt = tex(512, 512, (g, w, h) => { g.fillStyle = '#b9a57a'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 4) { g.fillStyle = `rgba(80,60,30,${.08 + Math.random() * .08})`; g.fillRect(0, y, w, 1) } g.strokeStyle = '#2d3f6b'; g.lineWidth = 18; g.strokeRect(14, 14, w - 28, h - 28); g.strokeStyle = '#7a1a22'; g.lineWidth = 4; g.strokeRect(40, 40, w - 80, h - 80) })
-  put(new THREE.PlaneGeometry(1.6, 1.9).rotateX(-Math.PI / 2), std('#fff', { map: rt, roughness: 1 }), -.9, .004, .78) }
+// un tapis géométrique sous la table : cercle, carré, triangle
+{ const rt = tex(512, 640, (g, w, h) => { g.fillStyle = '#ece6da'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(60,50,40,${.03 + Math.random() * .05})`; g.fillRect(0, y, w, 1) }
+    g.fillStyle = '#1f4fa3'; g.fillRect(40, 380, 210, 210); g.fillStyle = '#c8261e'; g.beginPath(); g.arc(330, 220, 130, 0, 6.283); g.fill(); g.fillStyle = '#e9b31c'; g.beginPath(); g.moveTo(250, 590); g.lineTo(470, 590); g.lineTo(360, 400); g.fill()
+    g.fillStyle = '#141416'; g.fillRect(40, 90, 200, 14); g.fillRect(40, 130, 120, 14); g.strokeStyle = '#141416'; g.lineWidth = 6; g.strokeRect(20, 20, w - 40, h - 40) })
+  put(new THREE.PlaneGeometry(1.6, 2.0).rotateX(-Math.PI / 2), std('#fff', { map: rt, roughness: 1 }), -.9, .004, .78) }
 const skirt = std('#3a2a1e', { roughness: .6 })
 box(RW, .08, .015, skirt, 0, .04, RD / 2 - .008); box(.015, .08, RD, skirt, -RW / 2 + .008, .04, 0); box(.015, .08, RD, skirt, RW / 2 - .008, .04, 0)
 for (const z of [-.9, .9]) box(RW, .1, .12, std('#6b4a2e', { roughness: .7 }), 0, RH - .05, z)
 // la lampe suspendue
 const lampM = std('#e9e2d2', { roughness: .6, side: THREE.DoubleSide, emissive: '#ffcf8a', emissiveIntensity: .25 })
-put(new THREE.CylinderGeometry(.002, .002, .7, 6), std('#222'), -.9, RH - .35, .75)
-put(new THREE.ConeGeometry(.22, .2, 32, 1, true), lampM, -.9, RH - .78, .75)
-put(new THREE.SphereGeometry(.05, 16, 12), new THREE.MeshBasicMaterial({ color: '#fff1d0' }), -.9, RH - .86, .75)
-const pl = new THREE.PointLight('#ffc98a', 5, 7, 1.5); pl.position.set(-.9, RH - .9, .75); pl.castShadow = !MOBILE; S.add(pl)
+put(new THREE.CylinderGeometry(.006, .006, .78, 8), chrome, -.9, RH - .39, .75)
+put(new THREE.CylinderGeometry(.05, .05, .02, 24), chrome, -.9, RH - .01, .75)
+put(new THREE.SphereGeometry(.16, 32, 20), new THREE.MeshStandardMaterial({ color: '#fff6e6', emissive: '#ffd9a0', emissiveIntensity: 1.1, roughness: .4 }), -.9, RH - .93, .75)
+put(new THREE.CylinderGeometry(.035, .035, .05, 20), chrome, -.9, RH - .78, .75)
+const pl = new THREE.PointLight('#ffc98a', 5, 7, 1.5); pl.position.set(-.9, RH - 1.12, .75); pl.castShadow = !MOBILE; S.add(pl)
 const sl = new THREE.SpotLight('#ffd9a0', 6, 3.2, .95, .7, 1.2); sl.position.set(cx, 2.25, BZ + .55); sl.target.position.set(cx, .9, BZ + .3); sl.castShadow = true; sl.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); sl.shadow.bias = -.0015; S.add(sl, sl.target)
 const wl = new THREE.DirectionalLight('#8fa8ff', .45); wl.position.set(-1, 3, -4); S.add(wl)
 S.add(new THREE.HemisphereLight('#ffe8cc', '#2a1e18', .4))
@@ -362,11 +426,11 @@ function stir() { if (!inPan.length) return toast('La poêle est vide')
   inPan.forEach(p => { const a = Math.random() * 6.283, r = Math.random() * .1; tween(p, new THREE.Vector3(PAN.x + Math.cos(a) * r, PAN.y + .008, PAN.z + Math.sin(a) * r), .3) }); pan.rotation.z = .08; setTimeout(() => pan.rotation.z = 0, 160); plop(160) }
 function serve() { if (!inPan.length) return toast('Rien à servir pour l’instant')
   inPan.forEach(p => p.removeFromParent()); inPan = []; sizzle(0); bowlFill.visible = true; bowlFill.material.color.set(CUR && CUR.ingredients && CUR.ingredients.length ? KIND[kindOf(CUR.ingredients[0])][0] : '#e8a33c'); plop(400)
-  toast('C’est servi sur la table basse.'); if (CUR && !CUR.faite) setTimeout(() => toast('Si vous l’avez faite pour de vrai, coche « on l’a faite » dans la fiche.', 4200), 2600) }
+  toast('C’est servi sur la table.'); if (CUR && !CUR.faite) setTimeout(() => toast('Si vous l’avez faite pour de vrai, coche « on l’a faite » dans la fiche.', 4200), 2600) }
 
 /* ======================= se promener ======================= */
 const EYE = 1.6, RAD = .25
-const WALLS = [[-1.0 - RAD, 2.12 + RAD, BZ, BZ + .66 + RAD], [-2.1, -1.3 + RAD, BZ, BZ + .72 + RAD], [-1.38 - RAD, -.42 + RAD, .43 - RAD, 1.07 + RAD], [.0 - RAD, 1.1 + RAD, RD / 2 - .5 - RAD, RD / 2], [-2.1, -1.5 + RAD, RD / 2 - .6 - RAD, RD / 2], [1.5 - RAD, 2.1, 1.05 - RAD, RD / 2]]   // le plan de travail, le frigo, la table basse
+const WALLS = [[-1.0 - RAD, 2.12 + RAD, BZ, BZ + .66 + RAD], [-2.1, -1.3 + RAD, BZ, BZ + .72 + RAD], [-1.42 - RAD, -.38 + RAD, .15 - RAD, 1.35 + RAD], [-.05 - RAD, 1.15 + RAD, RD / 2 - .4 - RAD, RD / 2], [-2.1, -1.5 + RAD, RD / 2 - .6 - RAD, RD / 2], [1.5 - RAD, 2.1, 1.05 - RAD, RD / 2], [1.2 - RAD, 1.7 + RAD, BZ + .78 - RAD, BZ + 1.18 + RAD]]   // le plan de travail, le frigo, la table basse
 const PLAN = { p: new THREE.Vector3(.35, 1.75, .45), yaw: 0, pitch: -.45 }
 let mode = 'marche', yaw = .05, pitch = -.18, tYaw = yaw, tPitch = pitch
 const me3 = new THREE.Vector3(.35, EYE, .35), camP = me3.clone(), tP = me3.clone()
@@ -463,10 +527,10 @@ import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
     ['pot_enamel_01', 1.0, TOP + .02, BZ + .3, .4, .26],
     ['vintage_electric_kettle', 1.38, TOP, BZ + .4, -.3, .24],
     ['vintage_microwave', 1.86, TOP, BZ + .3, 0, .46, { mur: ['z', BZ] }],
-    ['tea_set_01', -.98, .36, .75, .3, .34],
-    ['wooden_bowl_01', -.62, .36, .72, 0, .22],
-    ['food_apple_01', -.64, .4, .7, 0, .075], ['food_pears_asian_01', -.6, .4, .75, 1, .085], ['food_lime_01', -.66, .4, .76, 2, .055],
-    ['carved_wooden_plate', -.85, .36, .98, .2, .24],
+    ['tea_set_01', -1.05, TT, .72, .3, .34],
+    ['wooden_bowl_01', -.6, TT, .78, 0, .22],
+    
+    ['carved_wooden_plate', -.85, TT, 1.0, .2, .24],
     ['wicker_basket_01', 1.75, 0, 1.3, .4, .42, { after: o => { BK.top = new THREE.Box3().setFromObject(o).max.y } }],
     ['yellow_onion', 1.71, () => BK.top - .11, 1.28, 0, .08], ['sweet_potato', 1.79, () => BK.top - .11, 1.33, 1, .17], ['food_ginger_01', 1.77, () => BK.top - .1, 1.24, 2, .11],
     ['food_avocado_01', -.85, TOP, BZ + .45, 0, .1], ['lemon', -.78, TOP, BZ + .5, 1, .075],
@@ -478,12 +542,10 @@ import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
     ['rubber_duck_toy', cx - CW / 2 + SW * 2.5, .1, BZ + .3, .6, .08],
     ['decorative_book_set_01', UX, UY + .01, BZ + .17, 0, .3],
     // le mur du fond : un vieux meuble, une plante, un cadre, une lampe
-    ['chinese_cabinet', .55, 0, RD / 2, Math.PI, 1.05, { mur: ['z', RD / 2] }],
-    ['ceramic_vase_02', () => BK.cx - .14, () => BK.cab, () => BK.cz, 0, .24],
-    ['wooden_candlestick', () => BK.cx + .16, () => BK.cab, () => BK.cz, 0, .18],
+    ['ceramic_vase_02', .55, 1.11, RD / 2 - .2, 0, .24],
+    ['wooden_candlestick', .2, .745, RD / 2 - .2, 0, .18],
     ['hanging_picture_frame_02', .55, 1.9, RD / 2, Math.PI, .6, { mur: ['z', RD / 2], milieu: 1, after: o => toile(o, 'soleil') }],
     ['potted_plant_02', -1.82, 0, RD / 2 - .3, .5, .95],
-    ['wooden_stool_01', 1.45, 0, BZ + .95, .3, .45],
     ['wooden_broom', RW / 2 - .12, 0, -1.25, 0, 1.2],
     ['hanging_picture_frame_01', RW / 2, 1.7, 1.15, -Math.PI / 2, .45, { mur: ['x', RW / 2], milieu: 1, after: o => toile(o, 'villes') }]
   ]
@@ -514,7 +576,6 @@ import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
     o.position.set(x - c.x, o2.milieu ? Y - c.y : Y - bb.min.y, z - c.z); o.updateMatrixWorld(true); bb.setFromObject(o)
     if (o2.mur) { const [ax, w] = o2.mur, e = .004; if (ax === 'x') o.position.x += w > 0 ? (w - e) - bb.max.x : (w + e) - bb.min.x; else o.position.z += w > 0 ? (w - e) - bb.max.z : (w + e) - bb.min.z; o.updateMatrixWorld(true) }
     o.traverse(m => { if (m.isMesh) { m.castShadow = !MOBILE; m.receiveShadow = true } }); S.add(o)
-    if (id === 'chinese_cabinet') { const b = new THREE.Box3().setFromObject(o), cc = b.getCenter(new THREE.Vector3()); BK.cab = b.max.y; BK.cx = cc.x; BK.cz = cc.z }
     o2.after && o2.after(o)
   }
   ;(async () => { for (const a of PH) { try { await loadOne(a) } catch (e) { } await wait(60) } })()
