@@ -188,7 +188,7 @@ const winT = tex(1024, 640, (g, w, h) => { const gr = g.createLinearGradient(0, 
 const winM = new THREE.MeshBasicMaterial({ map: winT }); put(new THREE.PlaneGeometry(1.5, .95), winM, cx - .15, 1.95, BZ + .01)
 new THREE.TextureLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/earth_atmos_2048.jpg', t => {
   const c = winT.image, g = c.getContext('2d'), e = document.createElement('canvas'); e.width = e.height = 300; const eg = e.getContext('2d')
-  eg.save(); eg.beginPath(); eg.arc(150, 150, 140, 0, 6.283); eg.clip(); eg.drawImage(t.image, 600, 300, 900, 900, 10, 10, 280, 280)
+  eg.save(); eg.beginPath(); eg.arc(150, 150, 140, 0, 6.283); eg.clip(); eg.drawImage(t.image, 980, 160, 560, 560, 10, 10, 280, 280)
   const sh = eg.createRadialGradient(110, 110, 40, 150, 150, 150); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(.75, 'rgba(0,0,20,.25)'); sh.addColorStop(1, 'rgba(0,0,20,.85)'); eg.fillStyle = sh; eg.fillRect(0, 0, 300, 300); eg.restore()
   const at = g.createRadialGradient(720, 300, 135, 720, 300, 180); at.addColorStop(0, 'rgba(120,170,255,.55)'); at.addColorStop(1, 'rgba(120,170,255,0)'); g.fillStyle = at; g.beginPath(); g.arc(720, 300, 180, 0, 6.283); g.fill()
   g.drawImage(e, 570, 150); g.fillStyle = '#0b0a16'; g.beginPath(); g.moveTo(0, 640); g.quadraticCurveTo(512, 500, 1024, 640); g.fill(); winT.needsUpdate = true })
@@ -485,7 +485,7 @@ function lien(u) {
   if ((m = u.match(/instagram\.com\/(?:[^/]+\/)?(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i))) return { plateforme: 'Insta', vid: m[2], kind: m[1].replace('reels', 'reel'), url: u }
   return null
 }
-const embed = r => r.plateforme === 'TikTok' && r.vid ? `<div class="vid"><iframe src="https://www.tiktok.com/embed/v2/${esc(r.vid)}" style="height:${Math.min(740, innerHeight * .78)}px" allow="encrypted-media; fullscreen" allowfullscreen loading="lazy"></iframe></div>`
+const embed = r => r.plateforme === 'TikTok' && r.vid ? `<div class="vid" style="max-width:min(340px,calc((78vh) * 9 / 16))"><iframe src="https://www.tiktok.com/player/v1/${esc(r.vid)}?description=1&music_info=1&rel=0" style="aspect-ratio:9/16;height:auto" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`
   : r.plateforme === 'Insta' && r.vid ? `<div class="vid"><iframe src="https://www.instagram.com/${esc(r.kind || 'reel')}/${esc(r.vid)}/embed" style="height:${Math.min(700, innerHeight * .74)}px" allowtransparency="true" allowfullscreen loading="lazy"></iframe></div>`
   : r.url ? `<p class="d"><a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:#ffcf7a">Ouvrir la vidéo</a></p>` : ''
 // la légende → la liste des ingrédients
@@ -530,7 +530,7 @@ function openAdd(prev) {
   $('#aC').oninput = fill
   let meta = {}
   $('#aU').oninput = async () => { const L = lien($('#aU').value); if (!L) { $('#aM').textContent = 'Ce lien n’est ni TikTok ni Instagram.'; return } meta = L; $('#aM').textContent = L.plateforme + (L.vid ? ' · la vidéo est reconnue.' : ' · lien court : je cherche la vidéo…')
-    if (L.plateforme === 'TikTok') { try { const j = await (await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(L.url))).json(); if (j) { if (j.embed_product_id) meta.vid = j.embed_product_id; if (j.thumbnail_url) meta.thumb = j.thumbnail_url; if (j.title && !$('#aC').value.trim()) { $('#aC').value = j.title; fill() } $('#aM').textContent = 'TikTok · vidéo reconnue' + (j.title ? ', légende récupérée.' : '.') } } catch (e) { if (!L.vid) $('#aM').textContent = 'TikTok · je n’arrive pas à lire ce lien court. Ouvre-le, puis copie l’adresse complète.' } }
+    if (L.plateforme === 'TikTok') { try { const j = await (await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(L.url))).json(); if (j) { if (j.embed_product_id) meta.vid = j.embed_product_id; if (j.thumbnail_url) meta.thumb = j.thumbnail_url; if (j.title && !$('#aC').value.trim()) { $('#aC').value = j.title; fill() } $('#aM').textContent = 'TikTok · vidéo reconnue' + (j.title ? ', légende récupérée.' : '. Colle la légende en dessous pour les ingrédients.') } } catch (e) { if (!L.vid) $('#aM').textContent = 'TikTok · je n’arrive pas à lire ce lien court. Ouvre-le, puis copie l’adresse complète.' } }
     else $('#aM').textContent = 'Instagram · vidéo reconnue. Colle la légende en dessous.' }
   $('#aS').onclick = async () => { const ing = $('#aI').value.split('\n').map(x => x.trim()).filter(Boolean), titre = $('#aT').value.trim()
     if (!meta.plateforme && !titre) return toast('Colle au moins un lien ou un nom')
