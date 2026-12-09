@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="icon-180.png?v=2"><meta name="theme-color" content="#04030c">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LA CUISINE — AKAI ITO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* LA CUISINE · 台所 : l'univers caché. On le trouve en résolvant l'énigme écrite dans la buée du 4x4 (1406).
+   Une petite cuisine japonaise sur un astre caché, la Terre à la fenêtre.
+   Les fiches au fil rouge = nos recettes (vues sur Insta / TikTok), la tablette = la vidéo, le frigo = les courses, la planche = on cuisine. */
+:root{--bg:#04030c;--vio:#6b4dff;--vio2:#b49bff;--red:#ff2a3a;--moon:#ece8ff;--dim:rgba(236,232,255,.6)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--moon);font:12px/1.4 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.03em}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;text-transform:inherit}
+#load{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg);transition:opacity 1s;padding:24px}
+#load.off{opacity:0;pointer-events:none}
+#load b{display:block;font:900 clamp(26px,5vw,48px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em;text-align:center}
+#load span{display:block;margin-top:12px;text-align:center;color:var(--vio2)}
+#locked{position:fixed;inset:0;z-index:45;display:none;place-items:center;background:var(--bg);text-align:center;padding:24px}
+#locked.on{display:grid}
+.seats{position:fixed;z-index:12;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:6px;background:rgba(10,6,20,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(236,232,255,.2);border-radius:24px;padding:4px}
+.seats button{border:0;background:none;white-space:nowrap;padding:9px 14px;border-radius:20px;font-weight:700;font-size:11px}
+.seats button.on{background:#fff;color:#140c2c}
+.hint{position:fixed;z-index:11;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 56px);transform:translateX(-50%);background:rgba(10,6,20,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(236,232,255,.2);border-radius:16px;padding:8px 14px;text-align:center;transition:opacity .6s;max-width:calc(100vw - 32px)}
+.hint.off{opacity:0;pointer-events:none}
+.chip{position:fixed;z-index:10;transform:translate(-50%,-50%);border:1px solid rgba(255,207,122,.7);background:rgba(10,6,20,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#ffcf7a;border-radius:14px;padding:5px 10px 5px 22px;font-weight:700;font-size:10px;letter-spacing:.1em;white-space:nowrap;transition:opacity .3s}
+.chip:before{content:'';position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ffcf7a;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,207,122,.7)}70%{box-shadow:0 0 0 8px rgba(255,207,122,0)}100%{box-shadow:0 0 0 0 rgba(255,207,122,0)}}
+.chip.off{opacity:0;pointer-events:none}
+.dest{position:fixed;z-index:11;right:16px;top:64px;text-align:right;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.dest b{display:block;font:900 clamp(20px,2.6vw,34px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
+.dest span{display:inline-block;margin-top:6px;color:#ffcf7a;background:rgba(10,6,20,.5);padding:3px 8px;border-radius:8px}
+#cook{position:fixed;z-index:12;left:50%;transform:translateX(-50%);top:calc(64px + 54px);display:none;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px)}
+#cook.on{display:flex}
+#cook button{border:1px solid rgba(236,232,255,.3);background:rgba(10,6,20,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:16px;padding:8px 12px;font-weight:700;font-size:10px;letter-spacing:.08em;white-space:nowrap}
+#cook button.r{background:var(--red);border-color:var(--red);color:#fff}
+#pan{position:fixed;z-index:56;left:50%;bottom:0;transform:translate(-50%,105%);width:min(560px,100vw);max-height:min(86vh,720px);background:#0d0820;border:1px solid rgba(184,172,236,.25);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.6);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+#pan.on{transform:translate(-50%,0)}
+#pan .hd{display:flex;align-items:flex-start;gap:10px;padding:16px 18px 10px}
+#pan .hd .k{color:var(--vio2)}
+#pan .hd h2{margin:4px 0 0;font:900 clamp(22px,3vw,30px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
+#pan .hd .x{margin-left:auto;border:1px solid rgba(236,232,255,.3);background:none;border-radius:50%;width:36px;height:36px;flex:none}
+#pan .bd{overflow-y:auto;padding:4px 18px max(18px,env(safe-area-inset-bottom));text-transform:none;font:400 15px/1.45 'Archivo';letter-spacing:0;overscroll-behavior:contain}
+#pan p.d{color:var(--dim);margin:0 0 12px}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid rgba(184,172,236,.12)}
+.row .t{flex:1;min-width:0;cursor:pointer}
+.row .t b{display:block;color:#fff;font-weight:700}
+.row .t small{display:block;color:var(--dim);font:500 11px 'IBM Plex Mono';text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.sm{font:700 10px 'IBM Plex Mono';letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border-radius:10px;border:1px solid rgba(236,232,255,.3);background:none;color:var(--moon);white-space:nowrap}
+.sm.on{background:#7fd1c0;border-color:#7fd1c0;color:#0d0820}
+.sm.r{border-color:rgba(255,90,104,.7);color:#ff8a94}
+.big{display:block;width:100%;padding:14px;border:0;border-radius:14px;background:var(--red);color:#fff;font:700 12px 'IBM Plex Mono';letter-spacing:.12em;text-transform:uppercase;margin:8px 0}
+.big.g{background:none;border:1px solid rgba(236,232,255,.3);color:var(--moon)}
+.f input,.f textarea{width:100%;padding:11px 13px;border-radius:12px;border:1px solid rgba(184,172,236,.3);background:#140c2c;color:#fff;font:400 15px Archivo;outline:none;margin:0 0 8px}
+.f textarea{min-height:110px;resize:vertical}
+.f label{display:block;font:700 10px 'IBM Plex Mono';letter-spacing:.12em;color:var(--vio2);text-transform:uppercase;margin:8px 0 6px}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.vid{width:100%;max-width:340px;margin:0 auto 12px;border-radius:14px;overflow:hidden;background:#000;display:block}
+.vid iframe{display:block;width:100%;border:0}
+.ing{list-style:none;margin:4px 0 12px;padding:0}
+.ing li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(184,172,236,.1)}
+.ing li i{font-style:normal;color:var(--dim);font-size:13px}
+.chk{width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(236,232,255,.45);background:none;flex:none;display:grid;place-items:center;color:#140c2c;font-weight:900;font-size:13px}
+.chk.on{background:#7fd1c0;border-color:#7fd1c0}
+li.fait span{text-decoration:line-through;color:var(--dim)}
+.grp{font:700 10px 'IBM Plex Mono';letter-spacing:.14em;color:var(--vio2);text-transform:uppercase;margin:16px 0 4px}
+.empty{color:var(--dim);margin:10px 0}
+body.intro .seats,body.intro .hint,body.intro #chips,body.intro #nj-chat,body.intro .dest,body.intro #cook{opacity:0;pointer-events:none}
+@media(max-width:560px){.dest{top:56px;right:12px}.seats button{padding:8px 11px}}
+@media(max-height:500px) and (orientation:landscape){.dest{top:52px}.hint{bottom:auto;top:54px}#pan{max-height:92vh;width:min(540px,74vw)}.seats{bottom:8px}#cook{top:auto;bottom:62px}}
+</style>
+</head>
+<body data-page="cuisine" class="intro">
+<canvas id="c" aria-label="La cuisine"></canvas>
+<div id="load"><div><b>LA CUISINE · 台所</b><span>UN ASTRE QUI N’EST SUR AUCUNE CARTE</span></div></div>
+<div id="locked"><div><b style="display:block;font:900 26px Archivo;color:#fff">RIEN ICI</b><p style="color:var(--vio2)">Pour l’instant.</p><p><a href="index.html" style="color:#ffcf7a">REVENIR</a></p></div></div>
+<div class="dest"><b>LA CUISINE</b><span id="dT">台所</span></div>
+<div class="hint off" id="hint"></div>
+<div class="seats" role="group" aria-label="Changer de place"><button type="button" data-s="piece" class="on">LA PIÈCE</button><button type="button" data-s="plan">LE PLAN DE TRAVAIL</button></div>
+<div id="cook"></div>
+<div id="chips"></div>
+<div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" aria-label="Fermer">✕</button></div><div class="bd" id="pB"></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="cosmos.js?v=39"></script>
+<script type="module">
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { store, watch, add, update, remove, who, otherWho, NAME, notify } from './lib.js?v=13'
+
+const $ = s => document.querySelector(s)
+const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
+const me = who(), them = otherWho()
+const MOBILE = matchMedia('(pointer:coarse)').matches || innerWidth < 700
+const toast = (t, ms = 3200) => { $('#hint').textContent = t; $('#hint').classList.remove('off'); clearTimeout(toast.t); toast.t = setTimeout(() => $('#hint').classList.add('off'), ms) }
+const wait = ms => new Promise(r => setTimeout(r, ms))
+
+/* ======================= les sons ======================= */
+const SND = {}
+function ac() {
+  if (!SND.x) { const C = window.AudioContext || window.webkitAudioContext; const x = SND.x = new C(); SND.m = x.createGain(); SND.m.connect(x.destination)
+    const b = x.createBuffer(1, x.sampleRate * 2, x.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; SND.n = b
+    // le grésillement de la poêle (monte quand il y a quelque chose dedans)
+    const s = noise(), hp = x.createBiquadFilter(), g = x.createGain(), am = x.createOscillator(), ag = x.createGain(); hp.type = 'highpass'; hp.frequency.value = 3200; g.gain.value = 0
+    am.type = 'square'; am.frequency.value = 23; ag.gain.value = .012; am.connect(ag); ag.connect(g.gain); am.start(); s.connect(hp); hp.connect(g); g.connect(SND.m); SND.siz = g
+    // le fond de la pièce : un frigo qui ronronne, très bas
+    const h = x.createOscillator(), hg = x.createGain(); h.frequency.value = 52; hg.gain.value = .012; h.connect(hg); hg.connect(SND.m); h.start() }
+  if (SND.x.state === 'suspended') SND.x.resume(); return SND.x
+}
+const noise = () => { const s = SND.x.createBufferSource(); s.buffer = SND.n; s.loop = true; s.start(0, Math.random()); return s }
+function chop() { const x = ac(), t = x.currentTime, n = noise(), bp = x.createBiquadFilter(), g = x.createGain(); bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 1; g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .06); n.connect(bp); bp.connect(g); g.connect(SND.m); n.stop(t + .08)
+  const o = x.createOscillator(), og = x.createGain(); o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(70, t + .08); og.gain.setValueAtTime(.45, t); og.gain.exponentialRampToValueAtTime(.001, t + .1); o.connect(og); og.connect(SND.m); o.start(t); o.stop(t + .12) }
+function plop(f = 300) { const x = ac(), t = x.currentTime, o = x.createOscillator(), g = x.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f / 2.5, t + .12); g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(g); g.connect(SND.m); o.start(t); o.stop(t + .16) }
+function crack() { const x = ac(), t = x.currentTime; for (let i = 0; i < 3; i++) { const n = noise(), bp = x.createBiquadFilter(), g = x.createGain(); bp.type = 'bandpass'; bp.frequency.value = 2600 + i * 500; bp.Q.value = 4; g.gain.setValueAtTime(.35, t + i * .03); g.gain.exponentialRampToValueAtTime(.001, t + i * .03 + .04); n.connect(bp); bp.connect(g); g.connect(SND.m); n.stop(t + .2) } }
+function pour(sec = 1.2) { const x = ac(), t = x.currentTime, n = noise(), lp = x.createBiquadFilter(), g = x.createGain(), l = x.createOscillator(), lg = x.createGain(); lp.type = 'bandpass'; lp.frequency.value = 900; lp.Q.value = 2; l.frequency.value = 13; lg.gain.value = 500; l.connect(lg); lg.connect(lp.frequency); l.start(t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .1); g.gain.setValueAtTime(.18, t + sec - .2); g.gain.linearRampToValueAtTime(0, t + sec); n.connect(lp); lp.connect(g); g.connect(SND.m); n.stop(t + sec + .1); l.stop(t + sec + .1) }
+function sizzle(k) { if (!SND.x) return; SND.siz.gain.setTargetAtTime(k ? .05 + Math.min(.08, k * .006) : 0, SND.x.currentTime, .4) }
+
+/* ======================= la scène ======================= */
+const cv = $('#c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: !MOBILE, powerPreference: 'high-performance' })
+R.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.5 : 2)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = THREE.SRGBColorSpace
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap
+const S = new THREE.Scene(); S.background = new THREE.Color('#0a0814')
+const cam = new THREE.PerspectiveCamera(60, 1, .02, 200); cam.rotation.order = 'YXZ'
+const tex = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep) } t.anisotropy = 8; return t }
+const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .7, ...o })
+const put = (geo, mat, x, y, z, par = S) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; par.add(m); return m }
+const box = (w, h, d, mat, x, y, z, par) => put(new THREE.BoxGeometry(w, h, d), mat, x, y, z, par)
+const RW = 4.2, RD = 3.4, RH = 2.6, BZ = -RD / 2, TOP = .91
+// le sol, les murs
+const floorT = tex(512, 512, (g, w) => { for (let i = 0; i < 8; i++) { g.fillStyle = `hsl(28,${30 + Math.random() * 10}%,${24 + Math.random() * 8}%)`; g.fillRect(0, i * 64, w, 64); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, i * 64, w, 2); for (let k = 0; k < 60; k++) { g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(Math.random() * w, i * 64 + Math.random() * 64, 40 + Math.random() * 120, 1) } g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect((i * 173) % w, i * 64, 2, 64) } }, [3, 3])
+put(new THREE.PlaneGeometry(RW, RD).rotateX(-Math.PI / 2), std('#fff', { map: floorT, roughness: .55 }), 0, 0, 0)
+const plaster = std('#d9cdb8', { roughness: .95 })
+put(new THREE.PlaneGeometry(RW, RH), plaster, 0, RH / 2, BZ)
+put(new THREE.PlaneGeometry(RD, RH), plaster, -RW / 2, RH / 2, 0).rotation.y = Math.PI / 2
+put(new THREE.PlaneGeometry(RD, RH), plaster, RW / 2, RH / 2, 0).rotation.y = -Math.PI / 2
+put(new THREE.PlaneGeometry(RW, RH), plaster, 0, RH / 2, RD / 2).rotation.y = Math.PI
+put(new THREE.PlaneGeometry(RW, RD), std('#cfc3ad'), 0, RH, 0).rotation.x = Math.PI / 2
+const tileT = tex(512, 256, (g, w, h) => { g.fillStyle = '#a9a196'; g.fillRect(0, 0, w, h); for (let y = 0; y < 8; y++) for (let x = -1; x < 10; x++) { const ox = y % 2 ? 28 : 0; g.fillStyle = `hsl(40,16%,${85 + Math.random() * 7}%)`; g.fillRect(x * 58 + ox + 2, y * 32 + 2, 54, 28) } }, [2.4, 1])
+put(new THREE.PlaneGeometry(RW - .1, .62), std('#fff', { map: tileT, roughness: .25 }), 0, 1.23, BZ + .005)
+// le plan de travail
+const wood = std('#8b5e3c', { roughness: .6 }), topM = std('#c8a27a', { roughness: .45 }), door = std('#3b3f4a', { roughness: .5 })
+const CW = RW - 1.1, cx = .55
+box(CW, .86, .6, door, cx, .43, BZ + .3); box(CW + .04, .05, .64, topM, cx, .885, BZ + .32)
+for (let i = 0; i < 5; i++) { const x = cx - CW / 2 + .31 + i * (CW / 5); box(CW / 5 - .03, .74, .01, std('#454a56', { roughness: .45 }), x, .45, BZ + .605); box(.12, .015, .02, std('#c9a86a', { metalness: .9, roughness: .3 }), x, .76, BZ + .62) }
+// la fenêtre : la Terre, vue d'un astre qui n'est sur aucune carte
+const winT = tex(1024, 640, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#05060f'); gr.addColorStop(.7, '#121a3a'); gr.addColorStop(1, '#2a2350'); g.fillStyle = gr; g.fillRect(0, 0, w, h)
+  for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .9})`; g.fillRect(Math.random() * w, Math.random() * h * .85, Math.random() < .1 ? 2 : 1, Math.random() < .1 ? 2 : 1) } })
+const winM = new THREE.MeshBasicMaterial({ map: winT }); put(new THREE.PlaneGeometry(1.5, .95), winM, cx - .15, 1.95, BZ + .01)
+new THREE.TextureLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/earth_atmos_2048.jpg', t => {
+  const c = winT.image, g = c.getContext('2d'), e = document.createElement('canvas'); e.width = e.height = 300; const eg = e.getContext('2d')
+  eg.save(); eg.beginPath(); eg.arc(150, 150, 140, 0, 6.283); eg.clip(); eg.drawImage(t.image, 600, 300, 900, 900, 10, 10, 280, 280)
+  const sh = eg.createRadialGradient(110, 110, 40, 150, 150, 150); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(.75, 'rgba(0,0,20,.25)'); sh.addColorStop(1, 'rgba(0,0,20,.85)'); eg.fillStyle = sh; eg.fillRect(0, 0, 300, 300); eg.restore()
+  const at = g.createRadialGradient(720, 300, 135, 720, 300, 180); at.addColorStop(0, 'rgba(120,170,255,.55)'); at.addColorStop(1, 'rgba(120,170,255,0)'); g.fillStyle = at; g.beginPath(); g.arc(720, 300, 180, 0, 6.283); g.fill()
+  g.drawImage(e, 570, 150); g.fillStyle = '#0b0a16'; g.beginPath(); g.moveTo(0, 640); g.quadraticCurveTo(512, 500, 1024, 640); g.fill(); winT.needsUpdate = true })
+{ const c = winT.image.getContext('2d'); c.fillStyle = '#0b0a16'; c.beginPath(); c.moveTo(0, 640); c.quadraticCurveTo(512, 500, 1024, 640); c.fill() }
+const frame = std('#2b2622', { roughness: .5 })
+for (const [w, h, x, y] of [[1.6, .06, 0, .5], [1.6, .06, 0, -.5], [.06, 1.06, -.77, 0], [.06, 1.06, .77, 0], [.03, 1, 0, 0], [1.5, .03, 0, .05]]) box(w, h, .06, frame, cx - .15 + x, 1.95 + y, BZ + .03)
+box(1.66, .04, .16, frame, cx - .15, 1.43, BZ + .08)
+// l'étagère et ses bocaux
+box(1.0, .04, .22, wood, -1.0, 1.95, BZ + .11)
+const jarG = new THREE.MeshPhysicalMaterial({ color: '#e8f0ff', roughness: .05, transparent: true, opacity: .35 })
+;[['#e9dcc0', .12], ['#7a3b1f', .16], ['#f2efe7', .12], ['#2d2a26', .14]].forEach(([c, h], i) => { const x = -1.35 + i * .23; put(new THREE.CylinderGeometry(.055, .055, h, 24), std(c, { roughness: .9 }), x, 1.97 + h / 2, BZ + .11); put(new THREE.CylinderGeometry(.065, .065, h + .04, 24), jarG, x, 1.97 + (h + .04) / 2, BZ + .11); put(new THREE.CylinderGeometry(.067, .067, .03, 24), std('#b98d4a', { metalness: .5 }), x, 1.97 + h + .055, BZ + .11) })
+// le fil rouge et les fiches de nos recettes
+const strY = 1.62, cards = new THREE.Group(); S.add(cards)
+put(new THREE.CylinderGeometry(.003, .003, 1.25, 6), std('#c4121f'), 1.45, strY, BZ + .04).rotation.z = Math.PI / 2
+const cardTex = (r, col) => tex(256, 340, (g, w, h) => { g.fillStyle = '#f6efe1'; g.fillRect(0, 0, w, h); g.fillStyle = col; g.fillRect(0, 0, w, 110); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(112, 34); g.lineTo(112, 76); g.lineTo(148, 55); g.fill()
+  g.fillStyle = '#1a1520'; g.font = 'bold 25px Arial'; const t = (r.titre || 'Recette').slice(0, 16); g.fillText(t, 16, 150); g.font = '15px Arial'; g.fillStyle = '#6b5f80'; g.fillText((r.plateforme || '') + ' · ' + (NAME[r.by] || ''), 16, 174)
+  g.fillStyle = '#1a1520'; g.font = '14px Arial'; (r.ingredients || []).slice(0, 6).forEach((t, k) => g.fillText('· ' + String(t).slice(0, 26), 16, 206 + k * 21)); if (r.faite) { g.fillStyle = '#2e8f6f'; g.font = 'bold 16px Arial'; g.fillText('✓ FAITE', 170, 330) } })
+const COLS = ['#e8a33c', '#c4121f', '#6b4dff', '#2e8f6f', '#d85a8a']
+function drawCards() {
+  while (cards.children.length) cards.remove(cards.children[0])
+  const list = REC.slice(0, 4)
+  if (!list.length) { const m = put(new THREE.PlaneGeometry(.22, .29), std('#fff', { map: cardTex({ titre: 'Ajoute-en une', plateforme: 'TikTok ou Insta', ingredients: ['colle le lien', 'et la légende'] }, '#8a8296'), roughness: .85 }), 1.45, strY - .16, BZ + .03, cards); return }
+  list.forEach((r, i) => { const x = .95 + i * .33; const m = put(new THREE.PlaneGeometry(.22, .29), std('#fff', { map: cardTex(r, COLS[i % COLS.length]), roughness: .85 }), x, strY - .16, BZ + .03, cards); m.rotation.z = (i - 1.5) * .04; m.userData.rid = r.id; box(.02, .05, .015, std('#d9c39a'), x, strY - .01, BZ + .04, cards) })
+}
+// la planche, le couteau
+const board = box(.5, .03, .32, std('#c89b62', { roughness: .55 }), .08, TOP + .015, BZ + .33)
+const knife = new THREE.Group(); knife.position.set(.31, TOP + .04, BZ + .22); S.add(knife)
+box(.2, .006, .032, std('#d6dbe0', { metalness: 1, roughness: .2 }), .0, 0, 0, knife); box(.1, .018, .024, std('#20160f'), -.15, 0, 0, knife)
+// le feu, la poêle
+box(.6, .02, .5, std('#17171a', { roughness: .3, metalness: .4 }), .85, TOP + .005, BZ + .3)
+for (const x of [.7, 1.0]) put(new THREE.TorusGeometry(.07, .012, 8, 32).rotateX(Math.PI / 2), std('#2a2a2e', { metalness: .7 }), x, TOP + .02, BZ + .3)
+const flame = put(new THREE.TorusGeometry(.065, .006, 8, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#4d8dff', transparent: true, opacity: .25 }), .7, TOP + .03, BZ + .3)
+const PAN = new THREE.Vector3(.7, TOP + .045, BZ + .3)
+const pan = new THREE.Group(); pan.position.copy(PAN); S.add(pan)
+put(new THREE.CylinderGeometry(.14, .12, .05, 40, 1, true), std('#222', { metalness: .6, roughness: .35, side: THREE.DoubleSide }), 0, .02, 0, pan)
+put(new THREE.CircleGeometry(.12, 40).rotateX(-Math.PI / 2), std('#2a2a2a', { metalness: .5 }), 0, -.003, 0, pan)
+box(.24, .02, .03, std('#2b1d14'), .25, .035, 0, pan)
+// la vapeur
+const stc = document.createElement('canvas'); stc.width = stc.height = 128; { const g = stc.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128) }
+const steam = []; for (let i = 0; i < 10; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(stc), transparent: true, opacity: 0, depthWrite: false })); S.add(sp); steam.push({ sp, t: i / 10 }) }
+// la tablette : la vidéo de la recette
+const tabT = tex(360, 640, (g, w, h) => { g.fillStyle = '#16121f'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(155, 290); g.lineTo(155, 350); g.lineTo(205, 320); g.fill(); g.fillStyle = '#b49bff'; g.font = 'bold 24px Arial'; g.textAlign = 'center'; g.fillText('LA VIDÉO', 180, 420) })
+const tab = new THREE.Group(); tab.position.set(-.55, TOP, BZ + .3); tab.rotation.y = .25; S.add(tab)
+put(new RoundedBoxGeometry(.17, .29, .012, 3, .01), std('#111', { roughness: .3 }), 0, .16, 0, tab).rotation.x = -.18
+const tabScr = put(new THREE.PlaneGeometry(.155, .275), new THREE.MeshBasicMaterial({ map: tabT, toneMapped: false }), 0, .161, .007, tab); tabScr.rotation.x = -.18
+box(.06, .02, .08, std('#c8a27a'), 0, .01, -.02, tab)
+function drawTab(r) { const g = tabT.image.getContext('2d'); g.fillStyle = '#16121f'; g.fillRect(0, 0, 360, 640)
+  const fin = () => { g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 470, 360, 170); g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.moveTo(155, 290); g.lineTo(155, 350); g.lineTo(205, 320); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 26px Arial'; g.textAlign = 'left'; g.fillText(r ? (r.titre || '').slice(0, 20) : 'La vidéo', 20, 540); g.font = '18px Arial'; g.fillText(r ? r.plateforme || '' : 'de la recette', 20, 572); tabT.needsUpdate = true }
+  if (r && r.thumb) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const s = Math.max(360 / im.width, 640 / im.height); g.drawImage(im, (360 - im.width * s) / 2, (640 - im.height * s) / 2, im.width * s, im.height * s); try { fin() } catch (e) { } }; im.onerror = fin; im.src = r.thumb } else fin() }
+// le frigo
+const fr = new THREE.Group(); fr.position.set(-RW / 2 + .4, 0, BZ + .38); S.add(fr)
+const fridge = put(new RoundedBoxGeometry(.7, 1.8, .66, 4, .04), std('#e9e6df', { roughness: .35 }), 0, .9, 0, fr)
+box(.68, .01, .01, std('#bdb8ae'), 0, 1.22, .335, fr)
+box(.025, .35, .03, std('#c9c6bf', { metalness: .8, roughness: .25 }), .28, 1.45, .35, fr); box(.025, .3, .03, std('#c9c6bf', { metalness: .8, roughness: .25 }), .28, .95, .35, fr)
+;[['#c4121f', -.12, 1.55], ['#e8a33c', .08, 1.4], ['#6b4dff', -.15, 1.32], ['#f6efe1', .05, 1.6]].forEach(([c, x, y], i) => { const p = box(.12, .15, .005, std(c), x, y, .336, fr); p.rotation.z = (i - 1.5) * .12 })
+// le noren à l'entrée
+const norT = tex(512, 512, (g, w, h) => { g.fillStyle = '#1f2a4a'; g.fillRect(0, 0, w, h); g.fillStyle = '#efe6d2'; g.font = 'bold 150px serif'; g.textAlign = 'center'; g.fillText('台', w / 4, 300); g.fillText('所', w * 3 / 4, 300) })
+for (let i = 0; i < 2; i++) { const t = norT.clone(); t.offset.x = i * .5; t.repeat.x = .5; t.needsUpdate = true; const n = put(new THREE.PlaneGeometry(.42, .9, 1, 8), std('#fff', { map: t, side: THREE.DoubleSide, roughness: .95 }), RW / 2 - .02, 1.95, .1 + i * .44); n.rotation.y = -Math.PI / 2 }
+put(new THREE.CylinderGeometry(.012, .012, .95, 8), std('#6b4a2e'), RW / 2 - .03, 2.41, .32).rotation.x = Math.PI / 2
+// la table basse et ses coussins
+const tb = new THREE.Group(); tb.position.set(-.9, 0, .75); S.add(tb)
+box(.9, .04, .6, wood, 0, .34, 0, tb); for (const [x, z] of [[-.4, -.25], [.4, -.25], [-.4, .25], [.4, .25]]) box(.05, .32, .05, wood, x, .16, z, tb)
+box(.4, .06, .4, std('#7a1a22', { roughness: .95 }), 0, .03, .55, tb); box(.4, .06, .4, std('#2d3f6b', { roughness: .95 }), 0, .03, -.55, tb)
+const bowl = put(new THREE.SphereGeometry(.08, 24, 12, 0, 6.283, Math.PI / 2, Math.PI / 2), std('#efe9dc', { roughness: .3, side: THREE.DoubleSide }), -.15, .44, 0, tb)
+const bowlFill = put(new THREE.CircleGeometry(.07, 24).rotateX(-Math.PI / 2), std('#f6efe1'), -.15, .41, 0, tb); bowlFill.visible = false
+for (let i = 0; i < 2; i++) box(.22, .006, .006, std('#4a2c1a'), .12, .365, -.05 + i * .02, tb)
+// la lampe suspendue
+const lampM = std('#e9e2d2', { roughness: .6, side: THREE.DoubleSide, emissive: '#ffcf8a', emissiveIntensity: .25 })
+put(new THREE.CylinderGeometry(.002, .002, .7, 6), std('#222'), -.9, RH - .35, .75)
+put(new THREE.ConeGeometry(.22, .2, 32, 1, true), lampM, -.9, RH - .78, .75)
+put(new THREE.SphereGeometry(.05, 16, 12), new THREE.MeshBasicMaterial({ color: '#fff1d0' }), -.9, RH - .86, .75)
+const pl = new THREE.PointLight('#ffc98a', 5, 7, 1.5); pl.position.set(-.9, RH - .9, .75); pl.castShadow = !MOBILE; S.add(pl)
+const sl = new THREE.SpotLight('#ffd9a0', 6, 3.2, .95, .7, 1.2); sl.position.set(cx, 2.25, BZ + .55); sl.target.position.set(cx, .9, BZ + .3); sl.castShadow = true; sl.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); sl.shadow.bias = -.0015; S.add(sl, sl.target)
+const wl = new THREE.DirectionalLight('#8fa8ff', .45); wl.position.set(-1, 3, -4); S.add(wl)
+S.add(new THREE.HemisphereLight('#ffe8cc', '#2a1e18', .4))
+
+/* ======================= les aliments : on les touche, on coupe, on fait sauter ======================= */
+const FOODS = [
+  [/oignon vert|oignons verts|ciboule|cébette|green onion|scallion|poireau|leek|negi/i, 'ciboule'], [/œuf|oeuf|egg/i, 'oeuf'], [/riz|rice/i, 'riz'], [/tomate|tomato/i, 'tomate'], [/oignon|onion|échalote|shallot/i, 'oignon'], [/carotte|carrot/i, 'carotte'],
+  [/poulet|chicken|bœuf|boeuf|beef|porc|pork|viande|steak|lardon|bacon|jambon|dinde/i, 'viande'], [/saumon|poisson|fish|thon|tuna|crevette|shrimp|cabillaud/i, 'poisson'], [/nouille|noodle|ramen|udon|soba|pâtes|pasta|spaghetti|tagliatelle/i, 'nouilles'], [/tofu/i, 'tofu'],
+  [/champignon|mushroom|shiitake|enoki/i, 'champignon'], [/poivron|bell pepper|piment|chili/i, 'poivron'], [/\bail\b|garlic/i, 'ail'], [/citron|lemon|lime/i, 'citron'], [/fromage|cheese|parmesan|mozzarella|feta|comté|emmental/i, 'fromage'],
+  [/beurre|butter/i, 'beurre'], [/lait|milk|crème|cream|yaourt|yogurt/i, 'brique'], [/farine|flour|sucre|sugar|maïzena|levure|sel\b|salt/i, 'sachet'], [/chocolat|chocolate|cacao/i, 'chocolat'], [/salade|laitue|lettuce|épinard|spinach|chou|cabbage|basilic|coriandre|persil/i, 'salade'],
+  [/pomme de terre|patate|potato/i, 'patate'], [/concombre|cucumber|courgette|zucchini|aubergine/i, 'concombre'], [/avocat|avocado/i, 'avocat'], [/gingembre|ginger/i, 'gingembre'], [/soja|soy|mirin|saké|sake|vinaigre|vinegar|huile|oil|sauce|miel|honey|dashi|bouillon/i, 'bouteille'], [/pomme|apple|poire|pear/i, 'pomme']
+]
+const KIND = { ciboule: ['#6fae4a', 1], oeuf: ['#f1ead8', 0], riz: ['#f4f0e6', 0], tomate: ['#c8261f', 1], oignon: ['#e9d9b8', 1], carotte: ['#e07a24', 1], viande: ['#c46a5a', 1], poisson: ['#f08a5d', 1], nouilles: ['#efd49a', 0], tofu: ['#f3efe2', 1], champignon: ['#9b7b5d', 1], poivron: ['#d8382c', 1], ail: ['#f2eee2', 1], citron: ['#f2d23a', 1], fromage: ['#f0c95a', 1], beurre: ['#f5e08f', 1], brique: ['#ffffff', 0], sachet: ['#efe3cf', 0], chocolat: ['#5a3420', 1], salade: ['#7cbf55', 1], patate: ['#c9a36a', 1], concombre: ['#3f8a3a', 1], avocat: ['#3e6b2c', 1], gingembre: ['#d8b57a', 1], bouteille: ['#2a1a12', 0], pomme: ['#b9312a', 1], autre: ['#b49bff', 1] }
+const kindOf = t => { for (const [re, k] of FOODS) if (re.test(t)) return k; return 'autre' }
+function food(k, label) {
+  const g = new THREE.Group(), c = KIND[k][0], m = (col, o) => std(col, { roughness: .45, ...o })
+  const sp = (r, col, sy = 1) => put(new THREE.SphereGeometry(r, 20, 14).scale(1, sy, 1), m(col), 0, r * sy, 0, g)
+  if (k === 'tomate' || k === 'pomme' || k === 'citron') { sp(.045, c, k === 'citron' ? .85 : .92); put(new THREE.CylinderGeometry(.004, .004, .02, 6), m(k === 'pomme' ? '#5a3a1a' : '#3e7a2a'), 0, .09, 0, g) }
+  else if (k === 'oignon' || k === 'ail') { sp(k === 'ail' ? .03 : .045, c, 1.05); put(new THREE.ConeGeometry(.01, .03, 8), m('#b89a6a'), 0, k === 'ail' ? .07 : .1, 0, g) }
+  else if (k === 'oeuf') sp(.032, c, 1.3)
+  else if (k === 'carotte') { const o = put(new THREE.ConeGeometry(.022, .2, 16), m(c), 0, .022, 0, g); o.rotation.z = Math.PI / 2; put(new THREE.ConeGeometry(.012, .05, 6), m('#4f9a3a'), -.12, .022, 0, g).rotation.z = Math.PI / 2 }
+  else if (k === 'ciboule') for (let i = 0; i < 4; i++) { const o = put(new THREE.CylinderGeometry(.006, .006, .26, 8), m(i % 2 ? '#6fae4a' : '#e8efd8'), 0, .008, -.02 + i * .013, g); o.rotation.z = Math.PI / 2 }
+  else if (k === 'viande' || k === 'poisson') { const o = put(new RoundedBoxGeometry(.16, .03, .1, 2, .012), m(c), 0, .016, 0, g); if (k === 'poisson') for (let i = 0; i < 4; i++) box(.004, .031, .09, m('#ffd2b8'), -.06 + i * .04, .016, 0, g) }
+  else if (k === 'tofu' || k === 'beurre' || k === 'fromage' || k === 'chocolat') put(new RoundedBoxGeometry(.09, k === 'chocolat' ? .015 : .05, .07, 2, .006), m(c), 0, k === 'chocolat' ? .008 : .025, 0, g)
+  else if (k === 'champignon') { put(new THREE.SphereGeometry(.035, 16, 10, 0, 6.283, 0, Math.PI / 2), m(c), 0, .04, 0, g); put(new THREE.CylinderGeometry(.012, .014, .04, 10), m('#efe5d2'), 0, .02, 0, g) }
+  else if (k === 'poivron') { sp(.045, c, 1.1); put(new THREE.CylinderGeometry(.006, .008, .02, 6), m('#3e7a2a'), 0, .1, 0, g) }
+  else if (k === 'salade') for (let i = 0; i < 5; i++) { const o = put(new THREE.SphereGeometry(.04, 12, 8, 0, 6.283, 0, Math.PI / 2), m(i % 2 ? c : '#a8d873', { side: THREE.DoubleSide }), (Math.random() - .5) * .03, .01 + i * .006, (Math.random() - .5) * .03, g); o.rotation.set(Math.random() * .6, Math.random() * 6, 0) }
+  else if (k === 'patate' || k === 'gingembre') sp(.04, c, .75).scale.x = 1.3
+  else if (k === 'concombre') { const o = put(new THREE.CapsuleGeometry(.022, .16, 6, 12), m(c), 0, .022, 0, g); o.rotation.z = Math.PI / 2 }
+  else if (k === 'avocat') sp(.04, c, 1.35)
+  else if (k === 'riz') { put(new THREE.CylinderGeometry(.06, .05, .06, 20, 1, true), m('#e8e2d4', { side: THREE.DoubleSide }), 0, .03, 0, g); put(new THREE.CircleGeometry(.058, 20).rotateX(-Math.PI / 2), m('#ffffff'), 0, .055, 0, g) }
+  else if (k === 'nouilles') for (let i = 0; i < 7; i++) { const o = put(new THREE.TorusGeometry(.03, .004, 6, 20), m(c), (Math.random() - .5) * .04, .008 + i * .004, (Math.random() - .5) * .04, g); o.rotation.x = Math.PI / 2 + (Math.random() - .5) * .5 }
+  else if (k === 'bouteille') { put(new THREE.CylinderGeometry(.03, .03, .14, 16), m(c, { roughness: .15 }), 0, .07, 0, g); put(new THREE.CylinderGeometry(.012, .02, .05, 12), m(c, { roughness: .15 }), 0, .165, 0, g); put(new THREE.CylinderGeometry(.013, .013, .02, 12), m('#c4121f'), 0, .195, 0, g) }
+  else if (k === 'brique') { box(.06, .14, .06, m(c), 0, .07, 0, g); box(.061, .04, .061, m('#3a6bd8'), 0, .1, 0, g) }
+  else if (k === 'sachet') { box(.08, .12, .05, m(c, { roughness: .9 }), 0, .06, 0, g) }
+  else sp(.04, c, .9)
+  g.userData = { k, label, cut: 0, where: 'comptoir' }; g.traverse(o => { o.userData.food = g })
+  return g
+}
+let FOODG = [], inPan = [], onBoard = null
+function piecesOf(f, n) { const col = KIND[f.userData.k][0], out = []; for (let i = 0; i < n; i++) { const p = put(new THREE.BoxGeometry(.018 + Math.random() * .012, .012, .018 + Math.random() * .012), std(col, { roughness: .5 }), 0, 0, 0); p.userData.piece = true; out.push(p) } return out }
+function clearFoods() { FOODG.forEach(f => f.removeFromParent()); inPan.forEach(p => p.removeFromParent()); FOODG = []; inPan = []; onBoard = null; sizzle(0); bowlFill.visible = false }
+function layFoods(r) {
+  clearFoods(); if (!r) return
+  const ings = (r.ingredients || []).slice(0, 8); if (!ings.length) return
+  const xs = [-.3, -.12, .06, .24, .42, .6, .78, .96]
+  ings.forEach((t, i) => { const f = food(kindOf(t), t); f.position.set(xs[i], TOP + .03, BZ + .56); f.rotation.y = Math.random() * .6 - .3; S.add(f); FOODG.push(f) })
+}
+// les petites animations
+const TW = []
+function tween(o, to, dur, done) { TW.push({ o, from: o.position.clone(), to: to.clone(), t: 0, dur, done, arc: .12 }) }
+function toBoard(f) { if (onBoard && onBoard !== f) return toast('Il y a déjà quelque chose sur la planche'); onBoard = f; f.userData.where = 'planche'; plop(220); tween(f, new THREE.Vector3(.05, TOP + .03, BZ + .33), .45) }
+async function cut(f) { if (f.userData.cut >= 3) return toast('C’est coupé : touche la poêle')
+  f.userData.cut++; chop(); knife.position.y = TOP + .1; setTimeout(() => knife.position.y = TOP + .04, 90)
+  if (f.userData.cut === 3) { const ps = piecesOf(f, 14); ps.forEach(p => { p.position.set(.05 + (Math.random() - .5) * .16, TOP + .04, BZ + .33 + (Math.random() - .5) * .12); p.rotation.y = Math.random() * 3 }); f.visible = false; f.userData.pieces = ps; toast('C’est coupé. Touche la poêle pour le faire sauter.') }
+  else f.scale.x = 1 - f.userData.cut * .18 }
+function toPan(f) {
+  const k = f.userData.k
+  if (k === 'bouteille' || k === 'brique' || k === 'sachet') { tween(f, PAN.clone().add(new THREE.Vector3(-.08, .22, 0)), .4, () => { f.rotation.z = -1.9; pour(1.1); setTimeout(() => { f.rotation.z = 0; tween(f, new THREE.Vector3(f.userData.home.x, TOP + .03, f.userData.home.z), .4); f.userData.used = true }, 1200) }); return }
+  if (k === 'oeuf') { tween(f, PAN.clone().add(new THREE.Vector3(0, .12, 0)), .4, () => { crack(); f.visible = false; const y = put(new THREE.CircleGeometry(.05, 20).rotateX(-Math.PI / 2), std('#ffffff', { roughness: .4 }), PAN.x + (Math.random() - .5) * .05, PAN.y + .002, PAN.z); const j = put(new THREE.SphereGeometry(.018, 12, 8), std('#f2b21b', { roughness: .3 }), y.position.x, PAN.y + .008, y.position.z); inPan.push(y, j); sizzle(inPan.length) }); return }
+  const ps = f.userData.pieces || piecesOf(f, k === 'riz' || k === 'nouilles' ? 18 : 10)
+  f.visible = false; if (onBoard === f) onBoard = null
+  ps.forEach((p, i) => { if (!p.parent) S.add(p); if (!f.userData.pieces) p.position.copy(f.position); setTimeout(() => { tween(p, PAN.clone().add(new THREE.Vector3((Math.random() - .5) * .17, .01, (Math.random() - .5) * .17)), .35); plop(500 + Math.random() * 300) }, i * 25); inPan.push(p) })
+  setTimeout(() => sizzle(inPan.length), 400)
+}
+function stir() { if (!inPan.length) return toast('La poêle est vide')
+  inPan.forEach(p => { const a = Math.random() * 6.283, r = Math.random() * .1; tween(p, new THREE.Vector3(PAN.x + Math.cos(a) * r, PAN.y + .008, PAN.z + Math.sin(a) * r), .3) }); pan.rotation.z = .08; setTimeout(() => pan.rotation.z = 0, 160); plop(160) }
+function serve() { if (!inPan.length) return toast('Rien à servir pour l’instant')
+  inPan.forEach(p => p.removeFromParent()); inPan = []; sizzle(0); bowlFill.visible = true; bowlFill.material.color.set(CUR && CUR.ingredients && CUR.ingredients.length ? KIND[kindOf(CUR.ingredients[0])][0] : '#e8a33c'); plop(400)
+  toast('C’est servi sur la table basse.'); if (CUR && !CUR.faite) setTimeout(() => toast('Si vous l’avez faite pour de vrai, coche « on l’a faite » dans la fiche.', 4200), 2600) }
+
+/* ======================= caméra ======================= */
+const SPOTS = { piece: { p: new THREE.Vector3(.35, 1.6, 1.5), yaw: .05, pitch: -.22 }, plan: { p: new THREE.Vector3(.35, 1.75, .45), yaw: 0, pitch: -.45 } }
+let spot = 'piece', yaw = SPOTS.piece.yaw, pitch = SPOTS.piece.pitch, tYaw = yaw, tPitch = pitch
+const camP = SPOTS.piece.p.clone(), tP = camP.clone()
+function setSpot(s) { spot = s; tP.copy(SPOTS[s].p); tYaw = SPOTS[s].yaw; tPitch = SPOTS[s].pitch; document.querySelectorAll('.seats button').forEach(b => b.classList.toggle('on', b.dataset.s === s)); $('#cook').classList.toggle('on', s === 'plan' && !!CUR); if (s === 'plan' && !CUR) toast('Choisis d’abord une recette sur le fil rouge, puis « cuisiner »', 4000) }
+document.querySelectorAll('.seats button').forEach(b => b.onclick = () => setSpot(b.dataset.s))
+let drag = null
+cv.addEventListener('pointerdown', e => { ac(); drag = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch, moved: 0 }; cv.setPointerCapture(e.pointerId) })
+cv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy)); tYaw = drag.yaw + dx / innerWidth * 2.4; tPitch = Math.max(-1.1, Math.min(.6, drag.pitch + dy / innerHeight * 1.8)) })
+cv.addEventListener('pointerup', e => { const d = drag; drag = null; if (d && d.moved < 8) pick(e) })
+const rc = new THREE.Raycaster(), v2 = new THREE.Vector2()
+const HOTS = [
+  { id: 'fiches', label: 'NOS RECETTES', objs: () => [cards], pos: new THREE.Vector3(1.45, 1.78, BZ + .05) },
+  { id: 'tablette', label: 'LA VIDÉO', objs: () => [tab], pos: new THREE.Vector3(-.55, TOP + .38, BZ + .3) },
+  { id: 'frigo', label: 'LE FRIGO · LES COURSES', objs: () => [fr], pos: new THREE.Vector3(-RW / 2 + .4, 1.9, BZ + .38) },
+  { id: 'planche', label: 'CUISINER', objs: () => [board], pos: new THREE.Vector3(.08, TOP + .14, BZ + .33) }
+]
+function pick(e) { v2.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(v2, cam)
+  // d'abord les aliments, la poêle, la planche (quand on cuisine)
+  if (spot === 'plan') { const h = rc.intersectObjects([...FOODG, pan, board, ...inPan], true)[0]
+    if (h) { const f = h.object.userData.food; if (f && f.visible) { if (!f.userData.home) f.userData.home = f.position.clone(); if (f.userData.where === 'comptoir') { const k = KIND[f.userData.k]; if (k[1]) toBoard(f); else toPan(f) } else if (f.userData.where === 'planche') cut(f); return }
+      let o = h.object; while (o && o !== pan) o = o.parent; if (o === pan || h.object.userData.piece) { if (onBoard && onBoard.userData.cut >= 3) { const f2 = onBoard; onBoard = null; toPan(f2) } else if (onBoard) toast('Coupe d’abord : touche ce qu’il y a sur la planche'); else stir(); return } } }
+  for (const H of HOTS) { const h = rc.intersectObjects(H.objs(), true)[0]; if (h) { if (H.id === 'fiches' && h.object.userData.rid) return openRec(h.object.userData.rid); return open(H.id) } }
+}
+const chipEls = {}
+for (const h of HOTS) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip off'; b.textContent = h.label; b.onclick = () => open(h.id); $('#chips').appendChild(b); chipEls[h.id] = b }
+const v3 = new THREE.Vector3()
+function placeChips() { const show = !$('#pan').classList.contains('on') && !document.body.classList.contains('intro')
+  for (const h of HOTS) { const el = chipEls[h.id]; v3.copy(h.pos).project(cam); const x = (v3.x * .5 + .5) * innerWidth, y = (-v3.y * .5 + .5) * innerHeight
+    const vis = show && !(spot === 'plan' && h.id === 'planche') && v3.z < 1 && Math.abs(v3.x) < .92 && y > 96 && y < innerHeight - 110; el.classList.toggle('off', !vis); if (vis) { el.style.left = x + 'px'; el.style.top = y + 'px' } } }
+
+/* ======================= les recettes ======================= */
+let REC = [], CUR = null, FILTRE = 'tout', PANEL = null
+function panel(id, k, h, html) { PANEL = id; $('#pK').textContent = k; $('#pH').textContent = h; $('#pB').innerHTML = html; $('#pan').classList.add('on') }
+function closePan() { $('#pan').classList.remove('on'); PANEL = null; $('#pB').innerHTML = '' }
+$('#pan .x').onclick = closePan; addEventListener('keydown', e => { if (e.key === 'Escape' && PANEL) closePan() })
+function open(id) { if (id === 'fiches') return openList(); if (id === 'tablette') return CUR ? openRec(CUR.id) : openList(); if (id === 'frigo') return openCourses(); if (id === 'planche') return CUR ? startCook() : openList() }
+// lire un lien Insta ou TikTok
+function lien(u) {
+  u = String(u || '').trim(); let m
+  if ((m = u.match(/tiktok\.com\/@[^/]+\/(?:video|photo)\/(\d+)/i)) || (m = u.match(/tiktok\.com\/(?:embed\/v2|v)\/(\d+)/i))) return { plateforme: 'TikTok', vid: m[1], url: u }
+  if (/tiktok\.com/i.test(u)) return { plateforme: 'TikTok', vid: '', url: u }
+  if ((m = u.match(/instagram\.com\/(?:[^/]+\/)?(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i))) return { plateforme: 'Insta', vid: m[2], kind: m[1].replace('reels', 'reel'), url: u }
+  return null
+}
+const embed = r => r.plateforme === 'TikTok' && r.vid ? `<div class="vid"><iframe src="https://www.tiktok.com/embed/v2/${esc(r.vid)}" style="height:${Math.min(740, innerHeight * .78)}px" allow="encrypted-media; fullscreen" allowfullscreen loading="lazy"></iframe></div>`
+  : r.plateforme === 'Insta' && r.vid ? `<div class="vid"><iframe src="https://www.instagram.com/${esc(r.kind || 'reel')}/${esc(r.vid)}/embed" style="height:${Math.min(700, innerHeight * .74)}px" allowtransparency="true" allowfullscreen loading="lazy"></iframe></div>`
+  : r.url ? `<p class="d"><a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:#ffcf7a">Ouvrir la vidéo</a></p>` : ''
+// la légende → la liste des ingrédients
+const UNITS = /(\d+(?:[.,]\d+)?|\d+\s*\/\s*\d+|[½¼¾⅓⅔⅛])\s*(kg|g|gr|grammes?|mg|ml|cl|dl|l|litres?|cups?|tasses?|tbsp|tbs|tsp|c\.?\s*à\s*(?:s|c|soupe|café)|cuill[eè]res?|cs|cc|oz|lbs?|pinch|pincées?|gousses?|tranches?|bottes?|sachets?|cloves?|slices?|pieces?|pcs?)\b/i
+function ingredients(cap) {
+  const lines = String(cap || '').replace(/\r/g, '').split(/\n|•|•|·|;|(?<=\))\s*,\s*/).map(l => l.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/^[\s\-–—*▪️▫️◾️◽️✅✔️☑️🔸🔹⭐️👉➡️►▶︎•·]+/u, '').replace(/[\p{Extended_Pictographic}\u200d\ufe0f\u{1F1E6}-\u{1F1FF}]/gu, '').trim()).filter(Boolean)
+  let a = lines.findIndex(l => /^(ingr[ée]dients?|ingredients?|材料|for the|pour \d|pour la|pour le)/i.test(l)), b = -1
+  if (a >= 0) { b = lines.findIndex((l, i) => i > a && /^(étapes|etapes|instructions?|préparation|preparation|recette|steps?|method|directions|comment|作り方)/i.test(l)); const sec = lines.slice(a + 1, b > a ? b : undefined).filter(l => l.length < 90 && !/:$/.test(l) || UNITS.test(l)); if (sec.length) return sec.slice(0, 30) }
+  return lines.filter(l => l.length < 80 && (UNITS.test(l) || /^\d/.test(l) || /^[½¼¾]/.test(l))).slice(0, 30)
+}
+// les mesures américaines → grammes, millilitres, °C
+const num = s => { s = String(s).replace(',', '.').trim(); const f = { '½': .5, '¼': .25, '¾': .75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': .125 }; if (f[s]) return f[s]; if (s.includes('/')) { const [a, b] = s.split('/').map(Number); return a / b } return +s }
+const rnd = v => v >= 100 ? Math.round(v / 5) * 5 : v >= 10 ? Math.round(v) : Math.round(v * 10) / 10
+function conv(t) {
+  return String(t)
+    .replace(/(\d+(?:[.,]\d+)?|\d+\s*\/\s*\d+|[½¼¾⅓⅔⅛])\s*(cups?|tasses?)\b/gi, (m, n) => `${m} (≈ ${rnd(num(n) * 240)} ml)`)
+    .replace(/(\d+(?:[.,]\d+)?|\d+\s*\/\s*\d+|[½¼¾⅓⅔⅛])\s*(tbsp|tbs|tablespoons?)\b/gi, (m, n) => `${n} c. à soupe`)
+    .replace(/(\d+(?:[.,]\d+)?|\d+\s*\/\s*\d+|[½¼¾⅓⅔⅛])\s*(tsp|teaspoons?)\b/gi, (m, n) => `${n} c. à café`)
+    .replace(/(\d+(?:[.,]\d+)?|\d+\s*\/\s*\d+|[½¼¾⅓⅔⅛])\s*(oz|ounces?)\b/gi, (m, n) => `${m} (≈ ${rnd(num(n) * 28.35)} g)`)
+    .replace(/(\d+(?:[.,]\d+)?|\d+\s*\/\s*\d+|[½¼¾⅓⅔⅛])\s*(lbs?|pounds?)\b/gi, (m, n) => `${m} (≈ ${rnd(num(n) * 453.6)} g)`)
+    .replace(/(\d{2,3})\s*°?\s*F\b/g, (m, n) => `${Math.round((n - 32) * 5 / 9)} °C`)
+}
+function openList() {
+  const list = REC.filter(r => FILTRE === 'tout' || (FILTRE === 'faites' ? r.faite : !r.faite))
+  panel('liste', 'LE FIL ROUGE DE LA CUISINE', 'NOS RECETTES', `<div class="tabs">${[['tout', 'TOUT'], ['essayer', 'À ESSAYER'], ['faites', 'DÉJÀ FAITES']].map(([k, l]) => `<button class="sm${FILTRE === k ? ' on' : ''}" type="button" data-f="${k}">${l}</button>`).join('')}</div>
+    ${list.map(r => `<div class="row" data-id="${r.id}"><div class="t"><b>${esc(r.titre || 'Recette')}${r.faite ? ' · <span style="color:#7fd1c0">FAITE</span>' : ''}</b><small>${esc(r.plateforme || '')} · trouvée par ${esc(NAME[r.by] || '')} · ${(r.ingredients || []).length} ingrédients</small></div><button class="sm" type="button" data-k="cook">CUISINER</button></div>`).join('') || '<p class="empty">Pas encore de recette. Ajoute la première avec le lien de la vidéo.</p>'}
+    <button class="big" type="button" id="rA">AJOUTER UNE RECETTE</button>`)
+  $('#pB').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTRE = b.dataset.f; openList() })
+  $('#pB').querySelectorAll('.row').forEach(r => { r.querySelector('.t').onclick = () => openRec(r.dataset.id); r.querySelector('[data-k=cook]').onclick = () => { CUR = REC.find(x => x.id === r.dataset.id); startCook() } })
+  $('#rA').onclick = openAdd
+}
+function openAdd(prev) {
+  panel('ajout', 'UNE NOUVELLE RECETTE', 'AJOUTER', `<div class="f">
+    <label>Le lien de la vidéo</label><input id="aU" type="url" inputmode="url" placeholder="Colle le lien TikTok ou Instagram" autocomplete="off">
+    <p class="d" id="aM" style="font-size:13px">Sur TikTok ou Instagram : Partager → Copier le lien.</p>
+    <label>La légende</label><textarea id="aC" placeholder="Colle ici la légende de la vidéo (appui long sur le texte → Copier). Les ingrédients en sont tirés tout seuls."></textarea>
+    <label>Le nom de la recette</label><input id="aT" placeholder="Oyakodon, gyozas, tarte tatin…" autocomplete="off">
+    <label>Les ingrédients</label><textarea id="aI" placeholder="Un par ligne. Ils se remplissent avec la légende, tu peux corriger."></textarea>
+    <button class="big" type="button" id="aS">ACCROCHER AU FIL</button></div>`)
+  const fill = () => { const ing = ingredients($('#aC').value); if (ing.length && !$('#aI').dataset.touched) $('#aI').value = ing.join('\n'); if (!$('#aT').value.trim()) { const first = String($('#aC').value).split('\n').map(x => x.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/[\p{Extended_Pictographic}\u200d\ufe0f\u{1F1E6}-\u{1F1FF}]/gu, '').trim()).find(x => x.length > 2 && x.length < 60 && !UNITS.test(x)); if (first) $('#aT').value = first.slice(0, 60) } }
+  $('#aI').oninput = () => $('#aI').dataset.touched = 1
+  $('#aC').oninput = fill
+  let meta = {}
+  $('#aU').oninput = async () => { const L = lien($('#aU').value); if (!L) { $('#aM').textContent = 'Ce lien n’est ni TikTok ni Instagram.'; return } meta = L; $('#aM').textContent = L.plateforme + (L.vid ? ' · la vidéo est reconnue.' : ' · lien court : je cherche la vidéo…')
+    if (L.plateforme === 'TikTok') { try { const j = await (await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(L.url))).json(); if (j) { if (j.embed_product_id) meta.vid = j.embed_product_id; if (j.thumbnail_url) meta.thumb = j.thumbnail_url; if (j.title && !$('#aC').value.trim()) { $('#aC').value = j.title; fill() } $('#aM').textContent = 'TikTok · vidéo reconnue' + (j.title ? ', légende récupérée.' : '.') } } catch (e) { if (!L.vid) $('#aM').textContent = 'TikTok · je n’arrive pas à lire ce lien court. Ouvre-le, puis copie l’adresse complète.' } }
+    else $('#aM').textContent = 'Instagram · vidéo reconnue. Colle la légende en dessous.' }
+  $('#aS').onclick = async () => { const ing = $('#aI').value.split('\n').map(x => x.trim()).filter(Boolean), titre = $('#aT').value.trim()
+    if (!meta.plateforme && !titre) return toast('Colle au moins un lien ou un nom')
+    $('#aS').disabled = true
+    const r = { titre: titre.slice(0, 80) || 'Recette', url: meta.url || '', plateforme: meta.plateforme || '', vid: meta.vid || '', kind: meta.kind || '', thumb: meta.thumb || '', legende: $('#aC').value.slice(0, 4000), ingredients: ing.slice(0, 40).map(x => x.slice(0, 120)), by: me, at: Date.now(), faite: false }
+    try { await add('recettes', r); notify({ title: '🍳 ' + NAME[me] + ' a accroché une recette', message: r.titre, tags: ['cook'], page: 'cuisine.html' }); toast('Accrochée au fil.'); openList() } catch (e) { $('#aS').disabled = false; toast('Ça n’a pas marché, réessaie.') } }
+  setTimeout(() => !MOBILE && $('#aU').focus(), 300)
+}
+function openRec(id) {
+  const r = REC.find(x => x.id === id); if (!r) return openList(); CUR = r; drawTab(r)
+  panel('recette', (r.plateforme || 'RECETTE') + ' · TROUVÉE PAR ' + (NAME[r.by] || '').toUpperCase(), (r.titre || 'RECETTE').toUpperCase(), `${embed(r)}
+    <div class="grp">Ingrédients</div><ul class="ing">${(r.ingredients || []).map((t, i) => `<li data-i="${i}"><span>${esc(conv(t))}</span></li>`).join('') || '<li class="empty">Pas d’ingrédients notés.</li>'}</ul>
+    <div class="tabs"><button class="sm${r.faite ? ' on' : ''}" type="button" id="rF">${r.faite ? '✓ ON L’A FAITE' : 'ON L’A FAITE ?'}</button><button class="sm" type="button" id="rC">CUISINER DANS LA CUISINE</button>${r.by === me ? '<button class="sm" type="button" id="rE">MODIFIER</button><button class="sm r" type="button" id="rX">RETIRER</button>' : ''}</div>
+    <div class="f"><label>Notre note</label><textarea id="rN" style="min-height:70px" placeholder="Trop salé, à refaire avec plus de gingembre…">${esc(r.note || '')}</textarea></div>
+    ${r.legende ? `<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--vio2);font:700 10px 'IBM Plex Mono';letter-spacing:.12em">LA LÉGENDE D’ORIGINE</summary><p class="d" style="white-space:pre-wrap;margin-top:8px">${esc(r.legende)}</p></details>` : ''}`)
+  $('#rF').onclick = () => update('recettes', r.id, { faite: !r.faite, faiteLe: Date.now() })
+  $('#rC').onclick = () => startCook()
+  $('#rN').onchange = () => update('recettes', r.id, { note: $('#rN').value.slice(0, 1000) })
+  if ($('#rX')) $('#rX').onclick = () => { if ($('#rX').dataset.ok) { remove('recettes', r.id); closePan(); return } $('#rX').dataset.ok = 1; $('#rX').textContent = 'SÛR ?' }
+  if ($('#rE')) $('#rE').onclick = () => { panel('edit', 'MODIFIER', (r.titre || '').toUpperCase(), `<div class="f"><label>Le nom</label><input id="eT" value="${esc(r.titre || '')}"><label>Les ingrédients</label><textarea id="eI">${esc((r.ingredients || []).join('\n'))}</textarea><button class="big" type="button" id="eS">ENREGISTRER</button></div>`)
+    $('#eS').onclick = async () => { await update('recettes', r.id, { titre: $('#eT').value.trim().slice(0, 80), ingredients: $('#eI').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 40) }); openRec(r.id) } }
+}
+// le frigo : la liste de courses de la recette choisie
+let COCHE = {}
+function openCourses() {
+  if (!CUR) return panel('frigo', 'LE FRIGO', 'LES COURSES', '<p class="empty">Choisis une recette sur le fil rouge : ses ingrédients deviennent ta liste de courses ici.</p><button class="big g" type="button" id="cL">VOIR NOS RECETTES</button>') || ($('#cL').onclick = openList)
+  const k = CUR.id, c = COCHE[k] || (COCHE[k] = {})
+  panel('frigo', 'LE FRIGO · ' + (CUR.titre || '').toUpperCase(), 'LES COURSES', `<p class="d">Coche ce que tu as déjà ou ce que tu as acheté.</p><ul class="ing">${(CUR.ingredients || []).map((t, i) => `<li data-i="${i}" class="${c[i] ? 'fait' : ''}"><button class="chk${c[i] ? ' on' : ''}" type="button">${c[i] ? '✓' : ''}</button><span>${esc(conv(t))}</span></li>`).join('')}</ul>`)
+  $('#pB').querySelectorAll('li[data-i]').forEach(li => li.querySelector('.chk').onclick = () => { c[li.dataset.i] = !c[li.dataset.i]; try { localStorage.setItem('nj-courses', JSON.stringify(COCHE)) } catch (e) { } openCourses() })
+}
+try { COCHE = JSON.parse(localStorage.getItem('nj-courses') || '{}') } catch (e) { }
+// cuisiner : les ingrédients de la recette arrivent sur le comptoir
+function startCook() {
+  if (!CUR) return openList(); closePan(); ac(); layFoods(CUR); setSpot('plan')
+  $('#cook').innerHTML = `<button type="button" id="kS">REMUER</button><button type="button" id="kV" class="r">SERVIR</button><button type="button" id="kR">TOUT RANGER</button>`
+  $('#kS').onclick = stir; $('#kV').onclick = serve; $('#kR').onclick = () => { clearFoods(); layFoods(CUR) }
+  toast('Touche un aliment : il va sur la planche. Touche-le encore pour couper, puis touche la poêle.', 6000)
+}
+
+/* ======================= la boucle ======================= */
+const C = new EffectComposer(R); C.addPass(new RenderPass(S, cam)); C.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), .22, .4, .9)); C.addPass(new OutputPass())
+function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); C.setSize(w, h); cam.aspect = w / h; cam.fov = w < h ? 74 : 56; cam.updateProjectionMatrix() }
+addEventListener('resize', resize); resize()
+const clock = new THREE.Clock()
+function loop() {
+  requestAnimationFrame(loop); if (window.__cxMenu) return
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime
+  yaw += (tYaw - yaw) * Math.min(1, dt * 7); pitch += (tPitch - pitch) * Math.min(1, dt * 7); camP.lerp(tP, Math.min(1, dt * 4))
+  cam.position.copy(camP); cam.rotation.set(pitch, yaw, 0)
+  for (let i = TW.length - 1; i >= 0; i--) { const w = TW[i]; w.t += dt; const k = Math.min(1, w.t / w.dur), e = k * (2 - k); w.o.position.lerpVectors(w.from, w.to, e); w.o.position.y += Math.sin(k * Math.PI) * w.arc; if (k >= 1) { TW.splice(i, 1); w.done && w.done() } }
+  // la poêle chauffe quand il y a quelque chose dedans
+  const hot = inPan.length > 0; flame.material.opacity += ((hot ? .95 : .25) - flame.material.opacity) * Math.min(1, dt * 3)
+  steam.forEach(s => { s.t = (s.t + dt * .25) % 1; s.sp.position.set(PAN.x + Math.sin(t + s.t * 6) * .04, PAN.y + .05 + s.t * .6, PAN.z); s.sp.scale.setScalar(.1 + s.t * .3); s.sp.material.opacity = hot ? (1 - s.t) * .45 : 0 })
+  if (hot) inPan.forEach((p, i) => { if (Math.random() < .01) p.position.y = PAN.y + .02 + Math.random() * .03; else p.position.y += (PAN.y + .008 - p.position.y) * .2 })
+  placeChips(); C.render()
+}
+
+/* ======================= l'arrivée, et la porte fermée ======================= */
+let ready = false
+async function start() {
+  try { await store.ready } catch (e) { }
+  // Evan ne voit la cuisine qu'après avoir résolu l'énigme de la buée
+  if (me !== 'lina' && store.db) { const d = await store.db.collection('reglages').doc('cuisine').get().catch(() => null); if (!(d && d.ouvert)) { $('#locked').classList.add('on'); $('#load').classList.add('off'); return } }
+  watch('recettes', a => { REC = a.filter(r => r && !r.hidden && r.at).sort((x, y) => y.at - x.at); drawCards(); if (CUR) CUR = REC.find(r => r.id === CUR.id) || null
+    if (PANEL === 'liste') openList(); if (PANEL === 'recette' && CUR && !document.activeElement.closest('#pB')) openRec(CUR.id) })
+  drawCards(); drawTab(null); loop()
+  setTimeout(() => { $('#load').classList.add('off'); document.body.classList.remove('intro'); toast('Glisse pour regarder autour · touche les objets', 4200) }, 600)
+}
+start()
+</script>
+</body>
+</html>

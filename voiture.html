@@ -101,7 +101,7 @@ body.intro .dest{opacity:.9}
 <div id="yt" style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;bottom:0"></div>
 <div class="cred">Modèle 3D : « Land Rover Defender 110 » par <a href="https://sketchfab.com/3d-models/land-rover-defender-110-5773ec04488b46148816b5f7a9f3f44f" target="_blank" rel="noopener">meeww</a>, CC BY 4.0</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=38"></script>
+<script type="module" src="cosmos.js?v=39"></script>
 <script type="module">
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -387,7 +387,40 @@ function fitOut(gl) {
   dome = new THREE.PointLight('#ffd9a8', 0, 22, 2); dome.position.copy(P(-.3, 11.2, -3)); S.add(dome)
   dash = new THREE.PointLight('#ff9a5a', 0, 10, 2); dash.position.copy(P(-3.5, 7.2, -1.8)); S.add(dash)
   // phares pour la nuit
+  // la buée sur la vitre arrière : une énigme écrite au doigt (n'apparaît que quand Lina l'a mise en place)
+  FOG = makeFog(); FOG.position.copy(P(-.32, 7.95, -23.0)); FOG.visible = false; S.add(FOG); fogShow()
   for (const x of [-5.3, 4.7]) { const h = new THREE.SpotLight('#fff3dc', 0, 900, .45, .5, 1.2); h.position.copy(P(x, 5.5, 11.5)); h.target.position.copy(P(x * .6, -1, 200)); S.add(h, h.target); heads.push(h) }
+}
+
+/* ======================= la buée : 2 + 4 + 6 + … + 74 = ? (réponse 1406 : le 14 juin) ======================= */
+let FOG = null, CUISINE = { pret: false, ouvert: false }
+function makeFog() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 540; const g = c.getContext('2d')
+  g.fillStyle = 'rgba(214,224,236,.46)'; g.fillRect(0, 0, 1024, 540)
+  for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .12})`; g.beginPath(); g.arc(Math.random() * 1024, Math.random() * 540, Math.random() * 3.5, 0, 6.283); g.fill() }
+  const e = g.createRadialGradient(512, 270, 200, 512, 270, 620); e.addColorStop(0, 'rgba(0,0,0,0)'); e.addColorStop(1, 'rgba(0,0,0,.25)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = e; g.fillRect(0, 0, 1024, 540)
+  // écrit au doigt : on efface la buée là où passe le doigt
+  g.save(); g.translate(512, 250); g.rotate(-.04); g.font = 'italic 600 92px Archivo, Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'
+  g.fillStyle = 'rgba(0,0,0,.92)'; g.fillText('2 + 4 + 6 + … + 74 = ?', 0, 0); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText('2 + 4 + 6 + … + 74 = ?', 0, 0); g.restore()
+  // des gouttes qui ont coulé sous les chiffres
+  for (let i = 0; i < 14; i++) { const x = 140 + Math.random() * 740, y0 = 290 + Math.random() * 20, l = 40 + Math.random() * 140; g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(x, y0, 3 + Math.random() * 2, l); g.beginPath(); g.arc(x + 2, y0 + l, 4, 0, 6.283); g.fill() }
+  g.globalCompositeOperation = 'source-over'
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(5.9, 3.1), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.FrontSide }))
+  m.userData.fog = true; return m
+}
+// Lina voit la buée tout de suite (pour la vérifier) ; Evan seulement quand Lina l'a mise en place
+function fogShow() { if (FOG) FOG.visible = seat === 'passager' && (me === 'lina' || CUISINE.pret) }
+function openBuee() {
+  panel('buee', 'LA VITRE ARRIÈRE', 'QUELQU’UN A ÉCRIT DANS LA BUÉE', `<p class="d">2 + 4 + 6 + … + 74 = ?</p>
+    <div class="add"><input id="bQ" inputmode="numeric" autocomplete="off" placeholder="Ta réponse" style="font:700 22px 'IBM Plex Mono';letter-spacing:.2em;text-align:center"><button type="button" id="bS">ÉCRIRE</button></div><p class="d" id="bM" style="min-height:22px"></p>`)
+  const go = async () => { const v = ($('#bQ').value || '').replace(/\D/g, '')
+    if (v !== '1406') { $('#bM').textContent = 'La buée se reforme. Ce n’est pas ça.'; $('#bQ').value = ''; return }
+    if (me === 'evan' && store.db && !CUISINE.ouvert) { CUISINE.ouvert = true; try { await store.db.collection('reglages').doc('cuisine').set({ ...CUISINE, ouvert: true, ouvertLe: Date.now() }) } catch (e) { }
+      notify({ title: '🔓 Evan a trouvé la cuisine', message: 'Il a résolu l’énigme de la buée.', tags: ['unlock'], page: 'cuisine.html' }) }
+    try { localStorage.setItem('nj-cuisine', '1') } catch (e) { }
+    panel('buee', '1406 · LE 14 JUIN', 'TU ES TROP FORT', `<p style="font:400 19px/1.5 Archivo;color:#fff;margin:6px 0 16px">Tu es trop fort, tu viens de débloquer un nouvel univers.</p><a href="cuisine.html" style="display:block;text-align:center;padding:14px;border-radius:14px;background:#ff2a3a;color:#fff;font:700 12px 'IBM Plex Mono';letter-spacing:.12em;text-decoration:none">ENTRER</a>`) }
+  $('#bS').onclick = go; $('#bQ').onkeydown = e => { if (e.key === 'Enter') go() }
 }
 
 /* ======================= caméra et regards ======================= */
@@ -397,20 +430,21 @@ const camPos = SEATS.conducteur.clone(), tPos = camPos.clone()
 function setSeat(s) {
   seat = s; ls('nj-4x4-seat', s); document.querySelectorAll('.seats button').forEach(b => b.classList.toggle('on', b.dataset.s === s))
   if (s === 'dehors') { orbit = 1; tPitch = -.18 } else { orbit = 0; tPos.copy(SEATS[s]); tYaw = (s === 'conducteur' ? 1 : -1) * (innerWidth < innerHeight ? .5 : .3); tPitch = -.14 }
-  closePan()
+  closePan(); fogShow()
 }
 document.querySelectorAll('.seats button').forEach(b => b.onclick = () => setSeat(b.dataset.s))
 // glisser pour regarder
 let drag = null, moved = 0
 cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch }; moved = 0; cv.setPointerCapture(e.pointerId) })
 cv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved = Math.max(moved, Math.abs(dx) + Math.abs(dy)); const k = 2.6 / Math.max(innerWidth, 500)
-  tYaw = drag.yaw + dx * k; tPitch = Math.max(-1.0, Math.min(.65, drag.pitch + dy * k)); if (!orbit) tYaw = Math.max(-2.4, Math.min(2.4, tYaw)); $('#hint').classList.add('off') })
+  tYaw = drag.yaw + dx * k; tPitch = Math.max(-1.0, Math.min(.65, drag.pitch + dy * k)); if (!orbit) { const L = seat === 'passager' ? 3.3 : 2.4; tYaw = Math.max(-L, Math.min(L, tYaw)) } $('#hint').classList.add('off') })
 cv.addEventListener('pointerup', e => { const was = drag; drag = null; if (was && moved < 8) pick(e) })
 cv.addEventListener('wheel', e => { tFov = Math.max(30, Math.min(80, tFov + e.deltaY * .03)) }, { passive: true })
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2()
 function pick(e) {
   if (orbit) return
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam)
+  if (FOG && FOG.visible && ray.intersectObject(FOG)[0]) { const f = ray.intersectObject(FOG)[0]; const o = ray.intersectObjects(HOT.map(h => h.obj), true)[0]; if (!o || o.distance > f.distance) return openBuee() }
   const hits = ray.intersectObjects(HOT.map(h => h.obj), true)
   for (const h of hits) { let o = h.object; while (o && !o.userData.hot) o = o.parent; if (o) { open(o.userData.hot); return } }
 }
@@ -734,6 +768,7 @@ $('#skip').onclick = () => { if (car) { IN.t = IN.dur; $('#flash').style.opacity
 ;(async () => {
   try { await store.ready } catch (e) { }
   drawGPS(); drawRadio(); drawMirror([]); drawNote()
+  if (store.db) store.db.collection('reglages').onSnapshot(sn => { sn.docs.forEach(d => { if (d.id === 'cuisine') { CUISINE = { pret: false, ouvert: false, ...d.data() }; fogShow() } }) }, () => { })
   liveData(); $('#load').classList.add('off'); $('#skip').style.display = 'block'; IN.t = 0; loop()   // l'arrivée commence pendant que le 4x4 se charge
   try { fitOut(await loadCar()) } catch (e) { $('#load').classList.remove('off'); $('#load span').textContent = 'Le 4x4 n’a pas pu se charger. Recharge la page.'; return }
   chips(); refreshSky(); landscape(); setSeat(seat === 'dehors' ? 'conducteur' : seat); camPos.copy(tPos)

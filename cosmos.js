@@ -105,7 +105,8 @@ const SKY = [
   ['photos.html', 'NOS PHOTOS', '写真', .9, 205, 'nebuleuse'],
   ['carnet.html', 'LES CONSTELLATIONS', '星座', .92, -40, 'constellation'],
   ['cadeaux.html', 'LE COFFRE', '宝', .9, 110, 'coffre'],
-  ['cabine.html', 'LA CABINE', '風の電話', .6, 0, 'cabine']
+  ['cabine.html', 'LA CABINE', '風の電話', .6, 0, 'cabine'],
+  ['cuisine.html', 'LA CUISINE', '台所', .6, 0, 'cuisine']
 ]
 const sky = document.createElement('div'); sky.id = 'cx-sky'; sky.setAttribute('role', 'dialog'); sky.setAttribute('aria-label', 'La carte du ciel')
 sky.innerHTML = `<svg aria-hidden="false"></svg><div class="top"><div><b>LA CARTE DU CIEL</b><div style="margin-top:6px;opacity:.7">ESPACE ${(() => { try { return (localStorage.getItem('nj-cle') || '').slice(0, 4).toUpperCase() || '—' } catch (e) { return '—' } })()}</div></div><button type="button" aria-label="Fermer">FERMER</button></div><div class="foot">TOUCHE UN ASTRE POUR T’Y POSER</div>`
@@ -124,6 +125,7 @@ function bodySvg(kind, r) {
     nebuleuse: `<ellipse rx="${r * 2.2}" ry="${r * 1.3}" fill="url(#cx-neb)" transform="rotate(-25)"/><ellipse rx="${r * 1.2}" ry="${r * .8}" fill="url(#cx-neb2)" transform="rotate(30)"/>`,
     constellation: `<polyline points="${[[-1.6, .4], [-.8, -.5], [0, -.1], [.9, -.8], [1.6, .2], [.6, .9]].map(([x, y]) => x * r + ',' + y * r).join(' ')}" fill="none" stroke="rgba(180,155,255,.6)" stroke-width="1"/>${[[-1.6, .4], [-.8, -.5], [0, -.1], [.9, -.8], [1.6, .2], [.6, .9]].map(([x, y]) => `<circle cx="${x * r}" cy="${y * r}" r="${r * .16}" fill="#fff"/>`).join('')}`,
     cabine: `<path d="M${-r * 1.3} ${r * .2} q${r * .2} ${-r * .9} ${r * 1.1} ${-r * .8} q${r * .9} ${-r * .3} ${r * 1.4} ${r * .4} q${r * .2} ${r * .8} ${-r * .6} ${r * .9} q${-r * 1.2} ${r * .3} ${-r * 1.9} ${-r * .5}z" fill="#5d5a6e"/><circle cy="${-r * .95}" r="${r * 1.2}" fill="url(#cx-glow3)"/><rect x="${-r * .22}" y="${-r * 1.45}" width="${r * .44}" height="${r * .8}" fill="#fff6e0" stroke="#eef0ea" stroke-width="1"/>`,
+    cuisine: `<circle r="${r * 1.9}" fill="url(#cx-glow3)"/><circle r="${r}" fill="#3a2f4f"/><path d="M${-r * .45} ${-r * .05} h${r * .9} v${r * .55} h${-r * .9}z M${-r * .55} ${-r * .05} L0 ${-r * .55} L${r * .55} ${-r * .05}z" fill="#ffcf7a"/>`,
     coffre: `<circle r="${r * 2}" fill="url(#cx-glow3)"/><path d="${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * .45 : r; return (i ? 'L' : 'M') + (Math.cos(a) * rr).toFixed(1) + ' ' + (Math.sin(a) * rr).toFixed(1) }).join(' ')}Z" fill="#ffcf7a"/>` }
   return g[kind] || ''
 }
@@ -147,8 +149,9 @@ function drawSky() {
   const sy = 110 + (H - 160) * (W / H < 1.05 ? .53 : .5)
   for (const k of [.3, .55, .8, 1.05]) html += `<ellipse class="orb" cx="${cx}" cy="${sy}" rx="${W * .47 * k}" ry="${(H - 160) * .5 * k}"/>`
   html += `<ellipse class="orb" cx="${W * (W / H < 1.05 ? .3 : .28)}" cy="${110 + (H - 160) * (W / H < 1.05 ? .38 : .4)}" rx="${Math.min(W, H) * .2}" ry="${Math.min(W, H) * .12}" style="stroke:rgba(110,170,255,.2)"/>`
-  const size = { soleil: .055, terre: .03, saturne: .026, lune: .012, titan: .011, satellite: .01, station: .018, comete: .012, double: .012, nebuleuse: .02, constellation: .022, coffre: .013, cabine: .013 }
+  const size = { soleil: .055, terre: .03, saturne: .026, lune: .012, titan: .011, satellite: .01, station: .018, comete: .012, double: .012, nebuleuse: .02, constellation: .022, coffre: .013, cabine: .013, cuisine: .012 }
   for (const [h, name, kj, , , kind] of SKY) {
+    if (kind === 'cuisine' && !cuisineVue()) continue
     const r = Math.max(5, M * size[kind]), dy = r * (kind === 'saturne' ? 1.2 : 1) + 18
     html += `<a class="bd${h === here ? ' cur' : ''}" href="${h}" data-h="${h}" data-r="${r}" aria-label="${name}"><g class="mv"><circle class="hit" cy="10" r="${Math.max(28, r * 2)}"/>${bodySvg(kind, r)}${h === here ? `<circle r="${r * 1.9}" fill="none" stroke="#ff2a3a" stroke-width="1.5" stroke-dasharray="3 4"/>` : ''}<text y="${dy}">${name}</text><text class="k" y="${dy + 14}">${kj}</text></g></a>`
   }
@@ -157,8 +160,8 @@ function drawSky() {
 }
 // des places choisies à la main, pour que rien ne se chevauche (portrait et paysage)
 const SPOTS = {
-  v: { 'index.html': [50, 53], 'journal.html': [80, 64], 'voiture.html': [30, 38], 'salle.html': [12, 27], 'carte.html': [50, 27], 'chambres.html': [78, 41], 'musique.html': [72, 15], 'titan.html': [28, 12], 'vues.html': [22, 70], 'photos.html': [56, 77], 'carnet.html': [78, 87], 'cadeaux.html': [24, 88], 'cabine.html': [12, 52] },
-  h: { 'index.html': [50, 50], 'journal.html': [62, 72], 'voiture.html': [28, 40], 'salle.html': [13, 30], 'carte.html': [40, 22], 'chambres.html': [72, 58], 'musique.html': [80, 26], 'titan.html': [62, 16], 'vues.html': [36, 76], 'photos.html': [14, 64], 'carnet.html': [88, 76], 'cadeaux.html': [52, 90], 'cabine.html': [90, 46] }
+  v: { 'index.html': [50, 53], 'journal.html': [80, 64], 'voiture.html': [30, 38], 'salle.html': [12, 27], 'carte.html': [50, 27], 'chambres.html': [78, 41], 'musique.html': [72, 15], 'titan.html': [28, 12], 'vues.html': [22, 70], 'photos.html': [56, 77], 'carnet.html': [78, 87], 'cadeaux.html': [24, 88], 'cabine.html': [12, 52], 'cuisine.html': [86, 28] },
+  h: { 'index.html': [50, 50], 'journal.html': [62, 72], 'voiture.html': [28, 40], 'salle.html': [13, 30], 'carte.html': [40, 22], 'chambres.html': [72, 58], 'musique.html': [80, 26], 'titan.html': [62, 16], 'vues.html': [36, 76], 'photos.html': [14, 64], 'carnet.html': [88, 76], 'cadeaux.html': [52, 90], 'cabine.html': [90, 46], 'cuisine.html': [68, 38] }
 }
 function moveSky() {
   const W = innerWidth, H = innerHeight, L = SPOTS[W / H < 1.05 ? 'v' : 'h'], top = 110, bot = 50
@@ -212,6 +215,24 @@ function askWho() {
 }
 bar.querySelector('.cx-who').onclick = askWho
 if (WHO !== 'lina' && WHO !== 'evan') askWho()
+/* ---------- la cuisine cachée : n'apparaît dans le ciel qu'une fois l'énigme de la buée résolue (Lina la voit toujours) ---------- */
+function cuisineVue() { try { return WHO === 'lina' || localStorage.getItem('nj-cuisine') === '1' } catch (e) { return WHO === 'lina' } }
+if (WHO === 'evan' && !/claudeusercontent|claude\.ai/.test(location.hostname)) import('./lib.js?v=13').then(async ({ store }) => { await store.ready; if (!store.db) return
+  const ref = store.db.collection('reglages').doc('cuisine'), d = await ref.get().catch(() => null); if (!d) return
+  if (d.ouvert && !cuisineVue()) { try { localStorage.setItem('nj-cuisine', '1') } catch (e) { } skyW = 0 }
+  // l'indice de Lina : affiché une seule fois
+  if (d.pret && !d.ouvert && d.indice && !d.indiceVu) {
+    const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:2147483550;background:rgba(4,3,12,.86);display:grid;place-items:center;padding:24px'
+    o.innerHTML = `<div style="max-width:420px;background:#0d0820;border:1px solid rgba(184,172,236,.3);border-radius:20px;padding:24px 22px;color:#ece8ff;font:400 18px/1.55 Archivo,sans-serif;text-transform:none;letter-spacing:0">
+      <div style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#b49bff;margin-bottom:12px">UN MOT DE LINA</div>
+      <p style="margin:0 0 18px">Bon, je t’aide un peu. Fais comme Kerouac : prends la route. Puis fais ce qu’Orphée n’aurait jamais dû faire.</p>
+      <button type="button" style="width:100%;padding:13px;border:0;border-radius:12px;background:#ff2a3a;color:#fff;font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;cursor:pointer">COMPRIS</button></div>`
+    document.body.appendChild(o)
+    const vu = async () => { o.remove(); try { await ref.set({ ...d, indiceVu: Date.now() }) } catch (e) { } }
+    o.querySelector('button').onclick = vu; try { await ref.set({ ...d, indiceVu: Date.now() }) } catch (e) { }
+  }
+}).catch(() => { })
+
 /* ---------- le côté Lina est fermé par un code à elle : Evan n'y a jamais accès ----------
    Le code est choisi par Lina (jamais affiché, jamais envoyé : seule son empreinte est gardée). Une fois entré, l'appareil s'en souvient. */
 const linaHash = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('akai-ito-lina:' + t)))).map(b => b.toString(16).padStart(2, '0')).join('')

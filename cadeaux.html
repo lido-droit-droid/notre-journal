@@ -26,6 +26,7 @@ svg.cons{display:block;width:100%;max-width:560px;height:auto;margin:10px 0 26px
 textarea,input[type=text]{width:100%;margin-top:10px;padding:11px;border-radius:10px;border:1px solid var(--line);background:#120d26;color:#fff;font:400 15px/1.45 Archivo,sans-serif;resize:vertical;outline:none}
 textarea:focus{border-color:var(--vio2)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+a.btn{display:inline-block;text-decoration:none}
 .btn{padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(14,10,34,.7);color:#fff;font:700 11px 'IBM Plex Mono';letter-spacing:.1em;cursor:pointer;white-space:nowrap}
 .btn.red{background:var(--red);border-color:var(--red)}
 .ok{color:#9fe3b0}
@@ -42,7 +43,7 @@ import { SECRETS, DEFAUT } from './secrets.js?v=7'
 import { compress } from './photos-lib.js?v=5'
 const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const me = who(), M = $('#m')
-let F = [], G = {}, V = [], T = []
+let F = [], G = {}, V = [], T = [], CUI = { pret: false, ouvert: false }
 const date = t => t ? new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''
 const text = id => (G[id] && G[id].text) || DEFAUT[id] || ''
 // la constellation : les sept étoiles cachées, allumées quand elles sont trouvées
@@ -75,7 +76,13 @@ function lina() {
       ${s.id === 'filante' ? '<div class="d" style="text-transform:none;font:400 12px Archivo;letter-spacing:0">Une phrase par ligne : chaque étoile filante attrapée affiche la suivante.</div>' : ''}
       ${g.img ? `<img src="${g.img}" alt="">` : ''}
       <div class="row"><button class="btn red" data-save type="button">ENREGISTRER</button><label class="btn">${g.img ? 'CHANGER LA PHOTO' : '+ UNE PHOTO'}<input type="file" accept="image/*" hidden data-img></label><span class="ok" data-msg></span></div></div>` }).join('')}</div>
+  <div class="sec"><div class="k">LA CUISINE CACHÉE · 台所</div>
+    <p class="lead" style="margin-top:10px">${CUI.ouvert ? 'Evan l’a trouvée le ' + esc(date(CUI.ouvertLe)) + '.' : CUI.pret ? 'L’énigme est dans la buée, sur la vitre arrière du 4x4. Evan ne l’a pas encore résolue.' : 'L’énigme n’est pas encore en place : Evan ne voit rien. Mets-la quand la cuisine est prête.'}${!CUI.ouvert && CUI.indice ? ' Indice envoyé le ' + esc(date(CUI.indice)) + (CUI.indiceVu ? ', lu le ' + esc(date(CUI.indiceVu)) + '.' : ', pas encore lu.') : ''}</p>
+    <div class="row">${CUI.ouvert ? '' : `<button class="btn ${CUI.pret ? '' : 'red'}" type="button" id="cuP">${CUI.pret ? 'RETIRER L’ÉNIGME' : 'METTRE L’ÉNIGME DANS LA BUÉE'}</button>`}${CUI.pret && !CUI.ouvert && !CUI.indice ? '<button class="btn" type="button" id="cuI">LUI ENVOYER L’INDICE</button>' : ''}<a class="btn" href="cuisine.html">VOIR LA CUISINE</a></div></div>
   <div class="sec"><div class="k">LES VŒUX D’EVAN</div>${V.filter(v => v.by === 'evan').sort((a, b) => b.at - a.at).map(v => `<div class="v">${esc(v.text)}<small>${esc(v.event || '')} · ${esc(date(v.at))}</small></div>`).join('') || '<p class="lead" style="margin-top:10px">Pas encore de vœu. Il pourra en faire un chaque fois qu’il attrape une étoile filante.</p>'}</div>`
+  const setCui = async x => { CUI = { ...CUI, ...x }; try { await store.db.collection('reglages').doc('cuisine').set(CUI) } catch (e) { } render() }
+  if ($('#cuP')) $('#cuP').onclick = () => setCui({ pret: !CUI.pret })
+  if ($('#cuI')) $('#cuI').onclick = () => setCui({ indice: Date.now(), indiceVu: 0 })
   M.querySelectorAll('[data-s]').forEach(box => {
     const sid = box.dataset.s, msg = box.querySelector('[data-msg]'); let img = (G[sid] || {}).img || ''
     const save = async () => { msg.textContent = '…'; try { await store.db.collection('cadeaux').doc(sid).set({ sid, text: box.querySelector('textarea').value.trim().slice(0, 1200), img, by: 'lina', at: Date.now() }); msg.textContent = 'ENREGISTRÉ' } catch (e) { msg.textContent = 'ÉCHEC, RÉESSAIE' } }
@@ -87,11 +94,12 @@ const render = () => { if (document.activeElement && ['TEXTAREA', 'INPUT'].inclu
   if (me !== 'lina') return evan()
   lina() }
 store.ready.then(() => {
+  if (me === 'lina' && store.db) store.db.collection('reglages').onSnapshot(sn => { sn.docs.forEach(d => { if (d.id === 'cuisine') CUI = { pret: false, ouvert: false, ...d.data() } }); render() }, () => { })
   watch('trouvailles', a => { F = a.filter(f => f && f.sid); render() })
   watch('cadeaux', a => { G = {}; a.forEach(g => { if (g && g.sid) G[g.sid] = g }); render() })
   watch('voeux', a => { V = a.filter(v => v && v.text); render() })
 })
 </script>
-<script type="module" src="cosmos.js?v=38"></script>
+<script type="module" src="cosmos.js?v=39"></script>
 </body>
 </html>
