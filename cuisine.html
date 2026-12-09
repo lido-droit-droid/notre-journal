@@ -546,15 +546,28 @@ for (let i = 0; i < 4; i++) { const g = new THREE.Group(); put(new THREE.Cylinde
 { const dr = opOf('tiroir-1').obj; for (let i = 0; i < 3; i++) { const g = new THREE.Group(); for (const dx of [-.006, .006]) put(new THREE.CylinderGeometry(.003, .0045, .23, 8).rotateZ(Math.PI / 2), std(['#2b1d14', '#7a1a22', '#c9a86a'][i], { roughness: .4 }), 0, .005, dx, g); item('baguettes', g, dr, -.05 + i * .05, -.075, -.05 + i * .06, 'tiroir-1') } }
 
 /* ======================= la livraison : le carton près de l'entrée ======================= */
-const COLIS = 'Je veux que notre cuisine soit Bauhaus. C’est l’école d’art fondée en 1919 à Weimar par Walter Gropius, puis installée à Dessau. On y dessinait des objets simples, faits pour servir : Marcel Breuer a fait les premières chaises en tube d’acier, Marianne Brandt une théière en métal faite de cercles et de demi-sphères, Wilhelm Wagenfeld une lampe en verre et en métal. Ludwig Mies van der Rohe a dirigé l’école jusqu’à sa fermeture, en 1933.\n\nSeulement, ici, il n’y a aucun magasin. Notre astre n’est sur aucune carte, et personne ne livre jusqu’ici. J’ai donc passé commande à l’atelier de Dessau : les meubles partent par cargo et mettent des mois à traverser. Ils arriveront un par un.\n\nCe carton est le premier. On l’ouvrira ensemble.'
+const COLIS = 'Ici, aucun magasin ne livre. Pour meubler la cuisine, il faut tout faire venir, et la commande part de ce carton.\n\nMoi, je pensais au Bauhaus. Coche ce que tu préfères, et je passe la commande.'
 grp('colis', () => { const kraft = tex(256, 256, (g, w, h) => { g.fillStyle = '#b98d5a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(80,50,20,${Math.random() * .08})`; g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 30, 1) } })
   const lab = tex(512, 320, (g, w, h) => { g.fillStyle = '#f2ead6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1a1520'; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#c8261e'; g.beginPath(); g.arc(70, 80, 34, 0, 6.283); g.fill(); g.fillStyle = '#1f4fa3'; g.fillRect(118, 48, 64, 64); g.fillStyle = '#e9b31c'; g.beginPath(); g.moveTo(206, 112); g.lineTo(270, 112); g.lineTo(238, 50); g.fill()
-    g.fillStyle = '#1a1520'; g.font = 'bold 44px Arial'; g.fillText('BAUHAUS · DESSAU', 34, 180); g.font = '30px Arial'; g.fillText('→ 台所 · ASTRE SANS NOM', 34, 228); g.fillStyle = '#c8261e'; g.font = 'bold 26px "IBM Plex Mono",monospace'; g.fillText('LIVRAISON N° 1 / ?', 34, 284) })
+    g.fillStyle = '#1a1520'; g.font = 'bold 44px Arial'; g.fillText('À FAIRE LIVRER', 34, 180); g.font = '30px Arial'; g.fillText('→ 台所 · ASTRE SANS NOM', 34, 228); g.fillStyle = '#c8261e'; g.font = 'bold 26px "IBM Plex Mono",monospace'; g.fillText('COMMANDE N° 1', 34, 284) })
   const k = std('#fff', { map: kraft, roughness: .95 }), c = new THREE.Group(); c.position.set(1.78, 0, -.3); c.rotation.y = -.25; S.add(c)
   put(new THREE.BoxGeometry(.5, .42, .42), k, 0, .21, 0, c); box(.5, .006, .06, std('#c9b48a', { roughness: .6 }), 0, .423, 0, c)
   put(new THREE.PlaneGeometry(.3, .19), std('#fff', { map: lab, roughness: .8 }), -.251, .22, 0, c).rotation.y = -Math.PI / 2
   put(new THREE.PlaneGeometry(.22, .14), std('#fff', { map: lab, roughness: .8 }), 0, .424, .1, c).rotation.x = -Math.PI / 2 })
-PLAY.push({ o: MOV.get('colis'), fn: () => panel('colis', 'LA LIVRAISON N° 1', 'LA COMMANDE', `<div style="background:#fff7e8;color:#2a1f40;border-radius:6px;padding:18px 20px;font:400 16px/1.55 Archivo;white-space:pre-wrap">${esc(COLIS)}</div>`) })
+const STYLES = [['bauhaus', 'Bauhaus'], ['japonais', 'Japonais, comme maintenant']]
+async function openColis() { let st = {}; try { st = (await store.db.collection('reglages').doc('cuisine').get()) || {} } catch (e) { }
+  const ch = st.style || '', au = st.styleAutre || ''
+  panel('colis', 'À FAIRE LIVRER', 'LA COMMANDE', `<div style="background:#fff7e8;color:#2a1f40;border-radius:6px;padding:18px 20px;font:400 16px/1.55 Archivo;white-space:pre-wrap">${esc(COLIS)}</div>
+    <div class="f" style="margin-top:12px">${STYLES.map(([k, l]) => `<label style="display:flex;gap:10px;align-items:center;text-transform:none;font:400 16px Archivo;color:#fff;letter-spacing:0;margin:10px 0;cursor:pointer"><input type="radio" name="sty" value="${k}" ${ch === k ? 'checked' : ''} style="width:22px;height:22px;margin:0;accent-color:#c8261e">${esc(l)}</label>`).join('')}
+      <label style="display:flex;gap:10px;align-items:center;text-transform:none;font:400 16px Archivo;color:#fff;letter-spacing:0;margin:10px 0;cursor:pointer"><input type="radio" name="sty" value="autre" ${ch === 'autre' ? 'checked' : ''} style="width:22px;height:22px;margin:0;accent-color:#c8261e">Autre chose</label>
+      <input id="styA" placeholder="Lequel ?" value="${esc(au)}" ${ch === 'autre' ? '' : 'hidden'}>
+      <button class="big" type="button" id="styS">ENVOYER LA COMMANDE</button>
+      ${ch ? `<p class="d">Commande envoyée par ${esc(NAME[st.styleBy] || '')} : ${esc(ch === 'autre' ? au : (STYLES.find(x => x[0] === ch) || [, ch])[1])}.</p>` : ''}</div>`)
+  $('#pB').querySelectorAll('input[name=sty]').forEach(r => r.onchange = () => { $('#styA').hidden = r.value !== 'autre' || !r.checked })
+  $('#styS').onclick = async () => { const r = $('#pB').querySelector('input[name=sty]:checked'); if (!r) return toast('Coche d’abord un style'); const autre = r.value === 'autre' ? $('#styA').value.trim().slice(0, 120) : ''; if (r.value === 'autre' && !autre) return toast('Écris lequel')
+    const d = { style: r.value, styleAutre: autre, styleBy: me, styleAt: Date.now() }; try { await store.db.collection('reglages').doc('cuisine').update(d) } catch (e) { try { await store.db.collection('reglages').doc('cuisine').set(d) } catch (e2) { return toast('Ça n’a pas marché, réessaie.') } }
+    notify({ title: '📦 ' + NAME[me] + ' a choisi le style de la cuisine', message: autre || (STYLES.find(x => x[0] === r.value) || [, r.value])[1], tags: ['package'], page: 'cuisine.html' }); toast('Commande envoyée.'); openColis() } }
+PLAY.push({ o: MOV.get('colis'), fn: openColis })
 
 /* ======================= la radio : notre musique, en entier ======================= */
 grp('radio', () => { const r = new THREE.Group(); r.position.set(.5, 1.45, BZ + .09); S.add(r)
@@ -882,7 +895,7 @@ function openPlats() {
 PLAY.push({ o: platsG, fn: openPlats })
 
 /* ======================= le mot de Lina, la première fois qu'on entre ======================= */
-const MOT = 'On vient d’emménager, alors la cuisine n’est pas encore installée. Je la veux Bauhaus, et les meubles doivent nous être livrés jusqu’ici : le carton près de l’entrée t’explique tout.\n\nEn attendant, tu peux déjà tout ouvrir, casser un œuf dans la poêle, faire chauffer l’eau, accrocher au fil rouge les recettes qu’on veut essayer, et mettre sur le frigo la photo de ce que tu as cuisiné.'
+const MOT = 'On vient d’emménager, alors la cuisine n’est pas encore installée. Les meubles doivent nous être livrés jusqu’ici : le carton près de l’entrée sert à passer la commande.\n\nEn attendant, tu peux déjà tout ouvrir, casser un œuf dans la poêle, faire chauffer l’eau, accrocher au fil rouge les recettes qu’on veut essayer, et mettre sur le frigo la photo de ce que tu as cuisiné.'
 async function motArrivee(force) {
   const k = 'nj-cuisine-mot-' + me; if (!force) { try { if (localStorage.getItem(k)) return } catch (e) { } }
   let txt = MOT; try { const d = await store.db.collection('reglages').doc('cuisine').get(); if (d && d.mot) txt = d.mot } catch (e) { }
