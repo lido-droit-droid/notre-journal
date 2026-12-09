@@ -83,35 +83,15 @@ function lina() {
     box.querySelector('[data-img]').onchange = async e => { const f = e.target.files[0]; if (!f) return; msg.textContent = 'PHOTO…'; const c = await compress(f).catch(() => null); if (!c) { msg.textContent = 'PHOTO ILLISIBLE'; return } img = c.img; await save() }
   })
 }
-// le côté Lina est fermé par un code à elle (choisi par elle, jamais affiché ni envoyé : seule son empreinte est gardée)
-let CODE = undefined, OUVERT = false
-const hash = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('akai-ito-coffre:' + t)))).map(b => b.toString(16).padStart(2, '0')).join('')
-function porte() {
-  const neuf = !CODE
-  M.innerHTML = `<div class="k">宝 · LE COFFRE · CÔTÉ LINA</div><h1>${neuf ? 'CHOISIS TON CODE' : 'LE COFFRE EST FERMÉ'}</h1>
-  <p class="lead">${neuf ? 'Ce code ferme ton côté du coffre, sur tous les appareils. Choisis-en un qu’Evan ne peut pas deviner : il ne sera ni affiché ni envoyé.' : 'Entre ton code pour voir et modifier les cadeaux cachés.'}</p>
-  <form id="cf" style="display:flex;flex-direction:column;gap:10px;max-width:360px;margin-top:18px">
-    <input id="c1" type="password" autocomplete="${neuf ? 'new-password' : 'current-password'}" placeholder="${neuf ? 'Nouveau code' : 'Ton code'}" style="padding:13px 14px;border-radius:12px;border:1px solid rgba(184,172,236,.35);background:#140c2c;color:#fff;font:400 16px Archivo">
-    ${neuf ? '<input id="c2" type="password" autocomplete="new-password" placeholder="Encore une fois" style="padding:13px 14px;border-radius:12px;border:1px solid rgba(184,172,236,.35);background:#140c2c;color:#fff;font:400 16px Archivo">' : ''}
-    <button class="btn red" type="submit">${neuf ? 'FERMER LE COFFRE AVEC CE CODE' : 'OUVRIR'}</button><span class="ok" id="cm"></span></form>`
-  $('#cf').onsubmit = async e => { e.preventDefault(); document.activeElement && document.activeElement.blur(); const a = $('#c1').value, m = $('#cm')
-    if (a.length < 4) { m.textContent = '4 CARACTÈRES AU MOINS'; return }
-    if (neuf) { if (a !== $('#c2').value) { m.textContent = 'LES DEUX NE SONT PAS PAREILS'; return } const h = await hash(a); await store.db.collection('reglages').doc('coffre-lina').set({ h, at: Date.now() }); CODE = h; sessionStorage.setItem('nj-coffre', h); OUVERT = true; render() }
-    else { const h = await hash(a); if (h === CODE) { sessionStorage.setItem('nj-coffre', h); OUVERT = true; render() } else { m.textContent = 'CE N’EST PAS LE BON CODE'; $('#c1').value = '' } } }
-  setTimeout(() => $('#c1') && $('#c1').focus(), 100)
-}
 const render = () => { if (document.activeElement && ['TEXTAREA', 'INPUT'].includes(document.activeElement.tagName)) return
   if (me !== 'lina') return evan()
-  if (CODE === undefined) { M.innerHTML = '<div class="k">宝 · LE COFFRE</div>'; return }
-  if (!OUVERT) return porte()
   lina() }
 store.ready.then(() => {
-  if (me === 'lina') { if (store.db) store.db.collection('reglages').doc('coffre-lina').get().then(d => { CODE = d && d.h || null; OUVERT = !!CODE && sessionStorage.getItem('nj-coffre') === CODE; render() }).catch(() => { CODE = null; render() }); else { CODE = null } }
   watch('trouvailles', a => { F = a.filter(f => f && f.sid); render() })
   watch('cadeaux', a => { G = {}; a.forEach(g => { if (g && g.sid) G[g.sid] = g }); render() })
   watch('voeux', a => { V = a.filter(v => v && v.text); render() })
 })
 </script>
-<script type="module" src="cosmos.js?v=36"></script>
+<script type="module" src="cosmos.js?v=37"></script>
 </body>
 </html>

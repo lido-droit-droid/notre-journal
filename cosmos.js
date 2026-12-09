@@ -197,6 +197,40 @@ function askWho() {
 }
 bar.querySelector('.cx-who').onclick = askWho
 if (WHO !== 'lina' && WHO !== 'evan') askWho()
+/* ---------- le côté Lina est fermé par un code à elle : Evan n'y a jamais accès ----------
+   Le code est choisi par Lina (jamais affiché, jamais envoyé : seule son empreinte est gardée). Une fois entré, l'appareil s'en souvient. */
+const linaHash = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('akai-ito-lina:' + t)))).map(b => b.toString(16).padStart(2, '0')).join('')
+function linaGate(H, neuf) {
+  let g = document.getElementById('cx-lina'); if (!g) { g = document.createElement('div'); g.id = 'cx-lina'; document.body.appendChild(g) }
+  g.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#04030c;display:grid;place-items:center;padding:24px;overflow-y:auto'
+  if (H === undefined) { g.innerHTML = ''; return }
+  const inp = 'padding:13px 14px;border-radius:12px;border:1px solid rgba(184,172,236,.35);background:#140c2c;color:#fff;font:400 16px Archivo,sans-serif;width:100%;box-sizing:border-box'
+  g.innerHTML = `<form style="width:100%;max-width:380px;color:#ece8ff;font:400 15px/1.5 Archivo,sans-serif;text-transform:none;letter-spacing:0">
+    <div style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#b49bff">LE CÔTÉ LINA</div>
+    <h2 style="margin:6px 0 12px;font:900 28px/1 Archivo,sans-serif;font-stretch:125%;color:#fff;text-transform:uppercase">${neuf ? 'Choisis ton code' : 'Ton code'}</h2>
+    <p style="margin:0 0 16px;color:rgba(236,232,255,.65)">${neuf ? 'Ce code ferme ton côté du site, sur tous les appareils. Choisis-en un qu’Evan ne peut pas deviner : il n’est ni affiché ni envoyé.' : 'Cet appareil doit te reconnaître une fois.'}</p>
+    <input id="cxl1" type="password" autocomplete="${neuf ? 'new-password' : 'current-password'}" placeholder="${neuf ? 'Nouveau code' : 'Ton code'}" style="${inp}">
+    ${neuf ? `<input id="cxl2" type="password" autocomplete="new-password" placeholder="Encore une fois" style="${inp};margin-top:10px">` : ''}
+    <button type="submit" style="margin-top:12px;width:100%;padding:14px;border:0;border-radius:12px;background:#ff2a3a;color:#fff;font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.1em;cursor:pointer">${neuf ? 'FERMER MON CÔTÉ AVEC CE CODE' : 'ENTRER'}</button>
+    <div id="cxlm" style="min-height:20px;margin-top:10px;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#ff8a94"></div>
+    <button type="button" id="cxle" style="margin-top:6px;width:100%;padding:12px;border:1px solid rgba(236,232,255,.3);border-radius:12px;background:none;color:#ece8ff;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;cursor:pointer">JE SUIS EVAN</button></form>`
+  g.querySelector('#cxle').onclick = () => { try { localStorage.setItem('nj-who', 'evan') } catch (e) { } location.reload() }
+  g.querySelector('form').onsubmit = async e => { e.preventDefault(); const a = g.querySelector('#cxl1').value, m = g.querySelector('#cxlm')
+    if (a.length < 4) { m.textContent = '4 CARACTÈRES AU MOINS'; return }
+    if (neuf && a !== g.querySelector('#cxl2').value) { m.textContent = 'LES DEUX NE SONT PAS PAREILS'; return }
+    const h = await linaHash(a)
+    if (neuf) { try { const { store } = await import('./lib.js?v=13'); await store.ready; await store.db.collection('reglages').doc('lina').set({ h, at: Date.now() }) } catch (err) { m.textContent = 'ÉCHEC, RÉESSAIE'; return } }
+    else if (h !== H) { m.textContent = 'CE N’EST PAS LE BON CODE'; g.querySelector('#cxl1').value = ''; return }
+    try { localStorage.setItem('nj-lina-ok', h) } catch (err) { } g.remove() }
+  setTimeout(() => { const i = g.querySelector('#cxl1'); i && i.focus() }, 100)
+}
+if (WHO === 'lina' && !/claudeusercontent|claude\.ai/.test(location.hostname)) {
+  const ok = (() => { try { return localStorage.getItem('nj-lina-ok') } catch (e) { return null } })()
+  if (!ok && (() => { try { return localStorage.getItem('nj-cle') } catch (e) { return null } })()) linaGate()   // écran noir tout de suite, rien ne s'affiche avant le code
+  import('./lib.js?v=13').then(async ({ store }) => { await store.ready; if (!store.db) { document.getElementById('cx-lina')?.remove(); return }
+    const d = await store.db.collection('reglages').doc('lina').get().catch(() => null), H = d && d.h
+    if (!H) linaGate(null, true); else if (ok !== H) linaGate(H, false); else document.getElementById('cx-lina')?.remove() }).catch(() => { })
+}
 // la barre s'efface quand une fenêtre plein écran s'ouvre par-dessus la page (émetteur, ajout, etc.)
 setInterval(() => {
   let cover = false
