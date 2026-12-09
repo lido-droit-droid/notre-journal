@@ -131,8 +131,21 @@ const thumbCache = new Map()
 function cartel(it) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#f4f0e6'; g.fillRect(8, 40, 240, 176); g.strokeStyle = '#1a1520'; g.lineWidth = 2; g.strokeRect(14, 46, 228, 164); g.fillStyle = '#c8261e'; g.fillRect(24, 58, 30, 4); g.fillStyle = '#1a1520'; g.font = 'bold 19px Georgia'
   const words = String(it.nom).split(/\s+/); let line = '', y = 92; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > 200 && line) { g.fillText(line, 24, y); y += 24; line = w; if (y > 180) break } else line = t } if (y <= 180) g.fillText(line, 24, y); g.font = '12px Arial'; g.fillStyle = '#6b5f80'; g.fillText('SMITHSONIAN · CC0', 24, 200)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t }
+// le musée n'a pas d'images : on photographie nous-mêmes chaque objet en 3D, sur fond transparent, une fois
+let SNAP = null, SNAPPING = false; const SNAPQ = []
+function snapThumb(it, tex) { if (it.img) { const im = new Image(); im.onload = () => { if (tex) { tex.image = im; tex.needsUpdate = true } }; im.src = it.img; return } SNAPQ.push([it, tex]); if (!SNAPPING) runSnap() }
+async function runSnap() { SNAPPING = true
+  if (!SNAP) { const c = document.createElement('canvas'); c.width = c.height = 256; const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true }); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping
+    const s = new THREE.Scene(); s.environment = S.environment; s.add(new THREE.HemisphereLight('#ffffff', '#8a8580', 1.3)); const d = new THREE.DirectionalLight('#ffffff', 1.4); d.position.set(2, 3, 4); s.add(d); SNAP = { c, r, s, cam: new THREE.PerspectiveCamera(30, 1, .001, 100) } }
+  while (SNAPQ.length) { const [it, tex] = SNAPQ.shift(); if (it.img) { snapThumb(it, tex); continue }
+    try { const o = await chargerURL(THREE, it.thumbGlb || it.url, { taille: 1 }); o.rotation.y = .55; SNAP.s.add(o); o.updateMatrixWorld(true)
+      const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3()), ce = b.getCenter(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z)
+      SNAP.cam.position.set(ce.x + m * .15, ce.y + m * .3, ce.z + m * 2.2); SNAP.cam.lookAt(ce); SNAP.cam.near = m / 100; SNAP.cam.far = m * 20; SNAP.cam.updateProjectionMatrix(); SNAP.r.setClearColor(0, 0); SNAP.r.render(SNAP.s, SNAP.cam)
+      it.img = SNAP.c.toDataURL('image/png'); SNAP.s.remove(o); o.traverse(x => { if (x.geometry) x.geometry.dispose() })
+      snapThumb(it, tex); document.querySelectorAll('[data-si]').forEach(e => { if (e.dataset.si === it.id) { e.src = it.img; e.style.display = 'block'; const n = e.nextElementSibling; if (n && n.classList.contains('crt')) n.style.display = 'none' } }) } catch (e) { } }
+  SNAPPING = false }
 function thumbTex(it) { if (thumbCache.has(it.id)) return thumbCache.get(it.id)
-  if (it.src === 'si') { const t = cartel(it); thumbCache.set(it.id, t); return t }
+  if (it.src === 'si') { const t = cartel(it); thumbCache.set(it.id, t); snapThumb(it, t); return t }
   const t = TL.load(it.thumb, tx => { tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true }, undefined, () => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#f2efe8'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#140c2c'; g.font = 'bold 24px Arial'; g.textAlign = 'center'; g.fillText(it.nom.slice(0, 18), 128, 132); t.image = c; t.needsUpdate = true })
   t.colorSpace = THREE.SRGBColorSpace; thumbCache.set(it.id, t); return t }
 function drawRayon(r) { const n = Math.max(1, Math.ceil(r.items.length / SLOTS)); r.page = (r.page + n) % n
@@ -203,8 +216,8 @@ async function openCat() { panel('cat', 'LE MAGASIN', 'LE CATALOGUE', `<input cl
     const q = Q.trim().toLowerCase(); let list
     if (CR === 'musee') { G.innerHTML = '<p class="d">Je cherche dans les réserves du musée…</p>'; list = await musee(q ? q : MUSEE_Q[Math.floor(Math.random() * MUSEE_Q.length)]).catch(() => null); if (!list) { G.innerHTML = '<p class="d">Le musée ne répond pas. Réessaie dans un moment.</p>'; return } list = list.slice(0, 90) }
     else list = (q ? all.filter(it => (it.nom + ' ' + it.en).toLowerCase().includes(q)) : all.filter(it => it.rayon === CR)).slice(0, 90)
-    G.innerHTML = list.length ? list.map(it => `<button class="it" type="button" data-id="${esc(it.id)}">${it.src === 'si' ? `<div style="aspect-ratio:1;display:grid;place-items:center;padding:10px;background:#f4f0e6;font:600 12px/1.3 Georgia;text-align:left;color:#1a1520"><span style="background:none;color:#1a1520;padding:0">${esc(it.nom.slice(0, 70))}</span></div>` : `<img src="${esc(it.thumb)}" alt="" loading="lazy">`}<span>${esc(it.src === 'si' ? 'Musée' : it.nom)}</span></button>`).join('') : '<p class="d">Rien trouvé.</p>'
-    G.querySelectorAll('[data-id]').forEach(b => b.onclick = () => fiche(list.find(x => x.id === b.dataset.id))) }
+    G.innerHTML = list.length ? list.map(it => `<button class="it" type="button" data-id="${esc(it.id)}">${it.src === 'si' ? `<img data-si="${esc(it.id)}" alt="" ${it.img ? `src="${it.img}"` : 'style="display:none"'}><div class="crt" style="aspect-ratio:1;display:${it.img ? 'none' : 'grid'};place-items:center;padding:10px;background:#f4f0e6;font:600 11px/1.3 Georgia;color:#9a8fae">photo en cours…</div>` : `<img src="${esc(it.thumb)}" alt="" loading="lazy">`}<span>${esc(it.src === 'si' ? it.nom.slice(0, 48) : it.nom)}</span></button>`).join('') : '<p class="d">Rien trouvé.</p>'
+    G.querySelectorAll('[data-id]').forEach(b => b.onclick = () => fiche(list.find(x => x.id === b.dataset.id))); list.filter(x => x.src === 'si' && !x.img).forEach(x => snapThumb(x, null)) }
   fill() }
 $('#bC').onclick = openCat
 // la fabrique : des meubles sur mesure
