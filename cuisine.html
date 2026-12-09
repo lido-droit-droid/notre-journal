@@ -691,7 +691,7 @@ let pouring = null
 function plante(k, o) { PLANTES[k] = o; o.userData.s0 = o.scale.x; PLAY.push({ o, fn: () => arrose(k) }); fane(k) }
 function fane(k) { const o = PLANTES[k]; if (!o) return; const a = ARR[k] && ARR[k].at, j = a ? (Date.now() - a) / 864e5 : 99, soif = j > 4; o.scale.set(o.userData.s0, o.userData.s0 * (soif ? .9 : 1), o.userData.s0); o.traverse(m => { if (m.isMesh && m.material && m.material.color) { if (!m.userData.c0) m.userData.c0 = m.material.color.clone(); m.material.color.copy(m.userData.c0).multiplyScalar(soif ? .78 : 1) } }) }
 function arrose(k) { const o = PLANTES[k]; if (!o || pouring) return; const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3())
-  canG.position.set(c.x - .16, b.max.y + .12, c.z); canG.rotation.z = 0; canG.visible = true; pouring = { t: 0, c, top: b.max.y }; pour(1.6)
+  canG.position.set(c.x - .2, b.max.y + .14, c.z); canG.rotation.z = 0; canG.visible = true; pouring = { t: 0, c, top: b.max.y }; pour(1.6)
   const prev = ARR[k]; setTimeout(() => { canG.visible = false; pouring = null; drops.forEach(d => d.visible = false); fane(k) }, 1900)
   ARR[k] = { at: Date.now(), by: me }; if (store.db) store.db.collection('arrosage').doc(k).set({ at: Date.now(), by: me }).catch(() => { })
   toast(prev && prev.at ? 'Arrosée. Avant, c’était ' + (prev.by === me ? 'toi' : NAME[prev.by]) + ', ' + quand(prev.at) + '.' : 'Arrosée.', 3600) }
@@ -965,7 +965,7 @@ function loop() {
   // la poêle chauffe quand il y a quelque chose dedans
   const hot = FIRE && inPan.length > 0; flame.material.opacity += ((FIRE ? .95 : 0) - flame.material.opacity) * Math.min(1, dt * 4)
   steam.forEach((s, i) => { const k = i < 5, on = k ? hot : KET.boil > 0, o = k ? PAN : KET.spout; s.t = (s.t + dt * (k ? .25 : .5)) % 1; s.sp.position.set(o.x + Math.sin(t + s.t * 6) * .04, o.y + .05 + s.t * .6, o.z); s.sp.scale.setScalar(.1 + s.t * .3); s.sp.material.opacity = on ? (1 - s.t) * .45 : 0 })
-  if (pouring) { pouring.t += dt; canG.rotation.z = Math.min(.9, pouring.t * 2.2); const sx = canG.position.x + .2, sy = canG.position.y - .02; drops.forEach((d, i) => { const k = ((pouring.t * 2.4 + i / drops.length) % 1); d.visible = pouring.t > .35; d.position.set(sx + .02 + k * .03 + (i % 3) * .004, sy - k * (sy - pouring.top + .02), pouring.c.z + ((i % 5) - 2) * .006) }) }
+  if (pouring) { pouring.t += dt; canG.rotation.z = -Math.min(.7, pouring.t * 2); const tip = canG.localToWorld(new THREE.Vector3(.21, .08, 0)), sx = tip.x - .02, sy = tip.y; drops.forEach((d, i) => { const k = ((pouring.t * 2.4 + i / drops.length) % 1); d.visible = pouring.t > .35; d.position.set(sx + .02 + k * .03 + (i % 3) * .004, sy - k * (sy - pouring.top + .02), pouring.c.z + ((i % 5) - 2) * .006) }) }
   water.visible = WATER; if (WATER) water.scale.y = .95 + Math.sin(t * 40) * .05
   inPan.forEach(p => { if (p.userData.blanc && FIRE) p.userData.cuit = Math.min(1, (p.userData.cuit || 0) + dt * .12); if (p.userData.blanc) p.material.opacity = .55 + (p.userData.cuit || 0) * .45 })
   if (hot) inPan.forEach((p, i) => { if (p.userData.blanc || p.userData.jaune) return; if (Math.random() < .01) p.position.y = PAN.y + .02 + Math.random() * .03; else p.position.y += (PAN.y + .008 - p.position.y) * .2 })
