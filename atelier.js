@@ -127,7 +127,12 @@ export function initAtelier(X) {
   PLAY.push({ o: door, fn: () => { const n = ENIGMES.filter(s => FOUND.has(s)).length
     if (!UNLOCK) { plop(160); return toast(n ? `La porte est fermée. ${n} lumière${n > 1 ? 's' : ''} sur 7.` : 'La porte est fermée. Au-dessus, sept petites lumières éteintes.', 4200) }
     opening = 1; note(659.25, .3); setTimeout(() => { location.href = 'magasin.html' }, 900) } })
-  watch('trouvailles', a => { FOUND = new Set(a.filter(f => f && f.sid).map(f => f.sid)); drawLights()
+  // le compteur : ce qu'il reste à trouver dans la cuisine
+  const CUI_SIDS = [...ENIGMES, 'round-midnight'], cpt = document.createElement('div'); cpt.id = 'cpt'
+  cpt.style.cssText = "position:fixed;z-index:11;right:16px;top:calc(118px + env(safe-area-inset-top));display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:14px;background:rgba(10,6,20,.6);border:1px solid rgba(255,212,90,.45);color:#ffd45a;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;transition:transform .4s"
+  document.body.appendChild(cpt); let cptN = -1
+  const drawCpt = () => { const n = CUI_SIDS.filter(s => FOUND.has(s)).length; cpt.innerHTML = `<span style="font-size:13px">✦</span><span>${n} / ${CUI_SIDS.length}</span><span style="opacity:.7;font-weight:500">${n === CUI_SIDS.length ? 'TOUT TROUVÉ' : 'À TROUVER'}</span>`; if (cptN >= 0 && n > cptN) { cpt.style.transform = 'scale(1.25)'; setTimeout(() => cpt.style.transform = '', 400) } cptN = n }
+  watch('trouvailles', a => { FOUND = new Set(a.filter(f => f && f.sid).map(f => f.sid)); drawLights(); drawCpt()
     const all = ENIGMES.every(s => FOUND.has(s)), was = UNLOCK; UNLOCK = me === 'lina' || all; refreshUI(); postit.visible = UNLOCK
     const tAll = all && TRAPPE.every(s => FOUND.has(s)), wasT = TRAP; TRAP = me === 'lina' || tAll; let firstT = false
     if (tAll && !wasT && me !== 'lina') { try { firstT = localStorage.getItem('nj-trappe-ouverte') !== '1'; localStorage.setItem('nj-trappe-ouverte', '1') } catch (e) { } if (firstT) { toast('Une lumière passe sous la trappe.', 6000); notify({ title: '✨ ' + NAME[me] + ' a ouvert la trappe', message: 'Round Midnight et le nombre d’or sont trouvés.', tags: ['sparkles'], page: 'cuisine.html' }) } }
@@ -296,7 +301,7 @@ export function initAtelier(X) {
   const ab = document.createElement('button'); ab.type = 'button'; ab.id = 'mvA'; ab.textContent = '📐 ATELIER'; ab.hidden = !UNLOCK; ab.onclick = () => { if (PLANV) setPlan(false); open() }
   const mvB = $('#mv'); mvB.insertBefore(ab, mvB.firstChild)
   const pb = document.createElement('button'); pb.type = 'button'; pb.id = 'mvP'; pb.textContent = '← QUITTER LE PLAN'; pb.onclick = () => setPlan(false); mvB.appendChild(pb)
-  const css = document.createElement('style'); css.textContent = `#mvP{display:none}body.plan #mvP{display:inline-block}body.plan #mvA,body.plan #joy{display:none}
+  const css = document.createElement('style'); css.textContent = `@media(max-height:500px) and (orientation:landscape){#cpt{top:calc(92px + env(safe-area-inset-top)) !important}} body.plan #cpt{display:none} #mvP{display:none}body.plan #mvP{display:inline-block}body.plan #mvA,body.plan #joy{display:none}
     #mvT{position:fixed;z-index:12;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 46px);display:none;gap:6px}body.moving.sel #mvT{display:flex}
     #mvT button{border:1px solid rgba(236,232,255,.25);background:rgba(10,6,20,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px;padding:8px 12px;font-weight:700;font-size:11px;white-space:nowrap}
     #cote{display:none;position:fixed;inset:0;pointer-events:none;z-index:9}body.plan #cote{display:block}#cote span{position:absolute;transform:translate(-50%,0);color:#9fc0ff;font:700 12px 'IBM Plex Mono',monospace;background:rgba(10,6,20,.6);padding:2px 6px;border-radius:6px}#cote .h{transform:translate(-100%,-50%) rotate(-90deg);transform-origin:right center}#cote b{position:absolute;left:12px;top:70px;color:#9fc0ff;font:700 11px 'IBM Plex Mono',monospace}
