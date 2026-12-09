@@ -16,8 +16,8 @@
 // Rien de ce qui s'y fait n'arrive dans l'espace réel, et les notifications sont coupées. ?sortir-essai (ou le bouton QUITTER) remet tout comme avant.
 const ESSAI_CLE = 'essai-claude-verification-2026'
 ;(() => { try { const q = new URLSearchParams(location.search), LS = localStorage
-  const sortir = () => { LS.setItem('nj-cle', LS.getItem('nj-essai-cle') || ''); const n = LS.getItem('nj-essai-notif'); n ? LS.setItem('nj-notif', n) : LS.removeItem('nj-notif'); LS.setItem('nj-who', 'lina'); for (const k of ['nj-essai', 'nj-essai-cle', 'nj-essai-notif', 'nj-magasin-ouvert', 'nj-trappe-ouverte', 'nj-vinyles-evan', 'nj-epices-evan', 'nj-cuisine-mot-evan']) LS.removeItem(k) }
-  if (q.has('essai') && LS.getItem('nj-essai') !== '1' && LS.getItem('nj-who') === 'lina' && LS.getItem('nj-cle') && LS.getItem('nj-cle') !== ESSAI_CLE) { LS.setItem('nj-essai-cle', LS.getItem('nj-cle')); LS.setItem('nj-essai-notif', LS.getItem('nj-notif') || ''); LS.setItem('nj-essai', '1'); LS.setItem('nj-cle', ESSAI_CLE); LS.setItem('nj-who', 'evan') }
+  const sortir = () => { const k = LS.getItem('nj-essai-cle'); k ? LS.setItem('nj-cle', k) : LS.removeItem('nj-cle'); const n = LS.getItem('nj-essai-notif'); n ? LS.setItem('nj-notif', n) : LS.removeItem('nj-notif'); LS.setItem('nj-who', 'lina'); for (const k of ['nj-essai', 'nj-essai-cle', 'nj-essai-notif', 'nj-magasin-ouvert', 'nj-trappe-ouverte', 'nj-vinyles-evan', 'nj-epices-evan', 'nj-cuisine-mot-evan']) LS.removeItem(k) }
+  if (q.has('essai') && LS.getItem('nj-essai') !== '1' && LS.getItem('nj-who') !== 'evan') { LS.setItem('nj-essai-cle', LS.getItem('nj-cle') === ESSAI_CLE ? '' : (LS.getItem('nj-cle') || '')); LS.setItem('nj-essai-notif', LS.getItem('nj-notif') || ''); LS.setItem('nj-essai', '1'); LS.setItem('nj-cle', ESSAI_CLE); LS.setItem('nj-who', 'evan') }
   if (q.has('sortir-essai') && LS.getItem('nj-essai') === '1') sortir()
   if (LS.getItem('nj-essai') === '1') { LS.setItem('nj-notif', 'off'); if (LS.getItem('nj-cle') !== ESSAI_CLE) LS.setItem('nj-cle', ESSAI_CLE); window.__essaiSortir = () => { sortir(); location.href = location.pathname } }
 } catch (e) { } })()
