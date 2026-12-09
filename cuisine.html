@@ -276,6 +276,12 @@ box(.4, .06, .4, std('#7a1a22', { roughness: .95 }), 0, .03, .55, tb); box(.4, .
 const bowl = put(new THREE.SphereGeometry(.08, 24, 12, 0, 6.283, Math.PI / 2, Math.PI / 2), std('#efe9dc', { roughness: .3, side: THREE.DoubleSide }), -.15, .44, 0, tb)
 const bowlFill = put(new THREE.CircleGeometry(.07, 24).rotateX(-Math.PI / 2), std('#f6efe1'), -.15, .41, 0, tb); bowlFill.visible = false
 for (let i = 0; i < 2; i++) box(.22, .006, .006, std('#4a2c1a'), .12, .365, -.05 + i * .02, tb)
+// un tapis tissé sous la table, des plinthes, une poutre au plafond
+{ const rt = tex(512, 512, (g, w, h) => { g.fillStyle = '#b9a57a'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 4) { g.fillStyle = `rgba(80,60,30,${.08 + Math.random() * .08})`; g.fillRect(0, y, w, 1) } g.strokeStyle = '#2d3f6b'; g.lineWidth = 18; g.strokeRect(14, 14, w - 28, h - 28); g.strokeStyle = '#7a1a22'; g.lineWidth = 4; g.strokeRect(40, 40, w - 80, h - 80) })
+  put(new THREE.PlaneGeometry(1.6, 1.9).rotateX(-Math.PI / 2), std('#fff', { map: rt, roughness: 1 }), -.9, .004, .78) }
+const skirt = std('#3a2a1e', { roughness: .6 })
+box(RW, .08, .015, skirt, 0, .04, RD / 2 - .008); box(.015, .08, RD, skirt, -RW / 2 + .008, .04, 0); box(.015, .08, RD, skirt, RW / 2 - .008, .04, 0)
+for (const z of [-.9, .9]) box(RW, .1, .12, std('#6b4a2e', { roughness: .7 }), 0, RH - .05, z)
 // la lampe suspendue
 const lampM = std('#e9e2d2', { roughness: .6, side: THREE.DoubleSide, emissive: '#ffcf8a', emissiveIntensity: .25 })
 put(new THREE.CylinderGeometry(.002, .002, .7, 6), std('#222'), -.9, RH - .35, .75)
@@ -355,7 +361,7 @@ function serve() { if (!inPan.length) return toast('Rien à servir pour l’inst
 
 /* ======================= se promener ======================= */
 const EYE = 1.6, RAD = .25
-const WALLS = [[-1.0 - RAD, 2.12 + RAD, BZ, BZ + .66 + RAD], [-2.1, -1.3 + RAD, BZ, BZ + .72 + RAD], [-1.38 - RAD, -.42 + RAD, .43 - RAD, 1.07 + RAD]]   // le plan de travail, le frigo, la table basse
+const WALLS = [[-1.0 - RAD, 2.12 + RAD, BZ, BZ + .66 + RAD], [-2.1, -1.3 + RAD, BZ, BZ + .72 + RAD], [-1.38 - RAD, -.42 + RAD, .43 - RAD, 1.07 + RAD], [.0 - RAD, 1.1 + RAD, RD / 2 - .5 - RAD, RD / 2], [-2.1, -1.5 + RAD, RD / 2 - .6 - RAD, RD / 2], [1.5 - RAD, 2.1, 1.05 - RAD, RD / 2]]   // le plan de travail, le frigo, la table basse
 const PLAN = { p: new THREE.Vector3(.35, 1.75, .45), yaw: 0, pitch: -.45 }
 let mode = 'marche', yaw = .05, pitch = -.18, tYaw = yaw, tPitch = pitch
 const me3 = new THREE.Vector3(.35, EYE, 1.25), camP = me3.clone(), tP = me3.clone()
@@ -444,29 +450,53 @@ function openCache(id) { const c = CACHE[id] || {}
 
 /* ======================= les objets réalistes (Poly Haven, CC0), chargés petit à petit ======================= */
 import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
-  const PH = [ // [id, x, y, z, rotation y, échelle, cacher le modèle simple]
-    ['wooden_cutting_board', .08, TOP, BZ + .33, 0, 1, () => { board.material.visible = false }],
-    ['pot_enamel_01', 1.0, TOP + .02, BZ + .3, .4, 1],
-    ['vintage_electric_kettle', 1.38, TOP, BZ + .4, -.3, 1],
-    ['vintage_microwave', 1.86, TOP, BZ + .3, 0, 1],
-    ['tea_set_01', -.95, .36, .75, .3, 1],
-    ['wooden_bowl_01', -.68, .36, .7, 0, 1],
-    ['food_apple_01', -.7, .39, .7, 0, 1], ['food_pears_asian_01', -.66, .39, .74, 1, 1], ['food_lime_01', -.72, .39, .66, 2, 1],
-    ['wicker_basket_01', 1.75, 0, 1.25, .4, 1], ['yellow_onion', 1.72, .08, 1.24, 0, 1], ['sweet_potato', 1.79, .08, 1.28, 1, 1], ['food_ginger_01', 1.76, .1, 1.2, 2, 1],
-    ['food_avocado_01', -.85, TOP, BZ + .45, 0, 1], ['lemon', -.8, TOP, BZ + .5, 1, 1],
-    ['jug_01', -1.75, 1.8, BZ + .35, .2, 1],
-    ['potted_plant_01', 1.1, 1.45, BZ + .1, 0, .7],
-    ['wall_clock', RW / 2 - .02, 2.05, -.75, -Math.PI / 2, 1],
-    ['rubber_duck_toy', cx - CW / 2 + SW * 2.5, .1, BZ + .3, .6, 1],
-    ['standing_picture_frame_01', -.25, 1.45, BZ + .1, 0, 1],
-    ['decorative_book_set_01', UX, UY + .01, BZ + .17, 0, .7]
+  // [id, x, y, z, rotation y, taille réelle (m, la plus grande dimension), options]
+  // options : mur ['x'|'z', coordonnée du mur] = collé au mur ; milieu = y est le centre (objets accrochés) ; after = à faire une fois chargé
+  const BK = { top: .12, cab: .9 }
+  const PH = [
+    ['wooden_cutting_board', .08, TOP, BZ + .33, 0, .42, { after: () => { board.material.visible = false } }],
+    ['pot_enamel_01', 1.0, TOP + .02, BZ + .3, .4, .26],
+    ['vintage_electric_kettle', 1.38, TOP, BZ + .4, -.3, .24],
+    ['vintage_microwave', 1.86, TOP, BZ + .3, 0, .46, { mur: ['z', BZ] }],
+    ['tea_set_01', -.98, .36, .75, .3, .34],
+    ['wooden_bowl_01', -.62, .36, .72, 0, .22],
+    ['food_apple_01', -.64, .4, .7, 0, .075], ['food_pears_asian_01', -.6, .4, .75, 1, .085], ['food_lime_01', -.66, .4, .76, 2, .055],
+    ['carved_wooden_plate', -.85, .36, .98, .2, .24],
+    ['wicker_basket_01', 1.75, 0, 1.3, .4, .42, { after: o => { BK.top = new THREE.Box3().setFromObject(o).max.y } }],
+    ['yellow_onion', 1.71, () => BK.top - .11, 1.28, 0, .08], ['sweet_potato', 1.79, () => BK.top - .11, 1.33, 1, .17], ['food_ginger_01', 1.77, () => BK.top - .1, 1.24, 2, .11],
+    ['food_avocado_01', -.85, TOP, BZ + .45, 0, .1], ['lemon', -.78, TOP, BZ + .5, 1, .075],
+    ['wooden_spoon', .36, TOP, BZ + .48, 1.2, .26],
+    ['jug_01', -1.75, 1.8, BZ + .35, .2, .22],
+    ['potted_plant_01', 1.1, 1.45, BZ + .1, 0, .38],
+    ['standing_picture_frame_01', -.25, 1.45, BZ + .1, 0, .17],
+    ['wall_clock', RW / 2, 2.05, -.75, -Math.PI / 2, .3, { mur: ['x', RW / 2], milieu: 1 }],
+    ['rubber_duck_toy', cx - CW / 2 + SW * 2.5, .1, BZ + .3, .6, .08],
+    ['decorative_book_set_01', UX, UY + .01, BZ + .17, 0, .3],
+    // le mur du fond : un vieux meuble, une plante, un cadre, une lampe
+    ['chinese_cabinet', .55, 0, RD / 2, Math.PI, 1.05, { mur: ['z', RD / 2] }],
+    ['ceramic_vase_02', .25, () => BK.cab, RD / 2 - .2, 0, .26],
+    ['wooden_candlestick', .85, () => BK.cab, RD / 2 - .18, 0, .2],
+    ['hanging_picture_frame_02', .55, 1.85, RD / 2, Math.PI, .6, { mur: ['z', RD / 2], milieu: 1 }],
+    ['potted_plant_02', -1.82, 0, RD / 2 - .3, .5, .95],
+    ['wooden_stool_01', 1.45, 0, BZ + .95, .3, .45],
+    ['wooden_broom', RW / 2 - .12, 0, -1.25, 0, 1.2],
+    ['hanging_picture_frame_01', RW / 2, 1.7, 1.15, -Math.PI / 2, .45, { mur: ['x', RW / 2], milieu: 1 }]
   ]
-  const loadOne = async ([id, x, y, z, ry, sc, after]) => {
+  const loadOne = async ([id, x, y, z, ry, size, o2 = {}]) => {
     const files = await (await fetch('https://api.polyhaven.com/files/' + id)).json(), g = files.gltf && (files.gltf['1k'] || files.gltf['2k']); if (!g) return
     const main = g.gltf, map = {}; for (const k in main.include || {}) map[k] = main.include[k].url
     const mgr = new THREE.LoadingManager(); mgr.setURLModifier(u => { for (const k in map) if (u.endsWith(k)) return map[k]; return u })
     const gl = await new GLTFLoader(mgr).loadAsync(main.url)
-    const o = gl.scene; o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(sc); o.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true } }); S.add(o); after && after()
+    const o = gl.scene; o.rotation.y = ry; o.updateMatrixWorld(true)
+    // on remet chaque objet à sa vraie taille, posé (ou accroché) à l'endroit voulu
+    let bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3()), k = size / Math.max(sz.x, sz.y, sz.z, 1e-4)
+    o.scale.setScalar(k); o.updateMatrixWorld(true); bb.setFromObject(o)
+    const c = bb.getCenter(new THREE.Vector3()), Y = typeof y === 'function' ? y() : y
+    o.position.set(x - c.x, o2.milieu ? Y - c.y : Y - bb.min.y, z - c.z); o.updateMatrixWorld(true); bb.setFromObject(o)
+    if (o2.mur) { const [ax, w] = o2.mur, e = .004; if (ax === 'x') o.position.x += w > 0 ? (w - e) - bb.max.x : (w + e) - bb.min.x; else o.position.z += w > 0 ? (w - e) - bb.max.z : (w + e) - bb.min.z; o.updateMatrixWorld(true) }
+    o.traverse(m => { if (m.isMesh) { m.castShadow = !MOBILE; m.receiveShadow = true } }); S.add(o)
+    if (id === 'chinese_cabinet') BK.cab = new THREE.Box3().setFromObject(o).max.y
+    o2.after && o2.after(o)
   }
   ;(async () => { for (const a of PH) { try { await loadOne(a) } catch (e) { } await wait(60) } })()
 }).catch(() => { })
