@@ -348,3 +348,17 @@ window.__revelerCuisine = (apercu = false, apres = 'cuisine.html') => { const RA
         const dive = () => { const k = Math.min(1, (performance.now() - t2) / 1500), e2 = k * k * k; svg.setAttribute('viewBox', from.map((v, i) => v + (into[i] - v) * e2).join(' ')); if (k > .55) fl.style.opacity = '1'; if (k < 1) RAF(dive); else setTimeout(fin, 500) }; dive()
         function fin() { if (!apercu) { location.href = apres; return } b.remove(); openSky(false); window.__forceCuisine = false; skyW = 0; sky.style.transform = ''; svg.setAttribute('viewBox', from.join(' ')); fl.style.opacity = '0'; setTimeout(() => fl.remove(), 900); history.replaceState(null, '', location.pathname) } }, 3600) } }, 2100) }
 if (/[?&]apercu-cuisine\b/.test(location.search) && (WHO === 'lina' || window.__essaiSortir)) setTimeout(() => window.__revelerCuisine(true), 900)
+
+/* ---------- la cabine sonne : un message laissé et pas encore écouté s'annonce sur toutes les pages (sans notification), jusqu'à ce qu'on l'écoute ---------- */
+if ((WHO === 'evan' || WHO === 'lina') && !/cabine\.html/.test(location.pathname) && !/claudeusercontent|claude\.ai/.test(location.hostname)) import('./lib.js?v=17').then(async ({ store, watch, NAME }) => {
+  await store.ready; if (!store.db) return
+  const peint = list => { const n = list.filter(c => c && !c.hidden && c.to === WHO && !c.ecoute).length; let e = document.getElementById('cx-sonne')
+    if (!n || sessionStorage.getItem('cx-sonne-x') === String(n)) { e && e.remove(); return }
+    if (!e) { e = document.createElement('a'); e.id = 'cx-sonne'; e.href = 'cabine.html'
+      e.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 62px);transform:translateX(-50%);z-index:2147482999;display:flex;align-items:center;gap:10px;width:min(360px,calc(100vw - 24px));box-sizing:border-box;padding:10px 12px 10px 14px;border-radius:16px;background:rgba(20,12,44,.97);border:1px solid #ff5a68;color:#fff;text-decoration:none;font:700 10px/1.3 "IBM Plex Mono",monospace;letter-spacing:.06em;box-shadow:0 8px 30px rgba(0,0,0,.5);animation:cxSonne 1.6s ease-in-out infinite alternate'
+      const st = document.createElement('style'); st.textContent = '@keyframes cxSonne{from{box-shadow:0 0 0 0 rgba(255,90,104,.0)}to{box-shadow:0 0 0 6px rgba(255,90,104,.18)}}'; document.head.appendChild(st)
+      document.body.appendChild(e) }
+    e.innerHTML = `<span style="font-size:18px">📞</span><span style="flex:1">LA CABINE SONNE<br><span style="font-weight:500;color:#ffb3ba">${NAME[WHO === 'evan' ? 'lina' : 'evan']} t’a laissé ${n > 1 ? n + ' messages' : 'un message'}. Décroche →</span></span><button type="button" aria-label="Plus tard" style="margin-left:6px;background:none;border:0;color:#aaa;font-size:16px;cursor:pointer">×</button>`
+    e.querySelector('button').onclick = ev => { ev.preventDefault(); ev.stopPropagation(); try { sessionStorage.setItem('cx-sonne-x', String(n)) } catch (x) { } e.remove() } }
+  watch('appels', peint)
+}).catch(() => { })
