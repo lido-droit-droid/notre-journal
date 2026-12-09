@@ -402,7 +402,7 @@ function draw(t = 0) { const c = $('#lunC'), d = Math.min(devicePixelRatio, 2), 
   PL.forEach(([x, y], i) => { const px = cx + x * k, py = cy + y * k, on = hit.has(i); g.fillStyle = on ? '#bcd4ff' : '#e6eeff'; g.shadowColor = '#9fb8ff'; g.shadowBlur = on ? 22 : 8; g.beginPath(); g.arc(px, py, on ? 3.6 : 2.2, 0, 6.283); g.fill(); g.shadowBlur = 0 })
   if (hit.size === PL.length) { g.strokeStyle = 'rgba(188,212,255,.5)'; g.beginPath(); [1, 2, 0, 5, 3, 6, 4, 0].forEach((i, n) => { const px = cx + PL[i][0] * k, py = cy + PL[i][1] * k; n ? g.lineTo(px, py) : g.moveTo(px, py) }); g.stroke() }
   raf = requestAnimationFrame(draw) }
-$('#lunC').addEventListener('click', e => { let best = -1, bd = 26; PL.forEach(([x, y], i) => { const dd = Math.hypot(cx + x * k - e.clientX, cy + y * k - e.clientY); if (dd < bd) { bd = dd; best = i } }); if (best < 0 || hit.has(best)) return; hit.add(best); if (hit.size === PL.length) setTimeout(() => secret('pleiades'), 1200) })
+$('#lunC').addEventListener('click', e => { let best = -1, bd = 26; PL.forEach(([x, y], i) => { if (hit.has(i)) return; const dd = Math.hypot(cx + x * k - e.clientX, cy + y * k - e.clientY); if (dd < bd) { bd = dd; best = i } }); if (best < 0) return; hit.add(best); if (hit.size === PL.length) setTimeout(() => secret('pleiades'), 1200) })
 $('#lunX').onclick = () => { $('#lun').classList.remove('on'); cancelAnimationFrame(raf) }
 </script>
 <script type="module" src="cosmos.js?v=42"></script>
