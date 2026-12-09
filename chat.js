@@ -1,6 +1,6 @@
 // La bulle de chat : toujours là, en bas à droite, sur toutes les pages.
 // Messages dans « chat », présence dans « presence » (qui est connecté en ce moment).
-import { store, watch, add, who, otherWho, NAME, notify } from './lib.js?v=14'
+import { store, watch, add, who, otherWho, NAME, notify } from './lib.js?v=15'
 
 const me = who(), them = otherWho()
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }

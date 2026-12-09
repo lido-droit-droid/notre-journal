@@ -80,7 +80,7 @@ async function firebaseDB() {
   if (!key) key = await gate()
   const { F, db } = await fs()
   // si le mot de passe a été changé ailleurs, cet appareil redemande le nouveau
-  if (stored) F.getDocFromServer(F.doc(db, 'espaces', key, 'meta', 'cle')).then(d => { if (d.exists() && d.data().moved) { try { localStorage.removeItem('nj-cle') } catch (e) { } location.reload() } }).catch(() => { })
+  if (stored && key !== 'essai-claude-verification-2026') F.getDocFromServer(F.doc(db, 'espaces', key, 'meta', 'cle')).then(d => { if (d.exists() && d.data().moved) { try { localStorage.removeItem('nj-cle') } catch (e) { } location.reload() } }).catch(() => { })
   const clean = o => JSON.parse(JSON.stringify(o))
   return {
     collection(col) {

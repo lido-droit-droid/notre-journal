@@ -41,7 +41,7 @@ const me = (() => { try { return localStorage.getItem('nj-who') || 'lina' } catc
 $(has ? '#in' : '#out').hidden = false
 const NOMS = { letters: 'Lettres', livres: 'Livres', marques: 'Marque-pages', soulignes: 'Passages soulignés', ensemble: 'Lectures à deux', ensemble_mots: 'Mots de lecture', lecture: 'Lecture', songs: 'Musique (Saturne)', ecoutes: 'Écoutes (Titan)', fav4: 'Quatre albums', attente: 'En attente (Titan)', plays: 'Écoutes comptées', films: 'Films', photos: 'Photos', lieux: 'Adresses', avis: 'Notes d’adresses', vues: 'Les deux vues', vues_rep: 'Réponses (deux vues)', kissa_cartes: 'Cartes de demande', kissa_soir: 'Disque du soir', kissa_platine: 'Disques posés', clips: 'Clips', portrait: 'Portrait' }
 if (has) {
-  const L = await import('./lib.js?v=14')
+  const L = await import('./lib.js?v=15')
   let items = []
   const draw = () => {
     const by = {}; items.forEach(i => (by[i.col] = by[i.col] || []).push(i))

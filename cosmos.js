@@ -226,7 +226,7 @@ bar.querySelector('.cx-who').onclick = askWho
 if (WHO !== 'lina' && WHO !== 'evan') askWho()
 /* ---------- la cuisine cachée : n'apparaît dans le ciel qu'une fois l'énigme de la buée résolue (Lina la voit toujours) ---------- */
 function cuisineVue() { try { return WHO === 'lina' || localStorage.getItem('nj-cuisine') === '1' } catch (e) { return WHO === 'lina' } }
-if (WHO === 'evan' && !/claudeusercontent|claude\.ai/.test(location.hostname)) import('./lib.js?v=14').then(async ({ store }) => { await store.ready; if (!store.db) return
+if (WHO === 'evan' && !/claudeusercontent|claude\.ai/.test(location.hostname)) import('./lib.js?v=15').then(async ({ store }) => { await store.ready; if (!store.db) return
   const ref = store.db.collection('reglages').doc('cuisine'), d = await ref.get().catch(() => null); if (!d) return
   if (d.ouvert && !cuisineVue()) { try { localStorage.setItem('nj-cuisine', '1') } catch (e) { } skyW = 0 }
   // l'indice de Lina : affiché une seule fois
@@ -264,7 +264,7 @@ function linaGate(H, neuf) {
     if (a.length < 4) { m.textContent = '4 CARACTÈRES AU MOINS'; return }
     if (neuf && a !== g.querySelector('#cxl2').value) { m.textContent = 'LES DEUX NE SONT PAS PAREILS'; return }
     const h = await linaHash(a)
-    if (neuf) { try { const { store } = await import('./lib.js?v=14'); await store.ready; await store.db.collection('reglages').doc('lina').set({ h, at: Date.now() }) } catch (err) { m.textContent = 'ÉCHEC, RÉESSAIE'; return } }
+    if (neuf) { try { const { store } = await import('./lib.js?v=15'); await store.ready; await store.db.collection('reglages').doc('lina').set({ h, at: Date.now() }) } catch (err) { m.textContent = 'ÉCHEC, RÉESSAIE'; return } }
     else if (h !== H) { m.textContent = 'CE N’EST PAS LE BON CODE'; g.querySelector('#cxl1').value = ''; return }
     try { localStorage.setItem('nj-lina-ok', h) } catch (err) { } g.remove() }
   setTimeout(() => { const i = g.querySelector('#cxl1'); i && i.focus() }, 100)
@@ -272,7 +272,7 @@ function linaGate(H, neuf) {
 if (WHO === 'lina' && !/claudeusercontent|claude\.ai/.test(location.hostname)) {
   const ok = (() => { try { return localStorage.getItem('nj-lina-ok') } catch (e) { return null } })()
   if (!ok && (() => { try { return localStorage.getItem('nj-cle') } catch (e) { return null } })()) linaGate()   // écran noir tout de suite, rien ne s'affiche avant le code
-  import('./lib.js?v=14').then(async ({ store }) => { await store.ready; if (!store.db) { document.getElementById('cx-lina')?.remove(); return }
+  import('./lib.js?v=15').then(async ({ store }) => { await store.ready; if (!store.db) { document.getElementById('cx-lina')?.remove(); return }
     const d = await store.db.collection('reglages').doc('lina').get().catch(() => null), H = d && d.h
     if (!H) linaGate(null, true); else if (ok !== H) linaGate(H, false); else document.getElementById('cx-lina')?.remove() }).catch(() => { })
 }
@@ -296,12 +296,12 @@ if (window.self === window.top && !/pour-toi|mot-de-passe|nettoyage/.test(locati
 
 // la bande du mode essai
 if (window.__essaiSortir) { const b = document.createElement('div'); b.id = 'essai'; b.innerHTML = '<b>MODE ESSAI</b><span>Tu vois tout comme Evan. Lui ne voit rien, aucune notification.</span><button type="button" id="essaiU">TOUT DÉBLOQUER</button><button type="button" id="essaiQ">QUITTER</button>'
-  b.style.cssText = 'position:fixed;z-index:99999;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 4px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;max-width:calc(100vw - 16px);padding:6px 10px;border-radius:12px;background:#c8261e;color:#fff;font:600 10px/1.3 "IBM Plex Mono",monospace;letter-spacing:.04em;box-shadow:0 4px 18px rgba(0,0,0,.4);text-transform:none'
+  b.style.cssText = 'position:fixed;z-index:99999;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 52px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;max-width:calc(100vw - 16px);padding:6px 10px;border-radius:12px;background:#c8261e;color:#fff;font:600 10px/1.3 "IBM Plex Mono",monospace;letter-spacing:.04em;box-shadow:0 4px 18px rgba(0,0,0,.4);text-transform:none'
   const st = document.createElement('style'); st.textContent = '#essai button{border:1px solid rgba(255,255,255,.7);background:none;color:#fff;border-radius:10px;padding:4px 8px;font:700 10px "IBM Plex Mono",monospace;letter-spacing:.06em}#essai span{opacity:.9}'
   document.head.appendChild(st); (document.body ? Promise.resolve() : new Promise(r => addEventListener('DOMContentLoaded', r))).then(() => document.body.appendChild(b))
   b.querySelector('#essaiQ').onclick = () => window.__essaiSortir()
   b.querySelector('#essaiU').onclick = async () => { const bt = b.querySelector('#essaiU'); bt.disabled = true; bt.textContent = '…'
-    try { const { store, add } = await import('./lib.js?v=14'); await store.ready; if (!store.db) throw 0
+    try { const { store, add } = await import('./lib.js?v=15'); await store.ready; if (!store.db) throw 0
       await store.db.collection('reglages').doc('cuisine').update({ ouvert: true }).catch(() => store.db.collection('reglages').doc('cuisine').set({ ouvert: true }))
       for (const sid of ['love-supreme', 'countdown', 'epices', 'mojo', 'detroit-313', 'house', 'vitesse', 'round-midnight', 'nombre-or']) await add('trouvailles', { by: 'evan', sid, at: Date.now(), essai: true })
       try { localStorage.setItem('nj-cuisine', '1') } catch (e) { } bt.textContent = 'C’EST DÉBLOQUÉ'; setTimeout(() => location.reload(), 800) } catch (e) { bt.disabled = false; bt.textContent = 'RÉESSAIE' } } }
