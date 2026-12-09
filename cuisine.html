@@ -839,7 +839,9 @@ function epice(n) { note(NOTES7[n], .5, .2); const g = JARS[n]
   tween(ga, jarPos(b), .35); tween(g, jarPos(a), .35); TW[TW.length - 1].arc = .06
   try { localStorage.setItem('nj-epices-' + me, JSON.stringify(ORD)) } catch (e) { }
   const q = ['FA', 'DO', 'SOL', 'RÉ', 'LA', 'MI', 'SI'], s = ORD.join()
-  if (!EOK && (s === q.join() || s === q.slice().reverse().join())) { EOK = true; ORD.forEach((m, i) => setTimeout(() => note(NOTES7[m], .5, .2), 600 + i * 260))
+  // le cycle tourne : on peut commencer par n'importe quelle note (DO, SOL, RÉ… ou FA, DO, SOL…), dans un sens ou dans l'autre
+  const tours = [q, q.slice().reverse()].flatMap(c => c.map((_, k) => c.slice(k).concat(c.slice(0, k)).join()))
+  if (!EOK && tours.includes(s)) { EOK = true; ORD.forEach((m, i) => setTimeout(() => note(NOTES7[m], .5, .2), 600 + i * 260))
     setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'epices' } })), 600 + 7 * 260 + 600) } }
 
 /* ======================= les plantes : on les arrose (pour nous deux) ======================= */

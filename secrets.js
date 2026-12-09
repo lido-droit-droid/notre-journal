@@ -33,7 +33,7 @@ export const SECRETS = [
   { id: 'naima', page: 'musique.html', nom: 'Naima', ou: 'Saturne : ajouter « Naima » de John Coltrane aux anneaux (l’exemple est écrit dans la case de recherche)' },
   { id: 'sentimental', page: 'interstellar.html', nom: 'In a Sentimental Mood', ou: 'Le kissa : poser le disque de Duke Ellington et John Coltrane sur la platine et l’écouter jusqu’au bout' },
   { id: 'countdown', page: 'cuisine.html', nom: 'Countdown', ou: 'La cuisine : régler le micro-ondes sur 2:21 et le laisser aller jusqu’au bout' },
-  { id: 'epices', page: 'cuisine.html', nom: 'Le cycle des quintes', ou: 'La cuisine : ranger les épices dans l’ordre des quintes' },
+  { id: 'epices', page: 'cuisine.html', nom: 'Le cycle des quintes', ou: 'La cuisine : ranger les épices dans l’ordre des quintes (toucher un pot, puis un autre pour les échanger)' },
   { id: 'mojo', page: 'cuisine.html', nom: 'The Electrifying Mojo', ou: 'La cuisine : régler la radio sur 107.5' },
   { id: 'detroit-313', page: 'cuisine.html', nom: '313', ou: 'La cuisine : ouvrir le cadenas du carton de vinyles' },
   { id: 'house', page: 'cuisine.html', nom: 'Jack', ou: 'La cuisine : programmer le rythme de la house sur la boîte à rythmes' },
