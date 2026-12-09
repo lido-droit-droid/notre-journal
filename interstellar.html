@@ -68,6 +68,8 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 @media(max-width:760px){.hint{display:none}.now{left:12px;right:12px;width:auto;bottom:calc(14px + env(safe-area-inset-bottom));padding:12px 14px}.now h2{font-size:18px}.now .row{flex-wrap:wrap}.radio{top:108px;bottom:auto;left:12px;right:auto;width:min(250px,calc(100vw - 24px));padding:9px 11px}.radio .a,.radio .nx{display:none}.radio b{font-size:13px;margin:5px 0 2px}.radio .btn{margin-top:6px;padding:7px 10px;font-size:10px}#sph .box{grid-template-columns:1fr}}
 @media(max-height:500px) and (orientation:landscape){.hint{display:none}.radio{top:56px;bottom:auto;left:auto;right:14px;width:250px;padding:8px 10px}.radio .a,.radio .nx{display:none}.radio b{font-size:13px;margin:4px 0 2px}.radio .btn{margin-top:5px;padding:7px 10px;font-size:10px}.back{top:56px;left:14px;padding:8px 12px}.now{left:14px;right:auto;bottom:12px;width:min(380px,48vw);padding:10px 12px}.now h2{font-size:17px}.now .yt{width:96px;height:54px}}
 .join{left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,10px);padding:12px 18px;border:1px solid rgba(255,42,58,.6);border-radius:999px;background:rgba(14,10,34,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:700 11px 'IBM Plex Mono';letter-spacing:.08em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;max-width:calc(100vw - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.join.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}.join b{color:#ff5a68}
+@media(max-width:760px){#sph{align-items:flex-start;overflow-y:auto;padding:58px 0 calc(20px + env(safe-area-inset-bottom))}#sph .box{gap:8px}#sphC{max-height:46vh;width:auto;justify-self:center}#sph .x{top:-46px}#sph .pl{grid-template-columns:1fr 1fr}#sph h2{font-size:22px}#sph p{font-size:13px}}
+@media(max-height:500px) and (orientation:landscape){#sph{overflow-y:auto;align-items:flex-start;padding:50px 0 12px}#sph .box{grid-template-columns:minmax(0,1fr) 260px}#sphC{max-height:78vh}#sph .pl{grid-template-columns:1fr 1fr}#sph p{display:none}}
 </style>
 </head>
 <body data-page="musique">
@@ -78,7 +80,7 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 <div class="ui now" id="now"><div class="yt" id="yt"></div><span class="k" id="nK">SUR LA PLATINE</span><h2 id="nT"></h2><div class="a" id="nA"></div><div class="row"><button class="btn red" id="nP" type="button">❚❚ PAUSE</button><button class="btn" id="nS" type="button">EN FAIRE LE DISQUE DU SOIR</button></div></div>
 <div class="ui radio" id="radio"><span class="on"></span><span id="rK">LA RADIO DE SATURNE · ÉTEINTE</span><b id="rT">On entend la même chose à Paris et à Tokyo.</b><div class="a" id="rA">Allume-la : le morceau qui passe est le même pour nous deux, à la même seconde.</div><div class="p"><i id="rP"></i></div><div class="nx" id="rN"></div><button class="btn red" id="rB" type="button">ALLUMER LA RADIO</button></div>
 <div id="sph" role="dialog" aria-label="La machine des sphères"><div class="box"><button class="x" id="sphX" type="button">FERMER ×</button><canvas id="sphC"></canvas>
-  <div><h2>LA MUSIQUE DES SPHÈRES</h2><p>Chaque planète joue une note quand elle passe en haut de son orbite, à la vitesse de sa vraie année. Allume ou éteins les planètes pour composer. Coltrane en a fait un album : Mars, Venus, Jupiter, Saturn.</p><div class="pl" id="sphL"></div></div></div></div>
+  <div><h2>LA MUSIQUE DES SPHÈRES</h2><p>Chaque planète joue une note quand elle passe en haut de son orbite, à la vitesse de sa vraie année. Touche une planète, sur le dessin ou dans la liste, pour l’allumer ou l’éteindre. Coltrane en a fait un album : Mars, Venus, Jupiter, Saturn.</p><div class="pl" id="sphL"></div></div></div></div>
 <div class="bar"><i id="bar"></i></div>
 <div class="tip" id="tip"></div>
 <div class="mark">LE KISSA</div>
@@ -374,6 +376,8 @@ function bell(f, v = .25) { AC = AC || new (window.AudioContext || window.webkit
 function sphList() { const L = $('#sphL'); L.innerHTML = ''; PLANETS.forEach(([n, y, c], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = sphOn[i] ? 'on' : ''; b.style.setProperty('--c', c); b.innerHTML = `<span>${n}</span><small>${y < 1 ? Math.round(y * 365) + ' JOURS' : y + ' ANS'}</small>`; b.onclick = () => { sphOn[i] = !sphOn[i]; sphList() }; L.appendChild(b) }) }
 function openSpheres() { sphOpen = true; $('#sph').classList.add('on'); sphList(); if (radioOn) toggleRadio(); if (audio && !audio.paused) { audio.pause(); $('#nP').textContent = '▶ ÉCOUTER' } }
 $('#sphX').onclick = () => { sphOpen = false; $('#sph').classList.remove('on') }
+const sphPos = PLANETS.map(() => [0, 0])
+$('#sphC').addEventListener('click', e => { const r = $('#sphC').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = -1, bd = 30; sphPos.forEach(([px, py], i) => { const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = i } }); if (best >= 0) { sphOn[best] = !sphOn[best]; sphList() } })
 const lastPhase = PLANETS.map(() => 0), flash = PLANETS.map(() => 0)
 function drawSpheres(T) {
   const c = $('#sphC'), d = Math.min(devicePixelRatio, 2), w = c.clientWidth, h = c.clientHeight; if (!w) return
@@ -385,7 +389,7 @@ function drawSpheres(T) {
     g.strokeStyle = sphOn[i] ? 'rgba(214,200,255,.35)' : 'rgba(214,200,255,.08)'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke()
     if (sphOn[i] && ph < lastPhase[i]) { flash[i] = 1; if (sphOpen) bell(f, .16 + (7 - i) * .01) }
     lastPhase[i] = ph; flash[i] *= .93
-    const x = cx + Math.cos(a) * r, y2 = cy + Math.sin(a) * r
+    const x = cx + Math.cos(a) * r, y2 = cy + Math.sin(a) * r; sphPos[i] = [x, y2]
     if (flash[i] > .05) { g.strokeStyle = col; g.globalAlpha = flash[i]; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2 - .3, -Math.PI / 2 + .3); g.stroke(); g.globalAlpha = 1 }
     g.fillStyle = sphOn[i] ? col : 'rgba(236,232,255,.2)'; g.beginPath(); g.arc(x, y2, 4 + i * .6 + flash[i] * 6, 0, 7); g.fill()
     if (sphOn[i]) { g.globalAlpha = .3 + flash[i] * .7; g.fillStyle = col; g.beginPath(); g.arc(x, y2, 12 + flash[i] * 14, 0, 7); g.fill(); g.globalAlpha = 1 }
