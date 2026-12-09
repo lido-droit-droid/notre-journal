@@ -371,6 +371,40 @@ setTimeout(openSky, 300)
 <script type="module" src="carnet-holo.js?v=23"></script>
 <script type="module" src="carnet.js?v=5"></script>
 <script type="module">if (!/[?&]nofx/.test(location.search)) import('./fx.js?v=13')</script>
-<script type="module" src="cosmos.js?v=40"></script>
+<style>
+.or-disc{position:absolute;right:18px;top:14px;width:34px;height:34px;border-radius:50%;border:0;padding:0;cursor:pointer;background:radial-gradient(circle at 40% 35%,#fff1b8,#d9a93a 55%,#7a5512);box-shadow:0 0 14px rgba(255,210,120,.55);animation:orT 9s linear infinite,orF 3s ease-in-out infinite;z-index:3}
+.or-disc:after{content:'';position:absolute;inset:44%;border-radius:50%;background:#5a3c0c}
+@keyframes orT{to{rotate:360deg}}@keyframes orF{50%{translate:0 -5px}}
+.lunette{position:absolute;right:14px;bottom:12px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(236,232,255,.25);background:rgba(10,6,20,.4);cursor:pointer;display:grid;place-items:center;z-index:3}
+#lun{position:fixed;inset:0;z-index:80;display:none;background:#02020a}#lun.on{display:block}#lun canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#lun .h{position:absolute;left:18px;top:calc(16px + env(safe-area-inset-top));right:70px;color:#ece8ff;font:500 12px 'IBM Plex Mono';letter-spacing:.1em;text-transform:uppercase;pointer-events:none}#lun .h b{display:block;font:900 24px Archivo;letter-spacing:-.01em;margin-top:4px}
+#lun .x{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));border:1px solid rgba(236,232,255,.3);background:none;color:#ece8ff;border-radius:18px;padding:7px 11px;font:700 11px 'IBM Plex Mono'}
+</style>
+<div id="lun" role="dialog" aria-label="La lunette"><canvas id="lunC"></canvas><div class="h">La lunette · ce soir au-dessus de Tokyo<b>すばる</b></div><button class="x" id="lunX" type="button">FERMER ×</button></div>
+<script type="module">
+import { store, watch, add, who } from './lib.js?v=13'
+const $ = s => document.querySelector(s), secret = sid => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid } }))
+const card = document.querySelector('#ciel .card'); if (card) card.style.position = 'relative'
+// le disque d'or, perdu dans le ciel
+store.ready.then(() => watch('trouvailles', a => { const pris = a.some(f => f && f.by === who() && (f.sid === 'disque-or-pris' || f.sid === 'disque-or')); const d = $('.or-disc'); if (pris) { d && d.remove(); return } if (d || !card) return
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'or-disc'; b.setAttribute('aria-label', 'Un disque doré')
+  b.onclick = async () => { b.remove(); try { await add('trouvailles', { by: who(), sid: 'disque-or-pris', at: Date.now() }) } catch (e) { } const t = document.createElement('div'); t.textContent = 'Un disque d’or, gravé « The Sounds of Earth ». Il faudrait le poser sur une platine.'; t.style.cssText = 'position:fixed;z-index:90;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 32px);background:rgba(10,6,20,.85);border:1px solid rgba(255,210,120,.6);color:#ffe7a8;border-radius:16px;padding:10px 14px;font:500 13px Archivo;text-align:center'; document.body.appendChild(t); setTimeout(() => t.remove(), 6000) }
+  card.appendChild(b) }))
+// la lunette : retrouver les Pléiades
+if (card) { const l = document.createElement('button'); l.type = 'button'; l.className = 'lunette'; l.setAttribute('aria-label', 'La lunette'); l.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ece8ff" stroke-width="1.6"><path d="M3 15l12-7 2 4-12 7z"/><path d="M15 8l3-2 2 4-3 2"/><path d="M9 18l-2 4M9 18l2 4"/></svg>'; l.onclick = openLun; card.appendChild(l) }
+const PL = [[0, 0], [-.62, .06], [-.62, .2], [.55, .2], [.38, -.23], [.18, .3], [.52, -.42]]
+let stars = [], hit = new Set(), cx = 0, cy = 0, k = 1, raf = 0
+function openLun() { $('#lun').classList.add('on'); hit = new Set(); const c = $('#lunC'), d = Math.min(devicePixelRatio, 2), w = innerWidth, h = innerHeight; c.width = w * d; c.height = h * d
+  stars = Array.from({ length: Math.round(w * h / 1800) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() ** 3 * 1.4 + .3, p: Math.random() * 6 }))
+  cx = w * (.3 + Math.random() * .4); cy = h * (.35 + Math.random() * .35); k = Math.min(w, h) * .16; cancelAnimationFrame(raf); draw() }
+function draw(t = 0) { const c = $('#lunC'), d = Math.min(devicePixelRatio, 2), g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight)
+  for (const s of stars) { g.globalAlpha = .35 + .5 * (.5 + .5 * Math.sin(t / 900 + s.p)); g.fillStyle = '#fff'; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.283); g.fill() } g.globalAlpha = 1
+  PL.forEach(([x, y], i) => { const px = cx + x * k, py = cy + y * k, on = hit.has(i); g.fillStyle = on ? '#bcd4ff' : '#e6eeff'; g.shadowColor = '#9fb8ff'; g.shadowBlur = on ? 22 : 8; g.beginPath(); g.arc(px, py, on ? 3.6 : 2.2, 0, 6.283); g.fill(); g.shadowBlur = 0 })
+  if (hit.size === PL.length) { g.strokeStyle = 'rgba(188,212,255,.5)'; g.beginPath(); [1, 2, 0, 5, 3, 6, 4, 0].forEach((i, n) => { const px = cx + PL[i][0] * k, py = cy + PL[i][1] * k; n ? g.lineTo(px, py) : g.moveTo(px, py) }); g.stroke() }
+  raf = requestAnimationFrame(draw) }
+$('#lunC').addEventListener('click', e => { let best = -1, bd = 26; PL.forEach(([x, y], i) => { const dd = Math.hypot(cx + x * k - e.clientX, cy + y * k - e.clientY); if (dd < bd) { bd = dd; best = i } }); if (best < 0 || hit.has(best)) return; hit.add(best); if (hit.size === PL.length) setTimeout(() => secret('pleiades'), 1200) })
+$('#lunX').onclick = () => { $('#lun').classList.remove('on'); cancelAnimationFrame(raf) }
+</script>
+<script type="module" src="cosmos.js?v=41"></script>
 </body>
 </html>

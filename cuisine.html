@@ -100,7 +100,7 @@ body.moving #mv button{background:#fff;color:#140c2c}body.moving #joy{opacity:.3
 <div id="chips"></div>
 <div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" aria-label="Fermer">✕</button></div><div class="bd" id="pB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=40"></script>
+<script type="module" src="cosmos.js?v=41"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -453,8 +453,13 @@ const hit = (w, h, d, x, y, z) => put(new THREE.BoxGeometry(w, h, d), new THREE.
 const knobs = new THREE.Group(); S.add(knobs)
 for (const x of [.66, .76, .94, 1.04]) { const k = put(new THREE.CylinderGeometry(.018, .018, .02, 20), std('#d9d4ca', { roughness: .4 }), x, TOP + .022, BZ + .5, knobs); box(.004, .006, .026, std('#222'), x, TOP + .034, BZ + .5, knobs) }
 function gas() { const x = ac(), t = x.currentTime; chop(); const n = noise(), bp = x.createBiquadFilter(), g = x.createGain(); bp.type = 'lowpass'; bp.frequency.value = 900; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .15); g.gain.exponentialRampToValueAtTime(.001, t + .9); n.connect(bp); bp.connect(g); g.connect(SND.m); n.stop(t + 1) }
-function feu(on = !FIRE) { FIRE = on; knobs.children.forEach((k, i) => { if (i % 2 === 0 && i < 2) k.rotation.y = on ? -1.4 : 0 }); if (on) gas(); else plop(120); sizzle(FIRE ? inPan.length : 0) }
-PLAY.push({ o: knobs, fn: () => { feu(); toast(FIRE ? 'Le feu est allumé.' : 'Feu éteint.') } })
+function feu(on = !FIRE) { FIRE = on; if (on) gas(); else plop(120); sizzle(FIRE ? inPan.length : 0) }
+// chaque bouton a sa note ; le premier allume le feu de la poêle
+const KN = [349.23, 415.3, 466.16, 523.25]; let KSEQ = []
+function note(f, d = .35, v = .22) { const x = ac(), t = x.currentTime, o = x.createOscillator(), g = x.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(SND.m); o.start(t); o.stop(t + d + .05) }
+PLAY.push({ o: knobs, fn: h => { const i = Math.floor(knobs.children.indexOf(h) / 2); if (i < 0) return; note(KN[i]); knobs.children[i * 2].rotation.y -= .6
+  if (i === 0) { feu(); toast(FIRE ? 'Le feu est allumé.' : 'Feu éteint.') }
+  const now = Date.now(); KSEQ = KSEQ.filter(k => now - k.t < 6000).concat({ i, t: now }).slice(-4); if (KSEQ.map(k => k.i).join('') === '0102') { KSEQ = []; setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'love-supreme' } })), 900) } } })
 // les œufs, dans leur bol
 const eggs = new THREE.Group(); eggs.position.set(.5, TOP, BZ + .47); S.add(eggs)
 put(new THREE.SphereGeometry(.07, 24, 12, 0, 6.283, Math.PI / 2, Math.PI / 2), std('#e9e2d4', { roughness: .35, side: THREE.DoubleSide }), 0, .07, 0, eggs)
@@ -492,8 +497,9 @@ const ketHit = hit(.22, .26, .2, 1.38, TOP + .13, BZ + .4)
 let KETO = null
 function whistle(sec = 2.2) { const x = ac(), t = x.currentTime, o = x.createOscillator(), o2 = x.createOscillator(), v = x.createOscillator(), vg = x.createGain(), g = x.createGain(); o.frequency.value = 1850; o2.frequency.value = 2010; v.frequency.value = 6; vg.gain.value = 30; v.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency)
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .5); g.gain.setValueAtTime(.05, t + sec - .3); g.gain.linearRampToValueAtTime(0, t + sec); o.connect(g); o2.connect(g); g.connect(SND.m); [o, o2, v].forEach(n => { n.start(t); n.stop(t + sec + .1) }) }
+function siffle() { const x = ac(); [698.46, 830.61, 698.46, 932.33, 0, 698.46, 830.61, 698.46, 932.33].forEach((f, k) => { if (!f) return; const t = x.currentTime + k * .5, o = x.createOscillator(), v = x.createOscillator(), vg = x.createGain(), g = x.createGain(); o.frequency.value = f; v.frequency.value = 6; vg.gain.value = 8; v.connect(vg); vg.connect(o.frequency); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + .05); g.gain.setValueAtTime(.06, t + .38); g.gain.linearRampToValueAtTime(0, t + .46); o.connect(g); g.connect(SND.m); o.start(t); v.start(t); o.stop(t + .5); v.stop(t + .5) }) }
 function kettle() { if (KET.boil) return toast('Elle chauffe…'); KET.boil = 1; if (KETO) { const b = new THREE.Box3().setFromObject(KETO), c = b.getCenter(new THREE.Vector3()); KET.spout.set(c.x - .08, b.max.y - .04, c.z) } toast('L’eau chauffe.'); const x = ac(), t = x.currentTime, n = noise(), lp = x.createBiquadFilter(), g = x.createGain(); lp.type = 'lowpass'; lp.frequency.value = 500; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.08, t + 3); g.gain.linearRampToValueAtTime(0, t + 3.4); n.connect(lp); lp.connect(g); g.connect(SND.m); n.stop(t + 3.5)
-  setTimeout(() => { whistle(); toast('Prête. Un thé ?') }, 3000); setTimeout(() => KET.boil = 0, 7000) }
+  setTimeout(() => { siffle(); toast('Prête. Un thé ?') }, 3000); setTimeout(() => KET.boil = 0, 7000) }
 PLAY.push({ o: ketHit, fn: kettle })
 // l'évier et son robinet
 const SKX = -.55, SKZ = BZ + .33

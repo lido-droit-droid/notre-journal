@@ -101,7 +101,7 @@ body.intro .dest{opacity:.9}
 <div id="yt" style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;bottom:0"></div>
 <div class="cred">Modèle 3D : « Land Rover Defender 110 » par <a href="https://sketchfab.com/3d-models/land-rover-defender-110-5773ec04488b46148816b5f7a9f3f44f" target="_blank" rel="noopener">meeww</a>, CC BY 4.0</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=40"></script>
+<script type="module" src="cosmos.js?v=41"></script>
 <script type="module">
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -475,7 +475,7 @@ let vT = 0
 function visorOpen(on) { vT = on ? 1 : 0 }
 function open(id) {
   lookAt(id)
-  if (id === 'gps') return openGPS()
+  if (id === 'gps') { gpsN = Date.now() - gpsT < 700 ? gpsN + 1 : 1; gpsT = Date.now(); clearTimeout(gpsW); if (gpsN >= 3) { gpsN = 0; return arcade() } gpsW = setTimeout(() => { if (gpsN === 1) openGPS() }, 700); return }
   if (id === 'radio') return openRadio()
   if (id === 'valise') return openValise()
   if (id === 'mot') return openTodo()
@@ -484,6 +484,26 @@ function open(id) {
   if (id === 'budget') return openBudget()
   if (id === 'retro') return openRetro()
 }
+let gpsN = 0, gpsT = 0, gpsW = null
+// la borne d'arcade cachée dans le GPS : tenir 40 secondes entre les astéroïdes
+function arcade() {
+  closePan(); const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:90;background:#04030c;touch-action:none'; o.innerHTML = '<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas><div style="position:absolute;left:16px;top:calc(14px + env(safe-area-inset-top));color:#ff5a66;font:700 13px IBM Plex Mono,monospace;letter-spacing:.1em" id="arS">ASTÉROÏDES · TIENS 40 SECONDES</div><button type="button" style="position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));border:1px solid rgba(236,232,255,.3);background:none;color:#ece8ff;border-radius:18px;padding:7px 11px;font:700 11px IBM Plex Mono,monospace">QUITTER ×</button>'; document.body.appendChild(o)
+  const c = o.querySelector('canvas'), g = c.getContext('2d'), d = Math.min(devicePixelRatio, 2); let W = 0, H = 0; const sz = () => { W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0) }; sz()
+  let x = W / 2, tx = x, rocks = [], t0 = performance.now(), last = t0, dead = 0, done = false, raf = 0, stars = Array.from({ length: 90 }, () => [Math.random() * W, Math.random() * H, Math.random() * 1.5 + .3])
+  const mv = e => { tx = e.clientX }; o.addEventListener('pointerdown', mv); o.addEventListener('pointermove', mv); const kd = e => { if (e.key === 'ArrowLeft') tx = x - 60; if (e.key === 'ArrowRight') tx = x + 60 }; addEventListener('keydown', kd)
+  const end = () => { cancelAnimationFrame(raf); removeEventListener('keydown', kd); o.remove() }; o.querySelector('button').onclick = end
+  function step(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; const T = (now - t0) / 1000
+    if (!dead && !done) { x += (tx - x) * Math.min(1, dt * 10); if (Math.random() < dt * (1.4 + T * .09)) rocks.push({ x: Math.random() * W, y: -30, r: 10 + Math.random() * 22, v: 120 + Math.random() * 120 + T * 6, a: Math.random() * 6 })
+      rocks.forEach(r => { r.y += r.v * dt; r.a += dt }); rocks = rocks.filter(r => r.y < H + 40)
+      if (rocks.some(r => Math.hypot(r.x - x, r.y - (H - 70)) < r.r + 12)) { dead = now; o.querySelector('#arS').textContent = 'TOUCHÉ · ON RECOMMENCE' }
+      else o.querySelector('#arS').textContent = 'ASTÉROÏDES · ' + Math.max(0, 40 - T).toFixed(1) + ' S'
+      if (T >= 40) { done = true; o.querySelector('#arS').textContent = 'TU AS TENU 40 SECONDES'; setTimeout(() => { end(); dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'arcade' } })) }, 1200) } }
+    if (dead && now - dead > 1300) { dead = 0; rocks = []; t0 = now }
+    g.fillStyle = '#04030c'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; stars.forEach(([sx, sy, sr]) => { g.globalAlpha = .5; g.fillRect(sx, (sy + (now / 20) * sr) % H, sr, sr) }); g.globalAlpha = 1
+    g.strokeStyle = '#c9c4d8'; g.lineWidth = 2; rocks.forEach(r => { g.beginPath(); for (let k = 0; k < 9; k++) { const a = r.a + k / 9 * 6.283, rr = r.r * (.8 + .2 * Math.sin(k * 2.7)); g.lineTo(r.x + Math.cos(a) * rr, r.y + Math.sin(a) * rr) } g.closePath(); g.stroke() })
+    g.fillStyle = dead ? '#ff5a66' : '#ff2a3a'; g.beginPath(); g.moveTo(x, H - 92); g.lineTo(x - 14, H - 56); g.lineTo(x + 14, H - 56); g.closePath(); g.fill()
+    raf = requestAnimationFrame(step) }
+  raf = requestAnimationFrame(step) }
 // GPS : nos voyages
 function openGPS() {
   const live = VOY.filter(v => !v.hidden).sort((a, b) => (a.statut === b.statut ? (a.date || '9').localeCompare(b.date || '9') : a.statut === 'prevu' ? -1 : 1))

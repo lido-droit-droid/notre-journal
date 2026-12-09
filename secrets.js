@@ -20,6 +20,15 @@ export const SECRETS = [
   { id: 'vinyle', page: 'musique.html', nom: 'Le disque à l’envers', ou: 'Saturne : faire tourner les anneaux à l’envers, trois tours d’affilée' },
   { id: 'comete', nom: 'La comète', ou: 'La carte du ciel : une fois sur trois, une comète la traverse quelques secondes ; il faut la toucher' },
   { id: 'quatorze-juin', nom: 'Le 14 juin', ou: 'Le 14 juin seulement, sur toutes les pages' },
+  { id: 'interstellar-space', page: 'interstellar.html', nom: 'Interstellar Space', ou: 'Le kissa, la musique des sphères : n’allumer que Mars, Vénus, Jupiter et Saturne (l’album de Coltrane)' },
+  { id: 'disque-or', page: 'interstellar.html', nom: 'Le disque d’or', ou: 'Les Constellations : un disque d’or flotte dans le ciel ; le prendre, puis le poser sur la platine du kissa' },
+  { id: 'sun-ra', page: 'interstellar.html', nom: 'Sun Ra', ou: 'Le kissa, la radio : régler les ondes courtes sur 14.06 MHz (le 14 juin)' },
+  { id: 'nouvelle-lune', nom: 'La nouvelle lune', ou: 'Les nuits de nouvelle lune seulement : une étoile de plus apparaît, il faut la toucher avant le jour' },
+  { id: 'titan', page: 'musique.html', nom: 'Le passage de Titan', ou: 'Saturne : toucher Titan (la lune orange) au moment où elle passe devant la planète' },
+  { id: 'pleiades', page: 'carnet.html', nom: 'すばる · Les Pléiades', ou: 'Les Constellations : la lunette en bas à droite ; toucher les étoiles des Pléiades (Subaru)' },
+  { id: 'love-supreme', page: 'cuisine.html', nom: 'A Love Supreme', ou: 'La cuisine : la bouilloire siffle quatre notes ; les rejouer sur les boutons du feu (1, 2, 1, 3)' },
+  { id: 'arcade', page: 'voiture.html', nom: 'La borne d’arcade', ou: 'La Terre : toucher trois fois l’écran du GPS, puis tenir 40 secondes entre les astéroïdes' },
+  { id: 'ascenseur', page: 'salle.html', nom: 'Ascenseur pour l’échafaud', ou: 'La Lune : le bouton d’ascenseur ; taper l’année du film, 1958' },
   { id: 'filante', nom: 'Les étoiles filantes', ou: 'Pleine lune, pluies d’étoiles filantes, et à 11 h 11 : une étoile traverse l’écran. Un cadeau par étoile attrapée' },
 ]
 export const DEFAUT = {
@@ -40,6 +49,15 @@ export const DEFAUT = {
   'vinyle': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 15.',
   'comete': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 16.',
   'quatorze-juin': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 17.',
+  'interstellar-space': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 18.',
+  'disque-or': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 19.',
+  'sun-ra': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 20.',
+  'nouvelle-lune': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 21.',
+  titan: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 22.',
+  pleiades: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 23.',
+  'love-supreme': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 24.',
+  arcade: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 25.',
+  ascenseur: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 26.',
   filante: 'Un vœu de plus. Dans ta boîte, pour ton retour, je t’ai mis un paquet marqué d’une étoile filante.',
 }
 // où se cache chaque étoile, en pourcentage de l'écran
@@ -211,9 +229,20 @@ function filante() {
 }
 
 /* ---------- 6. les cachettes des univers : chaque page envoie « nj-secret » quand on trouve ---------- */
-const LABEL = { 'cabine-1406': '1406 · LE 14 JUIN', otsuchi: 'LA ROUTE D’ŌTSUCHI', lampe: 'LA LAMPE DE NUIT', vinyle: 'LE DISQUE À L’ENVERS', comete: 'TU AS ATTRAPÉ LA COMÈTE', 'quatorze-juin': '14 JUIN · LE JOUR OÙ ON S’EST RENCONTRÉS' }
+const LABEL = { 'interstellar-space': 'INTERSTELLAR SPACE · MARS, VENUS, JUPITER, SATURN', 'disque-or': 'LE DISQUE D’OR · VOYAGER, 1977', 'sun-ra': '14.06 MHz · SPACE IS THE PLACE', 'nouvelle-lune': 'LA NUIT SANS LUNE', titan: 'LE PASSAGE DE TITAN', pleiades: 'すばる · LES PLÉIADES', 'love-supreme': 'A LOVE SUPREME', arcade: 'LA BORNE D’ARCADE', ascenseur: 'ASCENSEUR POUR L’ÉCHAFAUD · 1958', 'cabine-1406': '1406 · LE 14 JUIN', otsuchi: 'LA ROUTE D’ŌTSUCHI', lampe: 'LA LAMPE DE NUIT', vinyle: 'LE DISQUE À L’ENVERS', comete: 'TU AS ATTRAPÉ LA COMÈTE', 'quatorze-juin': '14 JUIN · LE JOUR OÙ ON S’EST RENCONTRÉS' }
 window.__njHas = sid => has(sid)
 addEventListener('nj-secret', e => { const sid = e.detail && e.detail.sid, s = SECRETS.find(x => x.id === sid); if (!s || has(sid)) return; reveal(sid, LABEL[sid] || s.nom.toUpperCase()); found(sid, s.nom) })
+// la nouvelle lune (à un jour près), la nuit chez celui qui regarde : une étoile de plus
+function nouvelleLune() {
+  if (has('nouvelle-lune')) return
+  const syn = 29.530588853, ref = Date.UTC(2000, 0, 6, 18, 14) / 864e5, age = ((Date.now() / 864e5 - ref) % syn + syn) % syn
+  const h = +new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', hourCycle: 'h23', timeZone: me() === 'evan' ? 'Asia/Tokyo' : 'Europe/Paris' }).format(new Date())
+  const force = /[?&]nouvellelune\b/.test(location.search)
+  if (!force && !((age < 1 || age > syn - 1) && (h >= 19 || h < 6))) return
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sx-star'; b.textContent = '✧'; b.setAttribute('aria-label', 'une étoile'); b.style.cssText = 'top:14%;left:62%;opacity:.55'
+  b.onclick = e => { e.stopPropagation(); b.remove(); dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'nouvelle-lune' } })) }
+  document.body.appendChild(b)
+}
 function quatorze() {
   const force = /[?&]quatorze\b/.test(location.search)
   if (!force && ![dayIn('Europe/Paris'), dayIn('Asia/Tokyo')].some(d => d.slice(5) === '06-14')) return
@@ -225,7 +254,7 @@ function quatorze() {
 /* ---------- démarrage ---------- */
 let started = false
 store.ready.then(() => {
-  watch('trouvailles', a => { FOUND = a.filter(f => f && f.sid); hide(); if (!started) { started = true; placeStar(); morse(); coords(); tanabata(); quatorze(); filante() } })
+  watch('trouvailles', a => { FOUND = a.filter(f => f && f.sid); hide(); if (!started) { started = true; placeStar(); morse(); coords(); tanabata(); quatorze(); filante(); nouvelleLune() } })
   watch('cadeaux', a => { GIFTS = {}; a.forEach(g => { if (g && g.sid) GIFTS[g.sid] = g }) })
   watch('tanzaku', a => { TZK = a.filter(t => t && t.text) })
 }).catch(() => { })

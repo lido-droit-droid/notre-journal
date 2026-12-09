@@ -70,6 +70,7 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 .join{left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,10px);padding:12px 18px;border:1px solid rgba(255,42,58,.6);border-radius:999px;background:rgba(14,10,34,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:700 11px 'IBM Plex Mono';letter-spacing:.08em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;max-width:calc(100vw - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.join.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}.join b{color:#ff5a68}
 @media(max-width:760px){#sph{align-items:flex-start;overflow-y:auto;padding:58px 0 calc(20px + env(safe-area-inset-bottom))}#sph .box{gap:8px}#sphC{max-height:46vh;width:auto;justify-self:center}#sph .x{top:-46px}#sph .pl{grid-template-columns:1fr 1fr}#sph h2{font-size:22px}#sph p{font-size:13px}}
 @media(max-height:500px) and (orientation:landscape){#sph{overflow-y:auto;align-items:flex-start;padding:50px 0 12px}#sph .box{grid-template-columns:minmax(0,1fr) 260px}#sphC{max-height:78vh}#sph .pl{grid-template-columns:1fr 1fr}#sph p{display:none}}
+.oc{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}.oc span{font-size:10px;letter-spacing:.1em;color:var(--dim);width:100%}.oc input{flex:1;min-width:120px;accent-color:#ff5a66}.oc button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(236,232,255,.3);background:none;color:inherit}.oc b{font:700 12px 'IBM Plex Mono';color:#ff5a66;min-width:84px}
 </style>
 </head>
 <body data-page="musique">
@@ -78,7 +79,7 @@ button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 <div class="ui hint" id="hint"><b>ATTRAPE UN DISQUE</b> QUI PASSE DANS L’ANNEAU ET POSE-LE SUR LA PLATINE.<br>LES CARTES SUR LE COMPTOIR : LES DEMANDES DE MORCEAUX.<br>LES TABOURETS : NOTRE RENDEZ-VOUS D’ÉCOUTE.<br>LA MACHINE À ANNEAUX : LA MUSIQUE DES SPHÈRES.</div>
 <button class="ui join" id="join" type="button"></button>
 <div class="ui now" id="now"><div class="yt" id="yt"></div><span class="k" id="nK">SUR LA PLATINE</span><h2 id="nT"></h2><div class="a" id="nA"></div><div class="row"><button class="btn red" id="nP" type="button">❚❚ PAUSE</button><button class="btn" id="nS" type="button">EN FAIRE LE DISQUE DU SOIR</button></div></div>
-<div class="ui radio" id="radio"><span class="on"></span><span id="rK">LA RADIO DE SATURNE · ÉTEINTE</span><b id="rT">On entend la même chose à Paris et à Tokyo.</b><div class="a" id="rA">Allume-la : le morceau qui passe est le même pour nous deux, à la même seconde.</div><div class="p"><i id="rP"></i></div><div class="nx" id="rN"></div><button class="btn red" id="rB" type="button">ALLUMER LA RADIO</button></div>
+<div class="ui radio" id="radio"><span class="on"></span><span id="rK">LA RADIO DE SATURNE · ÉTEINTE</span><b id="rT">On entend la même chose à Paris et à Tokyo.</b><div class="a" id="rA">Allume-la : le morceau qui passe est le même pour nous deux, à la même seconde.</div><div class="p"><i id="rP"></i></div><div class="nx" id="rN"></div><button class="btn red" id="rB" type="button">ALLUMER LA RADIO</button><div class="oc"><span>ONDES COURTES</span><button type="button" id="ocM" aria-label="Descendre">−</button><input type="range" id="ocR" min="2" max="30" step="0.01" value="9.5" aria-label="Fréquence"><button type="button" id="ocP" aria-label="Monter">+</button><b id="ocF">9.50 MHz</b></div></div>
 <div id="sph" role="dialog" aria-label="La machine des sphères"><div class="box"><button class="x" id="sphX" type="button">FERMER ×</button><canvas id="sphC"></canvas>
   <div><h2>LA MUSIQUE DES SPHÈRES</h2><p>Chaque planète joue une note quand elle passe en haut de son orbite, à la vitesse de sa vraie année. Touche une planète ou son orbite, sur le dessin ou dans la liste, pour l’allumer ou l’éteindre. Coltrane en a fait un album : Mars, Venus, Jupiter, Saturn.</p><div class="pl" id="sphL"></div></div></div></div>
 <div class="bar"><i id="bar"></i></div>
@@ -201,6 +202,9 @@ function addCover(rec) {
 }
 const ringPos = (it, out = new THREE.Vector3()) => { const a = it.base + spin; return out.set(RC.x + Math.sin(a) * RX, RC.y + Math.cos(a) * .45, RC.z + Math.cos(a) * RZ) }
 recs.forEach(addCover)
+function orArt() { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), gr = g.createRadialGradient(256, 220, 30, 256, 256, 256); gr.addColorStop(0, '#fff1b8'); gr.addColorStop(.55, '#d9a93a'); gr.addColorStop(1, '#7a5512'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512)
+  g.strokeStyle = 'rgba(90,60,10,.35)'; for (let r = 60; r < 250; r += 6) { g.beginPath(); g.arc(256, 256, r, 0, 6.283); g.stroke() } g.fillStyle = '#5a3c0c'; g.beginPath(); g.arc(256, 256, 22, 0, 6.283); g.fill(); g.font = 'bold 26px Georgia'; g.textAlign = 'center'; g.fillText('THE SOUNDS OF EARTH', 256, 120); g.font = '20px Georgia'; g.fillText('VOYAGER · 1977', 256, 410); return c.toDataURL('image/png') }
+store.ready.then(() => watch('trouvailles', a => { if (covers.some(c => c.userData.rec.or)) return; if (a.some(f => f && f.sid === 'disque-or-pris' && f.by === who()) && !(window.__njHas && window.__njHas('disque-or'))) addCover({ title: 'Melancholy Blues', artist: 'Louis Armstrong and His Hot Seven', album: 'Le disque d’or de Voyager', art: orArt(), or: true }) }))
 
 /* écouter ensemble : quand l'autre pose un disque, on peut le rejoindre au même moment du morceau */
 let lastJoin = null; const seenJ = new Set()
@@ -288,7 +292,7 @@ async function placeOnDeck(m, join = null) {
   if (onDeckCover && onDeckCover !== m) sendHome(onDeckCover)
   onDeckCover = m; const p = new THREE.Vector3(); tt.localToWorld(p.set(-.13, .5, -.05))
   G.to(m.position, { x: p.x + .75, y: 1.45, z: p.z - .2, duration: .6, ease: 'power2.out' }); G.to(m.rotation, { x: -.35, y: -.25, z: 0, duration: .6 }); G.to(m.scale, { x: .8, y: .8, z: .8, duration: .6 })
-  const rec = m.userData.rec; current = rec
+  const rec = m.userData.rec; current = rec; if (rec.or) setTimeout(() => secret('disque-or'), 2500)
   const img = m.material[4].map && m.material[4].map.image; const g = vinylLab.image.getContext('2d'); if (img) { try { g.drawImage(img, 0, 0, 512, 512) } catch (e) { } } vinylLab.needsUpdate = true
   G.to(arm.rotation, { y: .25, duration: 1, ease: 'power2.inOut', delay: .3 })
   $('#nK').textContent = 'SUR LA PLATINE'; $('#nT').textContent = rec.title; $('#nA').textContent = rec.artist + (rec.album ? ' · ' + rec.album : ''); $('#now').classList.add('on')
@@ -365,6 +369,14 @@ function toggleRadio() {
   else { if (radioAudio) radioAudio.pause(); radioAudio = null; $('#now').classList.remove('vid'); $('#rK').textContent = 'LA RADIO DE SATURNE · ÉTEINTE'; $('#rB').textContent = 'ALLUMER LA RADIO'; drawScr('RADIO SATURNE', 'ÉTEINTE') }
 }
 $('#rB').onclick = toggleRadio
+// les ondes courtes : du souffle partout, sauf sur une fréquence
+let ocT = null, ocN = null
+function ocSet(v) { v = Math.max(2, Math.min(30, Math.round(v * 100) / 100)); $('#ocR').value = v; $('#ocF').textContent = v.toFixed(2) + ' MHz'; souffle(Math.abs(v - 14.06) < .005 ? 0 : .05); clearTimeout(ocT); if (Math.abs(v - 14.06) < .005) ocT = setTimeout(sunRa, 900) }
+function souffle(v) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (!ocN) { const b = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = AC.createBufferSource(); n.buffer = b; n.loop = true; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; const g = AC.createGain(); g.gain.value = 0; n.connect(f); f.connect(g); g.connect(AC.destination); n.start(); ocN = g } ocN.gain.setTargetAtTime(v, AC.currentTime, .05); clearTimeout(souffle.t); souffle.t = setTimeout(() => ocN.gain.setTargetAtTime(0, AC.currentTime, .3), 1200) } catch (e) { } }
+async function sunRa() { if (radioOn) toggleRadio(); drawScr('14.06 MHz', 'SPACE IS THE PLACE'); $('#nK').textContent = 'ONDES COURTES · 14.06 MHz'; $('#nT').textContent = 'Space Is the Place'; $('#nA').textContent = 'Sun Ra'; $('#now').classList.add('on')
+  if (audio) { audio.pause(); audio = null } current = { title: 'Space Is the Place', artist: 'Sun Ra' }; const t = await L.track(current).catch(() => null); if (t) { audio = t; audio.onplay = () => { $('#now').classList.add('vid'); $('#nP').textContent = '❚❚ PAUSE' }; audio.onblocked = () => { $('#now').classList.add('vid'); $('#nP').textContent = 'TOUCHE LA VIDÉO →' }; try { await audio.play() } catch (e) { } }
+  setTimeout(() => secret('sun-ra'), 2500) }
+$('#ocR').oninput = e => ocSet(+e.target.value); $('#ocM').onclick = () => ocSet(+$('#ocR').value - .01); $('#ocP').onclick = () => ocSet(+$('#ocR').value + .01)
 setInterval(radioTick, 250)
 
 /* ---------- la musique des sphères ---------- */
@@ -373,7 +385,9 @@ const YEAR_S = 5  // une année terrestre = 5 secondes
 const sphOn = PLANETS.map((p, i) => i < 6)
 let AC = null, sphOpen = false
 function bell(f, v = .25) { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime; for (const [m, a] of [[1, 1], [2.76, .25], [5.4, .08]]) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + 2.4 / m); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 2.5) } }
-function sphList() { const L = $('#sphL'); L.innerHTML = ''; PLANETS.forEach(([n, y, c], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = sphOn[i] ? 'on' : ''; b.style.setProperty('--c', c); b.innerHTML = `<span>${n}</span><small>${y < 1 ? Math.round(y * 365) + ' JOURS' : y + ' ANS'}</small>`; b.onclick = () => { sphOn[i] = !sphOn[i]; sphList() }; L.appendChild(b) }) }
+function sphList() { const L = $('#sphL'); L.innerHTML = ''; PLANETS.forEach(([n, y, c], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = sphOn[i] ? 'on' : ''; b.style.setProperty('--c', c); b.innerHTML = `<span>${n}</span><small>${y < 1 ? Math.round(y * 365) + ' JOURS' : y + ' ANS'}</small>`; b.onclick = () => { sphOn[i] = !sphOn[i]; sphList() }; L.appendChild(b) }); sphCheck() }
+const secret = sid => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid } }))
+function sphCheck() { const want = ['VÉNUS', 'MARS', 'JUPITER', 'SATURNE']; if (PLANETS.every(([n], i) => sphOn[i] === want.includes(n))) setTimeout(() => secret('interstellar-space'), 1500) }
 function openSpheres() { sphOpen = true; $('#sph').classList.add('on'); sphList(); if (radioOn) toggleRadio(); if (audio && !audio.paused) { audio.pause(); $('#nP').textContent = '▶ ÉCOUTER' } }
 $('#sphX').onclick = () => { sphOpen = false; $('#sph').classList.remove('on') }
 const sphPos = PLANETS.map(() => [0, 0])
@@ -420,6 +434,6 @@ requestAnimationFrame(frame)
 G.fromTo(cam.position, { z: 13, y: 4 }, { z: CAM.z, y: CAM.y, duration: 2.6, ease: 'power3.out' })
 setTimeout(() => $('#load').classList.add('out'), 400)
 </script>
-<script type="module" src="cosmos.js?v=40"></script>
+<script type="module" src="cosmos.js?v=41"></script>
 </body>
 </html>
