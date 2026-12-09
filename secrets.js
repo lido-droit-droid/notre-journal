@@ -17,18 +17,18 @@ export const SECRETS = [
   { id: 'filante', nom: 'Les étoiles filantes', ou: 'Pleine lune, pluies d’étoiles filantes, et à 11 h 11 : une étoile traverse l’écran. Un cadeau par étoile attrapée' },
 ]
 export const DEFAUT = {
-  'etoile-1': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 1.',
-  'etoile-2': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 2.',
-  'etoile-3': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 3.',
-  'etoile-4': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 4.',
-  'etoile-5': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 5.',
-  'etoile-6': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 6.',
-  'etoile-7': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 7.',
-  'constellation': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 8.',
-  'morse': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 9.',
-  'altair': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 10.',
-  'tanabata': 'Un cadeau t’attend dans ta boîte, à ton retour. Cherche le paquet n° 11.',
-  filante: 'Un vœu de plus. Le paquet marqué d’une étoile filante t’attend dans ta boîte, à ton retour.',
+  'etoile-1': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 1.',
+  'etoile-2': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 2.',
+  'etoile-3': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 3.',
+  'etoile-4': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 4.',
+  'etoile-5': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 5.',
+  'etoile-6': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 6.',
+  'etoile-7': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 7.',
+  'constellation': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 8.',
+  'morse': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 9.',
+  'altair': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 10.',
+  'tanabata': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 11.',
+  filante: 'Un vœu de plus. Dans ta boîte, pour ton retour, je t’ai mis un paquet marqué d’une étoile filante.',
 }
 // où se cache chaque étoile, en pourcentage de l'écran
 const SPOT = { 'etoile-1': 'top:31%;right:9%', 'etoile-2': 'bottom:24%;left:7%', 'etoile-3': 'top:19%;right:4%', 'etoile-4': 'top:47%;left:3.5%', 'etoile-5': 'bottom:9%;left:49%', 'etoile-6': 'top:33%;right:2.2%', 'etoile-7': 'bottom:96px;left:22px' }

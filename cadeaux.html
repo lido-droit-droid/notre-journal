@@ -38,7 +38,7 @@ textarea:focus{border-color:var(--vio2)}
 <main id="m"></main>
 <script type="module">
 import { store, watch, who, NAME } from './lib.js?v=13'
-import { SECRETS, DEFAUT } from './secrets.js?v=5'
+import { SECRETS, DEFAUT } from './secrets.js?v=6'
 import { compress } from './photos-lib.js?v=5'
 const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const me = who(), M = $('#m')
@@ -57,11 +57,11 @@ function evan() {
   const opened = SECRETS.filter(s => s.id !== 'filante' && mine.some(f => f.sid === s.id)), fil = mine.filter(f => f.sid === 'filante')
   const pool = text('filante').split('\n').map(x => x.trim()).filter(Boolean)
   M.innerHTML = `<div class="k">宝 · LE COFFRE</div><h1>TES CADEAUX</h1>
-  <p class="lead">Il y a des étoiles et des énigmes cachées un peu partout dans le site. Chaque fois que tu en trouves une, tu gagnes un vrai cadeau : il t’attend dans ta boîte, à ton retour. Ici, tu gardes la liste. Certaines ne se montrent qu’à des moments précis. Regarde bien le ciel.</p>
+  <p class="lead">J’ai caché des étoiles et des énigmes un peu partout dans le site. Pour chacune que tu trouves, je t’ai préparé un vrai cadeau, qui t’attend dans ta boîte à ton retour. Ici, tu retrouves tout ce que tu as trouvé. Certaines n’apparaissent qu’à des moments précis, alors regarde bien le ciel.</p>
   <div class="k">${n7} / 7 ÉTOILES · ${opened.length + fil.length} CADEAU${opened.length + fil.length > 1 ? 'X' : ''} OUVERT${opened.length + fil.length > 1 ? 'S' : ''}</div>${cons(me)}
   <div class="grid">${opened.map(s => { const f = mine.find(x => x.sid === s.id); return `<div class="g"><div class="k">${esc(s.nom)}</div><div class="t">${esc(text(s.id))}</div>${G[s.id] && G[s.id].img ? `<img src="${G[s.id].img}" alt="">` : ''}<div class="d">TROUVÉ LE ${esc(date(f.at))}</div></div>` }).join('')}
   ${fil.map(f => `<div class="g"><div class="k">ÉTOILE FILANTE</div><div class="t">${esc(pool.length ? pool[(f.gift || 0) % pool.length] : '')}</div><div class="d">ATTRAPÉE LE ${esc(date(f.at))}</div></div>`).join('')}
-  ${opened.length + fil.length ? '' : '<div class="g lock"><div class="t">Pas encore de cadeau. Le premier est plus près que tu ne crois.</div></div>'}</div>`
+  ${opened.length + fil.length ? '' : '<div class="g lock"><div class="t">Tu n’as encore rien trouvé. Le premier est plus près que tu ne crois.</div></div>'}</div>`
 }
 function lina() {
   const ev = F.filter(f => f.by === 'evan')
@@ -112,6 +112,6 @@ store.ready.then(() => {
   watch('voeux', a => { V = a.filter(v => v && v.text); render() })
 })
 </script>
-<script type="module" src="cosmos.js?v=35"></script>
+<script type="module" src="cosmos.js?v=36"></script>
 </body>
 </html>
