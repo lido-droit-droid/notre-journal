@@ -43,28 +43,42 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 .add{position:fixed;right:22px;bottom:calc(min(10.5vw,200px) + 18px);z-index:40;padding:14px 20px;border:0;border-radius:26px;background:linear-gradient(#8a6dff,#6b4dff);color:#fff;font-weight:700;letter-spacing:.06em;box-shadow:0 4px 0 #4a2fd0,0 10px 24px rgba(107,77,255,.35)}
 .add:active{transform:translateY(3px)}
 .cov.new::after{content:'';position:absolute;right:-8px;top:-8px;width:20px;height:20px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
-#pa{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,3,12,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-#pa.on{display:flex}
-#pa .box{width:min(560px,92vw);max-height:84vh;overflow:auto;padding:22px;border-radius:24px;background:linear-gradient(150deg,rgba(60,44,140,.55),rgba(20,14,50,.6));border:1px solid rgba(200,180,255,.45);box-shadow:0 30px 80px rgba(0,0,0,.5)}
-#pa h2{margin:0 0 6px;font:900 26px/1 'Archivo';font-stretch:125%;letter-spacing:-.02em;color:#fff}
-#pa p{margin:0 0 12px;text-transform:none;font:400 14px/1.45 'Archivo';color:var(--dim);letter-spacing:0}
-#pa input,#pa textarea{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(200,180,255,.4);background:rgba(0,0,0,.3);color:#fff;font:400 15px 'Archivo';text-transform:none}
-#pa .res{margin:10px 0;display:grid;gap:6px}
-#pa .res button{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;padding:6px;border:1px solid transparent;border-radius:12px;background:rgba(255,255,255,.04);text-align:left;text-transform:none;font:400 14px 'Archivo';letter-spacing:0}
-#pa .res button.on,#pa .res button:hover{border-color:var(--vio2);background:rgba(180,155,255,.12)}
-#pa .res img{width:52px;height:52px;border-radius:4px;object-fit:cover}
-#pa .res b{display:block;color:#fff}
-#pa .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+:is(#pa,#pl){position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,3,12,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+:is(#pa,#pl).on{display:flex}
+:is(#pa,#pl) .box{width:min(560px,92vw);max-height:84vh;overflow:auto;padding:22px;border-radius:24px;background:linear-gradient(150deg,rgba(60,44,140,.55),rgba(20,14,50,.6));border:1px solid rgba(200,180,255,.45);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+:is(#pa,#pl) h2{margin:0 0 6px;font:900 26px/1 'Archivo';font-stretch:125%;letter-spacing:-.02em;color:#fff}
+:is(#pa,#pl) p{margin:0 0 12px;text-transform:none;font:400 14px/1.45 'Archivo';color:var(--dim);letter-spacing:0}
+:is(#pa,#pl) input,:is(#pa,#pl) textarea{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(200,180,255,.4);background:rgba(0,0,0,.3);color:#fff;font:400 15px 'Archivo';text-transform:none}
+:is(#pa,#pl) .res{margin:10px 0;display:grid;gap:6px}
+:is(#pa,#pl) .res button{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;padding:6px;border:1px solid transparent;border-radius:12px;background:rgba(255,255,255,.04);text-align:left;text-transform:none;font:400 14px 'Archivo';letter-spacing:0}
+:is(#pa,#pl) .res button.on,:is(#pa,#pl) .res button:hover{border-color:var(--vio2);background:rgba(180,155,255,.12)}
+:is(#pa,#pl) .res img{width:52px;height:52px;border-radius:4px;object-fit:cover}
+:is(#pa,#pl) .res b{display:block;color:#fff}
+:is(#pa,#pl) .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 @media(max-width:760px){.mark,.kanji{display:none}.old,.add{top:auto;bottom:calc(18px + env(safe-area-inset-bottom));padding:13px 16px;font-size:12px}.old{left:22px;right:auto;background:rgba(14,10,34,.7)}.old .lg{display:none}.add{right:22px}.card{bottom:calc(80px + env(safe-area-inset-bottom));left:16px;width:calc(100vw - 32px);gap:12px}.card h2{font-size:18px}.cov{width:116px;height:116px;margin:-58px 0 0 -58px}.card{grid-template-columns:80px 1fr}.card .c{width:80px;height:80px}.head p{display:none}}
 @media(max-height:500px) and (orientation:landscape){.head p{display:none}.old,.add{top:auto;bottom:12px;padding:10px 14px;font-size:11px}.old{left:18px;right:auto;background:rgba(14,10,34,.7)}.old .lg{display:none}.add{right:18px}.card{bottom:62px;left:18px;width:min(380px,48vw);grid-template-columns:72px 1fr;gap:12px;padding:10px}.card .c{width:72px;height:72px}.card h2{font-size:17px}.cov{width:110px;height:110px;margin:-55px 0 0 -55px}}
 .card .row{flex-wrap:wrap}
+.pls{position:fixed;right:22px;bottom:calc(min(10.5vw,200px) + 78px);z-index:40;padding:12px 18px;border-radius:26px;border:1px solid rgba(200,180,255,.5);background:rgba(14,10,34,.7);color:#fff;font-weight:700;letter-spacing:.06em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#pl .lst{display:grid;gap:6px;margin:10px 0}
+#pl .lst button{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:6px;border:1px solid transparent;border-radius:12px;background:rgba(255,255,255,.04);text-align:left;text-transform:none;font:400 14px 'Archivo';letter-spacing:0;color:var(--dim)}
+#pl .lst button.on{border-color:var(--vio2);background:rgba(180,155,255,.14)}
+#pl .lst img,#pl .lst i{width:52px;height:52px;border-radius:6px;object-fit:cover;background:linear-gradient(135deg,#6b4dff,#140a3a)}
+#pl .lst b{display:block;color:#fff}#pl .lst em{font-style:normal;font:500 10px 'IBM Plex Mono';letter-spacing:.08em}
+#pl .tr{display:grid;gap:2px;margin:8px 0;max-height:46vh;overflow:auto}
+#pl .tr button{display:grid;grid-template-columns:28px 40px 1fr;gap:10px;align-items:center;padding:5px 6px;border:0;border-radius:10px;background:none;text-align:left;text-transform:none;font:400 14px 'Archivo';letter-spacing:0;color:var(--dim)}
+#pl .tr button:hover,#pl .tr button.on{background:rgba(180,155,255,.12)}#pl .tr img{width:40px;height:40px;border-radius:4px}#pl .tr b{display:block;color:#fff;font-weight:600}
+#pl .tr small{font:500 10px 'IBM Plex Mono';opacity:.6}
+#pl h3{margin:16px 0 6px;font:700 11px 'IBM Plex Mono';letter-spacing:.12em;color:var(--vio2)}
+#pl .msg{min-height:18px;font:500 11px 'IBM Plex Mono';letter-spacing:.06em;color:#ffb070;margin:6px 0}
+@media(max-width:760px){.pls{right:16px;bottom:auto;top:calc(64px + env(safe-area-inset-top));padding:10px 14px;font-size:11px}}
+@media(max-height:500px) and (orientation:landscape){.pls{right:auto;left:50%;transform:translateX(-50%);top:auto;bottom:12px;padding:10px 14px;font-size:11px}}
 </style>
 </head>
 <body data-page="musique">
 <canvas id="sky"></canvas>
 <svg class="ring" id="ring"></svg>
 <div class="planet" id="planet"></div>
-<div class="head"><b>SATURNE · NOTRE PLAYLIST « NANA »</b><div id="nRings" style="margin-top:6px;color:#ffb070"></div><p>Ses anneaux sont un disque : nos morceaux y tournent. Attrape une pochette pour l’écouter, fais glisser pour faire tourner les anneaux, ajoute les tiens.</p></div>
+<div class="head"><b id="hT">SATURNE · NOTRE PLAYLIST « NANA »</b><div id="nRings" style="margin-top:6px;color:#ffb070"></div><p>Ses anneaux sont un disque : nos morceaux y tournent. Attrape une pochette pour l’écouter, fais glisser pour faire tourner les anneaux, ajoute les tiens.</p></div>
 <a class="old" id="enter" href="interstellar.html"><span class="lg">ENTRER DANS SATURNE · </span>LE KISSA →</a>
 <div class="card" id="card" aria-live="polite"><div class="c" id="cC"><div id="yt"></div></div><div><div class="m" id="cK"></div><h2 id="cT"></h2><div class="m" id="cA"></div><div class="row"><button class="btn red" id="cPlay" type="button">▶ ÉCOUTER</button><button class="btn" id="cNext" type="button">SUIVANT →</button><button class="btn" id="cDel" type="button" hidden>RETIRER</button></div><div class="bar"><i id="cBar"></i></div></div></div>
 <button class="add" id="bAdd" type="button">+ AJOUTER UN SON</button>
@@ -72,6 +86,8 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
   <input id="paQ" placeholder="ex. Naima John Coltrane" autocomplete="off" aria-label="Titre ou artiste"><div class="res" id="paR"></div>
   <textarea id="paN" rows="2" maxlength="200" placeholder="Un mot (facultatif)" aria-label="Un mot"></textarea>
   <div class="row"><button class="btn" id="paX" type="button">ANNULER</button><button class="btn red" id="paOk" type="button" disabled>DANS LES ANNEAUX</button></div></div></div>
+<button class="pls" id="bPl" type="button">♫ NOS PLAYLISTS</button>
+<div id="pl" role="dialog" aria-label="Nos playlists"><div class="box"><h2 id="plH">NOS PLAYLISTS</h2><div id="plB"></div><div class="row"><button class="btn" id="plX" type="button">FERMER</button></div></div></div>
 <div class="mark">SATURNE</div>
 <div class="kanji">土星</div>
 <script type="module">
@@ -84,17 +100,18 @@ const c = $('#sky'), g = c.getContext('2d'); let W, H, stars = []
 const size = () => { const d = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); stars = Array.from({ length: Math.round(W * H / 2400) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() ** 3 * 1.5 + .25, p: Math.random() * 6.28, v: .4 + Math.random() * 1.6 })) }
 size(); addEventListener('resize', size)
 /* pochettes dans les anneaux */
-let SONGS = NANA.slice(), covs = [], RINGS = []
+let SONGS = NANA.slice(), BASE = NANA.slice(), SRC = null, covs = [], RINGS = []
+const MAXC = 60   // pochettes dans les anneaux ; la liste complète est dans « nos playlists »
 store.ready.then(() => watch('anneaux', a => { RINGS = a.filter(x => x && x.color).sort((x, y) => x.at - y.at); const n = $('#nRings'); if (n) n.textContent = RINGS.length ? RINGS.length + (RINGS.length > 1 ? ' ANNEAUX' : ' ANNEAU') + ' · UN PAR DISQUE ÉCOUTÉ JUSQU’AU BOUT DANS LE KISSA' : 'CHAQUE DISQUE ÉCOUTÉ JUSQU’AU BOUT DANS LE KISSA AJOUTERA UN ANNEAU' }))
 function build() {
   covs.forEach(b => b.remove())
-  covs = SONGS.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cov' + (s.added ? ' new' : ''); b.style.backgroundImage = `url("${s.art}")`; b.setAttribute('aria-label', s.title + ' · ' + s.artist); b.onclick = () => { if (!drag || !drag.moved) pick(i) }; document.body.appendChild(b); return b })
+  covs = SONGS.slice(0, MAXC).map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cov' + (s.added ? ' new' : ''); b.style.backgroundImage = `url("${s.art}")`; b.setAttribute('aria-label', s.title + ' · ' + s.artist); b.onclick = () => { if (!drag || !drag.moved) pick(i) }; document.body.appendChild(b); return b })
 }
 build()
 L.mount($('#yt')); store.ready.then(() => setTimeout(() => L.prefetch(SONGS.map(x => ({ trackId: x.id, title: x.title, artist: x.artist }))), 1500))
 // les sons qu'on ajoute (collection « songs », la même que l'ancienne page musique)
 store.ready.then(() => watch('songs', a => { const svgCover = x => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><radialGradient id="g" cx=".35" cy=".3"><stop offset="0" stop-color="#e7dcff"/><stop offset=".5" stop-color="#6b4dff"/><stop offset="1" stop-color="#140a3a"/></radialGradient></defs><rect width="300" height="300" fill="url(#g)"/><text x="20" y="250" fill="#fff" font-family="Arial" font-weight="900" font-size="26">${String(x.title).replace(/[<&]/g, '').slice(0, 22).toUpperCase()}</text><text x="20" y="278" fill="#ece8ff" font-family="monospace" font-size="14">${String(x.artist || '').replace(/[<&]/g, '').slice(0, 30).toUpperCase()}</text></svg>`)
-    const extra = a.filter(x => x && x.title).map(x => ({ ...x, art: x.art || svgCover(x) })).sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => ({ id: x.trackId || 0, title: x.title, artist: x.artist || '', album: x.album || '', year: x.year || '', art: x.art, added: true, note: x.note || '', by: x.byWho || '', doc: x.id })); SONGS = NANA.concat(extra); build(); if (cur >= SONGS.length) cur = -1 }))
+    const extra = a.filter(x => x && x.title).map(x => ({ ...x, art: x.art || svgCover(x) })).sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => ({ id: x.trackId || 0, title: x.title, artist: x.artist || '', album: x.album || '', year: x.year || '', art: x.art, added: true, note: x.note || '', by: x.byWho || '', doc: x.id })); BASE = NANA.concat(extra); if (!SRC) { SONGS = BASE; build(); if (cur >= SONGS.length) cur = -1 } }))
 let spin = 0, drag = null, cur = -1, audio = null
 addEventListener('pointerdown', e => { if (e.target.closest('.card,.cx-bar,a')) return; drag = { x: e.clientX, s: spin, moved: false } })
 let envers = 0, enversT = 0
@@ -156,7 +173,7 @@ async function play() {
     try { await audio.play(); $('#card').classList.add('vid'); $('#cPlay').textContent = '❚❚ PAUSE'; return } catch (e) { if (audio === t && t.onblocked && /bloqu/.test(e.message)) return }
   }
   $('#card').classList.remove('vid')
-  const u = await preview(s.id); if (me !== cur) return; if (!u) { $('#cPlay').textContent = 'INTROUVABLE'; return }
+  const u = s.d ? await dz('/track/' + s.d).then(j => j.preview).catch(() => '') : await preview(s.id); if (me !== cur) return; if (!u) { $('#cPlay').textContent = 'INTROUVABLE'; return }
   audio = new Audio(u); audio.volume = .8; audio.onended = () => pick((cur + 1) % SONGS.length)
   try { await audio.play(); $('#cPlay').textContent = '❚❚ PAUSE · EXTRAIT' } catch (e) { $('#cPlay').textContent = '▶ ÉCOUTER' }
 }
@@ -184,6 +201,52 @@ $('#paOk').onclick = async () => {
 }
 $('#enter').onclick = e => { e.preventDefault(); if (audio) audio.pause(); const p = $('#planet'); p.style.transition = 'transform 1.2s cubic-bezier(.6,0,.3,1)'; p.style.transform = 'scale(9)'; p.style.zIndex = 50; document.querySelectorAll('.cov').forEach(c => { c.style.transition = 'opacity .6s'; c.style.opacity = 0 }); setTimeout(() => location.href = 'interstellar.html', 1100) }
 $('#cNext').onclick = () => pick((cur + 1) % SONGS.length)
+
+/* nos playlists : importées depuis Deezer (lien ou nom), écoutées en entier par le même lecteur */
+const dz = path => new Promise((res, rej) => { const cb = '__dz' + Math.random().toString(36).slice(2), el = document.createElement('script'), done = () => { delete window[cb]; el.remove() }
+  window[cb] = j => { done(); j && j.error ? rej(new Error(j.error.message || 'deezer')) : res(j) }; el.onerror = () => { done(); rej(new Error('deezer')) }
+  el.src = 'https://api.deezer.com' + path + (path.includes('?') ? '&' : '?') + 'output=jsonp&callback=' + cb; document.head.appendChild(el); setTimeout(() => rej(new Error('timeout')), 15000) })
+const escH = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+let PLS = [], plView = null
+store.ready.then(() => watch('playlists', a => { PLS = a.filter(x => x && x.tracks && x.tracks.length).sort((x, y) => (x.at || 0) - (y.at || 0)); if ($('#pl').classList.contains('on') && !plView) plHome() }))
+const asSongs = pl => pl.tracks.map(t => ({ id: 'dz' + t.d, d: t.d, title: t.t, artist: t.a, album: t.al || '', year: '', art: t.art || pl.cover, added: false, link: 'https://www.deezer.com/track/' + t.d }))
+function useList(pl) { if (audio) { audio.pause(); audio = null } cur = -1; $('#card').classList.remove('on', 'vid')
+  SRC = pl; SONGS = pl ? asSongs(pl) : BASE; build(); $('#hT').textContent = 'SATURNE · ' + (pl ? '« ' + pl.name.toUpperCase() + ' »' : 'NOTRE PLAYLIST « NANA »') }
+function plHome() { plView = null; $('#plH').textContent = 'NOS PLAYLISTS'
+  const item = (k, img, name, sub, on) => `<button type="button" data-k="${k}" class="${on ? 'on' : ''}">${img ? `<img src="${escH(img)}" alt="">` : '<i></i>'}<span><b>${escH(name)}</b>${escH(sub)}</span><em>${on ? 'EN COURS' : ''}</em></button>`
+  $('#plB').innerHTML = `<div class="lst">${item('nana', NANA[0] && NANA[0].art, 'Nana', BASE.length + ' morceaux · notre playlist', !SRC)}${PLS.map(p => item(p.id, p.cover, p.name, p.n + ' morceaux · importée par ' + (NAME[p.by] || ''), SRC && SRC.id === p.id)).join('')}</div>
+    <h3>IMPORTER UNE PLAYLIST</h3><p>Colle le lien d’une playlist Deezer, ou tape son nom. Elle doit être publique.</p>
+    <input id="plQ" placeholder="deezer.com/…/playlist/… ou le nom" autocomplete="off" aria-label="Lien ou nom de la playlist"><div class="msg" id="plM"></div><div class="lst" id="plR"></div>
+    <div class="row"><button class="btn red" id="plGo" type="button">CHERCHER</button></div>`
+  $('#plB').querySelectorAll('.lst:first-child button').forEach(b => b.onclick = () => b.dataset.k === 'nana' ? (useList(null), plHome()) : plOpen(PLS.find(p => p.id === b.dataset.k)))
+  $('#plGo').onclick = plFind; $('#plQ').onkeydown = e => { if (e.key === 'Enter') plFind() } }
+async function plFind() { const q = $('#plQ').value.trim(), M = $('#plM'), R = $('#plR'); R.innerHTML = ''; if (!q) return
+  if (/spotify/i.test(q)) { M.textContent = 'SPOTIFY NE LAISSE PAS LIRE SES PLAYLISTS ICI. TRANSFÈRE-LA D’ABORD SUR DEEZER (GRATUIT AVEC TUNEMYMUSIC), PUIS COLLE LE LIEN DEEZER.'; return }
+  if (/link\.deezer\.com|deezer\.page\.link/i.test(q)) { M.textContent = 'CE LIEN COURT NE S’OUVRE PAS ICI : TAPE PLUTÔT LE NOM DE LA PLAYLIST, OU OUVRE LE LIEN ET COPIE L’ADRESSE COMPLÈTE.'; return }
+  const id = (q.match(/playlist\/(\d+)/) || q.match(/^(\d{5,})$/) || [])[1]; if (id) return plImport(id)
+  M.textContent = 'RECHERCHE…'
+  try { const j = await dz('/search/playlist?limit=12&q=' + encodeURIComponent(q)); const a = j.data || []; M.textContent = a.length ? 'CHOISIS LA BONNE :' : 'RIEN TROUVÉ. ESSAIE AVEC LE LIEN.'
+    R.innerHTML = a.map(p => `<button type="button" data-id="${p.id}"><img src="${escH(p.picture_medium)}" alt=""><span><b>${escH(p.title)}</b>${escH((p.user && p.user.name) || '')} · ${p.nb_tracks} morceaux</span><em></em></button>`).join('')
+    R.querySelectorAll('button').forEach(b => b.onclick = () => plImport(b.dataset.id)) } catch (e) { M.textContent = 'DEEZER NE RÉPOND PAS, RÉESSAIE.' } }
+async function plImport(id) { const M = $('#plM'); $('#plR').innerHTML = ''
+  if (PLS.some(p => p.pid === String(id))) { M.textContent = 'ELLE EST DÉJÀ LÀ.'; return }
+  try { M.textContent = 'IMPORT…'; const p = await dz('/playlist/' + id), tracks = []
+    for (let i = 0; i < Math.min(p.nb_tracks || 0, 1500); i += 100) { const j = await dz(`/playlist/${id}/tracks?index=${i}&limit=100`); (j.data || []).forEach(t => t.readable !== false && tracks.push({ d: t.id, t: t.title_short || t.title, a: t.artist && t.artist.name || '', al: t.album && t.album.title || '', art: t.album && (t.album.cover_big || t.album.cover_medium) || '' })); M.textContent = `IMPORT… ${tracks.length} / ${p.nb_tracks}` }
+    if (!tracks.length) { M.textContent = 'ELLE EST VIDE OU PRIVÉE.'; return }
+    await add('playlists', { name: p.title || 'Playlist', src: 'deezer', pid: String(id), url: p.link || 'https://www.deezer.com/playlist/' + id, cover: p.picture_big || p.picture_medium || '', n: tracks.length, tracks, by: who(), at: Date.now() })
+    M.textContent = `C’EST FAIT : ${tracks.length} MORCEAUX.`; $('#plQ').value = ''
+    notify({ title: '🪐 ' + NAME[who()] + ' a importé une playlist', message: (p.title || '') + ' · ' + tracks.length + ' morceaux', tags: ['notes'], page: 'musique.html' })
+  } catch (e) { M.textContent = 'IMPOSSIBLE DE LA LIRE. ELLE EST PEUT-ÊTRE PRIVÉE.' } }
+function plOpen(pl) { if (!pl) return; plView = pl; $('#plH').textContent = pl.name.toUpperCase(); const L2 = asSongs(pl)
+  $('#plB').innerHTML = `<p>${pl.n} morceaux · importée par ${escH(NAME[pl.by] || '')}</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn red" id="plUse" type="button">${SRC && SRC.id === pl.id ? 'DANS LES ANNEAUX ✓' : 'DANS LES ANNEAUX'}</button><a class="btn" href="${escH(pl.url)}" target="_blank" rel="noopener">DEEZER ↗</a><button class="btn" id="plBack" type="button">← TOUTES</button>${pl.by === who() ? '<button class="btn" id="plDel" type="button">RETIRER</button>' : ''}</div>
+    <div class="tr">${L2.map((t, i) => `<button type="button" data-i="${i}"><small>${String(i + 1).padStart(2, '0')}</small><img src="${escH(t.art)}" alt="" loading="lazy"><span><b>${escH(t.title)}</b>${escH(t.artist)}</span></button>`).join('')}</div>`
+  $('#plUse').onclick = () => { useList(pl); $('#plUse').textContent = 'DANS LES ANNEAUX ✓' }
+  $('#plBack').onclick = plHome
+  $('#plB').querySelectorAll('.tr button').forEach(b => b.onclick = () => { if (!SRC || SRC.id !== pl.id) useList(pl); $('#pl').classList.remove('on'); pick(+b.dataset.i) })
+  if ($('#plDel')) $('#plDel').onclick = async () => { if ($('#plDel').textContent === 'RETIRER') { $('#plDel').textContent = 'SÛR ? APPUIE ENCORE'; return } if (SRC && SRC.id === pl.id) useList(null); await remove('playlists', pl.id).catch(() => { }); plHome() } }
+$('#bPl').onclick = () => { plHome(); $('#pl').classList.add('on') }
+$('#plX').onclick = () => $('#pl').classList.remove('on')
+$('#pl').onclick = e => { if (e.target.id === 'pl') $('#pl').classList.remove('on') }
 </script>
 <script type="module" src="cosmos.js?v=39"></script>
 </body>
