@@ -38,6 +38,7 @@ export const SECRETS = [
   { id: 'detroit-313', page: 'cuisine.html', nom: '313', ou: 'La cuisine : ouvrir le cadenas du carton de vinyles' },
   { id: 'house', page: 'cuisine.html', nom: 'Jack', ou: 'La cuisine : programmer le rythme de la house sur la boîte à rythmes' },
   { id: 'vitesse', page: 'cuisine.html', nom: '45 tours', ou: 'La cuisine : écouter le disque du carton à la bonne vitesse' },
+  { id: 'studio', page: 'studio.html', nom: 'La salle de musique', ou: 'Sous la cuisine : construire la salle de musique jusqu’au bout et l’inaugurer' },
   { id: 'filante', nom: 'Les étoiles filantes', ou: 'Pleine lune, pluies d’étoiles filantes, et à 11 h 11 : une étoile traverse l’écran. Un cadeau par étoile attrapée' },
 ]
 export const DEFAUT = {
@@ -76,6 +77,7 @@ export const DEFAUT = {
   'detroit-313': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 33.',
   house: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 34.',
   vitesse: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 35.',
+  studio: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 36.',
   filante: 'Un vœu de plus. Dans ta boîte, pour ton retour, je t’ai mis un paquet marqué d’une étoile filante.',
 }
 // où se cache chaque étoile, en pourcentage de l'écran
@@ -247,7 +249,7 @@ function filante() {
 }
 
 /* ---------- 6. les cachettes des univers : chaque page envoie « nj-secret » quand on trouve ---------- */
-const LABEL = { mojo: 'THE ELECTRIFYING MOJO · WGPR 107.5', 'detroit-313': '313 · DETROIT', house: 'JACK YOUR BODY · 4/4', vitesse: 'LE DISQUE · 45 TOURS', countdown: 'COUNTDOWN · JOHN COLTRANE, 2:21', epices: 'LE CYCLE DES QUINTES', 'giant-steps': 'GIANT STEPS · SI, SOL, MI♭', naima: 'NAIMA · JOHN COLTRANE', sentimental: 'IN A SENTIMENTAL MOOD · ELLINGTON & COLTRANE', 'interstellar-space': 'INTERSTELLAR SPACE · MARS, VENUS, JUPITER, SATURN', 'disque-or': 'LE DISQUE D’OR · VOYAGER, 1977', 'sun-ra': '14.06 MHz · SPACE IS THE PLACE', 'nouvelle-lune': 'LA NUIT SANS LUNE', titan: 'LE PASSAGE DE TITAN', pleiades: 'すばる · LES PLÉIADES', 'love-supreme': 'A LOVE SUPREME', arcade: 'LA BORNE D’ARCADE', ascenseur: 'ASCENSEUR POUR L’ÉCHAFAUD · 1958', 'cabine-1406': '1406 · LE 14 JUIN', otsuchi: 'LA ROUTE D’ŌTSUCHI', lampe: 'LA LAMPE DE NUIT', vinyle: 'LE DISQUE À L’ENVERS', comete: 'TU AS ATTRAPÉ LA COMÈTE', 'quatorze-juin': '14 JUIN · LE JOUR OÙ ON S’EST RENCONTRÉS' }
+const LABEL = { studio: 'LA SALLE DE MUSIQUE · 音楽室', mojo: 'THE ELECTRIFYING MOJO · WGPR 107.5', 'detroit-313': '313 · DETROIT', house: 'JACK YOUR BODY · 4/4', vitesse: 'LE DISQUE · 45 TOURS', countdown: 'COUNTDOWN · JOHN COLTRANE, 2:21', epices: 'LE CYCLE DES QUINTES', 'giant-steps': 'GIANT STEPS · SI, SOL, MI♭', naima: 'NAIMA · JOHN COLTRANE', sentimental: 'IN A SENTIMENTAL MOOD · ELLINGTON & COLTRANE', 'interstellar-space': 'INTERSTELLAR SPACE · MARS, VENUS, JUPITER, SATURN', 'disque-or': 'LE DISQUE D’OR · VOYAGER, 1977', 'sun-ra': '14.06 MHz · SPACE IS THE PLACE', 'nouvelle-lune': 'LA NUIT SANS LUNE', titan: 'LE PASSAGE DE TITAN', pleiades: 'すばる · LES PLÉIADES', 'love-supreme': 'A LOVE SUPREME', arcade: 'LA BORNE D’ARCADE', ascenseur: 'ASCENSEUR POUR L’ÉCHAFAUD · 1958', 'cabine-1406': '1406 · LE 14 JUIN', otsuchi: 'LA ROUTE D’ŌTSUCHI', lampe: 'LA LAMPE DE NUIT', vinyle: 'LE DISQUE À L’ENVERS', comete: 'TU AS ATTRAPÉ LA COMÈTE', 'quatorze-juin': '14 JUIN · LE JOUR OÙ ON S’EST RENCONTRÉS' }
 window.__njHas = sid => has(sid)
 addEventListener('nj-secret', e => { const sid = e.detail && e.detail.sid, s = SECRETS.find(x => x.id === sid); if (!s || has(sid)) return; reveal(sid, LABEL[sid] || s.nom.toUpperCase()); found(sid, s.nom) })
 // la nouvelle lune (à un jour près), la nuit chez celui qui regarde : une étoile de plus

@@ -136,6 +136,12 @@ export function initAtelier(X) {
     const t = new THREE.CanvasTexture(ct); t.colorSpace = THREE.SRGBColorSpace; const cat = new THREE.Group(); cat.position.set(-.72, X.TT + .045, .98); cat.rotation.y = .5; S.add(cat); box(.15, .008, .2, std('#fff', { map: t, roughness: .7 }), 0, .004, 0, cat).material = [std('#eee'), std('#eee'), std('#fff', { map: t, roughness: .7 }), std('#eee'), std('#eee'), std('#eee')]
     PLAY.push({ o: cat, fn: () => UNLOCK ? open('objets') : toast('Le catalogue du magasin d’à côté. La porte est encore fermée.', 3600) }) }
 
+  /* ---- la trappe, dans le sol : elle mène sous la cuisine ---- */
+  { const tg = new THREE.Group(); tg.position.set(.95, .004, .3); S.add(tg); const wd = std('#5a3d27', { roughness: .7 }), ir = std('#2a2622', { metalness: .7, roughness: .4 })
+    box(.74, .012, .74, std('#1b130d'), 0, 0, 0, tg); const lid = new THREE.Group(); lid.position.set(-.35, .008, 0); tg.add(lid); for (let k = 0; k < 5; k++) box(.135, .02, .68, wd, .07 + k * .14, .01, 0, lid); box(.68, .022, .06, wd, .35, .012, -.22, lid); box(.68, .022, .06, wd, .35, .012, .22, lid)
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.04, .007, 8, 20), ir); ring.rotation.x = Math.PI / 2; ring.position.set(.6, .025, 0); lid.add(ring)
+    let op = 0; PLAY.push({ o: tg, fn: () => { if (op) return; op = 1; note(220, .6); const t0 = performance.now(), anim = () => { const k = Math.min(1, (performance.now() - t0) / 700); lid.rotation.z = k * 1.9; if (k < 1) requestAnimationFrame(anim); else setTimeout(() => { location.href = 'studio.html' }, 250) }; anim() } }) }
+
   /* ---- les objets du magasin ---- */
   const PALETTE = [['', 'D’origine'], ['#f3f3f2', 'Blanc'], ['#151515', 'Noir'], ['#c8261e', 'Rouge'], ['#f2c12e', 'Jaune'], ['#1f4e9c', 'Bleu'], ['#9caf88', 'Sauge'], ['#f6dcdc', 'Cerisier'], ['#165e83', 'Indigo'], ['#c66b3d', 'Terre cuite'], ['#c9a86a', 'Laiton']]
   function teinte(o, col) { o.traverse(m => { if (!m.isMesh || !m.material) return; if (!m.userData.mats) { m.material = Array.isArray(m.material) ? m.material.map(x => x.clone()) : m.material.clone(); m.userData.mats = 1 }
