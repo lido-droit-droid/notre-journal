@@ -179,6 +179,21 @@ function openSky(on) {
   sky.classList.toggle('on', on)
   document.dispatchEvent(new CustomEvent('cx-menu', { detail: on }))   // les pages en 3D peuvent se mettre en pause
 }
+// la cachette de la carte du ciel : une fois sur trois, une comète la traverse ; il faut la toucher
+let comT = 0
+function comete() {
+  clearTimeout(comT); sky.querySelector('.cx-com')?.remove()
+  if (!skyOn || Math.random() > .34 || (window.__njHas && window.__njHas('comete'))) return
+  comT = setTimeout(() => { if (!skyOn) return
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'cx-com'; c.setAttribute('aria-label', 'une comète')
+    const y = 18 + Math.random() * 55, up = Math.random() < .5
+    c.style.cssText = `position:absolute;z-index:5;top:${y}%;left:-12%;width:140px;height:44px;margin-top:-22px;border:0;padding:0;cursor:pointer;background:linear-gradient(90deg,rgba(180,210,255,0),rgba(180,210,255,.55) 80%,#fff 92%,rgba(255,255,255,0));border-radius:22px;clip-path:polygon(0 46%,92% 30%,100% 50%,92% 70%,0 54%);transform:rotate(${up ? -10 : 8}deg);transition:left 7s linear,top 7s linear`
+    sky.appendChild(c); requestAnimationFrame(() => requestAnimationFrame(() => { c.style.left = '108%'; c.style.top = (y + (up ? -12 : 10)) + '%' }))
+    setTimeout(() => c.remove(), 7300)
+    c.onclick = e => { e.stopPropagation(); c.remove(); dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'comete' } })) }
+  }, 1500 + Math.random() * 3500)
+}
+document.addEventListener('cx-menu', e => { if (e.detail) comete(); else { clearTimeout(comT); sky.querySelector('.cx-com')?.remove() } })
 ;(window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => readySky())
 bar.querySelector('.cx-burger').addEventListener('pointerup', e => { e.preventDefault(); openSky(true) }); bar.querySelector('.cx-burger').onclick = () => { if (!skyOn) openSky(true) }
 sky.querySelector('.top button').onclick = () => openSky(false)
@@ -247,4 +262,4 @@ setInterval(() => {
 // le 4x4 de la Terre se télécharge en avance, quand le site ne fait rien, pour que l'arrivée soit rapide
 if (!/voiture/.test(location.pathname) && !(navigator.connection && navigator.connection.saveData)) setTimeout(() => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = 'modeles/defender.glb?v=2'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; document.head.appendChild(l) }, 9000)
 // les secrets cachés dans le ciel du site (étoiles, énigmes, étoiles filantes)
-if (window.self === window.top && !/pour-toi|mot-de-passe|nettoyage/.test(location.pathname)) { import('./secrets.js?v=6').catch(() => { }); import('./chat.js?v=10').catch(() => { }) }
+if (window.self === window.top && !/pour-toi|mot-de-passe|nettoyage/.test(location.pathname)) { import('./secrets.js?v=7').catch(() => { }); import('./chat.js?v=10').catch(() => { }) }

@@ -101,7 +101,7 @@ body.intro .dest{opacity:.9}
 <div id="yt" style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;bottom:0"></div>
 <div class="cred">Modèle 3D : « Land Rover Defender 110 » par <a href="https://sketchfab.com/3d-models/land-rover-defender-110-5773ec04488b46148816b5f7a9f3f44f" target="_blank" rel="noopener">meeww</a>, CC BY 4.0</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=37"></script>
+<script type="module" src="cosmos.js?v=38"></script>
 <script type="module">
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -462,6 +462,7 @@ function openGPS() {
     const rm = r.querySelector('[data-k=rm]'); if (rm) rm.onclick = async () => { await remove('voyages', v.id) } })
   const find = async () => { const q = $('#vQ').value.trim(); if (!q) return; $('#vL').innerHTML = '<li>…</li>'; const res = await geocode(q).catch(() => []); $('#vL').innerHTML = (res || []).slice(0, 5).map((r, i) => `<li data-i="${i}">${esc(r.name.split(',')[0])}<small>${esc(r.name.split(',').slice(1).join(','))}</small></li>`).join('') || '<li>Rien trouvé.</li>'
     $('#vL').querySelectorAll('li[data-i]').forEach(li => li.onclick = async () => { const r = res[+li.dataset.i], parts = r.name.split(','); const v = { nom: parts[0].trim(), lieu: (parts[parts.length - 1] || '').trim(), lat: +r.lat, lng: +r.lng, statut: 'reve', by: me, at: Date.now() }
+      if (/otsuchi|ootsuchi|大槌/.test(v.nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ō/g, 'o'))) setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'otsuchi' } })), 600)
       await add('voyages', v); notify({ title: '🚙 ' + NAME[me] + ' rêve d’aller à ' + v.nom, message: 'Il est dans le GPS du 4x4.', tags: ['round_pushpin'], page: 'voiture.html' }); $('#vQ').value = ''; $('#vL').innerHTML = '' }) }
   $('#vS').onclick = find; $('#vQ').onkeydown = e => { if (e.key === 'Enter') find() }
 }

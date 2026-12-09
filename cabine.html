@@ -108,7 +108,7 @@ body.intro .seats,body.intro .hint,body.intro #chips,body.intro #nj-chat,body.in
 <div id="chips"></div>
 <div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" aria-label="Fermer">✕</button></div><div class="bd" id="pB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=37"></script>
+<script type="module" src="cosmos.js?v=38"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -410,9 +410,16 @@ async function compose(i) {
   plate.style.transition = `transform ${back}s linear`; plate.style.transform = 'rotate(0deg)'; dialT = 0
   await wait(back * 1000 + 60); dialing = false
   if (!CALL) return; CALL.digits += String(n % 10); $('#num').textContent = CALL.digits.replace(/(\d{2})(?=\d)/g, '$1 ')
+  if (CALL.digits === '1406' && !(window.__njHas && window.__njHas('cabine-1406'))) return numeroSecret()
   if (CALL.digits.length >= 4) sonner()
 }
 let dialT = 0, dialA = 0
+// 1406 : le 14 juin. La ligne sonne une fois, puis le cadeau
+async function numeroSecret() {
+  CALL.step = 'secret'; $('.st').textContent = '1406…'; $('#pB').querySelectorAll('.hole').forEach(h => h.onclick = null)
+  await wait(700); tone(1.5, 3.5); await wait(1700); stopTone(); click(.35); await wait(500)
+  raccrocher(); closePan(); dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'cabine-1406' } }))
+}
 // 3. ça sonne dans le vide, puis le bip
 async function sonner() {
   CALL.step = 'sonne'; $('.st').textContent = 'Ça sonne chez ' + NAME[them] + '…'; $('.st').classList.remove('live')

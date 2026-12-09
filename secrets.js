@@ -14,6 +14,12 @@ export const SECRETS = [
   { id: 'morse', page: 'index.html', nom: 'L’étoile qui clignote', ou: 'Accueil : une étoile clignote NANA en morse. Réponse : nana' },
   { id: 'altair', page: 'carnet.html', nom: 'Les coordonnées', ou: 'Les Constellations, en bas : les coordonnées d’Altaïr. Réponse : Altaïr' },
   { id: 'tanabata', nom: 'Tanabata', ou: 'Le 7 juillet seulement, sur toutes les pages' },
+  { id: 'cabine-1406', page: 'cabine.html', nom: 'Le numéro secret', ou: 'La cabine : composer 1406 sur le cadran (le 14 juin)' },
+  { id: 'otsuchi', page: 'voiture.html', nom: 'La route d’Ōtsuchi', ou: 'La Terre : ajouter Ōtsuchi comme destination dans le GPS du 4x4' },
+  { id: 'lampe', page: 'chambres.html', nom: 'La lampe de nuit', ou: 'Nos chambres : éteindre sa lampe de chevet entre minuit et 5 h, à son heure' },
+  { id: 'vinyle', page: 'musique.html', nom: 'Le disque à l’envers', ou: 'Saturne : faire tourner les anneaux à l’envers, trois tours d’affilée' },
+  { id: 'comete', nom: 'La comète', ou: 'La carte du ciel : une fois sur trois, une comète la traverse quelques secondes ; il faut la toucher' },
+  { id: 'quatorze-juin', nom: 'Le 14 juin', ou: 'Le 14 juin seulement, sur toutes les pages' },
   { id: 'filante', nom: 'Les étoiles filantes', ou: 'Pleine lune, pluies d’étoiles filantes, et à 11 h 11 : une étoile traverse l’écran. Un cadeau par étoile attrapée' },
 ]
 export const DEFAUT = {
@@ -28,6 +34,12 @@ export const DEFAUT = {
   'morse': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 9.',
   'altair': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 10.',
   'tanabata': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 11.',
+  'cabine-1406': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 12.',
+  'otsuchi': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 13.',
+  'lampe': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 14.',
+  'vinyle': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 15.',
+  'comete': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 16.',
+  'quatorze-juin': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 17.',
   filante: 'Un vœu de plus. Dans ta boîte, pour ton retour, je t’ai mis un paquet marqué d’une étoile filante.',
 }
 // où se cache chaque étoile, en pourcentage de l'écran
@@ -198,10 +210,22 @@ function filante() {
   }, 5000 + Math.random() * 15000)
 }
 
+/* ---------- 6. les cachettes des univers : chaque page envoie « nj-secret » quand on trouve ---------- */
+const LABEL = { 'cabine-1406': '1406 · LE 14 JUIN', otsuchi: 'LA ROUTE D’ŌTSUCHI', lampe: 'LA LAMPE DE NUIT', vinyle: 'LE DISQUE À L’ENVERS', comete: 'TU AS ATTRAPÉ LA COMÈTE', 'quatorze-juin': '14 JUIN · LE JOUR OÙ ON S’EST RENCONTRÉS' }
+window.__njHas = sid => has(sid)
+addEventListener('nj-secret', e => { const sid = e.detail && e.detail.sid, s = SECRETS.find(x => x.id === sid); if (!s || has(sid)) return; reveal(sid, LABEL[sid] || s.nom.toUpperCase()); found(sid, s.nom) })
+function quatorze() {
+  const force = /[?&]quatorze\b/.test(location.search)
+  if (!force && ![dayIn('Europe/Paris'), dayIn('Asia/Tokyo')].some(d => d.slice(5) === '06-14')) return
+  if (has('quatorze-juin')) return
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sx-coord'; b.style.cssText = 'bottom:auto;top:58px;color:#ff8a94;font-size:11px'; b.textContent = '14 JUIN · LE JOUR OÙ ON S’EST RENCONTRÉS'; document.body.appendChild(b)
+  b.onclick = () => { b.remove(); dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'quatorze-juin' } })) }
+}
+
 /* ---------- démarrage ---------- */
 let started = false
 store.ready.then(() => {
-  watch('trouvailles', a => { FOUND = a.filter(f => f && f.sid); hide(); if (!started) { started = true; placeStar(); morse(); coords(); tanabata(); filante() } })
+  watch('trouvailles', a => { FOUND = a.filter(f => f && f.sid); hide(); if (!started) { started = true; placeStar(); morse(); coords(); tanabata(); quatorze(); filante() } })
   watch('cadeaux', a => { GIFTS = {}; a.forEach(g => { if (g && g.sid) GIFTS[g.sid] = g }) })
   watch('tanzaku', a => { TZK = a.filter(t => t && t.text) })
 }).catch(() => { })

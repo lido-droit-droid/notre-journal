@@ -97,7 +97,11 @@ store.ready.then(() => watch('songs', a => { const svgCover = x => 'data:image/s
     const extra = a.filter(x => x && x.title).map(x => ({ ...x, art: x.art || svgCover(x) })).sort((x, y) => (x.at || 0) - (y.at || 0)).map(x => ({ id: x.trackId || 0, title: x.title, artist: x.artist || '', album: x.album || '', year: x.year || '', art: x.art, added: true, note: x.note || '', by: x.byWho || '', doc: x.id })); SONGS = NANA.concat(extra); build(); if (cur >= SONGS.length) cur = -1 }))
 let spin = 0, drag = null, cur = -1, audio = null
 addEventListener('pointerdown', e => { if (e.target.closest('.card,.cx-bar,a')) return; drag = { x: e.clientX, s: spin, moved: false } })
-addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; spin = drag.s + dx * .005 })
+let envers = 0, enversT = 0
+addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; const was = spin; spin = drag.s + dx * .005
+  // la cachette : faire tourner le disque à l'envers, trois tours d'affilée
+  const d = spin - was; if (Date.now() - enversT > 4000) envers = 0; enversT = Date.now(); envers = d < 0 ? envers - d : Math.max(0, envers - d * 2)
+  if (envers > Math.PI * 6) { envers = -1e9; dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'vinyle' } })) } })
 addEventListener('pointerup', () => setTimeout(() => drag = null, 0))
 const TILT = .28, ROT = -.32
 function frame(t) {
@@ -181,6 +185,6 @@ $('#paOk').onclick = async () => {
 $('#enter').onclick = e => { e.preventDefault(); if (audio) audio.pause(); const p = $('#planet'); p.style.transition = 'transform 1.2s cubic-bezier(.6,0,.3,1)'; p.style.transform = 'scale(9)'; p.style.zIndex = 50; document.querySelectorAll('.cov').forEach(c => { c.style.transition = 'opacity .6s'; c.style.opacity = 0 }); setTimeout(() => location.href = 'interstellar.html', 1100) }
 $('#cNext').onclick = () => pick((cur + 1) % SONGS.length)
 </script>
-<script type="module" src="cosmos.js?v=37"></script>
+<script type="module" src="cosmos.js?v=38"></script>
 </body>
 </html>
