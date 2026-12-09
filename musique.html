@@ -69,8 +69,9 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 #pl .tr button:hover,#pl .tr button.on{background:rgba(180,155,255,.12)}#pl .tr img{width:40px;height:40px;border-radius:4px}#pl .tr b{display:block;color:#fff;font-weight:600}
 #pl .tr small{font:500 10px 'IBM Plex Mono';opacity:.6}
 #pl h3{margin:16px 0 6px;font:700 11px 'IBM Plex Mono';letter-spacing:.12em;color:var(--vio2)}
+#pl a.btn{color:#fff;text-decoration:none;display:inline-flex;align-items:center}
 #pl .msg{min-height:18px;font:500 11px 'IBM Plex Mono';letter-spacing:.06em;color:#ffb070;margin:6px 0}
-@media(max-width:760px){.pls{right:16px;bottom:auto;top:calc(64px + env(safe-area-inset-top));padding:10px 14px;font-size:11px}}
+@media(max-width:760px){.pls{right:auto;left:22px;bottom:auto;top:calc(136px + env(safe-area-inset-top));padding:10px 14px;font-size:11px}}
 @media(max-height:500px) and (orientation:landscape){.pls{right:auto;left:50%;transform:translateX(-50%);top:auto;bottom:12px;padding:10px 14px;font-size:11px}}
 </style>
 </head>
@@ -150,7 +151,7 @@ function frame(t) {
 requestAnimationFrame(frame)
 function pick(i) {
   cur = i; const s = SONGS[i]; covs.forEach((b, k) => b.classList.toggle('on', k === i))
-  $('#cC').style.backgroundImage = `url("${s.art}")`; $('#cK').textContent = `${String(i + 1).padStart(2, '0')} / ${SONGS.length} · ${s.year}`; $('#cT').textContent = s.title; $('#cA').textContent = s.artist + (s.album ? ' · ' + s.album : '') + (s.added ? ' · ajouté' + (s.by && NAME[s.by] ? ' par ' + NAME[s.by] : '') : '') + (s.note ? ' — « ' + s.note + ' »' : '')
+  $('#cC').style.backgroundImage = `url("${s.art}")`; $('#cK').textContent = `${String(i + 1).padStart(2, '0')} / ${SONGS.length}` + (s.year ? ' · ' + s.year : ''); $('#cT').textContent = s.title; $('#cA').textContent = s.artist + (s.album ? ' · ' + s.album : '') + (s.added ? ' · ajouté' + (s.by && NAME[s.by] ? ' par ' + NAME[s.by] : '') : '') + (s.note ? ' — « ' + s.note + ' »' : '')
   $('#cDel').hidden = !(s.added && s.doc && (!s.by || s.by === who())); $('#cDel').textContent = 'RETIRER'
   $('#card').classList.add('on'); play()
 }
