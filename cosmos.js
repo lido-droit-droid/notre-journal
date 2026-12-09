@@ -160,7 +160,7 @@ function drawSky() {
 }
 // des places choisies à la main, pour que rien ne se chevauche (portrait et paysage)
 const SPOTS = {
-  v: { 'index.html': [50, 53], 'journal.html': [80, 64], 'voiture.html': [30, 38], 'salle.html': [12, 27], 'carte.html': [50, 27], 'chambres.html': [78, 41], 'musique.html': [72, 15], 'titan.html': [28, 12], 'vues.html': [22, 70], 'photos.html': [56, 77], 'carnet.html': [78, 87], 'cadeaux.html': [24, 88], 'cabine.html': [12, 52], 'cuisine.html': [86, 28] },
+  v: { 'index.html': [50, 50], 'titan.html': [27, 17], 'musique.html': [73, 17], 'salle.html': [27, 28], 'carte.html': [73, 28], 'voiture.html': [27, 39], 'chambres.html': [73, 39], 'cabine.html': [16, 51], 'cuisine.html': [84, 51], 'vues.html': [27, 64], 'journal.html': [73, 64], 'photos.html': [27, 76], 'carnet.html': [73, 76], 'cadeaux.html': [50, 87] },
   h: { 'index.html': [50, 50], 'journal.html': [62, 72], 'voiture.html': [28, 40], 'salle.html': [13, 30], 'carte.html': [40, 22], 'chambres.html': [72, 58], 'musique.html': [80, 26], 'titan.html': [62, 16], 'vues.html': [36, 76], 'photos.html': [14, 64], 'carnet.html': [88, 76], 'cadeaux.html': [52, 90], 'cabine.html': [90, 46], 'cuisine.html': [68, 38] }
 }
 function moveSky() {
