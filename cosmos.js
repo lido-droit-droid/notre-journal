@@ -55,7 +55,7 @@ const css = `
   background:linear-gradient(rgba(4,3,12,.82),rgba(4,3,12,0));pointer-events:none}
 .cx-bar>*{pointer-events:auto}
 .cx-bar a{color:inherit;text-decoration:none}
-.cx-bar .cx-brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.cx-bar .cx-brand{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}.cx-bar .cx-brand .cx-kj{margin-left:-2px}@media(max-width:420px){.cx-bar .cx-brand .cx-kj{display:none}}
 .cx-bar .cx-brand i{width:22px;height:22px;background:url(sceau-96.png?v=1) center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(255,42,58,.35))}
 .cx-bar nav{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 .cx-bar nav a{opacity:.62;transition:opacity .2s,color .2s;padding:4px 0;border-bottom:1px solid transparent}
@@ -104,7 +104,7 @@ header.top,nav.pill,body>.top,.brand,#backRoom,body[data-page=monde] nav.nav{dis
 if (window.top !== window) throw new Error('cosmos: page intégrée, pas de barre')
 const st = document.createElement('style'); st.textContent = css + '@media(max-width:760px),(max-height:500px){.mark,.kanji{display:none!important}}'; document.head.appendChild(st)
 const bar = document.createElement('div'); bar.className = 'cx-bar'
-bar.innerHTML = `<a class="cx-brand" href="index.html"><i></i>AKAI ITO · 赤い糸</a>
+bar.innerHTML = `<a class="cx-brand" href="index.html"><i></i>AKAI ITO<span class="cx-kj">· 赤い糸</span></a>
 <nav aria-label="Notre système">${PAGES.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<span class="cx-code" title="Le même code chez vous deux = vous êtes dans le même espace">ESPACE ${(() => { try { return (localStorage.getItem('nj-cle') || '').slice(0, 4).toUpperCase() || '—' } catch (e) { return '—' } })()}</span></nav>
 <span class="cx-clk"></span><button class="cx-who" type="button" title="Changer">${WHO === 'evan' ? 'EVAN · TOKYO' : WHO === 'lina' ? 'LINA · PARIS' : 'QUI ES-TU ?'}</button><button class="cx-burger" type="button" aria-label="Menu">MENU</button>`
 document.body.appendChild(bar)
@@ -301,7 +301,7 @@ setInterval(() => {
 // le 4x4 de la Terre se télécharge en avance, quand le site ne fait rien, pour que l'arrivée soit rapide
 if (!/voiture/.test(location.pathname) && !(navigator.connection && navigator.connection.saveData)) setTimeout(() => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = 'modeles/defender.glb?v=2'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; document.head.appendChild(l) }, 9000)
 // les secrets cachés dans le ciel du site (étoiles, énigmes, étoiles filantes)
-if (window.self === window.top && !/pour-toi|mot-de-passe|nettoyage/.test(location.pathname)) { import('./secrets.js?v=16').catch(() => { }); import('./chat.js?v=10').catch(() => { }) }
+if (window.self === window.top && !/pour-toi|mot-de-passe|nettoyage/.test(location.pathname)) { import('./secrets.js?v=16').catch(() => { }); import('./chat.js?v=11').catch(() => { }) }
 
 // la bande du mode essai
 if (window.__essaiSortir) { const b = document.createElement('div'); b.id = 'essai'; b.innerHTML = '<b>MODE ESSAI</b><span>Tu vois tout comme Evan. Lui ne voit rien, aucune notification.</span><button type="button" id="essaiU">TOUT DÉBLOQUER</button><button type="button" id="essaiQ">QUITTER</button>'

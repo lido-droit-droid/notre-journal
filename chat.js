@@ -81,6 +81,20 @@ box.innerHTML = `<div class="pan" role="dialog" aria-label="Messages avec ${NAME
 </div>
 <button class="fab" type="button" aria-label="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h-.5A1 1 0 0 1 4 15z"/><path d="M8.5 9.5h7M8.5 12.5h4" stroke="#ff5a68"/></svg><span class="n"></span><span class="dot"></span></button>`
 document.body.appendChild(box)
+// la bulle ne flotte plus par-dessus les pages : elle se range dans la barre du haut, à gauche de MENU (rien ne chevauche)
+{ const css = document.createElement('style'); css.textContent = `#nj-chat{right:auto;bottom:auto;top:-100px;left:-100px;z-index:2147483001;transition:none}
+#nj-chat .fab{width:30px;height:30px;box-shadow:none;border:1px solid rgba(255,90,104,.7);background:rgba(20,12,44,.7)}#nj-chat .fab svg{width:16px;height:16px}
+#nj-chat .fab .n{top:-7px;right:-9px;min-width:18px;height:18px;font-size:10px;line-height:18px;padding:0 4px}#nj-chat .fab .dot{width:8px;height:8px;bottom:-1px;right:-1px;border-width:1px}
+#nj-chat .pan,#nj-chat.on .pan{position:fixed;top:calc(env(safe-area-inset-top) + 58px);bottom:auto;right:12px;left:auto;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 80px - env(safe-area-inset-top)))}
+#nj-chat.on .fab{display:grid!important}
+@media(max-width:560px){#nj-chat.on .pan{left:8px;right:8px;width:auto;height:calc(100vh - 70px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#nj-chat .fab{width:30px;height:30px}}
+@media(max-height:500px) and (orientation:landscape){#nj-chat.on .pan{top:52px;bottom:8px;height:auto}#nj-chat .fab{width:30px;height:30px}}
+.cx-bar .nj-chat-place{width:30px;height:30px;flex:none;pointer-events:none}@media(max-width:560px){.cx-bar{gap:10px!important}}`; document.head.appendChild(css)
+  const place = () => { const bar = document.querySelector('.cx-bar'), menu = bar && bar.querySelector('.cx-burger'); if (!menu) return setTimeout(place, 300)
+    let slot = bar.querySelector('.nj-chat-place'); if (!slot) { slot = document.createElement('span'); slot.className = 'nj-chat-place'; menu.before(slot) }
+    const r = slot.getBoundingClientRect(); box.style.left = r.left + 'px'; box.style.top = r.top + 'px' }
+  setInterval(() => { place(); const bar = document.querySelector('.cx-bar'); if (bar) box.style.visibility = bar.style.visibility === 'hidden' && !box.classList.contains('on') ? 'hidden' : '' }, 300)
+  place(); addEventListener('resize', () => setTimeout(place, 60)); setTimeout(place, 1000); if (document.fonts) document.fonts.ready.then(place) }
 const zoom = document.createElement('div'); zoom.id = 'nj-zoom'; zoom.innerHTML = '<img alt=""><button type="button" aria-label="Fermer">✕</button>'; document.body.appendChild(zoom)
 zoom.onclick = () => { zoom.classList.remove('on'); zoom.querySelector('img').src = '' }
 const $ = s => box.querySelector(s), MS = $('.ms'), TA = $('textarea')
