@@ -88,7 +88,7 @@ UI.innerHTML = `<div id="hud"><div id="lieu"><i>F</i><div><b></b><small></small>
 <div id="dlg"><span class="qui">LINA</span><div id="dTxt"></div><div id="dRep"><input id="dIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse"><button type="button" id="dOk">OK</button></div><span class="suite">▼</span></div>
 <div id="banniere"><small></small><b></b></div>
 <div id="carnet" class="ov"><div class="tete"><b>帳 · LE CARNET</b><button type="button" class="x">✕</button></div><div class="onglets"></div><div class="corps"></div></div>
-<div id="pause" class="ov"><div class="milieu"><h2>Ⅱ PAUSE</h2><button type="button" data-p="reprendre">REPRENDRE</button><button type="button" data-p="perso">MON PERSONNAGE</button><button type="button" data-p="son"></button><button type="button" data-p="plan">LE PLAN DES LIGNES</button><button type="button" data-p="carte">NOTRE CARTE</button><button type="button" data-p="site">RETOUR AU SITE</button></div></div>
+<div id="pause" class="ov"><div class="milieu"><h2>Ⅱ PAUSE</h2><button type="button" data-p="reprendre">REPRENDRE</button><button type="button" data-p="perso">MON PERSONNAGE</button><button type="button" data-p="son"></button><button type="button" data-p="plan">LE PLAN DES LIGNES</button><button type="button" data-p="carte">NOTRE CARTE</button><button type="button" data-p="batir">CONSTRUIRE ICI</button><button type="button" data-p="site">RETOUR AU SITE</button></div></div>
 <div id="plan" class="ov"><div class="tete"><b>路線図 · OÙ ON VA</b><button type="button" class="x">✕</button></div><p class="sous"></p><div class="corps"></div></div>
 <div id="studio" class="ov"><div class="tete"><b>鏡 · LE MIROIR</b><button type="button" class="x">✓ FINI</button></div><div class="qui"></div><div class="corps"></div></div>
 <div id="viseur"><div class="cadre"><i></i><i></i><i></i><i></i></div><div class="info">GR II · 28 mm · f/2.8 · ISO 400</div><div class="mis"></div><button type="button" id="bDecl" aria-label="Déclencher"></button><button type="button" id="bSortiePh" class="bt">✕ SORTIR</button></div>
@@ -184,6 +184,7 @@ $('#pause').addEventListener('click', e => { const p = e.target.dataset && e.tar
   if (p === 'perso') { montre('#pause', false); miroir() }
   if (p === 'plan') { montre('#pause', false); ouvrirPlan(false) }
   if (p === 'carte') { montre('#pause', false); ctx.carte() }
+  if (p === 'batir') { montre('#pause', false); ctx.carton() }
   if (p === 'site') { sauver(true); location.href = 'index.html' } })
 
 // ---------- plan des lignes ----------
@@ -259,7 +260,7 @@ export const ALLER = []
 let L = null
 const pos = new T.Vector3(), dir = new T.Vector3(), cible = new T.Vector3()
 let ang = Math.PI, pas = 0, pasSon = 0
-export const ctx = { oublier: id => oublier(id), ac: () => AC, master: () => master, ang: () => ang, pnjCaches: [], entree: () => ({ x: J.x + (KEY.d || KEY.arrowright ? 1 : 0) - (KEY.q || KEY.a || KEY.arrowleft ? 1 : 0), y: J.y + (KEY.s || KEY.arrowdown ? 1 : 0) - (KEY.z || KEY.w || KEY.arrowup ? 1 : 0), bloque: bloque || ouvert() }), cam, R, montre, majCommandes, get L() { return L }, pos, cfg: CFG, creer, animer, base, dire, demander, enigme, banniere, ev, action, gagner, donner, partir, aller, ouvrirPlan, miroir, pnjAutre, sfx, bip, cuisineOk, studioOk, chambreOk, heure, hTokyo, E: () => E, sauver, WHO, LIGNES, refaireCiel, A, gacha, omikuji, saisen, ema, omamori, donnees, chapEtape: c => { chapEtape(c); majObjectif(); sauver() } }
+export const ctx = { T, K, oublier: id => oublier(id), ac: () => AC, master: () => master, ang: () => ang, pnjCaches: [], entree: () => ({ x: J.x + (KEY.d || KEY.arrowright ? 1 : 0) - (KEY.q || KEY.a || KEY.arrowleft ? 1 : 0), y: J.y + (KEY.s || KEY.arrowdown ? 1 : 0) - (KEY.z || KEY.w || KEY.arrowup ? 1 : 0), bloque: bloque || ouvert() }), cam, R, montre, majCommandes, get L() { return L }, pos, cfg: CFG, creer, animer, base, dire, demander, enigme, banniere, ev, action, gagner, donner, partir, aller, ouvrirPlan, miroir, pnjAutre, sfx, bip, cuisineOk, studioOk, chambreOk, heure, hTokyo, E: () => E, sauver, WHO, LIGNES, refaireCiel, A, gacha, omikuji, saisen, ema, omamori, donnees, chapEtape: c => { chapEtape(c); majObjectif(); sauver() } }
 export function scene(ext) { const s = new T.Scene(); s.background = new T.Color('#0a0816'); s.fog = new T.Fog('#0a0816', ext ? 20 : 30, ext ? 75 : 80); const h = new T.HemisphereLight('#8a7cff', '#3a2a30', ext ? 1.3 : .9); s.add(h); s.userData.hemi = h; if (ext) { const lu = new T.DirectionalLight('#c8c0ff', .9); lu.position.set(-20, 30, 10); s.add(lu); s.userData.lune = lu; s.userData.etoiles = K.etoiles(s) } s.userData.ext = ext; return s }
 // le ciel suit l'heure de Tokyo
 function refaireCiel(s) { if (!s.userData.ext) return; const h = hTokyo(), jour = h >= 7 && h < 17, crep = (h >= 17 && h < 19) || (h >= 5 && h < 7)

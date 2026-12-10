@@ -232,6 +232,8 @@ $('#bar').innerHTML = STATIONS.map(([k, n, kj, d]) => `<button type="button" dat
 $('#bar').onclick = e => { const b = e.target.closest('[data-st]'); if (b) ouvrir(b.dataset.st) }
 $('#labs').innerHTML = STATIONS.map(([k, n]) => `<span data-st="${k}">${n.toUpperCase()}</span>`).join('')
 $('#labs').onclick = e => { const b = e.target.closest('[data-st]'); if (b) ouvrir(b.dataset.st) }
+// venu du jeu : on ouvre directement le bon meuble
+try { const st0 = new URLSearchParams(location.search).get('station'); if (st0 && STATIONS.some(x => x[0] === st0)) setTimeout(() => ouvrir(st0), 1500) } catch (e) { }
 const LABP = { appareil: [0, .95, 0], sas: [0, 1, 0], cuve: [0, .4, 0], chimie: [0, 2.05, 0], agrandisseur: [0, 2.1, 0], fil: [0, .15, 0], lumiere: [0, 1.05, 0], minuteur: [0, .3, 0], cahier: [0, 1, 0], gr: [0, .92, 0], defis: [0, .42, 0], maitres: [0, .5, 0], cellule: [0, .3, 0], lampe: [0, .25, 0], evier: [0, .45, 0] }
 // regarder autour : on tourne sur place
 let yaw = 0, pitch = -.12, tYaw = 0, tPitch = -.12, fov = innerWidth < innerHeight ? 78 : 62
