@@ -91,7 +91,7 @@ body.moving #mv button{background:#fff;color:#140c2c}body.moving #joy{opacity:.3
 </head>
 <body data-page="cuisine" class="intro">
 <canvas id="c" aria-label="La cuisine"></canvas>
-<div id="load"><div><b>LA CUISINE · 台所</b><span>UN ASTRE QUI N’EST SUR AUCUNE CARTE</span></div></div>
+<div id="load"><div><b>LA CUISINE · 台所</b><span>M02 · LIGNE DE LA MAISON</span></div></div>
 <div id="locked"><div><b style="display:block;font:900 26px Archivo;color:#fff">RIEN ICI</b><p style="color:var(--vio2)">Pour l’instant.</p><p><a href="index.html" style="color:#ffcf7a">REVENIR</a></p></div></div>
 <div class="dest"><b>LA CUISINE</b><span id="dT">台所</span></div>
 <div class="hint off" id="hint"></div>
@@ -100,7 +100,7 @@ body.moving #mv button{background:#fff;color:#140c2c}body.moving #joy{opacity:.3
 <div id="chips"></div>
 <div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" aria-label="Fermer">✕</button></div><div class="bd" id="pB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=64"></script>
+<script type="module" src="cosmos.js?v=65"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -197,7 +197,7 @@ box(UW, .55, .34, std('#d8d2c4', { roughness: .6 }), UX, UY, BZ + .17); box(UW -
 for (let k = 0; k < 2; k++) { const pv = new THREE.Group(); pv.position.set(k ? UX + UW / 2 - .01 : UX - UW / 2 + .01, UY, BZ + .345); S.add(pv); const w = UW / 2 - .015
   box(w, .53, .02, std('#efe9dc', { roughness: .5 }), k ? -w / 2 : w / 2, 0, 0, pv); box(.012, .1, .02, brass, k ? -w + .05 : w - .05, -.18, .02, pv)
   OPEN.push({ id: 'haut-' + (k ? 'droite' : 'gauche'), obj: pv, kind: 'porte', t: 0, open: 0, amt: k ? 1.7 : -1.7, pos: new THREE.Vector3(UX + (k ? .17 : -.17), UY + .03, BZ + .18) }) }
-// la fenêtre : la Terre, vue d'un astre qui n'est sur aucune carte
+// la fenêtre : la Terre, vue de très haut
 const winT = tex(1024, 640, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#05060f'); gr.addColorStop(.7, '#121a3a'); gr.addColorStop(1, '#2a2350'); g.fillStyle = gr; g.fillRect(0, 0, w, h)
   for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .9})`; g.fillRect(Math.random() * w, Math.random() * h * .85, Math.random() < .1 ? 2 : 1, Math.random() < .1 ? 2 : 1) } })
 const winM = new THREE.MeshBasicMaterial({ map: winT }); put(new THREE.PlaneGeometry(1.5, .95), winM, cx - .15, 1.95, BZ + .01)
@@ -298,9 +298,10 @@ box(.5, .07, .5, std('#7a1a22', { roughness: .95 }), 0, .035, .62, tb); box(.5, 
 const bowl = put(new THREE.SphereGeometry(.075, 24, 12, 0, 6.283, Math.PI / 2, Math.PI / 2), std('#efe9dc', { roughness: .3, side: THREE.DoubleSide }), .06, TT + .075, .28, tb)
 const bowlFill = put(new THREE.CircleGeometry(.066, 24).rotateX(-Math.PI / 2), std('#f6efe1'), .06, TT + .05, .28, tb); bowlFill.visible = false
 for (let i = 0; i < 2; i++) box(.22, .006, .006, std('#4a2c1a'), .24, TT + .006, .2 + i * .02, tb)
+mov('table', tb)
 const TANSUM = []
 // le tansu contre le mur du fond
-{ const ts = new THREE.Group(); ts.position.set(.55, 0, RD / 2 - .22); S.add(ts); const kiri = std('#7a5232', { roughness: .5 }), fr2 = std('#3b2516', { roughness: .5 }); TANSUM.push(kiri, fr2)
+{ const ts = new THREE.Group(); ts.position.set(.55, 0, RD / 2 - .22); S.add(ts); mov('tansu', ts); const kiri = std('#7a5232', { roughness: .5 }), fr2 = std('#3b2516', { roughness: .5 }); TANSUM.push(kiri, fr2)
   box(1.12, .96, .42, fr2, 0, .5, 0, ts); box(1.14, .03, .44, kiri, 0, .995, 0, ts); box(1.12, .04, .42, fr2, 0, .02, 0, ts)
   const rows = [[.18, 2], [.42, 2], [.66, 1], [.86, 3]]
   for (const [y, n] of rows) for (let k = 0; k < n; k++) { const w = 1.06 / n; box(w - .02, .2, .02, kiri, -.53 + w * (k + .5), y, -.215, ts); box(.07, .012, .02, iron, -.53 + w * (k + .5), y + .02, -.23, ts); put(new THREE.TorusGeometry(.022, .004, 8, 20, Math.PI), iron, -.53 + w * (k + .5), y + .005, -.232, ts).rotation.z = Math.PI } }
@@ -576,7 +577,7 @@ for (let i = 0; i < 4; i++) { const g = new THREE.Group(); put(new THREE.Cylinde
 const COLIS = 'Ici, aucun magasin ne livre. Pour meubler la cuisine, il faut tout faire venir, et la commande part de ce carton.\n\nMoi, je pensais au Bauhaus. Coche ce que tu préfères, et je passe la commande.'
 grp('colis', () => { const kraft = tex(256, 256, (g, w, h) => { g.fillStyle = '#b98d5a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(80,50,20,${Math.random() * .08})`; g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 30, 1) } })
   const lab = tex(512, 320, (g, w, h) => { g.fillStyle = '#f2ead6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1a1520'; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#c8261e'; g.beginPath(); g.arc(70, 80, 34, 0, 6.283); g.fill(); g.fillStyle = '#1f4fa3'; g.fillRect(118, 48, 64, 64); g.fillStyle = '#e9b31c'; g.beginPath(); g.moveTo(206, 112); g.lineTo(270, 112); g.lineTo(238, 50); g.fill()
-    g.fillStyle = '#1a1520'; g.font = 'bold 44px Arial'; g.fillText('À FAIRE LIVRER', 34, 180); g.font = '30px Arial'; g.fillText('→ 台所 · ASTRE SANS NOM', 34, 228); g.fillStyle = '#c8261e'; g.font = 'bold 26px "IBM Plex Mono",monospace'; g.fillText('COMMANDE N° 1', 34, 284) })
+    g.fillStyle = '#1a1520'; g.font = 'bold 44px Arial'; g.fillText('À FAIRE LIVRER', 34, 180); g.font = '30px Arial'; g.fillText('→ 台所 · STATION M02', 34, 228); g.fillStyle = '#c8261e'; g.font = 'bold 26px "IBM Plex Mono",monospace'; g.fillText('COMMANDE N° 1', 34, 284) })
   const k = std('#fff', { map: kraft, roughness: .95 }), c = new THREE.Group(); c.position.set(1.78, 0, -.3); c.rotation.y = -.25; S.add(c)
   put(new THREE.BoxGeometry(.5, .42, .42), k, 0, .21, 0, c); box(.5, .006, .06, std('#c9b48a', { roughness: .6 }), 0, .423, 0, c)
   put(new THREE.PlaneGeometry(.3, .19), std('#fff', { map: lab, roughness: .8 }), -.251, .22, 0, c).rotation.y = -Math.PI / 2
@@ -721,6 +722,9 @@ function savePlace(k) { const o = MOV.get(k); if (!o || !store.db) return; const
 function movAt(e) { v2.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(v2, cam); const h = rc.intersectObjects([...MOV.values()], true)[0]; if (h && h.distance < 4.5) { let o = h.object; while (o && !o.userData.mov) o = o.parent; if (o) return o }
   // pas touché pile dessus : on prend l'objet le plus proche du doigt
   let best = null, bd = 48; for (const o of MOV.values()) { const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); if (c.distanceTo(cam.position) > 4.5) continue; const q = c.clone().project(cam); if (q.z > 1) continue; const d = Math.hypot((q.x * .5 + .5) * innerWidth - e.clientX, (-q.y * .5 + .5) * innerHeight - e.clientY); if (d < bd) { bd = d; best = o } } return best }
+// ce qui est posé sur la table ou le tansu suit le meuble quand on le déplace
+function passagers(o, k) { if (k !== 'table' && k !== 'tansu') return []; const fb = new THREE.Box3().setFromObject(o), b2 = new THREE.Box3(), out = []
+  for (const [k2, o2] of MOV) { if (k2 === k || !o2.visible) continue; b2.setFromObject(o2); if (Math.abs(b2.min.y - fb.max.y) < .06 && b2.max.x > fb.min.x && b2.min.x < fb.max.x && b2.max.z > fb.min.z && b2.min.z < fb.max.z) out.push(o2) } return out }
 const isMine = (o, root) => { while (o) { if (o === root) return true; o = o.parent } return false }
 function surface(e, root) { v2.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(v2, cam)
   return rc.intersectObjects(S.children, true).find(h => h.face && h.object.visible && !h.object.isSprite && !(h.object.material && h.object.material.visible === false) && !isMine(h.object, root) && !h.object.userData.item) }
@@ -731,11 +735,15 @@ function placeAt(o, h) { const n = h.face.normal.clone().transformDirection(h.ob
 
 /* ======================= se promener ======================= */
 const EYE = 1.6, RAD = .25
-const WALLS = [[-1.0 - RAD, 2.12 + RAD, BZ, BZ + .74], [-2.1, -1.3 + RAD, BZ, BZ + .72 + RAD], [-1.36 - RAD, -.44 + RAD, .29 - RAD, 1.21 + RAD], [-.03 - RAD, 1.13 + RAD, RD / 2 - .45 - RAD, RD / 2], [-2.1, -1.5 + RAD, RD / 2 - .6 - RAD, RD / 2], [1.5 - RAD, 2.1, 1.05 - RAD, RD / 2], [1.5 - RAD, 2.1, -.58 - RAD, -.02 + RAD], [1.6 - RAD, 2.1, .55 - RAD, 1.0 + RAD], [VX - .2 - RAD, VX + .2 + RAD, VZ - .2 - RAD, RD / 2]]   // le plan de travail, le frigo, la table basse
+const WALLS = [[-1.0 - RAD, 2.12 + RAD, BZ, BZ + .74], [-2.1, -1.3 + RAD, BZ, BZ + .72 + RAD], [-2.1, -1.5 + RAD, RD / 2 - .6 - RAD, RD / 2], [1.5 - RAD, 2.1, 1.05 - RAD, RD / 2], [1.5 - RAD, 2.1, -.58 - RAD, -.02 + RAD], [1.6 - RAD, 2.1, .55 - RAD, 1.0 + RAD], [VX - .2 - RAD, VX + .2 + RAD, VZ - .2 - RAD, RD / 2]]   // le plan de travail, le frigo, la table basse
 const PLAN = { p: new THREE.Vector3(.35, 1.75, .45), yaw: 0, pitch: -.45 }
 let mode = 'marche', yaw = .05, pitch = -.18, tYaw = yaw, tPitch = pitch
 const me3 = new THREE.Vector3(.35, EYE, .35), camP = me3.clone(), tP = me3.clone()
-function blocked(x, z) { if (Math.abs(x) > RW / 2 - RAD || z < BZ + RAD || z > RD / 2 - RAD) return true; return WALLS.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1) }
+const _bm = new THREE.Box3()
+function blocked(x, z) { if (Math.abs(x) > RW / 2 - RAD || z < BZ + RAD || z > RD / 2 - RAD) return true; if (WALLS.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) return true
+  // les gros meubles (même déplacés) : on ne marche pas dedans
+  for (const k of ['table', 'tansu']) { const o = MOV.get(k); if (!o || !o.visible) continue; _bm.setFromObject(o); if (x > _bm.min.x - RAD && x < _bm.max.x + RAD && z > _bm.min.z - RAD && z < _bm.max.z + RAD) return true }
+  return false }
 function walk(dx, dz) { const nx = me3.x + dx, nz = me3.z + dz; if (!blocked(nx, me3.z)) me3.x = nx; if (!blocked(me3.x, nz)) me3.z = nz }
 // le joystick (téléphone) et les flèches / ZQSD (ordinateur)
 const JOY = { x: 0, y: 0, id: null }, joy = $('#joy'), knob = joy.querySelector('i')
@@ -747,9 +755,9 @@ function joyMove(e) { const r = joy.getBoundingClientRect(), dx = e.clientX - (r
   JOY.x = Math.cos(a) * l; JOY.y = Math.sin(a) * l; knob.style.transform = `translate(${Math.cos(a) * l * m}px,${Math.sin(a) * l * m}px)` }
 const KEYS = {}; addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; KEYS[e.key.toLowerCase()] = 1 }); addEventListener('keyup', e => { KEYS[e.key.toLowerCase()] = 0 })
 let drag = null
-cv.addEventListener('pointerdown', e => { ac(); if (MOVE) { const o = movAt(e); if (o) { DRAGO = { o, k: o.userData.mov }; SELK = DRAGO.k; cv.setPointerCapture(e.pointerId); return } } drag = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch, moved: 0 }; cv.setPointerCapture(e.pointerId) })
-cv.addEventListener('pointermove', e => { if (DRAGO) { const h = surface(e, DRAGO.o); if (h) placeAt(DRAGO.o, h); return } if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy)); tYaw = drag.yaw + dx / innerWidth * 2.6; tPitch = Math.max(-1.25, Math.min(.9, drag.pitch + dy / innerHeight * 2)) })
-cv.addEventListener('pointerup', e => { if (DRAGO) { const k = DRAGO.k; DRAGO = null; savePlace(k); plop(260); return } const d = drag; drag = null; if (d && d.moved < 8 && !MOVE) pick(e) })
+cv.addEventListener('pointerdown', e => { ac(); if (MOVE) { const o = movAt(e); if (o) { DRAGO = { o, k: o.userData.mov, sur: passagers(o, o.userData.mov), p0: o.position.clone() }; SELK = DRAGO.k; cv.setPointerCapture(e.pointerId); return } } drag = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch, moved: 0 }; cv.setPointerCapture(e.pointerId) })
+cv.addEventListener('pointermove', e => { if (DRAGO) { const h = surface(e, DRAGO.o); if (h) { const av = DRAGO.o.position.clone(); placeAt(DRAGO.o, h); const d = DRAGO.o.position.clone().sub(av); for (const q of DRAGO.sur) { q.position.add(d); q.updateMatrixWorld(true) } } return } if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy)); tYaw = drag.yaw + dx / innerWidth * 2.6; tPitch = Math.max(-1.25, Math.min(.9, drag.pitch + dy / innerHeight * 2)) })
+cv.addEventListener('pointerup', e => { if (DRAGO) { const k = DRAGO.k, sur = DRAGO.sur; DRAGO = null; savePlace(k); for (const q of sur) savePlace(q.userData.mov); plop(260); return } const d = drag; drag = null; if (d && d.moved < 8 && !MOVE) pick(e) })
 const rc = new THREE.Raycaster(), v2 = new THREE.Vector2()
 const HOTS = [
   { id: 'fiches', label: 'NOS RECETTES', objs: () => [cards], pos: new THREE.Vector3(1.45, 1.78, BZ + .05) },
@@ -1167,7 +1175,7 @@ async function start() {
   if (store.db) store.db.collection('cuisine_cachettes').onSnapshot(sn => { CACHE = {}; sn.docs.forEach(d => { CACHE[d.id] = d.data() }); drawNotes() }, () => { })
   setTimeout(() => { $('#load').classList.add('off'); document.body.classList.remove('intro'); toast(MOBILE ? 'Le rond en bas à gauche pour marcher · glisse pour regarder · touche les objets' : 'Flèches ou ZQSD pour marcher · glisse pour regarder · clique sur les objets', 5200); setTimeout(() => motArrivee(), 1400) }, 600)
 }
-import('./atelier.js?v=7').then(m => { ATL = m.initAtelier({ THREE, S, cam, $, esc, toast, plop, note, store, me, NAME, notify, add, update, remove, watch, MOV, mov, PLACE, PLAY, put, box, std, RW, RD, RH, TT, MOBILE, panel, closePan,
+import('./atelier.js?v=8').then(m => { ATL = m.initAtelier({ THREE, S, cam, $, esc, toast, plop, note, store, me, NAME, notify, add, update, remove, watch, MOV, mov, PLACE, PLAY, put, box, std, RW, RD, RH, TT, MOBILE, panel, closePan,
   walls: MURS, cred: CRED, floorM, topM, doorM, TANSUM, lights: { pl, sl, hemi },
   horloge: () => HORLOGE, getPanel: () => PANEL, getSelk: () => SELK, clearSelk: () => { SELK = null }, setMove, savePlace,
   devant: () => { const d = new THREE.Vector3(); cam.getWorldDirection(d); d.y = 0; d.normalize(); const x = Math.max(-RW / 2 + .4, Math.min(RW / 2 - .4, me3.x + d.x * 1.1)), z = Math.max(BZ + .8, Math.min(RD / 2 - .4, me3.z + d.z * 1.1)); return [x, 0, z] } }) }).catch(e => console.error(e))

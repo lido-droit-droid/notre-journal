@@ -204,12 +204,16 @@ export function initAtelier(X) {
 
   /* ---- les outils sur l'objet choisi (en mode déplacer) ---- */
   const tools = document.createElement('div'); tools.id = 'mvT'; tools.innerHTML = '<button type="button" data-t="coul">🎨 COULEUR</button><button type="button" data-t="moins">−</button><button type="button" data-t="plus">＋</button><button type="button" data-t="enl">🗑 ENLEVER</button>'; document.body.appendChild(tools)
+  // un gros meuble qu'on range : ce qui était posé dessus descend au sol, à la même place
+  function poserAuSol(o, k) { const fb = new THREE.Box3().setFromObject(o), b2 = new THREE.Box3()
+    for (const [k2, o2] of MOV) { if (k2 === k || !o2.visible) continue; b2.setFromObject(o2); if (Math.abs(b2.min.y - fb.max.y) < .06 && b2.max.x > fb.min.x && b2.min.x < fb.max.x && b2.max.z > fb.min.z && b2.min.z < fb.max.z) { o2.position.y -= b2.min.y; o2.updateMatrixWorld(true); X.savePlace(k2) } } }
+  const NOMS_RANGES = { table: 'La table basse et ses coussins', tansu: 'Le tansu (le coffre à tiroirs)', calendrier: 'Le calendrier' }
   const PROT = new Set(['colis', 'radio', 'vinyles', 'boite-rythmes', 'postit-mojo', 'kakejiku'])
   tools.onclick = e => { const t = e.target.closest('[data-t]'); if (!t) return; const k = X.getSelk(); if (!k) return toast('Touche d’abord un objet'); const id = k.startsWith('obj-') ? k.slice(4) : null, en = id && OBJS.get(id)
     if (t.dataset.t === 'coul') { if (!en) return toast('Seuls les objets du magasin changent de couleur.'); const i = (PALETTE.findIndex(p => p[0] === (en.d.col || '')) + 1) % PALETTE.length; update('cuisine_objets', id, { col: PALETTE[i][0] }).catch(() => { }); en.d.col = PALETTE[i][0]; teinte(en.o, en.d.col); toast(PALETTE[i][1], 1200) }
     if (t.dataset.t === 'plus' || t.dataset.t === 'moins') { if (!en) return toast('Seuls les objets du magasin changent de taille.'); const s = Math.max(.4, Math.min(2.5, (en.d.s || 1) * (t.dataset.t === 'plus' ? 1.12 : 1 / 1.12))); en.d.s = s; en.o.children[0].scale.setScalar(s); update('cuisine_objets', id, { s }).catch(() => { }); toast(Math.round(s * 100) + ' %', 900) }
     if (t.dataset.t === 'enl') { if (en) { remove('cuisine_objets', id).catch(() => { }); placeObj({ id, hidden: true }); X.clearSelk(); return toast('Enlevé.') }
-      if (PROT.has(k)) return toast('Celui-là reste : il cache quelque chose.'); const o = MOV.get(k); if (!o) return; o.visible = false; PLACE[k] = Object.assign(PLACE[k] || {}, { hid: true, p: [o.position.x, o.position.y, o.position.z], r: o.rotation.y }); X.savePlace(k); X.clearSelk(); toast('Rangé. Tu peux le ressortir depuis l’atelier.') } }
+      if (PROT.has(k)) return toast('Celui-là reste : il cache quelque chose.'); const o = MOV.get(k); if (!o) return; if (k === 'table' || k === 'tansu') poserAuSol(o, k); o.visible = false; PLACE[k] = Object.assign(PLACE[k] || {}, { hid: true, p: [o.position.x, o.position.y, o.position.z], r: o.rotation.y }); X.savePlace(k); X.clearSelk(); toast('Rangé. Tu peux le ressortir depuis l’atelier.') } }
 
   /* ---- le plan, vu du dessus ---- */
   const gridC = document.createElement('canvas'); gridC.width = gridC.height = 512; { const g = gridC.getContext('2d'); g.strokeStyle = 'rgba(80,140,255,.55)'; g.lineWidth = 2; for (let i = 0; i <= 512; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.moveTo(0, i); g.lineTo(512, i); g.stroke() } }
@@ -260,7 +264,7 @@ export function initAtelier(X) {
       const dans = [...OBJS.values()].filter(e => e.d && !e.d.hidden), ranges = [...MOV.keys()].filter(k => PLACE[k] && PLACE[k].hid)
       body = `<div class="f"><input id="aQ" placeholder="Chercher : chaise, lampe, vase…" value="${esc(Q)}"></div><div class="tabs" style="margin-top:8px">${RAYONS.map(([k, l, kj]) => `<button class="sm${k === RAY && !Q ? ' on' : ''}" type="button" data-ray="${k}">${kj} ${l.toUpperCase()}</button>`).join('')}</div><div id="aG" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:6px"><p class="d">Le catalogue arrive…</p></div>
         ${dans.length ? `<div class="grp">Dans la cuisine</div><ul class="ing">${dans.map(e => `<li><span>${esc(e.d.nom || e.d.ph)}</span><button class="sm" type="button" data-del="${e.d.id}" style="margin-left:auto;padding:4px 9px">✕</button></li>`).join('')}</ul>` : ''}
-        ${ranges.length ? `<div class="grp">Rangé</div><ul class="ing">${ranges.map(k => `<li><span>${esc(k)}</span><button class="sm" type="button" data-sort="${esc(k)}" style="margin-left:auto">RESSORTIR</button></li>`).join('')}</ul>` : ''}
+        ${ranges.length ? `<div class="grp">Rangé</div><ul class="ing">${ranges.map(k => `<li><span>${esc(NOMS_RANGES[k] || k)}</span><button class="sm" type="button" data-sort="${esc(k)}" style="margin-left:auto">RESSORTIR</button></li>`).join('')}</ul>` : ''}
         <a class="big" href="magasin.html" style="display:block;text-align:center;margin-top:12px;text-decoration:none">ALLER AU MAGASIN</a><a class="big" href="magasin.html#fabrique" style="display:block;text-align:center;margin-top:8px;text-decoration:none;background:#3a3550">FABRIQUER UN MEUBLE SUR MESURE</a>` }
     panel('atelier', 'L’ATELIER', ({ murs: 'LES MURS', sol: 'LE SOL', bois: 'LE BOIS', lumiere: 'LA LUMIÈRE', objets: 'LE CATALOGUE' })[tab], head + body)
     const pB = $('#pB')
