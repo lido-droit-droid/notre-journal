@@ -10,7 +10,7 @@ css.textContent = `
 .nj-cursor svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
 .nj-cursor.big{width:54px;height:54px;margin:-27px 0 0 -27px}
 .nj-dot{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ff3b2f}
-.nj-tools{position:fixed;right:28px;top:calc(86px + env(safe-area-inset-top));z-index:30;display:flex;gap:10px;align-items:center}
+.nj-tools{position:fixed;right:calc(28px + env(safe-area-inset-right));top:calc(86px + env(safe-area-inset-top));z-index:30;display:flex;gap:10px;align-items:center}
 .nj-sound{position:relative;height:34px;padding:0 14px 0 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:500 10px 'Zen Kaku Gothic New',sans-serif;text-transform:uppercase;letter-spacing:.2em;display:flex;align-items:center;gap:8px;mix-blend-mode:difference;color:#fff}
 .nj-sound i{display:flex;gap:2px;align-items:flex-end;height:14px}
 .nj-sound i b{width:3px;background:#ff3b2f;border-radius:2px;height:4px;transition:height .2s}
@@ -171,7 +171,7 @@ window.njRing = () => { bell.classList.remove('ring'); void bell.offsetWidth; be
 /* ---------- signature verticale, transitions entre pages, boutons aimantés ---------- */
 const sig = document.createElement('div'); sig.className = 'nj-sig'; sig.setAttribute('aria-hidden', 'true'); sig.innerHTML = '<b>パリと東京</b><span>Paris ⇄ Tokyo · ' + ({ monde: '地球', journal: '手紙', carnet: '手帳', musique: '音楽', films: '映画', carte: '地図' }[page] || '') + '</span>'
 const sigCss = document.createElement('style'); sigCss.textContent = `
-.nj-sig{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:19;writing-mode:vertical-rl;display:flex;gap:10px;align-items:center;pointer-events:none;mix-blend-mode:difference;color:#fff}
+.nj-sig{position:fixed;right:calc(20px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:19;writing-mode:vertical-rl;display:flex;gap:10px;align-items:center;pointer-events:none;mix-blend-mode:difference;color:#fff}
 .nj-sig b{font:400 15px 'Zen Old Mincho',serif;letter-spacing:.5em}
 .nj-sig span{font:500 8.5px 'Zen Kaku Gothic New',sans-serif;letter-spacing:.32em;text-transform:uppercase;opacity:.7}
 .nj-veil{position:fixed;inset:0;z-index:2147483640;pointer-events:none;display:grid;place-items:center;background:#17132b;color:#f4ede3;clip-path:inset(0 0 0 0);transition:clip-path .9s cubic-bezier(.76,0,.24,1)}

@@ -89,6 +89,9 @@ export const DEFAUT = {
 // où se cache chaque étoile, en pourcentage de l'écran
 const SPOT = { 'etoile-1': 'top:31%;right:9%', 'etoile-2': 'bottom:24%;left:7%', 'etoile-3': 'top:19%;right:4%', 'etoile-4': 'top:47%;left:3.5%', 'etoile-5': 'bottom:9%;left:49%', 'etoile-6': 'top:33%;right:2.2%', 'etoile-7': 'bottom:96px;left:22px' }
 
+// garde les étoiles hors de l'encoche et de la barre d'état de l'iPhone
+const dansZone = css => css.replace(/(left|right|top|bottom):([^;]+)/g, (m, k, v) => `${k}:calc(${v} + env(safe-area-inset-${k}))`)
+
 const here = location.pathname.split('/').pop() || 'index.html'
 const me = () => who()
 let FOUND = [], GIFTS = {}
@@ -160,7 +163,7 @@ function checkConstellation() {
 let starEl = null
 function placeStar() {
   const s = SECRETS.find(x => x.page === here && x.id.startsWith('etoile-')); if (!s || has(s.id)) return
-  starEl = document.createElement('button'); starEl.type = 'button'; starEl.className = 'sx-star'; starEl.textContent = '✦'; starEl.setAttribute('aria-label', 'une étoile'); starEl.style.cssText = SPOT[s.id]
+  starEl = document.createElement('button'); starEl.type = 'button'; starEl.className = 'sx-star'; starEl.textContent = '✦'; starEl.setAttribute('aria-label', 'une étoile'); starEl.style.cssText = dansZone(SPOT[s.id])
   starEl.onclick = e => { e.stopPropagation(); const n = SECRETS.filter(x => x.id.startsWith('etoile-') && has(x.id)).length + 1; reveal(s.id, `ÉTOILE ${n} / 7 TROUVÉE`); found(s.id, s.nom) }
   document.body.appendChild(starEl)
 }
@@ -265,7 +268,7 @@ function nouvelleLune() {
   const h = +new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', hourCycle: 'h23', timeZone: me() === 'evan' ? 'Asia/Tokyo' : 'Europe/Paris' }).format(new Date())
   const force = /[?&]nouvellelune\b/.test(location.search)
   if (!force && !((age < 1 || age > syn - 1) && (h >= 19 || h < 6))) return
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'sx-star'; b.textContent = '✧'; b.setAttribute('aria-label', 'une étoile'); b.style.cssText = 'top:14%;left:62%;opacity:.55'
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sx-star'; b.textContent = '✧'; b.setAttribute('aria-label', 'une étoile'); b.style.cssText = dansZone('top:14%;left:62%') + ';opacity:.55'
   b.onclick = e => { e.stopPropagation(); b.remove(); dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'nouvelle-lune' } })) }
   document.body.appendChild(b)
 }
@@ -286,7 +289,7 @@ store.ready.then(() => {
       <g class="nv-fl"><path d="M48 92 Q60 128 72 92 Z" fill="url(#nvF)"/></g><path d="M60 8 C76 24 80 52 78 84 L42 84 C40 52 44 24 60 8 Z" fill="url(#nvB)" stroke="#9aa2b2" stroke-width="1.2"/>
       <path d="M42 62 L24 88 L26 94 L42 86 Z" fill="#c8261e"/><path d="M78 62 L96 88 L94 94 L78 86 Z" fill="#c8261e"/><path d="M52 84 L50 92 L70 92 L68 84 Z" fill="#3a3f4a"/>
       <circle cx="60" cy="40" r="8" fill="#1f2a4a" stroke="#c9a86a" stroke-width="2"/><circle cx="57" cy="37" r="2.4" fill="#9fc0ff" opacity=".8"/><rect x="44" y="58" width="32" height="4" fill="#c8261e"/><text x="60" y="76" text-anchor="middle" font-family="serif" font-size="11" fill="#1a1520">音</text></svg>`
-    const css = document.createElement('style'); css.textContent = `#navette{position:fixed;z-index:30;left:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 66px);width:78px;height:96px;border:0;background:none;padding:0;cursor:pointer;animation:nvBob 3.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,212,90,.45))}
+    const css = document.createElement('style'); css.textContent = `#navette{position:fixed;z-index:30;left:calc(14px + env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 66px);width:78px;height:96px;border:0;background:none;padding:0;cursor:pointer;animation:nvBob 3.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,212,90,.45))}
       #navette .lbl{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);white-space:nowrap;font:700 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#ffd45a;text-shadow:0 1px 6px #000}
       @keyframes nvBob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(4deg)}} .nv-fl{transform-origin:60px 92px;animation:nvFl .18s ease-in-out infinite alternate}@keyframes nvFl{from{transform:scaleY(.7)}to{transform:scaleY(1.15)}}
       #nvGo{position:fixed;inset:0;z-index:100000;pointer-events:none}#nvGo canvas{position:absolute;inset:0;width:100%;height:100%}#nvGo .sh{position:absolute;width:78px;height:96px;transition:transform .8s cubic-bezier(.2,.8,.3,1)}`

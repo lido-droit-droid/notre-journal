@@ -21,13 +21,13 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;text-transform:inh
 #load span{display:block;margin-top:12px;color:var(--vio2)}
 #locked{position:fixed;inset:0;z-index:45;display:none;place-items:center;background:var(--bg);text-align:center;padding:24px}#locked.on{display:grid}
 #locked a{color:#ffcf7a}
-.dest{position:fixed;z-index:11;right:16px;top:calc(64px + env(safe-area-inset-top));text-align:right;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.dest{position:fixed;z-index:11;right:calc(16px + env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));text-align:right;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.6)}
 .dest b{display:block;font:900 clamp(20px,2.6vw,34px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
 .dest span{display:inline-block;margin-top:6px;color:#ffcf7a;background:rgba(10,6,20,.5);padding:3px 8px;border-radius:8px}
 #bar{position:fixed;z-index:12;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:nowrap}
 #bar a,#bar button{border:1px solid rgba(236,232,255,.25);background:rgba(10,6,20,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:20px;padding:9px 13px;font-weight:700;font-size:10px;letter-spacing:.08em;white-space:nowrap;color:#fff;text-decoration:none}
 #bar .on{background:#fff;color:#140c2c}
-#bB{position:fixed;z-index:12;left:16px;top:calc(64px + env(safe-area-inset-top));border:1px solid rgba(236,232,255,.25);background:rgba(10,6,20,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:20px;padding:9px 13px;font-weight:700;font-size:10px;letter-spacing:.08em}
+#bB{position:fixed;z-index:12;left:calc(16px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top));border:1px solid rgba(236,232,255,.25);background:rgba(10,6,20,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:20px;padding:9px 13px;font-weight:700;font-size:10px;letter-spacing:.08em}
 #hint{position:fixed;z-index:11;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 52px);transform:translateX(-50%);background:rgba(10,6,20,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:9px 14px;border-radius:14px;max-width:calc(100vw - 32px);text-align:center;transition:opacity .4s}
 #hint.off{opacity:0;pointer-events:none}
 #pan{position:fixed;z-index:30;left:0;right:0;bottom:0;max-height:78vh;overflow:auto;background:#0e0a1f;border-top-left-radius:18px;border-top-right-radius:18px;border:1px solid rgba(236,232,255,.14);padding:18px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s}
@@ -61,7 +61,7 @@ ul.l img{width:40px;height:40px;object-fit:contain;background:#f2efe8;border-rad
 <div id="bar"><a href="cuisine.html">← CUISINE</a><button type="button" id="bF">FABRIQUER</button><button type="button" id="bC">CATALOGUE</button><button type="button" id="bK">ACHATS</button></div><button type="button" id="bB" hidden>↺ LE CENTRE</button>
 <div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" id="pX" aria-label="Fermer">✕</button></div><div id="pB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=60"></script>
+<script type="module" src="cosmos.js?v=61"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'

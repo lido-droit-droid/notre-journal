@@ -11,7 +11,7 @@ export const PORTRAIT = { fav: ['Soundtrack to a Coup d\'Etat', 'Paris, Texas', 
 // quelques films de sa liste à voir, à regarder ensemble
 const IDEAS = [['Past Lives', 2023], ['Before Sunrise', 1995], ['Tampopo', 1985], ['Fallen Angels', 1995], ['Black Orpheus', 1959], ['Wild at Heart', 1990], ['High and Low', 1963], ['Her', 2013]]
 const CSS = `
-.ev-btn{position:fixed;right:36px;bottom:232px;z-index:16;display:flex;align-items:center;gap:10px;padding:12px 16px 12px 14px;border-radius:999px;background:rgba(23,10,26,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff8f0;border:1px solid rgba(255,248,240,.5);font:500 10.5px 'Zen Kaku Gothic New',sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+.ev-btn{position:fixed;right:calc(36px + env(safe-area-inset-right));bottom:232px;z-index:16;display:flex;align-items:center;gap:10px;padding:12px 16px 12px 14px;border-radius:999px;background:rgba(23,10,26,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff8f0;border:1px solid rgba(255,248,240,.5);font:500 10.5px 'Zen Kaku Gothic New',sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
 .ev-btn em{font-style:normal;font-size:18px;letter-spacing:0}
 .ev{position:fixed;inset:0;z-index:44;display:none;overflow-y:auto;color:#fff8f0;font-family:'Zen Kaku Gothic New',sans-serif;background:radial-gradient(ellipse at 50% 0%,#4a1d2c 0%,#22101a 50%,#120810 100%)}
 .ev.on{display:block}

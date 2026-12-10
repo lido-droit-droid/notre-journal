@@ -1,0 +1,9 @@
+#!/bin/sh
+# Bloque toute mise en ligne si quelque chose passe sous la barre d'état / l'encoche de l'iPhone
+# ou chevauche la barre du site. Installé par : sh outils/installer-hooks.sh
+cd "$(git rev-parse --show-toplevel)" || exit 1
+python3 outils/verif-iphone/verif.py || {
+  echo ""
+  echo "Mise en ligne bloquée : corrige les chevauchements ci-dessus (captures dans /tmp/verif-iphone/)."
+  exit 1
+}

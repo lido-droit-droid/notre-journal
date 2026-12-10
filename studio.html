@@ -17,10 +17,10 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 button,input{font:inherit;color:inherit}button{cursor:pointer;text-transform:inherit}
 #load{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg);transition:opacity 1s;padding:24px;text-align:center}#load.off{opacity:0;pointer-events:none}
 #load b{display:block;font:900 clamp(26px,5vw,48px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}#load span{display:block;margin-top:12px;color:var(--vio2)}
-.dest{position:fixed;z-index:11;right:16px;top:calc(64px + env(safe-area-inset-top));text-align:right;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.dest{position:fixed;z-index:11;right:calc(16px + env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));text-align:right;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.6)}
 .dest b{display:block;font:900 clamp(20px,2.6vw,34px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
 .dest span{display:inline-block;margin-top:6px;color:#ffcf7a;background:rgba(10,6,20,.5);padding:3px 8px;border-radius:8px}
-#top{position:fixed;z-index:12;left:12px;top:calc(64px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px}
+#top{position:fixed;z-index:12;left:calc(12px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px}
 #top a,#top button{border:1px solid rgba(236,232,255,.25);background:rgba(10,6,20,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px;padding:8px 12px;font-weight:700;font-size:10px;letter-spacing:.08em;color:#fff;text-decoration:none;text-align:left}
 #top .on{background:#fff;color:#140c2c}
 #steps{display:flex;gap:3px;margin:0 0 10px}#steps i{flex:1;height:5px;border-radius:3px;background:rgba(236,232,255,.15)}#steps i.ok{background:#7fd1c0}#steps i.cur{background:var(--gold)}
@@ -54,7 +54,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;text-transform:inh
 <div id="hint" class="off"></div>
 <div id="sheet"><div id="steps"></div><div id="sh"><div><div class="k" id="sK"></div><h2 id="sH"></h2></div><button class="tg" type="button" id="sT" aria-label="Replier">▾</button></div><div id="sB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=60"></script>
+<script type="module" src="cosmos.js?v=61"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'

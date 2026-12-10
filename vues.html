@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="icon-180.png?v=2"><meta name="theme-color" content="#04030c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Akai Ito">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LES DEUX VUES — DOUBLE EXPOSITION</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -80,7 +80,7 @@ aside h2{margin:0 0 4px;font:900 22px/1 'Archivo';font-stretch:125%;color:#fff;l
 #pad{width:100%;aspect-ratio:4/3;background:#000 center/cover;touch-action:none;display:block;border:1px solid rgba(236,232,255,.2)}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:60;padding:10px 16px;background:rgba(14,10,34,.9);border:1px solid rgba(180,155,255,.4);opacity:0;transition:.3s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.mark{position:fixed;left:18px;bottom:-1vw;z-index:0;font:900 clamp(40px,8vw,150px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.2px rgba(236,232,255,.25);pointer-events:none;white-space:nowrap}
+.mark{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:-1vw;z-index:0;font:900 clamp(40px,8vw,150px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.2px rgba(236,232,255,.25);pointer-events:none;white-space:nowrap}
 @media(max-width:900px){.wrap{grid-template-columns:1fr}.strip{max-height:none}}
 </style>
 </head>
@@ -235,6 +235,6 @@ watch('vues', a => { EXP = a.filter(v => v && v.img && !v.day); render() })
 watch('vues_rep', a => { REP = a.filter(r => r && r.vid); render() })
 render()
 </script>
-<script type="module" src="cosmos.js?v=60"></script>
+<script type="module" src="cosmos.js?v=61"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="icon-180.png?v=2"><meta name="theme-color" content="#04030c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Akai Ito">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>INTERSTELLAR SPACE — LE KISSA DE SATURNE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -89,7 +89,7 @@ button{cursor:pointer;text-transform:inherit}
 .alb.on .c{outline:2px solid var(--red)}
 .alb b{display:block;margin-top:8px;font-weight:500;color:#fff}.alb span{color:var(--dim);font-size:10px}
 .plank{height:10px;border-radius:3px;background:linear-gradient(#3a2414,#1e120a);box-shadow:0 8px 16px rgba(0,0,0,.6)}
-.mark{position:fixed;left:18px;bottom:-1.2vw;z-index:1;font:900 clamp(40px,8.6vw,170px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.2px rgba(236,232,255,.35);pointer-events:none;white-space:nowrap}
+.mark{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:-1.2vw;z-index:1;font:900 clamp(40px,8.6vw,170px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.2px rgba(236,232,255,.35);pointer-events:none;white-space:nowrap}
 #search{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,3,12,.65);backdrop-filter:blur(10px)}
 #search.on{display:flex}
 #search .box{width:min(560px,92vw);max-height:84vh;overflow:auto;padding:22px;border-radius:24px;background:linear-gradient(150deg,rgba(60,44,140,.6),rgba(20,14,50,.7));border:1px solid rgba(200,180,255,.45)}
@@ -97,7 +97,7 @@ button{cursor:pointer;text-transform:inherit}
 .res{display:grid;gap:6px;margin:10px 0}
 .res button{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;padding:6px;border:1px solid transparent;border-radius:12px;background:rgba(255,255,255,.04);text-align:left;text-transform:none;font:400 14px 'Archivo';letter-spacing:0}
 .res button.on{border-color:var(--vio2)}.res img{width:48px;height:48px;border-radius:3px}.res b{display:block;color:#fff}
-.back{position:fixed;right:22px;top:calc(62px + env(safe-area-inset-top));z-index:50;color:var(--dim);text-decoration:none}
+.back{position:fixed;right:calc(22px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top));z-index:50;color:var(--dim);text-decoration:none}
 .back:hover{color:#fff}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;padding:10px 16px;background:rgba(236,232,255,.92);color:#07040f;font-weight:500;opacity:0;transition:opacity .4s}
 #toast.on{opacity:1}
@@ -289,6 +289,6 @@ store.ready.then(() => {
 })
 drawSoir(); drawCards(); drawRdv()
 </script>
-<script type="module" src="cosmos.js?v=60"></script>
+<script type="module" src="cosmos.js?v=61"></script>
 </body>
 </html>

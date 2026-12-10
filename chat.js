@@ -10,7 +10,7 @@ const hm = (t, tz) => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute
 const day = t => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ[me] }).format(new Date(t))
 
 const st = document.createElement('style'); st.textContent = `
-#nj-chat{position:fixed;right:18px;bottom:18px;z-index:54;font-family:Archivo,sans-serif;text-transform:none;letter-spacing:0;transition:bottom .25s}
+#nj-chat{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:18px;z-index:54;font-family:Archivo,sans-serif;text-transform:none;letter-spacing:0;transition:bottom .25s}
 #nj-chat .fab{width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,90,104,.6);background:#140c2c;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 0 4px rgba(255,42,58,.12);position:relative;transition:transform .2s}
 #nj-chat .fab:active{transform:scale(.94)}
 #nj-chat .fab svg{width:26px;height:26px}
@@ -67,7 +67,7 @@ const st = document.createElement('style'); st.textContent = `
 #nj-chat .cv .hs button.on{background:#7fd1c0;border-color:#7fd1c0;color:#0d0820;font-weight:700}
 #nj-chat .cv p{color:#b8acec;margin:0 0 6px}
 @media(max-width:560px){#nj-chat{right:12px;bottom:12px}#nj-chat .fab{width:52px;height:52px}#nj-chat.on .pan{position:fixed;inset:auto 8px 10px 8px;width:auto;height:min(78vh,calc(100vh - 80px))}#nj-chat.on .fab{display:none}}
-@media(max-height:500px) and (orientation:landscape){#nj-chat .fab{width:46px;height:46px}#nj-chat.on .pan{position:fixed;top:8px;bottom:8px;right:70px;left:auto;height:auto;width:min(380px,calc(100vw - 90px))}#nj-chat.on .fab{display:grid}}
+@media(max-height:500px) and (orientation:landscape){#nj-chat .fab{width:46px;height:46px}#nj-chat.on .pan{position:fixed;top:8px;bottom:8px;right:calc(70px + env(safe-area-inset-right));left:auto;height:auto;width:min(380px,calc(100vw - 90px))}#nj-chat.on .fab{display:grid}}
 `
 document.head.appendChild(st)
 
@@ -85,7 +85,7 @@ document.body.appendChild(box)
 { const css = document.createElement('style'); css.textContent = `#nj-chat{right:auto;bottom:auto;top:-100px;left:-100px;z-index:2147483001;transition:none}
 #nj-chat .fab{width:30px;height:30px;box-shadow:none;border:1px solid rgba(255,90,104,.7);background:rgba(20,12,44,.7)}#nj-chat .fab svg{width:16px;height:16px}
 #nj-chat .fab .n{top:-7px;right:-9px;min-width:18px;height:18px;font-size:10px;line-height:18px;padding:0 4px}#nj-chat .fab .dot{width:8px;height:8px;bottom:-1px;right:-1px;border-width:1px}
-#nj-chat .pan,#nj-chat.on .pan{position:fixed;top:calc(env(safe-area-inset-top) + 58px);bottom:auto;right:12px;left:auto;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 80px - env(safe-area-inset-top)))}
+#nj-chat .pan,#nj-chat.on .pan{position:fixed;top:calc(env(safe-area-inset-top) + 58px);bottom:auto;right:calc(12px + env(safe-area-inset-right));left:auto;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 80px - env(safe-area-inset-top)))}
 #nj-chat.on .fab{display:grid!important}
 @media(max-width:560px){#nj-chat.on .pan{left:8px;right:8px;width:auto;height:calc(100vh - 70px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#nj-chat .fab{width:30px;height:30px}}
 @media(max-height:500px) and (orientation:landscape){#nj-chat.on .pan{top:52px;bottom:8px;height:auto}#nj-chat .fab{width:30px;height:30px}}

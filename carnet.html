@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="icon-180.png?v=2"><meta name="theme-color" content="#04030c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Akai Ito">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LES CONSTELLATIONS — AKAI ITO</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -368,14 +368,14 @@ const openSky = () => { window.__orbit ? window.__orbit() : (window.__orbitWante
 setTimeout(openSky, 300)
 </script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script type="module" src="carnet-holo.js?v=24"></script>
+<script type="module" src="carnet-holo.js?v=25"></script>
 <script type="module" src="carnet.js?v=5"></script>
-<script type="module">if (!/[?&]nofx/.test(location.search)) import('./fx.js?v=14')</script>
+<script type="module">if (!/[?&]nofx/.test(location.search)) import('./fx.js?v=15')</script>
 <style>
 .or-disc{position:absolute;right:18px;top:14px;width:34px;height:34px;border-radius:50%;border:0;padding:0;cursor:pointer;background:radial-gradient(circle at 40% 35%,#fff1b8,#d9a93a 55%,#7a5512);box-shadow:0 0 14px rgba(255,210,120,.55);animation:orT 9s linear infinite,orF 3s ease-in-out infinite;z-index:3}
 .or-disc:after{content:'';position:absolute;inset:44%;border-radius:50%;background:#5a3c0c}
 @keyframes orT{to{rotate:360deg}}@keyframes orF{50%{translate:0 -5px}}
-.lunette{position:absolute;right:18px;top:58px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(236,232,255,.25);background:rgba(10,6,20,.4);cursor:pointer;display:grid;place-items:center;z-index:3}
+.lunette{position:absolute;right:calc(18px + env(safe-area-inset-right));top:58px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(236,232,255,.25);background:rgba(10,6,20,.4);cursor:pointer;display:grid;place-items:center;z-index:3}
 #lun{position:fixed;inset:0;z-index:2000;display:none;background:#02020a}#lun.on{display:block}#lun canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #lun .h{position:absolute;left:18px;top:calc(16px + env(safe-area-inset-top));right:70px;color:#ece8ff;font:500 12px 'IBM Plex Mono';letter-spacing:.1em;text-transform:uppercase;pointer-events:none}#lun .h b{display:block;font:900 24px Archivo;letter-spacing:-.01em;margin-top:4px}
 #lun .x{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));border:1px solid rgba(236,232,255,.3);background:none;color:#ece8ff;border-radius:18px;padding:7px 11px;font:700 11px 'IBM Plex Mono'}
@@ -405,6 +405,6 @@ function draw(t = 0) { const c = $('#lunC'), d = Math.min(devicePixelRatio, 2), 
 $('#lunC').addEventListener('click', e => { let best = -1, bd = 26; PL.forEach(([x, y], i) => { if (hit.has(i)) return; const dd = Math.hypot(cx + x * k - e.clientX, cy + y * k - e.clientY); if (dd < bd) { bd = dd; best = i } }); if (best < 0) return; hit.add(best); if (hit.size === PL.length) setTimeout(() => secret('pleiades'), 1200) })
 $('#lunX').onclick = () => { $('#lun').classList.remove('on'); cancelAnimationFrame(raf) }
 </script>
-<script type="module" src="cosmos.js?v=60"></script>
+<script type="module" src="cosmos.js?v=61"></script>
 </body>
 </html>

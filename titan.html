@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Akai Ito"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="icon-180.png?v=2"><meta name="theme-color" content="#04030c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TITAN — NOS ÉCOUTES</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -109,7 +109,7 @@ textarea.in{min-height:90px;resize:vertical}
   .art.first{grid-template-columns:30px 84px minmax(0,1fr)}.art.first .p{width:84px;height:84px}.art.first .nm{font-size:20px}
   .art{grid-template-columns:30px 52px minmax(0,1fr)}.art .p{width:52px;height:52px}
   .tabs{gap:5px}.tab{padding:9px 11px;font-size:11px;letter-spacing:.08em}
-  .fab{left:14px;right:14px!important}.fab .btn{width:100%;justify-content:center}
+  .fab{left:calc(14px + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right))!important}.fab .btn{width:100%;justify-content:center}
   .tabs .sp{flex-basis:100%;height:0}
   .pick{grid-template-columns:90px minmax(0,1fr)}.pick .c{width:90px;height:90px}
   .det .vs{grid-template-columns:1fr}
@@ -140,7 +140,7 @@ textarea.in{min-height:90px;resize:vertical}
   <section id="vAttente" hidden></section>
 </main>
 
-<div class="fab" style="position:fixed;right:22px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40"><button class="btn red" id="bAdd" type="button">+ NOTER UNE ÉCOUTE</button></div>
+<div class="fab" style="position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:40"><button class="btn red" id="bAdd" type="button">+ NOTER UNE ÉCOUTE</button></div>
 
 <!-- recherche + note -->
 <div class="ov" id="ovAdd"><div class="box">
@@ -346,6 +346,6 @@ store.ready.then(() => {
   watch('plays', a => { PLAYS = a.filter(p => p && p.artist); if (view === 'top') top() })
 })
 </script>
-<script type="module" src="cosmos.js?v=60"></script>
+<script type="module" src="cosmos.js?v=61"></script>
 </body>
 </html>

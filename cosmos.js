@@ -55,7 +55,8 @@ const here = ({ 'interstellar.html': 'musique.html', 'comptoir.html': 'musique.h
 const css = `
 @import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap');
 :root{--cx-bg:#04030c;--cx-vio:#6b4dff;--cx-vio2:#b49bff;--cx-red:#ff2a3a;--cx-moon:#ece8ff}
-.cx-bar{position:fixed;left:0;right:0;top:0;z-index:2147483000;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:calc(14px + env(safe-area-inset-top)) 22px 22px;
+html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.cx-bar{position:fixed;left:0;right:0;top:0;z-index:2147483000;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:calc(14px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) 22px calc(22px + env(safe-area-inset-left));
   font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--cx-moon);
   background:linear-gradient(rgba(4,3,12,.82),rgba(4,3,12,0));pointer-events:none}
 .cx-bar>*{pointer-events:auto}
@@ -307,7 +308,7 @@ setInterval(() => {
 // le 4x4 de la Terre se télécharge en avance, quand le site ne fait rien, pour que l'arrivée soit rapide
 if (!/voiture/.test(location.pathname) && !(navigator.connection && navigator.connection.saveData)) setTimeout(() => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = 'modeles/defender.glb?v=2'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; document.head.appendChild(l) }, 9000)
 // les secrets cachés dans le ciel du site (étoiles, énigmes, étoiles filantes)
-if (window.self === window.top && !/pour-toi|mot-de-passe|nettoyage/.test(location.pathname)) { import('./secrets.js?v=16').catch(() => { }); import('./chat.js?v=11').catch(() => { }) }
+if (window.self === window.top && !/pour-toi|mot-de-passe|nettoyage/.test(location.pathname)) { import('./secrets.js?v=17').catch(() => { }); import('./chat.js?v=12').catch(() => { }) }
 
 // la bande du mode essai
 if (window.__essaiSortir) { const b = document.createElement('div'); b.id = 'essai'; b.innerHTML = '<b>MODE ESSAI</b><span>Tu vois tout comme Evan. Lui ne voit rien, aucune notification.</span><button type="button" id="essaiU">TOUT DÉBLOQUER</button><button type="button" id="essaiQ">QUITTER</button>'
