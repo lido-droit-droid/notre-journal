@@ -42,6 +42,11 @@ enregistrer('maison', ctx => {
   plane(g, .5, .14, enseigne('暗室', '', '#111', '#ff5a5a', null, 256, 70), .4, 2.25, -3.88, 0, true)
   // l'escalier vers l'étage
   escalier(g, -4.4, 3.6, 0, 12, 1, 2.9, 3.2)
+  // le tableau électrique (分電盤), dans l'entrée
+  const tab = grp(g, 4.93, 1.9, .3, -Math.PI / 2); box(tab, .7, .5, .12, std('#e8e4dc'), 0, 0, 0); for (let i = 0; i < 5; i++) box(tab, .08, .14, .03, std(i ? '#f4f1ea' : '#2a6ad6'), -.24 + i * .12, .05, .07); box(tab, .2, .14, .03, std('#e8283a'), .22, -.14, .07); plane(tab, .4, .08, enseigne('分電盤', '', '#e8e4dc', '#111', null, 256, 48), -.1, .2, .07, 0, true)
+  // une guirlande qui s'allume quand toute la maison est câblée
+  const guirlande = grp(g, 0, 0, 0); { const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push(new T.Vector3(-4.9 + t * 9.8, 2.75 - Math.sin(t * Math.PI * 3) * .12, -3.88)) } guirlande.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, .006, 4), bas('#222'))); for (let i = 1; i < 24; i += 1) sph(guirlande, .035, em(['#ffd88a', '#ff8a6a', '#8ad8ff'][i % 3], 1.8), pts[i].x, pts[i].y - .04, pts[i].z + .02) }
+  const majLum = () => { const e = ctx.E(), n = Object.keys(e.elec || {}).length; guirlande.visible = n >= 9 }; majLum(); ctx.majLumieres = majLum
   // lumière générale
   lum(g, '#ffe0b0', 5, 9, -2.4, 2.6, -1); lum(g, '#ffe0b0', 3, 6, 3.6, 2.4, 2.4)
   // les post-it
@@ -63,6 +68,7 @@ enregistrer('maison', ctx => {
       { x: 2.4, z: -2.9, r: 1.2, lab: 'CUISINER', act: () => ctx.cuisineOk() ? ctx.partir('cuisine.html', 'LA CUISINE', '台所') : ctx.dire(['La cuisine est pas encore prête, j’y travaille.']) },
       { x: .6, z: 1.6, r: .9, lab: 'LA TRAPPE', act: () => ctx.studioOk() ? ctx.partir('studio.html', 'LE STUDIO', '音楽室') : ctx.dire(['La trappe est fermée. Y a de la musique qui monte d’en dessous, mais c’est pas encore le moment.']) },
       { x: 2.2, z: 3.0, r: .9, lab: 'CONSTRUIRE', act: () => ctx.carton() },
+      { x: 4.4, z: .3, r: .9, lab: 'L’ÉLECTRICITÉ', act: () => ctx.electricite() },
       { x: .4, z: -3.0, r: 1.0, lab: 'LA PORTE ROUGE', act: () => ctx.chambreOk() ? (ctx.sfx.porte(), ctx.aller('cn-jeu', 'porte', ['暗室', 'LA CHAMBRE NOIRE'])) : ctx.dire(['La porte rouge est fermée à clé. Derrière il fait tout noir, sauf une petite lumière rouge.']) },
       { x: -3.5, z: 3.0, r: 1.1, lab: 'MONTER', act: () => { ctx.ev('etage'); ctx.aller('etage', 'escalier', ['家 · 二階', 'L’ÉTAGE']) } },
       { x: 3.9, z: 3.5, r: .8, lab: 'SORTIR', act: () => { ctx.sfx.porte(); ctx.aller('rue', 'maison') } },

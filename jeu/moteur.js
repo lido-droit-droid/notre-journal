@@ -35,7 +35,7 @@ const ajuste = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWid
 addEventListener('resize', ajuste)
 
 // ---------- état et sauvegarde ----------
-const ETAT0 = { lieu: 'gare', spawn: 'debut', x: null, z: null, a: Math.PI, q: {}, fini: {}, n: [], e: [], ph: {}, sac: { pass: 1, gr: 1 }, vu: {}, mys: {}, mysVu: {}, cpt: {}, tp: {}, chap: {}, cq: {}, obj: {}, deb: {}, om: [], pieces: 0, jour: { id: '', faits: [], bonus: 0 }, serie: 0, serieMax: 0, dernier: '', succ: {}, pj: [], ema: [] }
+const ETAT0 = { lieu: 'gare', spawn: 'debut', x: null, z: null, a: Math.PI, q: {}, fini: {}, n: [], e: [], ph: {}, sac: { pass: 1, gr: 1 }, vu: {}, mys: {}, mysVu: {}, elec: {}, cpt: {}, tp: {}, chap: {}, cq: {}, obj: {}, deb: {}, om: [], pieces: 0, jour: { id: '', faits: [], bonus: 0 }, serie: 0, serieMax: 0, dernier: '', succ: {}, pj: [], ema: [] }
 let E = (() => { try { return { ...ETAT0, ...JSON.parse(ls.get('nj-jeu2') || '{}') } } catch (e) { return { ...ETAT0 } } })()
 const completer = () => { for (const k in ETAT0) if (E[k] === undefined) E[k] = JSON.parse(JSON.stringify(ETAT0[k])) }
 completer()

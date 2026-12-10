@@ -185,5 +185,6 @@ export const SUCCES = [
   ['nuit', 'Oiseau de nuit', 'Jouer entre 2 h et 5 h du matin à Tokyo', E => E.vu.nuit],
   ['neige', 'Premier flocon', 'Être dans la ville un jour de neige', E => E.vu.neige],
   ['sakura', 'Hanami', 'Être dans la ville pendant les cerisiers', E => E.vu.sakura],
+  ['electricien', 'Électricien', 'Câbler toute la maison', E => Object.keys(E.elec || {}).length >= 9],
   ['tout', 'Toute la ville', 'Finir toutes les quêtes de l’année', E => CHAPITRES.every(c => E.chap[c.id])]
 ]

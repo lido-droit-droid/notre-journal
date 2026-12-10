@@ -157,3 +157,12 @@ iframe.carte{width:100%;height:100%;min-height:300px;border:0;border-radius:8px;
 #panneau .reg .ch button{color:#fff!important;background:#14102a!important;border:1.5px solid #ffffff30!important}
 #panneau .reg .ch button.on{color:#111!important;background:#f4f1ea!important}
 #panneau .reg label{color:#b49bff}
+.elec .outils{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.elec .outils button{background:#14102a;border:1.5px solid #ffffff30;color:#fff;border-radius:999px;padding:7px 10px;font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;display:flex;gap:6px;align-items:center}
+.elec .outils button i{width:12px;height:12px;border-radius:50%;border:1px solid #888;display:inline-block}
+.elec .outils button.on{border-color:#ffd45a;background:#2a2440}
+.elec .schema{width:100%;max-width:560px;display:block;margin:0 auto;background:#120e1e;border-radius:10px;touch-action:manipulation}
+.elec .schema .t{fill:#fff;font:700 10px 'IBM Plex Mono',monospace;text-anchor:middle}
+.elec .schema .s{fill:#bbb;font:600 8px -apple-system,sans-serif;text-anchor:middle}
+.elec .actions{display:flex;gap:8px;flex-wrap:wrap}.elec .actions .gros{flex:1;min-width:150px}
+.elec .schema .t2{fill:#fff;font:700 7px -apple-system,sans-serif;text-anchor:middle}
