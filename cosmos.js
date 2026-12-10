@@ -22,7 +22,7 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1') && !/claudeusercontent|claude\.ai/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }))
   const b = () => { let e = document.getElementById('nj-horsco'); if (navigator.onLine !== false) { e && e.remove(); return } if (e || !document.body) return
     e = document.createElement('div'); e.id = 'nj-horsco'; e.textContent = 'HORS CONNEXION · TOUT EST GARDÉ, ÇA PARTIRA AU RETOUR DU RÉSEAU'
-    e.style.cssText = 'position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:2147483001;max-width:calc(100vw - 24px);padding:6px 12px;border-radius:12px;background:rgba(40,30,8,.92);border:1px solid #ffcf7a;color:#ffcf7a;font:700 9px "IBM Plex Mono",monospace;letter-spacing:.08em;text-align:center;pointer-events:none'
+    e.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);z-index:2147483001;max-width:calc(100vw - 24px);padding:6px 12px;border-radius:12px;background:rgba(40,30,8,.92);border:1px solid #ffcf7a;color:#ffcf7a;font:700 9px "IBM Plex Mono",monospace;letter-spacing:.08em;text-align:center;pointer-events:none'
     document.body.appendChild(e) }
   addEventListener('online', b); addEventListener('offline', b); document.readyState === 'loading' ? addEventListener('DOMContentLoaded', b) : b()
 } catch (e) { } })()
@@ -55,7 +55,7 @@ const here = ({ 'interstellar.html': 'musique.html', 'comptoir.html': 'musique.h
 const css = `
 @import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;700&display=swap');
 :root{--cx-bg:#04030c;--cx-vio:#6b4dff;--cx-vio2:#b49bff;--cx-red:#ff2a3a;--cx-moon:#ece8ff}
-.cx-bar{position:fixed;left:0;right:0;top:0;z-index:2147483000;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 22px 22px;
+.cx-bar{position:fixed;left:0;right:0;top:0;z-index:2147483000;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:calc(14px + env(safe-area-inset-top)) 22px 22px;
   font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--cx-moon);
   background:linear-gradient(rgba(4,3,12,.82),rgba(4,3,12,0));pointer-events:none}
 .cx-bar>*{pointer-events:auto}
@@ -93,7 +93,7 @@ const css = `
 #cx-sky .bd .hit{fill:transparent}
 #cx-sky .bd.cur text:not(.k){fill:#ff5a68}
 #cx-sky .orb{fill:none;stroke:rgba(180,155,255,.13);stroke-width:1}
-#cx-sky .top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:16px 22px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+#cx-sky .top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 22px 16px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
 #cx-sky .top b{font:900 clamp(18px,2.4vw,26px)/1 'Archivo',sans-serif;font-stretch:125%;letter-spacing:-.01em;color:#fff}
 #cx-sky .top button{background:none;border:1px solid rgba(236,232,255,.35);color:inherit;font:inherit;padding:8px 12px;cursor:pointer}
 #cx-sky .foot{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;opacity:.5;text-transform:uppercase}

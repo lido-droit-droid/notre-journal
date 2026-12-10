@@ -265,7 +265,7 @@ body.orb .top,body.orb .top a,body.orb .top .clk b,body.orb .brand{color:#ece8ff
 .oit span{opacity:.8!important;font-size:9px!important}
 .oit .ic{box-shadow:inset -10px -12px 20px rgba(0,0,0,.55),0 0 22px rgba(200,180,255,.6),0 0 60px rgba(107,77,255,.35)!important}
 #orb .hud{top:auto}
-#orb .hud[style*='left']{top:70px!important}
+#orb .hud[style*='left']{top:calc(70px + env(safe-area-inset-top))!important}
 .oit:hover span{opacity:1!important}
 .oit:hover .ic{box-shadow:inset -10px -12px 20px rgba(0,0,0,.55),0 0 0 2px #fff,0 0 30px #b49bff!important}
 `
@@ -276,7 +276,7 @@ let orbBuilt = false, items = [], spin = 0, hover = false, drag = null, cur = -1
 function buildOrbit() {
   if (orbBuilt) return; orbBuilt = true
   const o = document.createElement('div'); o.id = 'orb'
-  o.innerHTML = '<canvas class="stars"></canvas><div class="hud" style="left:24px;top:70px"><b>PARIS</b> 48°51′N 2°21′E<br><b>TOKYO</b> 35°41′N 139°41′E<br>9 712 KM</div><div class="hud" id="hudR" style="right:54px;top:132px;text-align:right"></div><svg class="rings"></svg><div class="title">CONSTELLATIONS</div><div class="hint">Clique sur une étoile pour ouvrir sa rubrique</div>'
+  o.innerHTML = '<canvas class="stars"></canvas><div class="hud" style="left:24px;top:calc(70px + env(safe-area-inset-top))"><b>PARIS</b> 48°51′N 2°21′E<br><b>TOKYO</b> 35°41′N 139°41′E<br>9 712 KM</div><div class="hud" id="hudR" style="right:54px;top:calc(132px + env(safe-area-inset-top));text-align:right"></div><svg class="rings"></svg><div class="title">CONSTELLATIONS</div><div class="hint">Clique sur une étoile pour ouvrir sa rubrique</div>'
   document.body.appendChild(o)
   // champ d'étoiles qui scintillent, et une étoile filante de temps en temps
   const cv = o.querySelector('.stars'), g = cv.getContext('2d'); let ST = []

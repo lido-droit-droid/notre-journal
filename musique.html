@@ -33,12 +33,12 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 .btn{padding:10px 14px;border-radius:22px;border:1px solid rgba(236,232,255,.4);background:none;font-weight:700;font-size:11px}
 .btn.red{background:linear-gradient(#ff4d5b,#ff2a3a);border-color:#ff4d5b;color:#fff;box-shadow:0 3px 0 #b3121f}
 .bar{height:2px;background:rgba(236,232,255,.15);margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--red);box-shadow:0 0 8px var(--red)}
-.head{position:fixed;left:22px;top:62px;z-index:30;max-width:420px}
+.head{position:fixed;left:22px;top:calc(62px + env(safe-area-inset-top));z-index:30;max-width:420px}
 .head p{margin:8px 0 0;text-transform:none;font:400 15px/1.5 'Archivo';color:var(--dim);letter-spacing:0}
 .head b{font-weight:500;color:#fff}
 .mark{position:fixed;left:18px;bottom:-1.4vw;z-index:2;font:900 clamp(46px,10.5vw,200px)/.8 'Archivo';font-stretch:125%;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.3px rgba(236,232,255,.7);pointer-events:none;white-space:nowrap}
 .kanji{position:fixed;right:28px;bottom:26px;z-index:2;font:900 64px/1 'Archivo';color:rgba(180,155,255,.2);pointer-events:none}
-.old{position:fixed;right:22px;top:62px;z-index:30;padding:10px 14px;border:1px solid rgba(255,176,112,.5);border-radius:22px;color:#ffb070;text-decoration:none;font-weight:700}
+.old{position:fixed;right:22px;top:calc(62px + env(safe-area-inset-top));z-index:30;padding:10px 14px;border:1px solid rgba(255,176,112,.5);border-radius:22px;color:#ffb070;text-decoration:none;font-weight:700}
 .old:hover{color:#fff}
 .add{position:fixed;right:22px;bottom:calc(min(10.5vw,200px) + 18px);z-index:40;padding:14px 20px;border:0;border-radius:26px;background:linear-gradient(#8a6dff,#6b4dff);color:#fff;font-weight:700;letter-spacing:.06em;box-shadow:0 4px 0 #4a2fd0,0 10px 24px rgba(107,77,255,.35)}
 .add:active{transform:translateY(3px)}
@@ -255,6 +255,6 @@ $('#bPl').onclick = () => { plHome(); $('#pl').classList.add('on') }
 $('#plX').onclick = () => $('#pl').classList.remove('on')
 $('#pl').onclick = e => { if (e.target.id === 'pl') $('#pl').classList.remove('on') }
 </script>
-<script type="module" src="cosmos.js?v=59"></script>
+<script type="module" src="cosmos.js?v=60"></script>
 </body>
 </html>

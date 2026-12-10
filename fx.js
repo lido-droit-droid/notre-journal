@@ -10,14 +10,14 @@ css.textContent = `
 .nj-cursor svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
 .nj-cursor.big{width:54px;height:54px;margin:-27px 0 0 -27px}
 .nj-dot{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ff3b2f}
-.nj-tools{position:fixed;right:28px;top:86px;z-index:30;display:flex;gap:10px;align-items:center}
+.nj-tools{position:fixed;right:28px;top:calc(86px + env(safe-area-inset-top));z-index:30;display:flex;gap:10px;align-items:center}
 .nj-sound{position:relative;height:34px;padding:0 14px 0 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:500 10px 'Zen Kaku Gothic New',sans-serif;text-transform:uppercase;letter-spacing:.2em;display:flex;align-items:center;gap:8px;mix-blend-mode:difference;color:#fff}
 .nj-sound i{display:flex;gap:2px;align-items:flex-end;height:14px}
 .nj-sound i b{width:3px;background:#ff3b2f;border-radius:2px;height:4px;transition:height .2s}
 .nj-sound.on i b{animation:njeq .9s ease-in-out infinite}
 .nj-sound.on i b:nth-child(2){animation-delay:.2s}.nj-sound.on i b:nth-child(3){animation-delay:.4s}
 @keyframes njeq{50%{height:14px}}
-.nj-here{position:fixed;left:50%;top:84px;transform:translate(-50%,-140px);z-index:30;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:999px;background:rgba(255,248,240,.75);backdrop-filter:blur(14px);color:#17132b;border:1px solid rgba(23,19,43,.15);letter-spacing:.04em;font:500 13px 'Zen Kaku Gothic New',sans-serif;transition:transform .6s cubic-bezier(.2,.9,.2,1.2)}
+.nj-here{position:fixed;left:50%;top:calc(84px + env(safe-area-inset-top));transform:translate(-50%,calc(-200px - env(safe-area-inset-top)));z-index:30;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:999px;background:rgba(255,248,240,.75);backdrop-filter:blur(14px);color:#17132b;border:1px solid rgba(23,19,43,.15);letter-spacing:.04em;font:500 13px 'Zen Kaku Gothic New',sans-serif;transition:transform .6s cubic-bezier(.2,.9,.2,1.2)}
 .nj-here.on{transform:translate(-50%,0)}
 .nj-here i{width:10px;height:10px;border-radius:50%;background:#30d67a;box-shadow:0 0 0 0 rgba(48,214,122,.6);animation:njping 1.6s infinite}
 @keyframes njping{70%{box-shadow:0 0 0 10px rgba(48,214,122,0)}100%{box-shadow:0 0 0 0 rgba(48,214,122,0)}}

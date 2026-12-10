@@ -32,7 +32,7 @@ button{cursor:pointer;text-transform:inherit}
 .chip:before{content:'';position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ffcf7a;animation:pulse 2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,207,122,.7)}70%{box-shadow:0 0 0 8px rgba(255,207,122,0)}100%{box-shadow:0 0 0 0 rgba(255,207,122,0)}}
 .chip.off{opacity:0;pointer-events:none}
-.dest{position:fixed;z-index:11;right:16px;top:64px;text-align:right;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.dest{position:fixed;z-index:11;right:16px;top:calc(64px + env(safe-area-inset-top));text-align:right;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.6)}
 .dest b{display:block;font:900 clamp(20px,2.6vw,34px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
 .dest span{display:inline-block;margin-top:6px;color:#ffcf7a;background:rgba(10,6,20,.5);padding:3px 8px;border-radius:8px}
 #cook{position:fixed;z-index:12;left:50%;transform:translateX(-50%);top:calc(64px + 54px);display:none;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px)}
@@ -76,8 +76,8 @@ li.fait span{text-decoration:line-through;color:var(--dim)}
 .cred{position:fixed;z-index:9;left:10px;bottom:6px;font-size:9px;color:rgba(236,232,255,.4);text-transform:none;letter-spacing:0}
 @media (pointer:fine){#joy{display:none}}
 body.intro #joy,body.intro .seats,body.intro .hint,body.intro #chips,body.intro #nj-chat,body.intro .dest,body.intro #cook{opacity:0;pointer-events:none}
-@media(max-width:560px){.cred{display:none}.dest{top:56px;right:12px}.seats button{padding:8px 11px}}
-@media(max-height:500px) and (orientation:landscape){#joy{bottom:16px;width:96px;height:96px}.dest{top:52px}.hint{bottom:auto;top:54px}#pan{max-height:92vh;width:min(540px,74vw)}.seats{bottom:8px}#cook{top:auto;bottom:62px}}
+@media(max-width:560px){.cred{display:none}.dest{top:calc(56px + env(safe-area-inset-top));right:12px}.seats button{padding:8px 11px}}
+@media(max-height:500px) and (orientation:landscape){#joy{bottom:16px;width:96px;height:96px}.dest{top:calc(52px + env(safe-area-inset-top))}.hint{bottom:auto;top:calc(54px + env(safe-area-inset-top))}#pan{max-height:92vh;width:min(540px,74vw)}.seats{bottom:8px}#cook{top:auto;bottom:62px}}
 #mu{position:fixed;z-index:30;left:12px;top:calc(56px + env(safe-area-inset-top));display:none;align-items:center;gap:8px;padding:6px 8px 6px 6px;border-radius:16px;background:rgba(10,6,20,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(236,232,255,.2);max-width:min(320px,calc(100vw - 150px))}
 #mu.on{display:flex}#mu .mc{width:46px;height:46px;border-radius:8px;background:#222 center/cover;overflow:hidden;flex:none;position:relative}#mu #muY{position:absolute;inset:0;opacity:.01}#mu.vid #muY{opacity:1}
 #mu .mt{min-width:0;flex:1;text-transform:none;letter-spacing:0}#mu .mt b{display:block;color:#fff;font:600 13px Archivo;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mu .mt span{display:block;color:var(--dim);font:400 12px Archivo;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -100,7 +100,7 @@ body.moving #mv button{background:#fff;color:#140c2c}body.moving #joy{opacity:.3
 <div id="chips"></div>
 <div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" aria-label="Fermer">✕</button></div><div class="bd" id="pB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=59"></script>
+<script type="module" src="cosmos.js?v=60"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'

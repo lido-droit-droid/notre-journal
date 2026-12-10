@@ -12,7 +12,7 @@
 :root{--vio:#6b4dff;--vio2:#b49bff;--red:#ff2a3a;--moon:#ece8ff;--dim:rgba(236,232,255,.6);--line:rgba(180,155,255,.2)}
 *{box-sizing:border-box}
 html,body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2a1a6a,#04030c 60%) fixed;color:var(--moon);font:500 12px/1.5 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.05em}
-main{max-width:1000px;margin:0 auto;padding:92px 18px 80px}
+main{max-width:1000px;margin:0 auto;padding:calc(92px + env(safe-area-inset-top)) 18px 80px}
 .k{color:var(--vio2);letter-spacing:.16em}
 h1{margin:6px 0 10px;font:900 clamp(30px,6vw,60px)/.92 Archivo,sans-serif;font-stretch:125%;letter-spacing:-.03em;color:#fff}
 .lead{max-width:620px;margin:0 0 26px;text-transform:none;font:400 16px/1.55 Archivo,sans-serif;letter-spacing:0;color:var(--dim)}
@@ -100,6 +100,6 @@ store.ready.then(() => {
   watch('voeux', a => { V = a.filter(v => v && v.text); render() })
 })
 </script>
-<script type="module" src="cosmos.js?v=59"></script>
+<script type="module" src="cosmos.js?v=60"></script>
 </body>
 </html>

@@ -34,7 +34,7 @@ button{cursor:pointer;text-transform:inherit}
 .chip:before{content:'';position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ffcf7a;box-shadow:0 0 0 0 rgba(255,207,122,.7);animation:pulse 2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(255,207,122,0)}100%{box-shadow:0 0 0 0 rgba(255,207,122,0)}}
 .chip.off{opacity:0;pointer-events:none}
-.dest{position:fixed;z-index:11;right:16px;top:64px;text-align:right;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.dest{position:fixed;z-index:11;right:16px;top:calc(64px + env(safe-area-inset-top));text-align:right;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.6)}
 .dest b{display:block;font:900 clamp(20px,2.6vw,34px)/.95 'Archivo';font-stretch:125%;color:#fff;letter-spacing:-.02em}
 .dest span{display:inline-block;margin-top:6px;color:#ffcf7a;background:rgba(10,6,20,.5);padding:3px 8px;border-radius:8px}
 /* les panneaux */
@@ -84,8 +84,8 @@ body.intro .dest{opacity:.9}
 .due{color:#ff7a85}.soon{color:#ffcf7a}
 .pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ff2a3a;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45);display:grid;place-items:center}
 .pin b{transform:rotate(45deg);color:#fff;font:700 11px 'IBM Plex Mono'}
-@media(max-width:560px){.dest{top:56px;right:12px}.seats button{padding:8px 11px}.cred{display:none}}
-@media(max-height:500px) and (orientation:landscape){.dest{top:52px}.hint{top:54px}#pan{max-height:88vh;width:min(520px,70vw)}.seats{bottom:8px}}
+@media(max-width:560px){.dest{top:calc(56px + env(safe-area-inset-top));right:12px}.seats button{padding:8px 11px}.cred{display:none}}
+@media(max-height:500px) and (orientation:landscape){.dest{top:calc(52px + env(safe-area-inset-top))}.hint{top:calc(54px + env(safe-area-inset-top))}#pan{max-height:88vh;width:min(520px,70vw)}.seats{bottom:8px}}
 </style>
 </head>
 <body data-page="voiture" class="intro">
@@ -101,7 +101,7 @@ body.intro .dest{opacity:.9}
 <div id="yt" style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;bottom:0"></div>
 <div class="cred">Modèle 3D : « Land Rover Defender 110 » par <a href="https://sketchfab.com/3d-models/land-rover-defender-110-5773ec04488b46148816b5f7a9f3f44f" target="_blank" rel="noopener">meeww</a>, CC BY 4.0</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=59"></script>
+<script type="module" src="cosmos.js?v=60"></script>
 <script type="module">
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'

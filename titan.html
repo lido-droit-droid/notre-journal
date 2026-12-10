@@ -18,7 +18,7 @@ body{background:radial-gradient(ellipse at 70% -10%,#3a2a10 0%,transparent 45%),
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;text-transform:inherit;background:none;border:0;padding:0}
 img{display:block}
-.wrap{max-width:1180px;margin:0 auto;padding:92px 22px 140px}
+.wrap{max-width:1180px;margin:0 auto;padding:calc(92px + env(safe-area-inset-top)) 22px 140px}
 .k{color:var(--vio2)}
 h1{margin:6px 0 0;font:900 clamp(30px,5vw,64px)/.9 'Archivo';font-stretch:125%;letter-spacing:-.035em;color:#fff}
 h2{margin:0;font:800 clamp(16px,1.8vw,22px)/1 'Archivo';font-stretch:125%;letter-spacing:-.01em;color:#fff}
@@ -101,7 +101,7 @@ textarea.in{min-height:90px;resize:vertical}
 .det .vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
 .det .vs > div{border:1px solid var(--line);border-radius:12px;padding:12px}
 @media(max-width:760px){
-  .wrap{padding:84px 14px 120px}
+  .wrap{padding:calc(84px + env(safe-area-inset-top)) 14px 120px}
   .pros{grid-template-columns:1fr;gap:14px;margin-top:24px}
   .log{grid-template-columns:52px minmax(0,1fr) auto;gap:10px}.log .d{grid-row:span 2}.log .c{display:none}
   .log .r{grid-column:2/4;text-align:left}
@@ -346,6 +346,6 @@ store.ready.then(() => {
   watch('plays', a => { PLAYS = a.filter(p => p && p.artist); if (view === 'top') top() })
 })
 </script>
-<script type="module" src="cosmos.js?v=59"></script>
+<script type="module" src="cosmos.js?v=60"></script>
 </body>
 </html>

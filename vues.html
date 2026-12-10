@@ -18,7 +18,7 @@ html,body{margin:0;background:var(--bg);color:var(--moon);font:12px/1.45 'IBM Pl
 body{background:radial-gradient(ellipse at 50% 0%,#1d1150 0%,transparent 55%),var(--bg);min-height:100vh}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;text-transform:inherit}
-.wrap{max-width:1240px;margin:0 auto;padding:90px 22px 150px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:34px;align-items:start}
+.wrap{max-width:1240px;margin:0 auto;padding:calc(90px + env(safe-area-inset-top)) 22px 150px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:34px;align-items:start}
 .k{color:var(--vio2)}
 h1{margin:4px 0 0;font:900 clamp(28px,4.4vw,58px)/.9 'Archivo';font-stretch:125%;letter-spacing:-.035em;color:#fff}
 .lead{margin:12px 0 0;max-width:560px;text-transform:none;font:400 15px/1.55 'Archivo';letter-spacing:0;color:var(--dim)}
@@ -235,6 +235,6 @@ watch('vues', a => { EXP = a.filter(v => v && v.img && !v.day); render() })
 watch('vues_rep', a => { REP = a.filter(r => r && r.vid); render() })
 render()
 </script>
-<script type="module" src="cosmos.js?v=59"></script>
+<script type="module" src="cosmos.js?v=60"></script>
 </body>
 </html>
