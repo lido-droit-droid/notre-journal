@@ -1,9 +1,9 @@
 // Le moteur du jeu : rendu, personnage, caméra, commandes, lieux, dialogues, quêtes, sauvegarde, son.
 import * as T from 'three'
-import * as K from './kit.js'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js'
-import * as A from './annee.js'
+import * as K from './kit.js?v=1796936573'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796936573'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796936573'
+import * as A from './annee.js?v=1796936573'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -231,7 +231,7 @@ async function voyager(h, nm, kj, l, i) { const tr = LIEUX.train; tr.dest(nm, kj
   const code = `${l.k}${String(i + 1).padStart(2, '0')}`; action('train')
   if (h.startsWith('@')) { const [lieu, sp] = h.slice(1).split(':'); return aller(lieu, sp || 'gare', [kj, `${code} · ${nm}`]) }
   partir(h, nm, kj) }
-export async function partir(h, nm, kj) { bloque = true; if (L && !L.fixe) { E.x = +pos.x.toFixed(2); E.z = +pos.z.toFixed(2); E.a = +ang.toFixed(2); E.lieu = L.id } sauver(true); const db = await Promise.race([base(), new Promise(r => setTimeout(() => r(null), 500))]); if (db) await Promise.race([db.collection('reglages').doc('jeu-' + WHO).set({ ...E }).catch(() => { }), new Promise(r => setTimeout(r, 700))]); ss.set('nj-jeu-retour', '1'); ls.set('nj-jeu-retour', '1'); await noir(true, kj, nm); location.href = h }
+export async function partir(h, nm, kj) { if (ctx.pageJeu) { sauver(); ctx.pageJeu(h, nm, kj); return } bloque = true; if (L && !L.fixe) { E.x = +pos.x.toFixed(2); E.z = +pos.z.toFixed(2); E.a = +ang.toFixed(2); E.lieu = L.id } sauver(true); const db = await Promise.race([base(), new Promise(r => setTimeout(() => r(null), 500))]); if (db) await Promise.race([db.collection('reglages').doc('jeu-' + WHO).set({ ...E }).catch(() => { }), new Promise(r => setTimeout(r, 700))]); ss.set('nj-jeu-retour', '1'); ls.set('nj-jeu-retour', '1'); await noir(true, kj, nm); location.href = h }
 
 // ---------- le personnage ----------
 let perso = null

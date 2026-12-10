@@ -18,3 +18,6 @@ Tout ce qu'on crée doit respecter la zone sûre :
    et en paysage (encoche 47 px). Le push est refusé si quelque chose chevauche.
    Ne jamais contourner avec `--no-verify`.
 3. `python3 outils/gen-sw.py` puis `date +%s > version.txt`.
+
+## Jeu (jeu.html, jeu/)
+Avant chaque mise en ligne du jeu : `python3 outils/version-jeu.py` (numéro de version sur tous ses fichiers).
