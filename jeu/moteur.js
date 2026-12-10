@@ -1,9 +1,9 @@
 // Le moteur du jeu : rendu, personnage, caméra, commandes, lieux, dialogues, quêtes, sauvegarde, son.
 import * as T from 'three'
-import * as K from './kit.js?v=1796937618'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796937618'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796937618'
-import * as A from './annee.js?v=1796937618'
+import * as K from './kit.js?v=1796937883'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796937883'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796937883'
+import * as A from './annee.js?v=1796937883'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -88,7 +88,7 @@ UI.innerHTML = `<div id="hud"><div id="lieu"><i>F</i><div><b></b><small></small>
 <div id="dlg"><span class="qui">LINA</span><div id="dTxt"></div><div id="dRep"><input id="dIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse"><button type="button" id="dOk">OK</button></div><span class="suite">▼</span></div>
 <div id="banniere"><small></small><b></b></div>
 <div id="carnet" class="ov"><div class="tete"><b>帳 · LE CARNET</b><button type="button" class="x">✕</button></div><div class="onglets"></div><div class="corps"></div></div>
-<div id="pause" class="ov"><div class="milieu"><h2>Ⅱ PAUSE</h2><button type="button" data-p="reprendre">REPRENDRE</button><button type="button" data-p="gare">RETOUR À LA GARE</button><button type="button" data-p="perso">MON PERSONNAGE</button><button type="button" data-p="son"></button><button type="button" data-p="plan">LE PLAN DES LIGNES</button><button type="button" data-p="carte">NOTRE CARTE</button><button type="button" data-p="batir">CONSTRUIRE ICI</button><button type="button" data-p="site">RETOUR AU SITE</button></div></div>
+<div id="pause" class="ov"><div class="milieu"><h2>Ⅱ PAUSE</h2><button type="button" data-p="reprendre">REPRENDRE</button><button type="button" data-p="gare">RETOUR À LA GARE</button><button type="button" data-p="perso">MON PERSONNAGE</button><button type="button" data-p="son"></button><button type="button" data-p="plan">LE PLAN DES LIGNES</button><button type="button" data-p="carte">NOTRE CARTE</button><button type="button" data-p="batir">CONSTRUIRE ICI</button><button type="button" data-p="outils">LE SITE (LABO, MAGASIN…)</button><button type="button" data-p="site">QUITTER LE JEU</button></div></div>
 <div id="plan" class="ov"><div class="tete"><b>路線図 · OÙ ON VA</b><button type="button" class="x">✕</button></div><p class="sous"></p><div class="corps"></div></div>
 <div id="studio" class="ov"><div class="tete"><b>鏡 · LE MIROIR</b><button type="button" class="x">✓ FINI</button></div><div class="qui"></div><div class="corps"></div></div>
 <div id="viseur"><div class="cadre"><i></i><i></i><i></i><i></i></div><div class="info">GR II · 28 mm · f/2.8 · ISO 400</div><div class="mis"></div><button type="button" id="bDecl" aria-label="Déclencher"></button><button type="button" id="bSortiePh" class="bt">✕ SORTIR</button></div>
@@ -155,10 +155,32 @@ export function enigme(id, qui = 'LINA') { if (E.e.includes(id)) { dire(['Celle-
 
 // ---------- carnet ----------
 let onglet = 'jour'
-const TUILES = [['jour', '今日', 'AUJOURD’HUI', () => `${E.jour.faits.length}/3 quêtes du jour`], ['chap', '章', 'CHAPITRES', () => `${A.CHAPITRES.filter(c => E.chap[c.id]).length} finis`], ['mysteres', '謎', 'MYSTÈRES', () => `${Object.keys(E.mys || {}).length}/10`], ['quetes', '旅', 'QUÊTES', () => `${QUETES.filter(q => E.fini[q.id]).length}/${QUETES.length}`], ['tampons', '印', 'TAMPONS', () => `${Object.keys(E.tp).length}/${Object.keys(A.STATIONS).length}`], ['sac', '鞄', 'MON SAC', () => `¥${E.pieces * 5}`], ['enigmes', '問', 'ÉNIGMES', () => `${E.e.length}/12`], ['photos', '写', 'PHOTOS', () => `${Object.keys(E.ph).length}/5`], ['succes', '★', 'SUCCÈS', () => `${Object.keys(E.succ).length}/${A.SUCCES.length}`]]
+const OUTILS = [
+  ['chambre-noire.html', '暗室', 'LA CHAMBRE NOIRE', 'Le labo photo complet. En bas, un bouton par meuble (l’appareil, le noir, la cuve, la chimie, l’agrandisseur…). Chaque meuble explique chaque étape, et le cahier les reprend toutes.', () => chambreOk()],
+  ['magasin.html', '家具', 'LE MAGASIN', 'Acheter et fabriquer les meubles, puis les poser dans la maison. Il s’ouvre une fois les énigmes de la cuisine résolues.', ],
+  ['cuisine.html', '台所', 'LA CUISINE', 'Les recettes, le frigo, les énigmes de la cuisine.', () => cuisineOk()],
+  ['studio.html', '工房', 'SOUS LA CUISINE', 'Le chantier du studio, qui ouvre la chambre noire.', () => studioOk()],
+  ['carte.html', '地図', 'NOS COORDONNÉES', 'La carte avec nos restos, nos adresses et les photos de chaque endroit.'],
+  ['photos.html', '写真', 'NOS PHOTOS', 'Toutes les photos, en grand.'],
+  ['vues.html', '二重', 'LES DEUX VUES', 'La double exposition, une photo de chaque côté.'],
+  ['salle.html', '映画', 'LA SALLE', 'Le cinéma, nos films et la liste à voir.'],
+  ['musique.html', '音楽', 'SATURNE', 'Notre musique et nos playlists, avec les pochettes.'],
+  ['titan.html', '耳', 'TITAN', 'Ce qu’on écoute chacun.'],
+  ['interstellar.html', '喫茶', 'LE KISSA', 'Le café de Saturne.'],
+  ['journal.html', '糸', 'LE FIL ROUGE', 'Le journal et les lettres.'],
+  ['chambres.html', '部屋', 'NOS CHAMBRES', 'Les chambres et les livres.'],
+  ['carnet.html', '星座', 'LES CONSTELLATIONS', 'Le ciel et les constellations.'],
+  ['cabine.html', '電話', 'LA CABINE', 'La cabine pour s’appeler.'],
+  ['cadeaux.html', '宝箱', 'LE COFFRE', 'Ce qu’on a trouvé et gardé.'],
+  ['voiture.html', '地球', 'LA TERRE', 'La voiture et la route.'],
+  ['index.html', '年', 'NOTRE ANNÉE', 'L’accueil du site, comme avant.']]
+function outils(C) { C.innerHTML = `<p class="aide">Toutes les pages du site, comme avant, avec leurs boutons et leurs explications. Elles s’ouvrent par-dessus le jeu, la croix en haut ramène ici.</p><div class="sons">${OUTILS.map(([h, kj, n, d, ok, pas], i) => { const o = !ok || ok(); return `<div class="ligne" style="display:flex;align-items:center;gap:8px"><span style="flex:1"><b>${kj} · ${n}</b><br><small style="opacity:.8">${o ? d : (pas || 'Pas encore ouvert.')}</small></span>${o ? `<button type="button" class="mot" data-h="${i}">OUVRIR</button>` : '<small>🔒</small>'}</div>` }).join('')}</div>`
+  C.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { sfx.clic(); const [h, kj, n] = OUTILS[+b.dataset.h]; montre('#carnet', false); partir(h, n, kj) }) }
+const TUILES = [['site', '道具', 'LE SITE', () => 'labo, magasin, carte…'], ['jour', '今日', 'AUJOURD’HUI', () => `${E.jour.faits.length}/3 quêtes du jour`], ['chap', '章', 'CHAPITRES', () => `${A.CHAPITRES.filter(c => E.chap[c.id]).length} finis`], ['mysteres', '謎', 'MYSTÈRES', () => `${Object.keys(E.mys || {}).length}/10`], ['quetes', '旅', 'QUÊTES', () => `${QUETES.filter(q => E.fini[q.id]).length}/${QUETES.length}`], ['tampons', '印', 'TAMPONS', () => `${Object.keys(E.tp).length}/${Object.keys(A.STATIONS).length}`], ['sac', '鞄', 'MON SAC', () => `¥${E.pieces * 5}`], ['enigmes', '問', 'ÉNIGMES', () => `${E.e.length}/12`], ['photos', '写', 'PHOTOS', () => `${Object.keys(E.ph).length}/5`], ['succes', '★', 'SUCCÈS', () => `${Object.keys(E.succ).length}/${A.SUCCES.length}`]]
 function carnet(o = 'accueil') { if (o === 'accueil') { jourNeuf(); $('#carnet .onglets').innerHTML = ''; $('#carnet .corps').innerHTML = `<div class="tuiles-c">${TUILES.map(([k, kj, n, f]) => `<button type="button" data-o="${k}"><i>${kj}</i><b>${n}</b><small>${f()}</small></button>`).join('')}</div>`; $('#carnet .corps').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { sfx.clic(); carnet(b.dataset.o) }); return montre('#carnet', true) }
   onglet = o; jourNeuf(); const C = $('#carnet .corps'), O = $('#carnet .onglets')
   O.innerHTML = '<button type="button" data-o="accueil" class="retourc">← LE CARNET</button>'; O.querySelector('button').onclick = () => { sfx.clic(); carnet('accueil') }; if (0) O.innerHTML = [['jour', 'AUJOURD’HUI'], ['chap', 'CHAPITRES'], ['quetes', 'QUÊTES'], ['tampons', 'TAMPONS'], ['sac', 'SAC'], ['mysteres', 'MYSTÈRES'], ['enigmes', 'ÉNIGMES'], ['photos', 'PHOTOS'], ['succes', 'SUCCÈS']].map(([k, n]) => `<button type="button" data-o="${k}" class="${k === o ? 'on' : ''}">${n}</button>`).join('')
+  if (o === 'site') { outils(C); return montre('#carnet', true) }
   const et = (ok, n) => `<div class="et${ok ? ' ok' : ''}">${ok ? '☑' : '☐'} ${n}</div>`
   if (o === 'jour') { const q = A.quetesDuJour(), pj = A.piecesDuJour(), f = A.FETES.filter(([k]) => A.saison()[k])
     C.innerHTML = `<div class="q"><div class="qt"><span>今日</span><b>Les quêtes du jour</b><em>${A.jourId()}</em></div>${q.map(([k, n]) => et(E.jour.faits.includes(k), n)).join('')}<small>5 pièces par quête, et un bonus quand les trois sont faites.</small></div>
@@ -192,6 +214,7 @@ $('#pause').addEventListener('click', e => { const p = e.target.dataset && e.tar
   if (p === 'plan') { montre('#pause', false); ouvrirPlan(false) }
   if (p === 'carte') { montre('#pause', false); ctx.carte() }
   if (p === 'batir') { montre('#pause', false); ctx.carton() }
+  if (p === 'outils') { montre('#pause', false); return carnet('site') }
   if (p === 'site') { sauver(true); location.href = 'index.html' } })
 
 // ---------- plan des lignes ----------
