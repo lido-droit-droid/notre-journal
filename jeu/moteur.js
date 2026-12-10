@@ -3,6 +3,7 @@ import * as T from 'three'
 import * as K from './kit.js'
 import { creer, animer, OPTIONS, DEFAUTS } from './perso.js'
 import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js'
+import * as A from './annee.js'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -14,10 +15,10 @@ const hTokyo = () => +new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12
 
 // ---------- les lignes ----------
 export const LIGNES = [
-  { k: 'F', nom: 'LIGNE DU FIL', kj: '赤い糸線', c: '#e8283a', st: [['journal.html', 'LE FIL ROUGE', '赤い糸'], ['cabine.html', 'LA CABINE', '風の電話'], ['carnet.html', 'LES CONSTELLATIONS', '星座'], ['cadeaux.html', 'LE COFFRE', '宝']] },
-  { k: 'S', nom: 'LIGNE DU SON', kj: '音線', c: '#f39700', st: [['@ruelle', 'LE BAR JAZZ', '喫茶'], ['titan.html', 'LES ÉCOUTES', '聴'], ['salle.html', 'LE CINÉMA', '映画館']] },
-  { k: 'V', nom: 'LIGNE DES VOYAGES', kj: '旅線', c: '#00a86b', st: [['voiture.html', 'LE GARAGE · 4x4', '車庫'], ['carte.html', 'NOS COORDONNÉES', '地図'], ['photos.html', 'NOS PHOTOS', '写真'], ['vues.html', 'LES DEUX VUES', '景色']] },
-  { k: 'M', nom: 'LIGNE DE LA MAISON', kj: '家線', c: '#9b7fe0', st: [['@rue', 'LA MAISON', '家'], ['chambres.html', 'NOS CHAMBRES', '部屋'], ['index.html', 'NOTRE ANNÉE', '年']] }
+  { k: 'F', nom: 'LIGNE DU FIL', kj: '赤い糸線', c: '#e8283a', st: [['@poste', 'LA POSTE', '郵便局'], ['@falaise', 'LA CABINE DU VENT', '風の電話'], ['@planetarium', 'LE PLANÉTARIUM', '星座'], ['@gare:coffre', 'LE COFFRE', '宝']] },
+  { k: 'S', nom: 'LIGNE DU SON', kj: '音線', c: '#f39700', st: [['@ruelle', 'LE KISSA', '喫茶'], ['@disquaire', 'LE DISQUAIRE', '聴'], ['@cinema', 'LE CINÉMA', '映画館']] },
+  { k: 'V', nom: 'LIGNE DES VOYAGES', kj: '旅線', c: '#00a86b', st: [['@garage', 'LE GARAGE · 4x4', '車庫'], ['@adresses', 'NOS ADRESSES', '地図'], ['@galerie', 'LA GALERIE', '写真'], ['@belvedere', 'LE BELVÉDÈRE', '景色']] },
+  { k: 'M', nom: 'LIGNE DE LA MAISON', kj: '家線', c: '#9b7fe0', st: [['@rue', 'LA MAISON', '家'], ['@sanctuaire', 'LE SANCTUAIRE', '神社'], ['@annee', 'NOTRE ANNÉE', '年']] }
 ]
 export const cuisineOk = () => WHO === 'lina' || ls.get('nj-cuisine') === '1'
 export const studioOk = () => WHO === 'lina' || ls.get('nj-ouvert-studio') === '1'
@@ -34,8 +35,10 @@ const ajuste = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWid
 addEventListener('resize', ajuste)
 
 // ---------- état et sauvegarde ----------
-const ETAT0 = { lieu: 'gare', spawn: 'debut', x: null, z: null, a: Math.PI, q: {}, fini: {}, n: [], e: [], ph: {}, sac: { pass: 1, gr: 1 }, vu: {} }
+const ETAT0 = { lieu: 'gare', spawn: 'debut', x: null, z: null, a: Math.PI, q: {}, fini: {}, n: [], e: [], ph: {}, sac: { pass: 1, gr: 1 }, vu: {}, cpt: {}, tp: {}, chap: {}, cq: {}, obj: {}, deb: {}, om: [], pieces: 0, jour: { id: '', faits: [], bonus: 0 }, serie: 0, serieMax: 0, dernier: '', succ: {}, pj: [], ema: [] }
 let E = (() => { try { return { ...ETAT0, ...JSON.parse(ls.get('nj-jeu2') || '{}') } } catch (e) { return { ...ETAT0 } } })()
+const completer = () => { for (const k in ETAT0) if (E[k] === undefined) E[k] = JSON.parse(JSON.stringify(ETAT0[k])) }
+completer()
 const CFG = { evan: { ...DEFAUTS.evan }, lina: { ...DEFAUTS.lina } }
 try { Object.assign(CFG.evan, JSON.parse(ls.get('nj-jeu-perso-evan') || '{}')); Object.assign(CFG.lina, JSON.parse(ls.get('nj-jeu-perso-lina') || '{}')) } catch (e) { }
 let DB = null, tSauve = 0
@@ -43,7 +46,7 @@ const enLigne = !/claudeusercontent|claude\.ai/.test(location.hostname) && (WHO 
 async function base() { if (!enLigne) return null; if (DB) return DB; try { const { store } = await import('../lib.js?v=19'); await Promise.race([store.ready, new Promise(r => setTimeout(r, 6000))]); return DB = store.db || null } catch (e) { return null } }
 function sauver(vite) { ls.set('nj-jeu2', JSON.stringify(E)); clearTimeout(tSauve); tSauve = setTimeout(async () => { const db = await base(); if (db) db.collection('reglages').doc('jeu-' + WHO).set({ ...E, at: Date.now() }).catch(() => { }) }, vite ? 200 : 4000) }
 async function charger() { const db = await base(); if (!db) return
-  try { const d = await db.collection('reglages').doc('jeu-' + WHO).get(); if (d && d.at && (!E.at || d.at > E.at)) { const { at, ...r } = d; E = { ...ETAT0, ...r } } } catch (e) { }
+  try { const d = await db.collection('reglages').doc('jeu-' + WHO).get(); if (d && d.at && (!E.at || d.at > E.at)) { const { at, ...r } = d; E = { ...ETAT0, ...r }; completer() } } catch (e) { }
   for (const w of ['evan', 'lina']) try { const d = await db.collection('reglages').doc('jeu-perso-' + w).get(); if (d && d.cfg) { Object.assign(CFG[w], d.cfg); ls.set('nj-jeu-perso-' + w, JSON.stringify(CFG[w])) } } catch (e) { } }
 async function sauverPerso(w) { ls.set('nj-jeu-perso-' + w, JSON.stringify(CFG[w])); const db = await base(); if (db) db.collection('reglages').doc('jeu-perso-' + w).set({ cfg: CFG[w], at: Date.now() }).catch(() => { }) }
 
@@ -53,6 +56,7 @@ function audio() { if (AC) return; try { AC = new (window.AudioContext || window
 export function bip(f, t0, d, v = .12, type = 'sine') { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; const t = AC.currentTime + t0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(master); o.start(t); o.stop(t + d + .05) }
 function bruit(d, v, f = 800, q = 1, type = 'bandpass', t0 = 0) { if (!AC) return; const b = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length); const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; s.buffer = b; s.connect(fl).connect(g).connect(master); s.start(AC.currentTime + t0) }
 export const sfx = {
+  piece: () => bip(2400, 0, .15, .05),
   clic: () => bip(880, 0, .07, .05, 'square'),
   ok: () => { bip(784, 0, .15, .08); bip(1175, .1, .3, .08) },
   non: () => { bip(220, 0, .2, .08, 'triangle'); bip(196, .12, .25, .08, 'triangle') },
@@ -78,7 +82,7 @@ function ambianceDetails(dt) { if (!AC || !amb) return; tAmb -= dt; if (tAmb > 0
 // ---------- interface ----------
 const UI = document.createElement('div'); UI.id = 'ui'
 UI.innerHTML = `<div id="hud"><div id="lieu"><i>F</i><div><b></b><small></small></div></div><div class="btns"><button class="bt" id="bPhoto" type="button" aria-label="Photo">写 PHOTO</button><button class="bt" id="bCarnet" type="button" aria-label="Carnet">帳 CARNET</button><button class="bt rond" id="bPause" type="button" aria-label="Pause">Ⅱ</button></div></div>
-<div id="obj"></div>
+<div id="obj"></div><div id="bourse"></div>
 <div id="joy"><b></b></div>
 <div id="act"><button type="button" id="bA">A</button><span id="aLab"></span></div>
 <div id="dlg"><span class="qui">LINA</span><div id="dTxt"></div><div id="dRep"><input id="dIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse"><button type="button" id="dOk">OK</button></div><span class="suite">▼</span></div>
@@ -116,25 +120,52 @@ const vibre = ms => { try { navigator.vibrate && navigator.vibrate(ms) } catch (
 
 // ---------- quêtes ----------
 function compte(q) { return q.compte === 'noeuds' ? E.n.length : q.compte === 'enigmes' ? E.e.length : q.compte === 'photos' ? Object.keys(E.ph).length : 0 }
+const chapOk = c => WHO === 'lina' || A.chapitreOuvert(c)
 export function ev(etape) { let rien = true
   for (const q of QUETES) { if (E.fini[q.id]) continue; const st = E.q[q.id] || (E.q[q.id] = {}); for (const [id] of q.etapes) if (id === etape && !st[id] && !q.compte) { st[id] = 1; rien = false }
-    const fait = q.compte ? compte(q) >= q.total : q.etapes.every(([id]) => st[id]); if (fait) { E.fini[q.id] = 1; rien = false; setTimeout(() => { banniere('クエスト完了 · QUÊTE TERMINÉE', q.nom, 'quete'); setTimeout(() => dire([BRAVO[q.id]]), 1800); verifierFin() }, 600) } }
-  majObjectif(); if (!rien) sauver() }
+    const fait = q.compte ? compte(q) >= q.total : q.etapes.every(([id]) => st[id]); if (fait) { E.fini[q.id] = 1; rien = false; setTimeout(() => { banniere('クエスト完了 · QUÊTE TERMINÉE', q.nom, 'quete'); gagner(10); setTimeout(() => dire([BRAVO[q.id]]), 1800); verifierFin() }, 600) } }
+  chapEtape(etape); majObjectif(); if (!rien) sauver() }
+// une action du joueur : compte, quêtes du jour, chapitres, succès
+export function action(id) { E.cpt[id] = (E.cpt[id] || 0) + 1; jourEtape('a:' + id); chapEtape('a:' + id); ev(id); succes(); sauver() }
+function chapEtape(code) { for (const c of A.CHAPITRES) { if (!chapOk(c) || E.chap[c.id]) continue
+    for (const q of c.quetes) { const st = E.cq[q.id] || (E.cq[q.id] = {}); if (st.fini) continue; let ch = false
+      for (const [k] of q.et) if (k === code && !st[k]) { st[k] = 1; ch = true }
+      if (ch) { if (q.et.every(([k]) => st[k])) { st.fini = 1; setTimeout(() => { banniere(`${c.kj} · QUÊTE TERMINÉE`, q.nom, 'quete'); gagner(15) }, 700) } else setTimeout(() => banniere(`${c.kj} · ${q.nom}`, 'Étape suivante', 'ok'), 500) } }
+    if (c.quetes.every(q => E.cq[q.id] && E.cq[q.id].fini)) { E.chap[c.id] = 1; setTimeout(() => { banniere('章 · CHAPITRE TERMINÉ', c.nom, 'quete'); gagner(40); succes() }, 2600) } } }
+function jourNeuf() { const id = A.jourId(); if (E.jour.id === id) return; const hier = A.jourId(new Date(Date.now() - 864e5)); if (E.jour.id && E.jour.faits.length >= 3) { } E.jour = { id, faits: [], bonus: 0 }; E.pj = E.pj.filter(x => x.includes(id)) }
+function jourEtape(code) { jourNeuf(); const q = A.quetesDuJour(); if (!q.some(([k]) => k === code) || E.jour.faits.includes(code)) return; E.jour.faits.push(code); gagner(5); setTimeout(() => banniere(`今日 · QUÊTE DU JOUR ${E.jour.faits.length}/3`, q.find(([k]) => k === code)[1], 'ok'), 300)
+  if (E.jour.faits.length >= 3 && !E.jour.bonus) { E.jour.bonus = 1; E.cpt.jours = (E.cpt.jours || 0) + 1; const hier = A.jourId(new Date(Date.now() - 864e5)); E.serie = E.dernier === hier ? E.serie + 1 : 1; E.dernier = A.jourId(); E.serieMax = Math.max(E.serieMax || 0, E.serie); gagner(10 + Math.min(20, E.serie)); setTimeout(() => { banniere(`今日 · JOURNÉE FINIE · ${E.serie} JOUR${E.serie > 1 ? 'S' : ''} D’AFFILÉE`, `+${10 + Math.min(20, E.serie)} pièces`, 'quete'); succes() }, 2400) } }
+export function gagner(n) { E.pieces += n; E.cpt.gain = (E.cpt.gain || 0) + n; majPieces() }
+function majPieces() { const b = document.getElementById('bourse'); if (b) b.textContent = '¥' + (E.pieces * 5) }
+function succes() { for (const [id, nom, txt, f] of A.SUCCES) { if (E.succ[id]) continue; let ok = false; try { ok = f(E) } catch (e) { } if (ok) { E.succ[id] = Date.now(); setTimeout(() => banniere('実績 · SUCCÈS', nom, 'quete'), 1200 + Math.random() * 1500) } } }
 function verifierFin() { if (QUETES.every(q => E.fini[q.id]) && !E.vu.fin) { E.vu.fin = 1; sauver(true); setTimeout(() => dire(['T’as tout fini, toute la ville, toutes les quêtes.', 'Je l’ai construite pour toi, morceau par morceau, et maintenant t’en connais chaque coin.', 'Reviens quand tu veux, je serai là.']), 6000) } }
-function objectif() { for (const q of QUETES) { if (E.fini[q.id] || q.compte) continue; const st = E.q[q.id] || {}; const e = q.etapes.find(([id]) => !st[id]); if (e) return e[1] } const q = QUETES.find(q => !E.fini[q.id]); return q ? `${q.etapes[0][1]} · ${compte(q)}/${q.total}` : '' }
+function objectif() { for (const c of A.CHAPITRES) { if (!chapOk(c) || E.chap[c.id]) continue; for (const q of c.quetes) { const st = E.cq[q.id] || {}; if (st.fini) continue; const e = q.et.find(([k]) => !st[k]); if (e && QUETES.slice(0, 2).every(x => E.fini[x.id])) return `${c.kj} ${e[1]}` } }
+  for (const q of QUETES) { if (E.fini[q.id] || q.compte) continue; const st = E.q[q.id] || {}; const e = q.etapes.find(([id]) => !st[id]); if (e) return e[1] } jourNeuf(); const dj = A.quetesDuJour().find(([k]) => !E.jour.faits.includes(k)); if (dj) return '今日 ' + dj[1]; const q = QUETES.find(q => !E.fini[q.id]); return q ? `${q.etapes[0][1]} · ${compte(q)}/${q.total}` : '' }
 function majObjectif() { const o = objectif(); $('#obj').textContent = o ? '◆ ' + o : ''; $('#obj').style.display = o ? '' : 'none' }
 export function donner(id) { if (E.sac[id]) return; E.sac[id] = 1; const o = OBJETS[id]; banniere('ちょうだい · DANS TON SAC', `${o[0]} ${o[1]}`); sauver() }
 export function enigme(id, qui = 'LINA') { if (E.e.includes(id)) { dire(['Celle-là tu l’as déjà trouvée.'], null, qui); return } demander(ENIGMES[id].q, v => bonne(id, v), () => { E.e.push(id); montre('#dlg', false); banniere(`謎 · ÉNIGME ${E.e.length}/12`, 'Bien joué'); ev('enigmes'); sauver() }, qui) }
 
 // ---------- carnet ----------
-let onglet = 'quetes'
-function carnet(o = onglet) { onglet = o; const C = $('#carnet .corps'), O = $('#carnet .onglets')
-  O.innerHTML = [['quetes', 'QUÊTES'], ['sac', 'SAC'], ['enigmes', 'ÉNIGMES'], ['photos', 'PHOTOS']].map(([k, n]) => `<button type="button" data-o="${k}" class="${k === o ? 'on' : ''}">${n}</button>`).join('')
+let onglet = 'jour'
+function carnet(o = onglet) { onglet = o; jourNeuf(); const C = $('#carnet .corps'), O = $('#carnet .onglets')
+  O.innerHTML = [['jour', 'AUJOURD’HUI'], ['chap', 'CHAPITRES'], ['quetes', 'QUÊTES'], ['tampons', 'TAMPONS'], ['sac', 'SAC'], ['enigmes', 'ÉNIGMES'], ['photos', 'PHOTOS'], ['succes', 'SUCCÈS']].map(([k, n]) => `<button type="button" data-o="${k}" class="${k === o ? 'on' : ''}">${n}</button>`).join('')
   O.querySelectorAll('button').forEach(b => b.onclick = () => { sfx.clic(); carnet(b.dataset.o) })
-  if (o === 'quetes') C.innerHTML = QUETES.map(q => { const st = E.q[q.id] || {}, f = E.fini[q.id]; return `<div class="q${f ? ' fini' : ''}"><div class="qt"><span>${q.kj}</span><b>${q.nom}</b>${f ? '<em>完了 FINI</em>' : ''}</div>${q.compte ? `<div class="bar"><i style="width:${100 * compte(q) / q.total}%"></i></div><small>${q.etapes[0][1]} · ${compte(q)}/${q.total}</small>` : q.etapes.map(([id, n]) => `<div class="et${st[id] ? ' ok' : ''}">${st[id] ? '☑' : '☐'} ${n}</div>`).join('')}</div>` }).join('')
-  if (o === 'sac') C.innerHTML = `<div class="grille">${Object.keys(OBJETS).map(k => E.sac[k] ? `<div class="it"><span>${OBJETS[k][0]}</span><b>${OBJETS[k][1]}</b><small>${OBJETS[k][2]}</small></div>` : `<div class="it vide"><span>?</span><b>· · ·</b></div>`).join('')}<div class="it"><span>🪢</span><b>Nœuds du fil · ${E.n.length}/12</b><small>Ils brillent en rouge, quelque part dans la ville.</small></div></div>`
+  const et = (ok, n) => `<div class="et${ok ? ' ok' : ''}">${ok ? '☑' : '☐'} ${n}</div>`
+  if (o === 'jour') { const q = A.quetesDuJour(), pj = A.piecesDuJour(), f = A.FETES.filter(([k]) => A.saison()[k])
+    C.innerHTML = `<div class="q"><div class="qt"><span>今日</span><b>Les quêtes du jour</b><em>${A.jourId()}</em></div>${q.map(([k, n]) => et(E.jour.faits.includes(k), n)).join('')}<small>5 pièces par quête, et un bonus quand les trois sont faites.</small></div>
+    <div class="q"><div class="qt"><span>五円</span><b>Les pièces du jour</b></div>${et(pj.every(p => E.pj.includes(p.id)), `Trois pièces de 5 yen brillent quelque part · ${pj.filter(p => E.pj.includes(p.id)).length}/3`)}<small>Elles changent de place tous les jours.</small></div>
+    <div class="q"><div class="qt"><span>連続</span><b>${E.serie || 0} jour${(E.serie || 0) > 1 ? 's' : ''} d’affilée</b><em>RECORD ${E.serieMax || 0}</em></div><small>Ta bourse · ¥${E.pieces * 5} (${E.pieces} pièces de 5 yen). La machine à capsules est au konbini, les omamori au sanctuaire.</small></div>
+    ${f.map(([k, n, t]) => `<div class="q fini"><div class="qt"><span>祭</span><b>${n}</b></div><small>${t}</small></div>`).join('')}` }
+  if (o === 'chap') C.innerHTML = A.CHAPITRES.map(c => { const ok = chapOk(c); if (!ok) return `<div class="q" style="opacity:.45"><div class="qt"><span>${c.kj}</span><b>· · ·</b><em>${['', 'JANV', 'FÉVR', 'MARS', 'AVRIL', 'MAI', 'JUIN', 'JUIL', 'AOÛT', 'SEPT', 'OCT', 'NOV', 'DÉC'][c.mois[1]]} ${c.mois[0]}</em></div><small>Ce chapitre s’ouvre plus tard.</small></div>`
+    return `<div class="q${E.chap[c.id] ? ' fini' : ''}"><div class="qt"><span>${c.kj}</span><b>${c.nom}</b>${E.chap[c.id] ? '<em>完了 FINI</em>' : ''}</div><small>${c.lettre.join(' ')}</small>${c.quetes.map(q => { const st = E.cq[q.id] || {}; return `<div style="margin-top:8px"><b style="font:700 12px -apple-system,sans-serif">${st.fini ? '☑' : '◇'} ${q.nom}</b>${q.et.map(([k, n]) => et(st[k], n)).join('')}</div>` }).join('')}</div>` }).join('')
+  if (o === 'tampons') C.innerHTML = `<div class="grille">${Object.entries(A.STATIONS).map(([k, [kj, n]]) => `<div class="it${E.tp[k] ? '' : ' vide'}" style="text-align:center"><span style="display:inline-flex;width:70px;height:70px;border-radius:50%;border:3px solid ${E.tp[k] ? '#e8283a' : '#555'};color:${E.tp[k] ? '#e8283a' : '#555'};align-items:center;justify-content:center;font:900 ${kj.length > 3 ? 14 : 20}px serif;text-align:center;line-height:1;transform:rotate(${(k.length * 7) % 20 - 10}deg)">${kj}</span><b>${n}</b><small>${E.tp[k] ? new Date(E.tp[k]).toLocaleDateString('fr-FR') : 'pas encore'}</small></div>`).join('')}</div>`
+  if (o === 'quetes') C.innerHTML = QUETES.map(q => { const st = E.q[q.id] || {}, f = E.fini[q.id]; return `<div class="q${f ? ' fini' : ''}"><div class="qt"><span>${q.kj}</span><b>${q.nom}</b>${f ? '<em>完了 FINI</em>' : ''}</div>${q.compte ? `<div class="bar"><i style="width:${100 * compte(q) / q.total}%"></i></div><small>${q.etapes[0][1]} · ${compte(q)}/${q.total}</small>` : q.etapes.map(([id, n]) => et(st[id], n)).join('')}</div>` }).join('')
+  if (o === 'sac') C.innerHTML = `<div class="grille">${Object.keys(OBJETS).map(k => E.sac[k] ? `<div class="it"><span>${OBJETS[k][0]}</span><b>${OBJETS[k][1]}</b><small>${OBJETS[k][2]}</small></div>` : `<div class="it vide"><span>?</span><b>· · ·</b></div>`).join('')}
+    ${Object.entries(A.OBJETS_CACHES).filter(([k]) => E.obj[k]).map(([k, o]) => `<div class="it"><span>✦</span><b>${o.nom}</b><small>Trouvé le ${new Date(E.obj[k]).toLocaleDateString('fr-FR')}</small></div>`).join('')}
+    <div class="it"><span>🪢</span><b>Nœuds du fil · ${E.n.length}/12</b><small>Ils brillent en rouge, quelque part dans la ville.</small></div><div class="it"><span>⛩️</span><b>Omamori · ${E.om.length}/12</b><small>${E.om.join(', ') || 'Au sanctuaire, un par mois.'}</small></div><div class="it"><span>🎐</span><b>Capsules · ${A.GACHA.filter(g => E.deb[g[0] + ':' + g[1]]).length}/${A.GACHA.length}</b><small>Ce que t’as gagné se met devant le miroir.</small></div></div>`
   if (o === 'enigmes') C.innerHTML = Object.keys(ENIGMES).map((k, i) => E.e.includes(k) ? `<div class="en ok"><b>${i + 1}</b><span>${ENIGMES[k].q}</span><em>✓ ${ENIGMES[k].r[0]}</em></div>` : `<div class="en"><b>${i + 1}</b><span>Pas encore trouvée.</span></div>`).join('') + '<p class="aide">Elles sont cachées dans la ville, sur le panneau de la gare, sur des post-it à la maison, au kissa et sur le toit.</p>'
   if (o === 'photos') { const ph = mesPhotos(); C.innerHTML = `<div class="mis">${Object.entries(PHOTOS).map(([k, p]) => `<div class="${E.ph[k] ? 'ok' : ''}">${E.ph[k] ? '☑' : '☐'} ${p.nom}</div>`).join('')}</div><div class="album">${ph.length ? ph.map(u => `<img src="${u}" alt="">`).join('') : '<p class="aide">Tes photos du jeu arrivent ici.</p>'}</div>` }
+  if (o === 'succes') { const n = Object.keys(E.succ).length; C.innerHTML = `<p class="aide">${n} sur ${A.SUCCES.length}</p>` + A.SUCCES.map(([id, nom, t]) => `<div class="en${E.succ[id] ? ' ok' : ''}"><b>${E.succ[id] ? '★' : '☆'}</b><span><b style="color:inherit;font-family:inherit">${nom}</b><br>${t}</span></div>`).join('') }
   montre('#carnet', true) }
 $('#bCarnet').onclick = () => { sfx.clic(); carnet() }
 $('#carnet .x').onclick = () => { sfx.clic(); montre('#carnet', false) }
@@ -157,9 +188,8 @@ export function ouvrirPlan(voyage = true) { const C = $('#plan .corps'); $('#pla
   montre('#plan', true) }
 $('#plan .x').onclick = () => { sfx.clic(); montre('#plan', false); if (L && L.id === 'train') aller('gare', 'quai') }
 async function voyager(h, nm, kj, l, i) { const tr = LIEUX.train; tr.dest(nm, kj, l.c); sfx.carillon(); sfx.train(); tr.vite = 1; await new Promise(r => setTimeout(r, 3400)); tr.vite = 0
-  const code = `${l.k}${String(i + 1).padStart(2, '0')}`
-  if (h === '@rue') return aller('rue', 'gare', [kj, `${code} · ${nm}`])
-  if (h === '@ruelle') return aller('ruelle', 'gare', [kj, `${code} · ${nm}`])
+  const code = `${l.k}${String(i + 1).padStart(2, '0')}`; action('train')
+  if (h.startsWith('@')) { const [lieu, sp] = h.slice(1).split(':'); return aller(lieu, sp || 'gare', [kj, `${code} · ${nm}`]) }
   partir(h, nm, kj) }
 export async function partir(h, nm, kj) { bloque = true; sauver(true); ss.set('nj-jeu-retour', '1'); ls.set('nj-jeu-retour', '1'); await noir(true, kj, nm); location.href = h }
 
@@ -175,9 +205,9 @@ let qui = WHO, avantCam = null
 function miroir(w = WHO) { qui = w; montre('#studio', true); avantCam = true; const Q = $('#studio .qui')
   Q.innerHTML = (WHO === 'lina' ? ['lina', 'evan'] : ['evan']).map(x => `<button type="button" data-w="${x}" class="${x === qui ? 'on' : ''}">${x === 'lina' ? 'LINA' : 'EVAN'}</button>`).join('')
   Q.querySelectorAll('button').forEach(b => b.onclick = () => { sfx.clic(); miroir(b.dataset.w) })
-  const C = $('#studio .corps'); C.innerHTML = Object.entries(OPTIONS).map(([k, o]) => `<div class="opt"><small>${o.nom}</small><div class="ch">${o.v.map(v => v[0] === '#' ? `<button type="button" class="pastille${CFG[qui][k] === v ? ' on' : ''}" data-k="${k}" data-v="${v}" style="background:${v}" aria-label="${v}"></button>` : `<button type="button" class="mot${CFG[qui][k] === v ? ' on' : ''}" data-k="${k}" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('')
+  const C = $('#studio .corps'); C.innerHTML = Object.entries(OPTIONS).map(([k, o]) => `<div class="opt"><small>${o.nom}</small><div class="ch">${o.v.concat(A.GACHA.filter(g => g[0] === k && E.deb[g[0] + ':' + g[1]]).map(g => g[1])).map(v => v[0] === '#' ? `<button type="button" class="pastille${CFG[qui][k] === v ? ' on' : ''}" data-k="${k}" data-v="${v}" style="background:${v}" aria-label="${v}"></button>` : `<button type="button" class="mot${CFG[qui][k] === v ? ' on' : ''}" data-k="${k}" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('')
   C.querySelectorAll('button').forEach(b => b.onclick = () => { sfx.clic(); vibre(8); CFG[qui][b.dataset.k] = b.dataset.v; C.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x => x.classList.toggle('on', x === b)); if (qui === WHO) refairePerso(); else majPnj(); sauverPerso(qui) }) }
-$('#studio .x').onclick = () => { sfx.ok(); montre('#studio', false); avantCam = null; ev('perso') }
+$('#studio .x').onclick = () => { sfx.ok(); montre('#studio', false); avantCam = null; ev('perso'); action('miroir') }
 export { miroir }
 const pnjAutres = new Set()
 export function pnjAutre(parent, x, z, a = 0) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = a; parent.add(g); g.add(creer(CFG[AUTRE], false)); g.userData.autre = 1; pnjAutres.add(g); return g }
@@ -197,6 +227,7 @@ addEventListener('pointerup', () => pDrag = null)
 $('#bDecl').onclick = () => { if (!photo.on) return; sfx.photo(); vibre(20); const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go')
   R.render(L.scene, cam); let url = ''; try { const c = document.createElement('canvas'), s = 360 / Math.max(vis.width, vis.height); c.width = vis.width * s; c.height = vis.height * s; const g = c.getContext('2d'); g.filter = 'contrast(1.08) saturate(1.1)'; g.drawImage(vis, 0, 0, c.width, c.height); url = c.toDataURL('image/jpeg', .72) } catch (e) { }
   if (url) { const a = mesPhotos(); a.unshift(url); ls.set('nj-jeu-photos', JSON.stringify(a.slice(0, 18))) }
+  action('photo'); if (L.cibles && L.cibles.sakura && A.saison().sakura) { const c = L.cibles.sakura(); if (c) { const v = c.clone().project(cam); if (v.z < 1 && Math.abs(v.x) < .6 && Math.abs(v.y) < .7) chapEtape('p:sakura') } }
   // une mission réussie ?
   for (const [k, p] of Object.entries(PHOTOS)) { if (p.lieu !== L.id || E.ph[k] || !L.cibles || !L.cibles[k]) continue; const c = L.cibles[k](); if (!c) continue; const v = c.clone().project(cam), d = cam.position.distanceTo(c); if (v.z < 1 && Math.abs(v.x) < .55 && Math.abs(v.y) < .6 && d < 16) { E.ph[k] = 1; setTimeout(() => { banniere(`写真 · PHOTO ${Object.keys(E.ph).length}/5`, p.nom, 'quete'); ev('photos'); missionsVisibles() }, 400); sauver() } } }
 const mesPhotos = () => { try { return JSON.parse(ls.get('nj-jeu-photos') || '[]') } catch (e) { return [] } }
@@ -221,21 +252,71 @@ export function enregistrer(id, f) { MODULES[id] = f }
 let L = null
 const pos = new T.Vector3(), dir = new T.Vector3(), cible = new T.Vector3()
 let ang = Math.PI, pas = 0, pasSon = 0
-export const ctx = { T, K, dire, demander, enigme, banniere, ev, donner, partir, aller, ouvrirPlan, miroir, pnjAutre, sfx, bip, cuisineOk, studioOk, chambreOk, heure, hTokyo, E: () => E, sauver, WHO, LIGNES, refaireCiel }
+export const ctx = { T, K, dire, demander, enigme, banniere, ev, action, gagner, donner, partir, aller, ouvrirPlan, miroir, pnjAutre, sfx, bip, cuisineOk, studioOk, chambreOk, heure, hTokyo, E: () => E, sauver, WHO, LIGNES, refaireCiel, A, gacha, omikuji, saisen, ema, omamori, donnees, chapEtape: c => { chapEtape(c); majObjectif(); sauver() } }
 export function scene(ext) { const s = new T.Scene(); s.background = new T.Color('#0a0816'); s.fog = new T.Fog('#0a0816', ext ? 20 : 30, ext ? 75 : 80); const h = new T.HemisphereLight('#8a7cff', '#3a2a30', ext ? 1.3 : .9); s.add(h); s.userData.hemi = h; if (ext) { const lu = new T.DirectionalLight('#c8c0ff', .9); lu.position.set(-20, 30, 10); s.add(lu); s.userData.lune = lu; s.userData.etoiles = K.etoiles(s) } s.userData.ext = ext; return s }
 // le ciel suit l'heure de Tokyo
 function refaireCiel(s) { if (!s.userData.ext) return; const h = hTokyo(), jour = h >= 7 && h < 17, crep = (h >= 17 && h < 19) || (h >= 5 && h < 7)
   const c = jour ? '#7aa8d8' : crep ? '#c86a6a' : '#0a0816'; s.background = new T.Color(c); s.fog.color = new T.Color(c); s.userData.hemi.intensity = jour ? 2.2 : crep ? 1.6 : 1.3; s.userData.hemi.color = new T.Color(jour ? '#ffffff' : crep ? '#ffb89a' : '#8a7cff'); if (s.userData.etoiles) s.userData.etoiles.visible = !jour; if (s.userData.lune) { s.userData.lune.intensity = jour ? 2.4 : .9; s.userData.lune.color = new T.Color(jour ? '#fff4e0' : '#c8c0ff') } }
-function construire(id) { if (!LIEUX[id]) { LIEUX[id] = MODULES[id](ctx); LIEUX[id].id = id; noeuds(LIEUX[id]) } return LIEUX[id] }
-// les nœuds du fil
+function construire(id) { if (!LIEUX[id]) { LIEUX[id] = MODULES[id](ctx); LIEUX[id].id = id } return LIEUX[id] }
+// ce qu'on ramasse : les nœuds du fil, les objets des chapitres, les pièces du jour
 const geoNoeud = new T.TorusKnotGeometry(.13, .04, 64, 8), matNoeud = new T.MeshStandardMaterial({ color: '#ff2a3a', emissive: '#ff2a3a', emissiveIntensity: 1.4, roughness: .3 })
-function noeuds(l) { l._n = []; for (const n of l.noeuds || []) { if (E.n.includes(n.id)) continue; const m = new T.Mesh(geoNoeud, matNoeud); m.position.set(n.x, n.y || .9, n.z); m.userData = n; const lm = new T.PointLight('#ff2a3a', 1.2, 2.5, 1.6); m.add(lm); l.scene.add(m); l._n.push(m) } }
+const matOr = new T.MeshStandardMaterial({ color: '#e8c050', emissive: '#a07a10', emissiveIntensity: .8, metalness: .9, roughness: .25 })
+function formeObjet(f) { const g = new T.Group()
+  if (f === 'lettre') { K.box(g, .32, .02, .22, K.std('#f4f1ea'), 0, 0, 0); K.cyl(g, .035, .035, .01, K.std('#c8201c'), 0, .015, 0, 12) }
+  else if (f === 'echarpe') { const t = K.put(g, new T.TorusGeometry(.14, .05, 8, 18), K.std('#c8201c', { roughness: 1 })); t.rotation.x = Math.PI / 2; K.box(g, .08, .02, .3, K.std('#c8201c'), .12, 0, .12) }
+  else if (f === 'cloche') { K.put(g, new T.SphereGeometry(.09, 14, 10, 0, 6.29, 0, 1.9), matOr); K.sph(g, .02, matOr, 0, -.09, 0) }
+  else if (f === 'boite') { K.box(g, .26, .12, .26, K.std('#c8201c'), 0, 0, 0); K.box(g, .27, .125, .04, K.std('#e8c050'), 0, 0, 0) }
+  else if (f === 'graine') { K.sph(g, .07, K.std('#7a4a2a'), 0, 0, 0).scale.set(1, 1.3, 1) }
+  else if (f === 'parapluie') { K.put(g, new T.ConeGeometry(.35, .18, 16, 1, true), new T.MeshStandardMaterial({ color: '#dff', transparent: true, opacity: .5, side: T.DoubleSide }), 0, .1, 0); K.cyl(g, .01, .01, .5, K.std('#222'), 0, -.12, 0, 6) }
+  else if (f === 'piece') { const t = K.put(g, new T.TorusGeometry(.08, .035, 8, 20), matOr); t.rotation.x = Math.PI / 2 }
+  return g }
+function objets(l) { for (const m of l._n || []) l.scene.remove(m); l._n = []
+  const ajoute = (m, d, c = '#ff2a3a') => { m.position.set(d.x, d.y || .9, d.z); m.userData = d; const lm = new T.PointLight(c, 1.2, 2.5, 1.6); m.add(lm); l.scene.add(m); l._n.push(m) }
+  for (const n of l.noeuds || []) if (!E.n.includes(n.id)) ajoute(new T.Mesh(geoNoeud, matNoeud), { ...n, type: 'noeud' })
+  for (const c of A.CHAPITRES) { if (!chapOk(c) || E.chap[c.id]) continue; for (const q of c.quetes) for (const [k] of q.et) { if (!k.startsWith('o:')) continue; const id = k.slice(2), o = A.OBJETS_CACHES[id]; if (!o || o.lieu !== l.id || E.obj[id]) continue; const st = E.cq[q.id] || {}; const idx = q.et.findIndex(([x]) => x === k); if (q.et.slice(0, idx).some(([x]) => !st[x])) continue; ajoute(formeObjet(o.forme), { ...o, id, type: 'objet' }, '#ffd45a') } }
+  jourNeuf(); for (const p of A.piecesDuJour()) if (p.lieu === l.id && !E.pj.includes(p.id)) ajoute(formeObjet('piece'), { ...p, y: .5, type: 'piece' }, '#ffd45a') }
+function ramasser(m) { const d = m.userData; L.scene.remove(m); L._n.splice(L._n.indexOf(m), 1)
+  if (d.type === 'noeud') { E.n.push(d.id); sfx.noeud(); banniere(`結び · NŒUD ${E.n.length}/12`, 'Un nœud du fil rouge', 'noeud'); ev('noeuds'); action('noeud') }
+  if (d.type === 'objet') { E.obj[d.id] = Date.now(); banniere('見つけた · TROUVÉ', d.nom, 'quete'); chapEtape('o:' + d.id); majObjectif() }
+  if (d.type === 'piece') { E.pj.push(d.id); sfx.objet(); gagner(1); banniere(`五円 · PIÈCE DU JOUR ${A.piecesDuJour().filter(p => E.pj.includes(p.id)).length}/3`, 'Une pièce de 5 yen', 'objet'); if (A.piecesDuJour().every(p => E.pj.includes(p.id))) action('pieces') }
+  succes(); sauver() }
+// la météo : neige, pétales, pluie, lucioles
+let meteo = null
+function poserMeteo(l) { if (meteo) { meteo.parent && meteo.parent.remove(meteo); meteo = null } if (!l.scene.userData.ext) return; const S = A.saison(); const type = S.pluie ? 'pluie' : S.neige ? 'neige' : S.sakura ? 'sakura' : S.lucioles ? 'lucioles' : S.momiji ? 'momiji' : null; if (!type) return
+  if (S.neige) E.vu.neige = 1; if (S.sakura) E.vu.sakura = 1
+  const n = type === 'pluie' ? 1400 : type === 'lucioles' ? 80 : 600, g = new T.BufferGeometry(), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = (Math.random() - .5) * 30; a[i * 3 + 1] = Math.random() * 12; a[i * 3 + 2] = (Math.random() - .5) * 30 } g.setAttribute('position', new T.BufferAttribute(a, 3))
+  const c = { pluie: '#aac8ff', neige: '#ffffff', sakura: '#ffc0d8', lucioles: '#d8ff6a', momiji: '#e8602a' }[type]
+  const rond = K.tex(32, 32, (x, W, H) => { const gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, '#fff'); gr.addColorStop(.5, '#ffffffaa'); gr.addColorStop(1, '#fff0'); x.fillStyle = gr; x.fillRect(0, 0, W, H) })
+  meteo = new T.Points(g, new T.PointsMaterial({ color: c, map: rond, size: type === 'pluie' ? .04 : type === 'lucioles' ? .14 : type === 'neige' ? .07 : .08, transparent: true, opacity: type === 'pluie' ? .6 : .95, depthWrite: false })); meteo.userData.type = type; meteo.frustumCulled = false; l.scene.add(meteo) }
+function bougerMeteo(dt, t) { if (!meteo) return; const a = meteo.geometry.attributes.position.array, ty = meteo.userData.type, v = { pluie: 14, neige: 1.1, sakura: .9, lucioles: 0, momiji: 1 }[ty]
+  for (let i = 0; i < a.length; i += 3) { if (ty === 'lucioles') { a[i] += Math.sin(t + i) * dt * .3; a[i + 1] = 1 + ((Math.sin(t * .5 + i) + 1) * 1.5); a[i + 2] += Math.cos(t * .7 + i) * dt * .3; continue } a[i + 1] -= v * dt; if (ty !== 'pluie') { a[i] += Math.sin(t + i) * dt * .4; a[i + 2] += Math.cos(t * .8 + i) * dt * .2 } if (a[i + 1] < 0) { a[i + 1] = 12; a[i] = pos.x + (Math.random() - .5) * 30; a[i + 2] = pos.z + (Math.random() - .5) * 30 } }
+  meteo.geometry.attributes.position.needsUpdate = true; if (ty === 'lucioles') meteo.material.opacity = .5 + Math.sin(t * 3) * .4 }
 export async function aller(id, spawn = 'debut', titre, sansFondu) { bloque = true; if (!sansFondu) await noir(true, titre ? titre[0] : '', titre ? titre[1] : ''); if (photo.on) photoOff()
   const l = construire(id); if (L && L.sortir) L.sortir(); L = l; refaireCiel(l.scene)
   if (!l.fixe) { l.scene.add(perso); const s = (l.spawns && (l.spawns[spawn] || l.spawns.debut)) || { x: 0, z: 0, a: Math.PI }; pos.set(s.x, 0, s.z); ang = s.a ?? Math.PI; perso.position.copy(pos); perso.rotation.y = ang; placeCam(true) }
   else { cam.position.fromArray(l.camFixe.pos); cam.lookAt(new T.Vector3().fromArray(l.camFixe.look)) }
-  setLieu(l.nom); ambiance(l.ambiance); E.lieu = id; E.spawn = spawn; E.x = null; sauver(); majCommandes(); majObjectif()
-  await noir(false); bloque = false; if (l.entrer) l.entrer() }
+  objets(l); poserMeteo(l)
+  setLieu(l.nom); ambiance(l.ambiance); E.lieu = id; E.spawn = spawn; E.x = null; majCommandes()
+  const h = hTokyo(); if (h >= 2 && h < 5) E.vu.nuit = 1
+  if (A.STATIONS[id] && !E.tp[id]) { E.tp[id] = Date.now(); setTimeout(() => banniere('スタンプ · NOUVEAU TAMPON', A.STATIONS[id][1], 'quete'), 900) }
+  chapEtape('v:' + id); succes(); majObjectif(); sauver()
+  await noir(false); bloque = false; if (l.entrer) l.entrer()
+  const fid = 'fete-' + A.jourId(), f = A.FETES.find(([k]) => A.saison()[k]); if (f && !E.vu[fid] && E.vu.intro) { E.vu[fid] = 1; setTimeout(() => dire([f[2]]), 900) }
+  if (A.saison().notreDate) chapEtape('a:1406') }
+
+// ---------- le konbini et le sanctuaire ----------
+function gacha() { if (E.pieces < A.PRIX_GACHA) return dire([`La machine prend ${A.PRIX_GACHA} pièces, t’en as ${E.pieces}. Fais les quêtes du jour, ça vient vite.`])
+  const sz = A.saisonGacha(), dispo = A.GACHA.filter(g => !E.deb[g[0] + ':' + g[1]] && (!g[3] || g[3] === sz))
+  if (!dispo.length) return dire(['T’as déjà tout ce que la machine a en ce moment. Reviens à la prochaine saison, elle change.'])
+  E.pieces -= A.PRIX_GACHA; majPieces(); const g = dispo[Math.floor(Math.random() * dispo.length)]; E.deb[g[0] + ':' + g[1]] = Date.now()
+  ;[0, .12, .24, .36, .48].forEach((t, i) => bip(400 + i * 90, t, .1, .05, 'square')); setTimeout(() => { banniere('ガチャ · CAPSULE', g[2], 'quete'); dire([`${g[2]}. Va devant le miroir pour l’essayer.`]) }, 900); action('gacha') }
+function omikuji() { const id = A.jourId(); if (E.vu['omi-' + id]) return dire(['Une fortune par jour. Reviens demain.']); E.vu['omi-' + id] = 1; const o = A.OMIKUJI[Math.floor(A.graine('omi' + id + WHO)() * A.OMIKUJI.length)]; bruitPapier(); dire([o[0] + '.', o[1]]); action('omikuji') }
+function saisen() { if (E.pieces < 1) return dire(['Il te faut une pièce de 5 yen.']); E.pieces -= 1; majPieces(); [0, .08, .16].forEach(t => bip(2200 + Math.random() * 300, t, .2, .04)); dire(['Deux saluts, deux claquements de mains, un salut. La pièce de 5 yen, c’est pour le lien.']); action('saisen') }
+function bruitPapier() { bip(3000, 0, .05, .02, 'square'); bip(2600, .06, .05, .02, 'square') }
+function ema() { demander('Écris ton vœu sur la plaque de bois.', () => true, async () => { const t = $('#dIn').value.trim(); montre('#dlg', false); E.ema.unshift({ t, at: Date.now() }); E.ema = E.ema.slice(0, 40); action('ema'); const db = await base(); if (db) db.collection('ema').doc().set({ by: WHO, t, at: Date.now() }).catch(() => { }); banniere('絵馬 · TON VŒU EST ACCROCHÉ', t.slice(0, 40)) }) }
+function omamori() { const t = A.tokyo(), k = 'om-' + t.a + '-' + t.m; if (E.vu[k]) return dire(['T’as déjà ton omamori du mois. Le prochain arrive le mois prochain.']); if (E.pieces < A.PRIX_OMAMORI) return dire([`Un omamori c’est ${A.PRIX_OMAMORI} pièces, t’en as ${E.pieces}.`]); E.pieces -= A.PRIX_OMAMORI; majPieces(); E.vu[k] = 1; const o = A.OMAMORI[E.om.length % 12]; E.om.push(o); banniere('お守り · OMAMORI', o, 'quete'); succes(); sauver() }
+// lire une collection partagée une fois (les films, nos adresses, nos photos)
+async function donnees(col) { const db = await base(); if (!db) return null; return new Promise(r => { let fait = false; try { db.collection(col).onSnapshot(sn => { if (fait) return; fait = true; r(sn.docs.map(d => ({ id: d.id, ...d.data() }))) }, () => r(null)) } catch (e) { r(null) } setTimeout(() => !fait && r(null), 8000) }) }
 
 // ---------- caméra ----------
 function placeCam(net) { const c = L.cam || {}, off = c.off || [0, 3.4, 6], k = portrait() ? 1 : .85
@@ -253,6 +334,7 @@ function frame() { const dt = Math.min(horloge.getDelta(), .05); t += dt
     if (L.update) L.update(dt, t)
     if (Math.floor(Date.now() / 60000) !== min) { min = Math.floor(Date.now() / 60000); for (const k in LIEUX) { LIEUX[k].minute && LIEUX[k].minute(); refaireCiel(LIEUX[k].scene) } }
     for (const m of L._n || []) { m.rotation.y += dt * 1.6; m.position.y = (m.userData.y || .9) + Math.sin(t * 2 + m.userData.x) * .08 }
+    bougerMeteo(dt, t)
     if (!L.fixe && !photo.on) {
       let ix = J.x + (KEY.d || KEY.arrowright ? 1 : 0) - (KEY.q || KEY.a || KEY.arrowleft ? 1 : 0), iz = J.y + (KEY.s || KEY.arrowdown ? 1 : 0) - (KEY.z || KEY.w || KEY.arrowup ? 1 : 0)
       if (bloque || ouvert() || avantCam) ix = iz = 0
@@ -267,7 +349,7 @@ function frame() { const dt = Math.min(horloge.getDelta(), .05); t += dt
       if (avantCam) { const f = new T.Vector3(Math.sin(ang), 0, Math.cos(ang)); cam.position.lerp(new T.Vector3(pos.x + f.x * 3.2, 1.5, pos.z + f.z * 3.2), .1); cible.lerp(new T.Vector3(pos.x, portrait() ? .7 : 1.1, pos.z), .1); cam.lookAt(cible); perso.rotation.y = ang + Math.sin(t * .6) * .5 }
       else placeCam(false)
       // les nœuds
-      for (const m of [...(L._n || [])]) if (Math.hypot(m.position.x - pos.x, m.position.z - pos.z) < .9) { L.scene.remove(m); L._n.splice(L._n.indexOf(m), 1); E.n.push(m.userData.id); sfx.noeud(); banniere(`結び · NŒUD ${E.n.length}/12`, 'Un nœud du fil rouge', 'noeud'); ev('noeuds'); sauver() }
+      for (const m of [...(L._n || [])]) if (Math.hypot(m.position.x - pos.x, m.position.z - pos.z) < .9) ramasser(m)
       // ce qu'on peut faire
       proche = null; let best = 9; if (!bloque && !ouvert()) for (const c of L.choses || []) { if (c.si && !c.si()) continue; const d = Math.hypot(c.x - pos.x, c.z - pos.z); if (d < c.r && d < best) { best = d; proche = c } }
       const a = $('#act'); a.classList.toggle('on', !!proche); if (proche) $('#aLab').textContent = proche.lab
@@ -286,7 +368,7 @@ export async function demarrer() {
   const g = construire('gare'); titre.scene = g.scene; g.scene.add(perso); perso.position.set(-1.2, 0, -5); titre.anim = (c, t) => { const a = t * .15; c.position.set(Math.sin(a) * 1.6 - .4, 2.6 + Math.sin(a * .7) * .5, 7 + Math.cos(a) * 2); c.lookAt(-1, 1.6, -14) }
   charger().then(() => { refairePerso() })
   const retour = ss.get('nj-jeu-retour') === '1'; ss.set('nj-jeu-retour', '0')
-  majCommandes(); await noir(false); requestAnimationFrame(frame)
+  majCommandes(); majPieces(); await noir(false); requestAnimationFrame(frame)
   const go = async () => { audio(); try { AC.resume() } catch (e) { } T0.remove(); titre.scene = null
     const l = E.lieu && MODULES[E.lieu] && E.lieu !== 'train' ? E.lieu : 'gare'
     await aller(l, E.x != null ? 'sauve' : (E.spawn || 'debut'), null, true)

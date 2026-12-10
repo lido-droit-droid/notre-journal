@@ -56,7 +56,7 @@ enregistrer('maison', ctx => {
     cam: { off: [0, 5.6, 6.6], look: [0, .8, -1.4], bornes: [-2.6, 2.6, -9, 12] },
     spawns: { debut: { x: 3.9, z: 3.0, a: Math.PI }, entree: { x: 3.9, z: 3.0, a: Math.PI }, etage: { x: -3.4, z: 3.2, a: Math.PI / 2 } },
     choses: [
-      { x: -1.0, z: 1.5, r: 1.2, lab: 'PARLER', act: () => { ctx.dire([phrases[parle % phrases.length]]); parle++; if (!ctx.E().sac.ticket && parle >= 3) ctx.donner('ticket') } },
+      { x: -1.0, z: 1.5, r: 1.2, lab: 'PARLER', act: () => { ctx.dire([phrases[parle % phrases.length]]); parle++; ctx.action('parler'); if (!ctx.E().sac.ticket && parle >= 3) ctx.donner('ticket') } },
       { x: -2.6, z: -2.6, r: 1.2, lab: 'REGARDER', act: () => ctx.partir('salle.html', 'LE CINÉMA', '映画館') },
       { x: -4.2, z: -2.8, r: 1.1, lab: 'ÉCOUTER', act: () => ctx.partir('musique.html', 'SATURNE', '土星') },
       { x: -4.2, z: -1.4, r: 1.0, lab: 'LIRE', act: () => ctx.partir('carnet.html', 'LES CONSTELLATIONS', '星座') },
@@ -69,7 +69,7 @@ enregistrer('maison', ctx => {
       { x: -2.0, z: -2.6, r: .8, lab: 'POST-IT', act: () => ctx.enigme('e6') },
       { x: -3.9, z: -2.9, r: .8, lab: 'POST-IT', act: () => ctx.enigme('e7') },
       { x: -3.4, z: 2.4, r: .7, lab: 'POST-IT', act: () => ctx.enigme('e5') },
-      { x: 1.3, z: -2.9, r: .8, lab: 'LE THÉ', act: () => { ctx.dire(['La bouilloire siffle. Un thé au jasmin, pour toi.']); [784, 988, 784, 1175].forEach((f, i) => ctx.bip(f, i * .25, .3, .04)) } }
+      { x: 1.3, z: -2.9, r: .8, lab: 'LE THÉ', act: () => { ctx.dire(['La bouilloire siffle. Un thé au jasmin, pour toi.']); ctx.action('the'); [784, 988, 784, 1175].forEach((f, i) => ctx.bip(f, i * .25, .3, .04)) } }
     ],
     noeuds: [{ id: 'n-maison-1', x: 4.5, z: 2.0, y: .5 }, { id: 'n-maison-2', x: -.6, z: -2.9, y: 1.5 }],
     entrer() { if (!ctx.E().vu.salon) { ctx.E().vu.salon = 1; ctx.sauver(); setTimeout(() => ctx.dire(phrases.slice(0, 1)), 300) } ctx.ev('salon') },
@@ -143,11 +143,18 @@ enregistrer('toit', ctx => {
   lum(g, '#ffd88a', 3, 8, 0, 2, 4.6)
   // la lune
   const lune = put(g, new T.SphereGeometry(2.2, 32, 24), em('#f4f0e0', .9), -18, 26, -60)
+  // notre arbre, dans un grand pot
+  cyl(g, .5, .4, .55, std('#8a6a4a'), 4.0, .28, -.8, 16); const arbre = grp(g, 4.0, .55, -.8)
+  function majArbre() { arbre.clear(); const e = ctx.E(); if (!e.vu.plante) return; const n = e.vu.arrose || 0, h = Math.min(2.2, .2 + n * .05); cyl(arbre, .03 + h * .03, .04 + h * .04, h, std('#6a4a32'), 0, h / 2, 0, 8)
+    if (n >= 10) { const fleur = ctx.A.saison().sakura; for (let i = 0; i < Math.min(14, 3 + n / 4); i++) { const a = i * 2.4, r = .3 + (i % 4) * .12; sph(arbre, .22 + (i % 3) * .06, std(fleur ? '#ffc0d8' : '#4a8a4a', { roughness: 1 }), Math.cos(a) * r, h - .1 + (i % 3) * .15, Math.sin(a) * r) } } }
+  majArbre()
+  // les feux d'artifice (l'été le samedi, et au nouvel an)
+  const feux = []; let fT = 1; const feu = () => { const n = 80, gg = new T.BufferGeometry(), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = Math.random() * 6.28, v = Math.acos(2 * Math.random() - 1); a[i * 3] = Math.sin(v) * Math.cos(u); a[i * 3 + 1] = Math.cos(v); a[i * 3 + 2] = Math.sin(v) * Math.sin(u) } gg.setAttribute('position', new T.BufferAttribute(a, 3)); const f = feux.find(x => x.material.opacity <= 0) || new T.Points(gg, new T.PointsMaterial({ size: .6, transparent: true, depthWrite: false })); f.material.color = new T.Color(['#ff4a6a', '#ffd45a', '#6ac8ff', '#9b7fe0', '#7dff9a'][(Math.random() * 5) | 0]); f.position.set(-20 + Math.random() * 40, 18 + Math.random() * 8, -40 - Math.random() * 15); f.userData.v = 0; f.material.opacity = 1; if (!feux.includes(f)) { feux.push(f); g.add(f) } ctx.bip(80, .4, .6, .08, 'triangle') }
   // l'écoutille pour redescendre
   box(g, .9, .1, .9, std('#2a2420'), 3.8, .05, 3.8); box(g, .9, .3, .05, std('#5a5862'), 3.8, .2, 3.35)
   ville(g, 0, -50, 0, 150, 34); ville(g, 0, 50, Math.PI, 150, 34); ville(g, -50, 0, Math.PI / 2, 150, 34); ville(g, 50, 0, -Math.PI / 2, 150, 34)
   const l = { nom: ['屋上', 'LE TOIT', '#9b7fe0', 'M'], scene: g, sol: 'pierre', ambiance: 'toit',
-    zones: [[-5, 5, -5, 5]], obst: [[-2.5, -5.5, 2.5, -.7], [-3.55, 1.1, -2.45, 1.9], [-4, 1.25, -3.45, 1.75], [-2.55, 1.25, -2, 1.75], [2.5, .5, 3.1, 1.1], [1.55, 2.95, 2.05, 3.45]],
+    zones: [[-5, 5, -5, 5]], obst: [[-2.5, -5.5, 2.5, -.7], [3.45, -1.35, 4.55, -.25], [-3.55, 1.1, -2.45, 1.9], [-4, 1.25, -3.45, 1.75], [-2.55, 1.25, -2, 1.75], [2.5, .5, 3.1, 1.1], [1.55, 2.95, 2.05, 3.45]],
     cam: { off: [0, 4.2, 6.8], look: [0, 1.6, -2.6] },
     spawns: { debut: { x: 3.2, z: 3.0, a: Math.PI }, echelle: { x: 3.2, z: 3.0, a: Math.PI } },
     choses: [
@@ -155,11 +162,13 @@ enregistrer('toit', ctx => {
       { x: 2.8, z: 1.5, r: 1.0, lab: 'REGARDER', act: () => { ctx.dire(['Là-haut, le petit amas tout serré, tu le vois ?'], () => ctx.enigme('e11')) } },
       { x: -3, z: 2.4, r: 1.1, lab: 'LA CARTE', act: () => ctx.partir('carte.html', 'NOS COORDONNÉES', '地図') },
       { x: 1.8, z: 2.6, r: .9, lab: 'LE CARNET', act: () => ctx.enigme('e12') },
-      { x: -.6, z: 3.0, r: 1.1, lab: 'S’ALLONGER', act: () => ctx.dire(['On voit la même lune, toi à Tokyo et moi à Paris. Juste pas à la même heure.']) },
+      { x: -.6, z: 3.0, r: 1.1, lab: 'S’ALLONGER', act: () => { ctx.dire([['On voit la même lune, toi à Tokyo et moi à Paris. Juste pas à la même heure.', 'Si tu vois une étoile filante, fais un vœu pour nous deux.', 'Le ciel de Tokyo est trop éclairé, mais d’ici on en voit quand même.'][(ctx.E().cpt.allonge || 0) % 3]]); ctx.action('allonge') } },
+      { x: 4.0, z: -.8, r: 1.0, lab: 'NOTRE ARBRE', act: () => { const e = ctx.E(); if (!e.vu.plante) { if (!e.obj.graine) return ctx.dire(['Un grand pot vide. Il attend une graine.']); e.vu.plante = Date.now(); ctx.chapEtape('a:planter'); majArbre(); return ctx.dire(['Tu as planté la graine de cerisier. Il faudra l’arroser.']) } ctx.action('arroser'); e.vu.arrose = (e.vu.arrose || 0) + 1; majArbre(); ctx.dire(['Tu l’arroses. ' + (e.vu.arrose < 10 ? 'Il pousse doucement.' : e.vu.arrose < 40 ? 'Il a pris des branches.' : 'C’est un vrai petit arbre maintenant.')]) } },
       { x: 3.8, z: 3.7, r: .9, lab: 'DESCENDRE', act: () => ctx.aller('etage', 'toit', ['家 · 二階', 'LA CHAMBRE']) }
     ],
     noeuds: [{ id: 'n-toit', x: -4.6, z: -4.6, y: 1.1 }],
     cibles: { lune: () => lune.position.clone() },
+    update(dt, t) { if (!(ctx.A.saison().hanabi || ctx.A.saison().nouvelAn)) return; fT -= dt; if (fT < 0) { fT = 1.5 + Math.random() * 2; feu() } for (const f of feux) { f.userData.v += dt; const k = f.userData.v; f.scale.setScalar(1 + k * 8); f.material.opacity = Math.max(0, 1 - k / 1.6); f.position.y -= dt * .6 } },
     entrer() { if (!ctx.E().vu.toit) { ctx.E().vu.toit = 1; ctx.sauver(); ctx.dire(['Le toit. Le dôme c’est l’observatoire, et la lunette rouge c’est pour regarder dehors.']) } } }
   return l
 })

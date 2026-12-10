@@ -40,6 +40,11 @@ enregistrer('gare', ctx => {
   for (let i = 0; i < 10; i++) box(g, 2.4, .1, .4, std('#5a5862'), .8, .05 + i * .22, 15.8 + i * .4)
   box(g, 2.6, .6, .1, em('#9b7fe0', .6), .8, 3.5, 15.2); plane(g, 2.4, .5, enseigne('出口 · SORTIE', 'M01 LA MAISON →', '#f4f1ea', '#111', '#9b7fe0', 512, 110), .8, 3.5, 15.14, Math.PI, true)
   ville(g, -26, -10, Math.PI / 2, 160, 28); ville(g, 22, -10, -Math.PI / 2, 160, 28)
+  // les décorations des fêtes
+  const S = ctx.A.saison()
+  if (S.tanabata || ctx.WHO === 'lina' || ctx.A.chapitreOuvert(ctx.A.CHAPITRES[7])) { const b = grp(g, -1.6, 0, 8); for (let i = 0; i < 3; i++) { const c = cyl(b, .04, .05, 4.2, std('#4a8a3a'), (i - 1) * .18, 2.1, 0, 8); c.rotation.z = (i - 1) * .06 } for (let i = 0; i < 26; i++) { const a = i * 2.4, y = 1.4 + (i % 9) * .3; box(b, .05, .22, .01, std(['#ff6a8a', '#ffd45a', '#6ac8ff', '#f4f1ea', '#9b7fe0'][i % 5]), Math.cos(a) * .5, y, Math.sin(a) * .5); sph(b, .12, std('#5a9a4a'), Math.cos(a) * .35, y + .2, Math.sin(a) * .35) } }
+  if (S.noel) { const sp = grp(g, 1.4, 0, 6); for (let i = 0; i < 4; i++) put(sp, new T.ConeGeometry(.9 - i * .18, .9, 12), std('#2a5a3a'), 0, .7 + i * .55, 0); for (let i = 0; i < 24; i++) sph(sp, .05, em(['#ff3a3a', '#ffd45a', '#6ac8ff'][i % 3], 1.5), Math.cos(i * 2.2) * (.75 - (i % 6) * .1), .5 + (i % 6) * .38, Math.sin(i * 2.2) * (.75 - (i % 6) * .1)); sph(sp, .12, em('#ffd45a', 2), 0, 2.85, 0) }
+  if (S.nouvelAn) for (const z of [5, 11]) { const k = grp(g, 2.2, 0, z); for (let i = 0; i < 3; i++) cyl(k, .07, .07, .9 + i * .2, std('#7ab85a'), (i - 1) * .12, .5 + i * .1, 0, 8); cyl(k, .3, .35, .4, std('#c8a060'), 0, .2, 0, 12) }
   // le train
   const train = grp(g, TX, 0, -160)
   const caisse = (z, tete) => { const c = grp(train, 0, 0, z)
@@ -55,12 +60,13 @@ enregistrer('gare', ctx => {
     nom: ['赤い糸駅', 'LA GARE', '#e8283a', 'F'], scene: g, sol: 'pierre', ambiance: 'gare',
     zones: [[-2.2, 2.4, -34, 15.4], [-.3, 1.9, 15, 16.4]], obst: [[1.9, -2.2, 3, -1], [2.1, -18.2, 2.8, -15.8], [2.1, -28.2, 2.8, -25.8], [2.3, -32.6, 3, -29.4]],
     cam: { off: [-.9, 3.3, 6.2], look: [-.6, 1.1, -2.2] },
-    spawns: { debut: { x: 0, z: 4, a: Math.PI }, quai: { x: -1.6, z: -4.8, a: 0 }, rue: { x: .8, z: 14.5, a: Math.PI } },
+    spawns: { debut: { x: 0, z: 4, a: Math.PI }, quai: { x: -1.6, z: -4.8, a: 0 }, rue: { x: .8, z: 14.5, a: Math.PI }, coffre: { x: 1.2, z: -29, a: Math.PI }, gare: { x: -1.6, z: -4.8, a: 0 } },
     choses: [
-      ...PORTES.map(z => ({ x: -2.15, z, r: 1.2, lab: 'MONTER', si: () => la, act: () => { ctx.ev('train'); ctx.aller('train') } })),
+      ...PORTES.map(z => ({ x: -2.15, z, r: 1.2, lab: 'MONTER', si: () => la, act: () => { ctx.ev('train'); if (ctx.E().obj.billet && !(ctx.E().cq.c8c || {}).fini) { ctx.chapEtape('a:dernier'); return ctx.dire(['Le dernier train. Celui qui te ramène.', 'Merci d’avoir habité notre ville tous les jours, pendant tout ce temps.', 'À très vite, pour de vrai cette fois.'], () => ctx.aller('train')) } ctx.aller('train') } })),
       { x: 2.2, z: -9, r: 1.6, lab: 'LIRE', act: () => ctx.dire(['Toutes nos lignes sont là, chaque station c’est un endroit qu’on a construit.', 'Monte dans le train et choisis où tu veux aller.']) },
       { x: 2.2, z: -13, r: 1.4, lab: 'LES ÉNIGMES', act: () => { const r = ['e1', 'e2', 'e10'].find(e => !ctx.E().e.includes(e)); r ? ctx.enigme(r) : ctx.dire(['T’as résolu les trois énigmes de la gare.']) } },
-      { x: 1.8, z: -1.6, r: 1.2, lab: 'ACHETER', act: () => ctx.dire(['Un café en canette, c’est moi qui t’invite, 130 yen.']) },
+      { x: 1.8, z: -1.6, r: 1.2, lab: 'ACHETER', act: () => { ctx.bip(300, 0, .3, .08, 'triangle'); ctx.dire([['Un café en canette, c’est moi qui t’invite, 130 yen.', 'Un thé au lait chaud, pour te réchauffer les mains.', 'Un Pocari, t’as l’air d’avoir soif.', 'Un café noir sans sucre, comme toi.'][(ctx.E().cpt.cafe || 0) % 4]]); ctx.action('cafe') } },
+      { x: -1.4, z: 8, r: 1.2, lab: 'LE BAMBOU', si: () => ctx.A.saison().tanabata || ctx.WHO === 'lina' || ctx.A.chapitreOuvert(ctx.A.CHAPITRES[7]), act: () => ctx.demander('Écris ton vœu sur un tanzaku, je l’accroche au bambou.', () => true, () => { document.querySelector('#dlg').classList.remove('on'); ctx.action('bambou'); ctx.banniere('七夕 · TON VŒU EST ACCROCHÉ', 'Le bambou de la gare') }) },
       { x: 2.0, z: -31, r: 1.6, lab: 'OUVRIR', act: () => ctx.partir('cadeaux.html', 'LE COFFRE', '宝') },
       { x: 0, z: -20, r: 1.4, lab: 'L’HEURE', act: () => ctx.dire([`À Paris il est ${H('Europe/Paris')}, chez toi ${H('Asia/Tokyo')}.`]) },
       { x: .8, z: 15.6, r: 1.3, lab: 'SORTIR', act: () => ctx.aller('rue', 'gare', ['家', 'M01 · LA MAISON']) }
@@ -128,6 +134,12 @@ enregistrer('rue', ctx => {
   lum(g, '#fff2dc', 4, 6, 4, 2, 2.2)
   for (const z of [-8, -18, -28]) { lum(g, '#ffe8c8', 5, 9, 3.0, 5.6, z); box(g, .4, .1, .15, em('#fff2dc'), 3.0, 5.7, z) }
   ville(g, 34, -20, -Math.PI / 2, 120, 26); ville(g, -34, -20, Math.PI / 2, 120, 26); ville(g, 0, -50, 0, 90, 30)
+  // le torii au bout de la rue, vers le sanctuaire
+  const to = grp(g, 0, 0, -31.2); for (const x of [-1.6, 1.6]) cyl(to, .14, .16, 3.6, std('#d8401e', { roughness: .6 }), x, 1.8, 0, 12); box(to, 4.4, .22, .3, std('#1a1a1a'), 0, 3.7, 0); box(to, 3.8, .16, .22, std('#d8401e'), 0, 3.2, 0); box(to, .3, .5, .1, std('#1a1a1a'), 0, 3.45, .1)
+  for (const x of [-1, 1]) { const l2 = grp(g, x * 2.4, 0, -29.5); cyl(l2, .12, .2, .9, std('#9a9690'), 0, .45, 0, 8); box(l2, .35, .35, .35, em('#ffe0a0', .5), 0, 1.1, 0); put(l2, new T.ConeGeometry(.32, .25, 4), std('#9a9690'), 0, 1.4, 0).rotation.y = Math.PI / 4 }
+  lum(g, '#ffd0a0', 3, 6, 0, 2, -30)
+  // les machines à capsules devant le konbini
+  for (let i = 0; i < 3; i++) { const m2 = grp(g, 3.25, 0, -21.2 + i * .6, -Math.PI / 2); box(m2, .5, .6, .45, std(['#e8283a', '#2a6ad6', '#e8b923'][i]), 0, .3, 0); const gl = sph(m2, .22, new T.MeshStandardMaterial({ color: '#fff', transparent: true, opacity: .35, roughness: .1 }), 0, .82, 0); for (let k = 0; k < 6; k++) sph(m2, .06, std(['#ff6a8a', '#ffd45a', '#6ac8ff'][k % 3]), Math.sin(k) * .1, .75 + (k % 3) * .06, Math.cos(k) * .1) }
   // le chat de la rue
   const ch = chat(g, 1.8, -6); let chT = 0, chCible = new T.Vector3(1.8, 0, -6)
   // des passants
@@ -135,21 +147,23 @@ enregistrer('rue', ctx => {
   for (let i = 0; i < 3; i++) { const p = creer({ peau: ['#f6dcc4', '#d9a77e', '#b97f56'][i], coiffure: ['courts', 'carré', 'chignon'][i], cheveux: ['#141012', '#3a2418', '#6b3e22'][i], haut: ['manteau', 'veste', 'sweat'][i], hautC: pal[i * 2], basC: pal[i * 2 + 1], cou: 'rien', tete: i === 2 ? 'casque audio' : 'rien' }, false); p.position.set(i % 2 ? 2.5 : -2.4, 0, -28 + i * 9); p.userData.v = (i % 2 ? 1 : -1) * (.9 + i * .2); p.userData.pas = i; g.add(p); passants.push(p) }
   const l = {
     nom: ['家 · M01', 'LA MAISON', '#9b7fe0', 'M'], scene: g, sol: 'bitume', ambiance: 'rue',
-    zones: [[-3.1, 3.3, -30, 5]], obst: [[-3.4, -10.9, -2.6, -8.6], [-3.25, -1.95, -2.55, -1.25], [3.0, -.2, 3.4, 4.6]],
+    zones: [[-3.1, 3.3, -30, 5], [-1.5, 1.5, -31, -29]], obst: [[-3.4, -10.9, -2.6, -8.6], [-3.25, -1.95, -2.55, -1.25], [3.0, -.2, 3.4, 4.6]],
     cam: { off: [1.2, 3.6, 6.4], look: [-.6, 1.1, -2.2] },
-    spawns: { debut: { x: 2.4, z: 2.2, a: Math.PI }, gare: { x: 2.4, z: 2.2, a: Math.PI }, maison: { x: -2.3, z: -3.8, a: Math.PI / 2 }, magasin: { x: -2.3, z: -13.5, a: Math.PI / 2 } },
+    spawns: { debut: { x: 2.4, z: 2.2, a: Math.PI }, gare: { x: 2.4, z: 2.2, a: Math.PI }, sanctuaire: { x: 0, z: -28.4, a: 0 }, maison: { x: -2.3, z: -3.8, a: Math.PI / 2 }, magasin: { x: -2.3, z: -13.5, a: Math.PI / 2 } },
     choses: [
       { x: -3.0, z: -3.8, r: 1.2, lab: 'ENTRER', act: () => { ctx.sfx.porte(); ctx.ev('entrer'); ctx.aller('maison', 'entree') } },
       { x: -3.0, z: -13.5, r: 1.6, lab: 'ENTRER', act: () => ctx.partir('magasin.html', 'LE MAGASIN', '家具') },
       { x: -2.4, z: -1.6, r: .9, lab: 'ÉCRIRE', act: () => ctx.partir('cabine.html', 'LA CABINE', '風の電話') },
-      { x: 3.0, z: -24, r: 1.6, lab: 'ENTRER', act: () => ctx.dire(['Le konbini est ouvert toute la nuit, comme ceux en bas de chez toi.', 'Un onigiri au saumon et un thé au lait, comme d’hab.']) },
+      { x: 3.0, z: -24, r: 1.6, lab: 'ENTRER', act: () => { ctx.sfx.piece(); [523, 659, 784, 659].forEach((f, i) => ctx.bip(f, i * .15, .2, .05)); ctx.dire([['Le konbini est ouvert toute la nuit, comme ceux en bas de chez toi.', 'Un onigiri au saumon et un thé au lait, comme d’hab.'], ['Un nikuman tout chaud. Fais attention c’est brûlant.'], ['Des mochi pour le nouvel an, et un magazine de photo.'], ['Une glace, même en hiver.']][(ctx.E().cpt.konbini || 0) % 4]); ctx.action('konbini') } },
+      { x: 3.0, z: -20.6, r: 1.0, lab: 'LES CAPSULES', act: () => ctx.gacha() },
+      { x: 0, z: -29.6, r: 1.6, lab: 'LE SANCTUAIRE', act: () => ctx.aller('sanctuaire', 'rue', ['神社', 'LE SANCTUAIRE']) },
       { x: 2.9, z: 2.2, r: 1.5, lab: 'LA GARE', act: () => ctx.aller('gare', 'rue', ['赤い糸駅', 'LA GARE']) },
-      { x: 0, z: 0, r: 0, lab: 'CARESSER', act: () => { ctx.dire(['Il ronronne. Il vient tous les soirs, je crois qu’il t’attendait.']); ctx.bip(90, 0, 1.2, .05, 'sawtooth') } }
+      { x: 0, z: 0, r: 0, lab: 'CARESSER', act: () => { ctx.dire([['Il ronronne. Il vient tous les soirs, je crois qu’il t’attendait.', 'Il s’appelle pas encore. Trouve-lui un nom.', 'Il se roule par terre, il t’aime bien.', 'Il miaule une fois et repart faire sa ronde.'][(ctx.E().cpt.chat || 0) % 4]]); ctx.bip(90, 0, 1.2, .05, 'sawtooth'); ctx.action('chat') } }
     ],
     noeuds: [{ id: 'n-rue-1', x: -2.8, z: -26 }, { id: 'n-rue-2', x: 2.9, z: -12 }, { id: 'n-rue-3', x: -.2, z: -29.3, y: .4 }],
     cibles: { chat: () => ch.position.clone().add(new T.Vector3(0, .25, 0)) },
     entrer() { ctx.ev('rue'); if (!ctx.E().vu.rue) { ctx.E().vu.rue = 1; ctx.sauver(); ctx.dire(['C’est notre rue. La maison c’est celle avec la lumière et le dôme sur le toit.', 'À côté y a le magasin pour les meubles, et la boîte aux lettres rouge c’est pour m’écrire.']) } },
-    update(dt, t) { l.choses[5].x = ch.position.x; l.choses[5].z = ch.position.z; l.choses[5].r = 1.1
+    update(dt, t) { const cc = l.choses.find(c => c.lab === 'CARESSER'); cc.x = ch.position.x; cc.z = ch.position.z; cc.r = 1.1
       chT -= dt; if (chT < 0) { chT = 3 + Math.random() * 5; chCible.set(-2 + Math.random() * 4.5, 0, -14 + Math.random() * 12) } const d = chCible.clone().sub(ch.position); d.y = 0; if (d.length() > .2) { d.normalize(); ch.position.addScaledVector(d, dt * .6); ch.rotation.y = Math.atan2(d.x, d.z) } ch.userData.queue.rotation.z = Math.sin(t * 3) * .3
       for (const p of passants) { p.position.z += p.userData.v * dt; if (p.position.z > 3) p.position.z = -30; if (p.position.z < -30) p.position.z = 3; p.rotation.y = p.userData.v > 0 ? 0 : Math.PI; p.userData.pas += dt * 8; animer(p, p.userData.pas, .8, t) }
       for (const s of vap) { s.userData.p = (s.userData.p + dt * .25) % 1; const k = s.userData.p; s.position.set(3.0 + Math.sin(k * 6 + t) * .2, .2 + k * 2.2, -21); s.scale.setScalar(.6 + k * 2); s.material.opacity = .14 * (1 - k) } }
@@ -232,9 +246,9 @@ enregistrer('bar', ctx => {
     spawns: { debut: { x: 3.2, z: 2.6, a: Math.PI }, porte: { x: 3.2, z: 2.6, a: Math.PI } },
     choses: [
       { x: -.8, z: -1.3, r: 1.2, lab: 'PARLER', act: () => { ctx.ev('patron'); const e = ctx.E(); if (!e.vu.patron) { e.vu.patron = 1; ctx.sauver(); ctx.dire(['Le patron te fait un petit signe de tête. Il parle pas beaucoup, mais il m’a dit qu’il te garderait toujours la place au bout du comptoir.', 'Il te tend un disque. Il dit que tu sauras quoi en faire.'], () => ctx.donner('disque')) } else ctx.enigme('e9') } },
-      { x: 1.6, z: -1.3, r: 1.1, lab: 'LA PLATINE', act: () => { if (!ctx.E().sac.disque) return ctx.dire(['La platine attend un disque. Demande au patron.']); tourne = true; ctx.ev('disque'); ctx.dire(['Le disque tourne. Le patron ferme les yeux.', 'Si tu veux écouter pour de vrai, le kissa d’en haut t’attend.'], () => ctx.partir('interstellar.html', 'LE KISSA', '喫茶')) } },
+      { x: 1.6, z: -1.3, r: 1.1, lab: 'LA PLATINE', act: () => { if (!ctx.E().sac.disque) return ctx.dire(['La platine attend un disque. Demande au patron.']); tourne = true; ctx.ev('disque'); ctx.action('disque'); ctx.dire(['Le disque tourne. Le patron ferme les yeux.', 'Si tu veux écouter pour de vrai, le kissa d’en haut t’attend.'], () => ctx.partir('interstellar.html', 'LE KISSA', '喫茶')) } },
       { x: 3.6, z: .6, r: 1.3, lab: 'LES DISQUES', act: () => ctx.partir('musique.html', 'SATURNE', '土星') },
-      { x: -3.0, z: .2, r: 1.2, lab: 'JOUER', act: () => { [261, 330, 392, 494, 587, 523, 392, 330].forEach((f, i) => ctx.bip(f, i * .22, .8, .06, 'triangle')); ctx.dire(['Le piano est un peu faux, mais ça lui va bien.']) } },
+      { x: -3.0, z: .2, r: 1.2, lab: 'JOUER', act: () => { const M = [[261, 330, 392, 494, 587, 523, 392, 330], [349, 440, 523, 659, 587, 523, 440], [293, 349, 440, 523, 494, 440, 392]][(ctx.E().cpt.piano || 0) % 3]; M.forEach((f, i) => ctx.bip(f, i * .22, .8, .06, 'triangle')); ctx.dire(['Le piano est un peu faux, mais ça lui va bien.']); ctx.action('piano') } },
       { x: 3.2, z: 3.0, r: .9, lab: 'SORTIR', act: () => { ctx.sfx.porte(); ctx.aller('ruelle', 'bar') } }
     ],
     noeuds: [{ id: 'n-bar', x: -3.1, z: 2.9, y: .4 }],
