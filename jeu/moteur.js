@@ -1,9 +1,9 @@
 // Le moteur du jeu : rendu, personnage, caméra, commandes, lieux, dialogues, quêtes, sauvegarde, son.
 import * as T from 'three'
-import * as K from './kit.js?v=1796937883'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796937883'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796937883'
-import * as A from './annee.js?v=1796937883'
+import * as K from './kit.js?v=1796938420'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796938420'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796938420'
+import * as A from './annee.js?v=1796938420'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }

@@ -1,8 +1,9 @@
 // Conduire le 4x4 : on est assis au volant, on regarde autour de soi dans la voiture,
 // et on roule sur une boucle qui traverse la ville puis longe la mer.
 import * as T from 'three'
-import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1796937883'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1796937883'
+import { defender } from './defender.js?v=1796938420'
+import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1796938420'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1796938420'
 
 enregistrer('route', c => {
   const g = scene(true); g.fog.near = 40; g.fog.far = 260
@@ -61,6 +62,10 @@ enregistrer('route', c => {
   const pass = c.pnjAutre(cab, .45, .5, Math.PI); pass.position.y = .12; const asseoir = () => { const a = pass.children[0]; if (!a || !a.userData.jambes) return; a.userData.jambes.forEach(j => j.rotation.x = -Math.PI / 2.2); a.userData.bras.forEach(b => b.rotation.x = -.6) }; asseoir()
   const phares = new T.SpotLight('#fff6d0', 40, 60, .5, .5); phares.position.set(0, 1, -2.6); phares.target.position.set(0, 0, -20); auto.add(phares, phares.target)
 
+  // le vrai 4x4 du site remplace la maquette dès qu'il est chargé
+  const TETE = new T.Vector3(-.45, 1.42, .4); let dehors = false
+  defender().then(d => { auto.children.forEach(ch => { if (ch !== cab && !ch.isLight && ch !== phares.target) ch.visible = false }); cab.children.forEach(ch => { ch.visible = ch === pass }); auto.add(d)
+    const sc = d.userData.sieges.conducteur, sp = d.userData.sieges.passager; TETE.copy(sc); pass.position.set(sp.x, sp.y - 1.3, sp.z + .1) }).catch(() => { })
   // ---------- la conduite ----------
   let iS = 0, lat = -LARG / 4, v = 0, cap = 0, yaw = 0, pitch = -.05, regarde = 0
   const P0 = PTS[0]; auto.position.copy(P0); cap = Math.atan2(-TAN[0].x, -TAN[0].z)
@@ -69,8 +74,8 @@ enregistrer('route', c => {
   const pd = e => { if (c.L && c.L.id === 'route' && !e.target.closest('button')) tire = { x: e.clientX, y: e.clientY, yaw, pitch } }, pm = e => { if (!tire) return; yaw = Math.max(-2.6, Math.min(2.6, tire.yaw - (e.clientX - tire.x) * .006)); pitch = Math.max(-.7, Math.min(.5, tire.pitch - (e.clientY - tire.y) * .006)); regarde = 2.5 }, pu = () => tire = null
   cv.addEventListener('pointerdown', pd); addEventListener('pointermove', pm); addEventListener('pointerup', pu)
   // les boutons du conducteur
-  const D = document.createElement('div'); D.id = 'volant'; D.innerHTML = `<button type="button" data-k="klaxon">KLAXON</button><button type="button" data-k="radio">RADIO</button><button type="button" data-k="sortir">SORTIR</button>`; document.body.appendChild(D)
-  D.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; c.sfx.clic(); if (k === 'klaxon') { c.bip(392, 0, .35, .12, 'square'); c.bip(494, 0, .35, .1, 'square') } if (k === 'radio') c.mystere('radio'); if (k === 'sortir') { moteur(false); c.aller('garage', 'auto', ['車庫', 'LE GARAGE']) } }
+  const D = document.createElement('div'); D.id = 'volant'; D.innerHTML = `<button type="button" data-k="klaxon">KLAXON</button><button type="button" data-k="radio">RADIO</button><button type="button" data-k="vue">VUE</button><button type="button" data-k="sortir">SORTIR</button>`; document.body.appendChild(D)
+  D.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; c.sfx.clic(); if (k === 'klaxon') { c.bip(392, 0, .35, .12, 'square'); c.bip(494, 0, .35, .1, 'square') } if (k === 'radio') c.mystere('radio'); if (k === 'vue') dehors = !dehors; if (k === 'sortir') { moteur(false); c.aller('garage', 'auto', ['車庫', 'LE GARAGE']) } }
   ALLER.push(L => D.classList.toggle('on', L.id === 'route'))
   let osc = null, og = null
   function moteur(on) { const A = c.ac && c.ac(); if (!A) return; if (on && !osc) { osc = A.createOscillator(); og = A.createGain(); osc.type = 'sawtooth'; osc.frequency.value = 40; og.gain.value = .025; const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 400; osc.connect(f).connect(og).connect(c.master()); osc.start() } if (!on && osc) { try { osc.stop() } catch (e) { } osc = null } }
@@ -92,7 +97,7 @@ enregistrer('route', c => {
       vol.rotation.z = vir * 1.2
       if (osc) { osc.frequency.value = 38 + Math.abs(v) * 4.5; og.gain.value = .02 + Math.abs(acc) * .02 }
       if (regarde > 0 && !tire) regarde -= dt; if (regarde <= 0 && !tire) { yaw *= 1 - Math.min(1, dt * 2); pitch += (-.05 - pitch) * Math.min(1, dt * 2) }
-      const tete = new T.Vector3(-.45, 1.42, .4).applyEuler(new T.Euler(0, cap, 0)).add(auto.position); cam.position.copy(tete); cam.rotation.order = 'YXZ'; cam.rotation.set(pitch, cap + yaw, 0)
+      if (dehors) { const o = new T.Vector3(0, 2.6, 7.5).applyEuler(new T.Euler(0, cap + yaw, 0)).add(auto.position); cam.position.lerp(o, Math.min(1, dt * 5)); cam.rotation.order = 'YXZ'; cam.rotation.set(-.2 + pitch * .5, cap + yaw, 0) } else { const tete = TETE.clone().applyEuler(new T.Euler(0, cap, 0)).add(auto.position); cam.position.copy(tete); cam.rotation.order = 'YXZ'; cam.rotation.set(pitch, cap + yaw, 0) }
       for (const a of autos) { const u = a.userData; u.s = (u.s + u.v * dt * N / LONG) % N; const i0 = Math.floor(u.s), pp = PTS[i0], tt = TAN[i0]; a.position.set(pp.x - tt.z * u.cote * LARG / 4, 0, pp.z + tt.x * u.cote * LARG / 4); a.rotation.y = Math.atan2(tt.x, tt.z) + (u.cote > 0 ? Math.PI : 0); if (u.cote > 0) u.s = (u.s - 2 * u.v * dt * N / LONG + N) % N }
       tTab += dt; if (tTab > .15) { tTab = 0; dessineTableau(t) }
       if (Math.abs(v) > 3) { c.E().cpt.km = (c.E().cpt.km || 0) + Math.abs(v) * dt / 1000 } } }

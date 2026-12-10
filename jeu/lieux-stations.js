@@ -1,8 +1,9 @@
 // Les stations de la ville : chaque univers du site devient un vrai lieu.
 import * as T from 'three'
-import { enregistrer, scene } from './moteur.js?v=1796937883'
-import { creer, animer } from './perso.js?v=1796937883'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1796937883'
+import { defender } from './defender.js?v=1796938420'
+import { enregistrer, scene } from './moteur.js?v=1796938420'
+import { creer, animer } from './perso.js?v=1796938420'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1796938420'
 
 // ---------- morceaux communs ----------
 const NOMS_BOUTIQUES = ['ラーメン', '本屋', '喫茶', '花屋', '古着', '銭湯', '居酒屋', 'パン屋', '写真館', '薬局', '八百屋', '豆腐']
@@ -210,6 +211,7 @@ enregistrer('garage', ctx => {
   for (const [x, z] of [[-1, -1.4], [1, -1.4], [-1, 1.4], [1, 1.4]]) { const w = cyl(v, .42, .42, .32, std('#151515', { roughness: .9 }), x, .42, z, 20); w.rotation.z = Math.PI / 2; const j = cyl(v, .2, .2, .34, std('#aaa', { metalness: .8 }), x, .42, z, 12); j.rotation.z = Math.PI / 2 }
   const rs = cyl(v, .4, .4, .25, std('#151515'), 0, 1.1, 2.3, 20); rs.rotation.x = Math.PI / 2
   for (const x of [-.6, .6]) sph(v, .12, em('#fff6d0', 1.2), x, 1.05, -2.2); box(v, 1.4, .3, .05, std('#333'), 0, .95, -2.21)
+  defender().then(d => { v.children.forEach(ch => ch.visible = false); v.add(d) }).catch(() => { })
   // l'établi, les outils, les pneus
   box(g, 3, .9, .7, std('#7a5236'), -3.2, .45, -3.9); for (let i = 0; i < 12; i++) box(g, .05, .3, .02, std(['#c8261e', '#888', '#e8b923'][i % 3], { metalness: .6 }), -4.4 + i * .22, 2, -4.44)
   box(g, 3, 1.4, .05, std('#5a4a3a'), -3.2, 2, -4.47); for (let i = 0; i < 3; i++) { const t = put(g, new T.TorusGeometry(.38, .14, 8, 20), std('#151515'), 4.2, .15 + i * .28, -3.6); t.rotation.x = Math.PI / 2 }
@@ -256,7 +258,7 @@ enregistrer('galerie', ctx => {
   const FILS = [-3.2, -1.4, .4], tirages = []
   for (const z of FILS) { const pts = []; for (let i = 0; i <= 30; i++) { const t = i / 30; pts.push(new T.Vector3(-4.9 + 9.8 * t, 2.55 - Math.sin(t * Math.PI) * .18, z)) } g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, .008, 5), em('#ff2a3a', 1.2)))
     for (let k = 0; k < 6; k++) { const x = -3.9 + k * 1.56, t = (x + 4.9) / 9.8, y = 2.55 - Math.sin(t * Math.PI) * .18, h = grp(g, x, y, z); const pin = box(h, .03, .1, .025, std('#c8a070'), 0, -.02, 0)
-      const cad = grp(h, 0, -.07, 0); box(cad, .66, .5, .005, std('#f4f1ea', { roughness: .9 }), 0, -.27, -.004); const ph = plane(cad, .6, .42, tex(64, 48, (x2, W, H) => { x2.fillStyle = '#2a2a2a'; x2.fillRect(0, 0, W, H) }), 0, -.27, .002); ph.material.side = T.DoubleSide; tirages.push({ cad, ph, ph0: k + FILS.indexOf(z) * 6 }) } }
+      const cad = grp(h, 0, -.07, 0); box(cad, .66, .5, .005, std('#f4f1ea', { roughness: .9 }), 0, -.27, -.004); const ph = plane(cad, .6, .42, tex(64, 48, (x2, W, H) => { x2.fillStyle = '#2a2a2a'; x2.fillRect(0, 0, W, H) }), 0, -.27, .002, 0, true); ph.material.side = T.DoubleSide; tirages.push({ cad, ph, ph0: k + FILS.indexOf(z) * 6 }) } }
   // des lampes inactiniques rouges, une table lumineuse avec la carte, des bacs de développement
   for (const x of [-3, 0, 3]) { cyl(g, .01, .01, .6, std('#111'), x, 3.1, -1.4, 4); put(g, new T.SphereGeometry(.16, 14, 8, 0, 6.29, 0, 1.6), em('#ff3a2a', 1.1), x, 2.8, -1.4); lum(g, '#ff5a3a', 2.2, 6, x, 2.6, -1.4) }
   lum(g, '#fff2dc', 2.2, 12, 0, 3, 2); for (const z of [-3.2, -1.4, .4]) lum(g, '#fff4e4', 2.6, 6, 0, 3.1, z + .9)
@@ -266,7 +268,7 @@ enregistrer('galerie', ctx => {
   box(g, 2, .45, .55, std('#2a2a2a'), -.6, .22, 1.9)
   plane(g, 1.6, .5, enseigne('写真 · V03', 'LA GALERIE', '#2a2422', '#f4f1ea', '#e8283a', 512, 150), 0, 3.0, -4.45, 0, true)
   // les tirages : nos vraies photos, en bonne qualité
-  ctx.lesPhotos().then(L => L.slice(0, tirages.length).forEach((p, i) => { const t = tirages[i]; t.p = p; const charge = u => charger(u, tx => { t.ph.material.map = tx; t.ph.material.needsUpdate = true; const a = tx.image.width / tx.image.height || 1.4; const w = a >= 1 ? .6 : .42 * a, h = a >= 1 ? .6 / a : .42; t.ph.scale.set(w / .6, h / .42, 1); t.cad.children[0].scale.set((w + .06) / .66, (h + .08) / .5, 1) }); charge(p.thumb || p.th); ctx.imageEntiere(p).then(u => u && u !== (p.thumb || p.th) && charge(u)) }))
+  ctx.lesPhotos().then(L => L.slice(0, tirages.length).forEach((p, i) => { const t = tirages[i]; t.p = p; const charge = u => charger(u, tx => { tx.anisotropy = 8; t.ph.material.toneMapped = false; t.ph.material.map = tx; t.ph.material.needsUpdate = true; const a = tx.image.width / tx.image.height || 1.4; const w = a >= 1 ? .6 : .42 * a, h = a >= 1 ? .6 / a : .42; t.ph.scale.set(w / .6, h / .42, 1); t.cad.children[0].scale.set((w + .06) / .66, (h + .08) / .5, 1) }); charge(p.thumb || p.th); ctx.imageEntiere(p).then(u => u && u !== (p.thumb || p.th) && charge(u)) }))
   const choses = FILS.map((z, i) => ({ x: 0, z: z + .7, r: 2.2, lab: 'REGARDER', act: () => { ctx.action('expo'); ctx.album(i * 6) } }))
   return { nom: ['写真 · V03', 'LA GALERIE', '#00a86b', 'V'], scene: g, sol: 'bois', ambiance: 'int',
     zones: [[-4.6, 4.6, -4, 3.8]], obst: [[-1.65, 1.6, .45, 2.2], [1.65, 2.05, 3.55, 3.15], [-4.05, 2.65, -1.95, 3.35], [4.15, -.5, 4.7, .1]], cam: { off: [0, 3.4, 5], look: [0, 1.9, -2], bornes: [-2, 2, -9, 12] },
