@@ -205,3 +205,50 @@ iframe.carte{width:100%;height:100%;min-height:300px;border:0;border-radius:8px;
 #barre button{flex:none;background:#1a0808e6;border:1.5px solid #ff5a5a55;border-radius:12px;color:#fff;padding:8px 12px;text-align:left;display:flex;flex-direction:column;gap:2px}
 #barre b{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.1em}#barre i{font:400 11px -apple-system,sans-serif;font-style:normal;color:#ffb0a0}
 body:has(.ov.on) #barre,body:has(#dlg.on) #barre{display:none}
+
+/* ===== l'allure du site (la voiture, la cabine) : verre fumé violet, Archivo et Plex Mono ===== */
+:root{--bg:#04030c;--vio:#6b4dff;--vio2:#b49bff;--red:#ff2a3a;--moon:#ece8ff;--dim:rgba(236,232,255,.6);--verre:rgba(10,6,20,.58);--bord:rgba(236,232,255,.22)}
+html,body{background:var(--bg);color:var(--moon)}
+.bt,#lieu,#obj,#act span,#barre button,.tuiles-c button,#volant button{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.bt{background:var(--verre);border:1px solid var(--bord);color:var(--moon);font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.06em}
+.bt.rond{width:36px;height:36px;padding:0}
+#lieu{background:var(--verre);color:#fff;border:1px solid var(--bord);border-radius:20px;box-shadow:none;padding:5px 12px 5px 5px}
+#lieu i{border-radius:50%;width:24px;height:24px;display:grid;place-items:center;padding:0;font-size:11px;background:var(--red)}
+#lieu b{font:900 13px/1 'Archivo',sans-serif;font-stretch:125%;letter-spacing:-.01em;text-transform:uppercase}
+#lieu small{color:var(--vio2);font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.08em;margin-top:2px}
+#obj{background:var(--verre);border:1px solid var(--bord);color:#ffcf7a;border-radius:12px;padding:5px 10px;text-transform:uppercase}
+#joy{background:rgba(10,6,20,.35);border:1px solid var(--bord);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#joy b{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#act button{border:1px solid rgba(255,255,255,.5);background:var(--red);box-shadow:0 0 0 0 rgba(255,42,58,.6);font:900 20px 'Archivo',sans-serif;font-stretch:125%;animation:pulseA 2s infinite}
+#act button:active{transform:scale(.95);box-shadow:none}
+@keyframes pulseA{70%{box-shadow:0 0 0 12px rgba(255,42,58,0)}100%{box-shadow:0 0 0 0 rgba(255,42,58,0)}}
+#act span{background:var(--verre);border:1px solid var(--bord);border-radius:12px;text-transform:uppercase}
+#dlg{background:#0d0820f2;color:var(--moon);border:1px solid rgba(184,172,236,.28);border-radius:22px;box-shadow:0 -20px 60px rgba(0,0,0,.6);font:400 16px/1.45 'Archivo',sans-serif}
+#dlg .qui{background:var(--red);border-radius:10px;top:-11px}
+#dRep input{background:#140c2c;color:#fff;border:1px solid rgba(184,172,236,.3);border-radius:12px}
+#dRep button{background:var(--red);border-radius:12px}
+#banniere{background:var(--verre);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,207,122,.7);border-radius:16px}
+#banniere small{color:#ffcf7a}#banniere b{font:900 17px 'Archivo',sans-serif;font-stretch:125%}
+.ov{background:rgba(4,3,12,.96)}
+.ov .tete b{font:900 20px/1 'Archivo',sans-serif;font-stretch:125%;letter-spacing:-.01em;color:#fff}
+.ov .x{border:1px solid rgba(236,232,255,.3);border-radius:50%;width:38px;height:38px;padding:0}
+.onglets button{border:1px solid var(--bord);color:var(--dim);border-radius:20px}
+.onglets button.on{background:#fff;color:#140c2c;border-color:#fff}
+.tuiles-c button{background:var(--verre);border:1px solid var(--bord);border-radius:18px}
+.tuiles-c i{color:var(--red)}.tuiles-c b{font:900 14px 'Archivo',sans-serif;font-stretch:125%;letter-spacing:0}.tuiles-c small{color:#ffcf7a;font:500 11px 'IBM Plex Mono',monospace;text-transform:uppercase}
+.q,.it{border-color:rgba(184,172,236,.18);border-radius:16px;background:rgba(20,12,44,.4)}
+.aide,.q small{font:400 14px/1.45 'Archivo',sans-serif;color:var(--dim)}
+.mot,.sons button{border-radius:12px}
+#barre button{background:var(--verre);border:1px solid var(--bord);border-radius:16px}
+#barre b{font:900 12px 'Archivo',sans-serif;font-stretch:125%;letter-spacing:0}#barre i{color:var(--vio2);font:500 10px 'IBM Plex Mono',monospace;text-transform:uppercase}
+#volant button{background:var(--verre);border:1px solid var(--bord);border-radius:20px}
+/* les étiquettes posées sur les choses, comme dans la voiture */
+#chips{position:fixed;inset:0;z-index:3;pointer-events:none}
+.chip{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border:1px solid rgba(255,207,122,.7);background:rgba(10,6,20,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#ffcf7a;border-radius:14px;padding:5px 10px 5px 22px;font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;white-space:nowrap;text-transform:uppercase;transition:opacity .3s}
+.chip:before{content:'';position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ffcf7a;box-shadow:0 0 0 0 rgba(255,207,122,.7);animation:pulseC 2s infinite}
+.chip.sortie{border-color:rgba(127,209,192,.8);color:#7fd1c0}.chip.sortie:before{background:#7fd1c0}
+.chip.pres{background:#ffcf7a;color:#140c2c}.chip.pres:before{background:#140c2c}
+.chip.off{opacity:0;pointer-events:none}
+@keyframes pulseC{70%{box-shadow:0 0 0 8px rgba(255,207,122,0)}100%{box-shadow:0 0 0 0 rgba(255,207,122,0)}}
+.btns{gap:4px}.bt.rond{width:32px;height:32px;font-size:13px}
+#lieu b{font-size:12px}

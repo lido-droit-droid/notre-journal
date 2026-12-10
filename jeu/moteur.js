@@ -1,9 +1,9 @@
 // Le moteur du jeu : rendu, personnage, caméra, commandes, lieux, dialogues, quêtes, sauvegarde, son.
 import * as T from 'three'
-import * as K from './kit.js?v=1796939615'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796939615'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796939615'
-import * as A from './annee.js?v=1796939615'
+import * as K from './kit.js?v=1796940698'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796940698'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796940698'
+import * as A from './annee.js?v=1796940698'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -81,7 +81,7 @@ function ambianceDetails(dt) { if (!AC || !amb) return; tAmb -= dt; if (tAmb > 0
 
 // ---------- interface ----------
 const UI = document.createElement('div'); UI.id = 'ui'
-UI.innerHTML = `<div id="hud"><div id="lieu"><i>F</i><div><b></b><small></small></div></div><div class="btns"><button class="bt rond" id="bRetour" type="button" aria-label="Retour">↩</button><button class="bt rond" id="bMetro" type="button" aria-label="Métro">🚇</button><button class="bt rond" id="bPhoto" type="button" aria-label="Photo">📷</button><button class="bt rond" id="bCarnet" type="button" aria-label="Carnet">📒</button><button class="bt rond" id="bPause" type="button" aria-label="Pause">Ⅱ</button></div></div>
+UI.innerHTML = `<div id="hud"><div id="lieu"><i>F</i><div><b></b><small></small></div></div><div class="btns"><button class="bt rond" id="bRetour" type="button" aria-label="Retour">↩</button><button class="bt rond" id="bMetro" type="button" aria-label="Métro">🚇</button><button class="bt rond" id="bCarte" type="button" aria-label="Carte">🗺</button><button class="bt rond" id="bPhoto" type="button" aria-label="Photo">📷</button><button class="bt rond" id="bCarnet" type="button" aria-label="Carnet">📒</button><button class="bt rond" id="bPause" type="button" aria-label="Pause">Ⅱ</button></div></div>
 <div id="obj"></div><div id="bourse"></div>
 <div id="joy"><b></b></div>
 <div id="act"><button type="button" id="bA">A</button><span id="aLab"></span></div>
@@ -287,6 +287,7 @@ function photoOn() { if (!L || L.fixe) return; photo.on = true; photo.yaw = ang 
 function photoOff() { photo.on = false; perso.visible = true; $('#viseur').classList.remove('on'); ajuste(); majCommandes() }
 function missionsVisibles() { const m = Object.entries(PHOTOS).filter(([k, p]) => p.lieu === L.id && !E.ph[k]); $('#viseur .mis').textContent = m.length ? 'Il y a une belle photo à faire ici.' : '' }
 $('#bPhoto').onclick = () => { sfx.clic(); photoOn() }
+$('#bCarte').onclick = () => { sfx.clic(); ctx.carte() }
 $('#bMetro').onclick = () => { if (ouvert()) return; sfx.clic(); ouvrirPlan(L && L.id === 'train') }
 $('#bRetour').onclick = () => { if (ouvert()) return; retour() }
 $('#lieu').style.pointerEvents = 'auto'; $('#lieu').onclick = () => { sfx.clic(); ici() }
@@ -370,7 +371,19 @@ function reperes(l) { for (const m of marques) m.parent && m.parent.remove(m); m
   for (const c of l.choses || []) { if (!(c.r > 0) || c.x < -90) continue; const sortie = SORT.test(c.lab), g = new T.Group(); g.position.set(c.x, 1.95, c.z); const los = new T.Mesh(geoLos, sortie ? matSor : matLos); los.renderOrder = 10; g.add(los)
     const tx = texEtiq((sortie ? '🚪 ' : '') + c.lab, sortie), sp = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false, transparent: true })); sp.scale.set(tx._w / 52 * .26, .26, 1); sp.position.y = .26; sp.renderOrder = 11; g.add(sp)
     const hit = new T.Mesh(new T.SphereGeometry(.45, 8, 6), new T.MeshBasicMaterial({ visible: false })); hit.userData.c = c; g.add(hit); g.userData = { c, sp, los, sortie }; l.scene.add(g); marques.push(hit) } }
-function bougerReperes(t) { for (const h of marques) { const g = h.parent, u = g.userData; if (u.c.si && !u.c.si()) { g.visible = false; continue } g.visible = true; const d = Math.hypot(u.c.x - pos.x, u.c.z - pos.z); u.los.position.y = Math.sin(t * 2.4 + u.c.x) * .05; u.los.rotation.y = t; u.sp.material.opacity = d < 5 || u.sortie ? 1 : 0; u.los.scale.setScalar(d < u.c.r ? 1.4 : 1) } }
+const CHIPS = (() => { const d = document.createElement('div'); d.id = 'chips'; document.body.appendChild(d); return d })(), vC = new T.Vector3()
+function chips(l) { CHIPS.innerHTML = ''; if (l.fixe) return; for (const h of marques) { const u = h.parent.userData, b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (u.sortie ? ' sortie' : ''); b.textContent = u.c.lab; b.onclick = e => { e.stopPropagation(); if (ouvert() || bloque) return; sfx.clic(); u.c.act() }; u.chip = b; CHIPS.appendChild(b) } }
+function placerChips() { if (!L || ouvert()) { CHIPS.style.display = 'none'; return } CHIPS.style.display = ''; const sf = window.__safe || { t: 0, l: 0, r: 0, b: 0 }
+  const hb = Math.max(...['#hud', '#obj', '#barre.on'].map(q => { const e = $(q); return e && e.offsetParent !== null ? e.getBoundingClientRect().bottom : 0 })) + 8
+  const bas = innerHeight - sf.b - 150, pris = []
+  const l = marques.map(h => h.parent.userData).filter(u => u.chip).map(u => ({ u, d: Math.hypot(u.c.x - pos.x, u.c.z - pos.z) })).sort((a, b) => a.d - b.d)
+  for (const { u, d } of l) { const ch = u.chip, g = u.los.parent; let ok = g.visible && d < 22
+    if (ok) { g.getWorldPosition(vC); vC.y += .1; vC.project(cam); ok = vC.z < 1 && Math.abs(vC.x) < 1 && Math.abs(vC.y) < 1 }
+    if (ok) { const x = (vC.x * .5 + .5) * innerWidth, y = (-vC.y * .5 + .5) * innerHeight, w = ch.offsetWidth || 90, h = ch.offsetHeight || 24, r = [x - w / 2 - 3, y - h / 2 - 3, x + w / 2 + 3, y + h / 2 + 3]
+      ok = r[1] > hb && r[3] < bas && r[0] > sf.l + 4 && r[2] < innerWidth - sf.r - 4 && !pris.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])
+      if (ok) { pris.push(r); ch.style.left = x + 'px'; ch.style.top = y + 'px'; ch.classList.toggle('pres', d < u.c.r) } }
+    ch.classList.toggle('off', !ok) } }
+function bougerReperes(t) { for (const h of marques) { const g = h.parent, u = g.userData; if (u.c.si && !u.c.si()) { g.visible = false; continue } g.visible = true; const d = Math.hypot(u.c.x - pos.x, u.c.z - pos.z); u.los.position.y = Math.sin(t * 2.4 + u.c.x) * .05; u.los.rotation.y = t; u.sp.visible = false; u.los.visible = false; u.los.scale.setScalar(d < u.c.r ? 1.4 : 1) } }
 let pt = null; function pointeur(p) { if (!L) return; if (!pt) { pt = new T.Mesh(new T.RingGeometry(.18, .26, 24), new T.MeshBasicMaterial({ color: '#ffd45a', transparent: true, depthTest: false })); pt.rotation.x = -Math.PI / 2 } L.scene.add(pt); pt.position.set(p.x, .03, p.z); pt.userData.t = 1 }
 // la météo : neige, pétales, pluie, lucioles
 let meteo = null
@@ -389,7 +402,7 @@ export async function aller(id, spawn = 'debut', titre, sansFondu, enArriere) { 
   const l = construire(id); if (L && L.sortir) L.sortir(); L = l; refaireCiel(l.scene)
   if (!l.fixe) { l.scene.add(perso); const s = (l.spawns && (l.spawns[spawn] || l.spawns.debut)) || { x: 0, z: 0, a: Math.PI }; pos.set(s.x, 0, s.z); ang = s.a ?? Math.PI; perso.position.copy(pos); perso.rotation.y = ang; placeCam(true) }
   else { cam.position.fromArray(l.camFixe.pos); cam.lookAt(new T.Vector3().fromArray(l.camFixe.look)) }
-  objets(l); poserMeteo(l); reperes(l); auto = null
+  objets(l); poserMeteo(l); reperes(l); chips(l); auto = null
   setLieu(l.nom); barre(l); ambiance(l.ambiance); E.lieu = id; E.spawn = spawn; E.x = null; majCommandes()
   const h = hTokyo(); if (h >= 2 && h < 5) E.vu.nuit = 1
   if (A.STATIONS[id] && !E.tp[id]) { E.tp[id] = Date.now(); setTimeout(() => banniere('スタンプ · NOUVEAU TAMPON', A.STATIONS[id][1], 'quete'), 900) }
@@ -429,7 +442,7 @@ function frame() { const dt = Math.min(horloge.getDelta(), .05); t += dt
     if (L.update) L.update(dt, t)
     if (Math.floor(Date.now() / 60000) !== min) { min = Math.floor(Date.now() / 60000); for (const k in LIEUX) { LIEUX[k].minute && LIEUX[k].minute(); refaireCiel(LIEUX[k].scene) } }
     for (const m of L._n || []) { m.rotation.y += dt * 1.6; m.position.y = (m.userData.y || .9) + Math.sin(t * 2 + m.userData.x) * .08 }
-    bougerMeteo(dt, t); bougerReperes(t); if (pt && pt.userData.t > 0) { pt.userData.t -= dt * 1.5; pt.material.opacity = Math.max(0, pt.userData.t); pt.scale.setScalar(1 + (1 - pt.userData.t) * .6) }
+    bougerMeteo(dt, t); bougerReperes(t); placerChips(); if (pt && pt.userData.t > 0) { pt.userData.t -= dt * 1.5; pt.material.opacity = Math.max(0, pt.userData.t); pt.scale.setScalar(1 + (1 - pt.userData.t) * .6) }
     if (!L.fixe && !photo.on) {
       let ix = J.x + (KEY.d || KEY.arrowright ? 1 : 0) - (KEY.q || KEY.a || KEY.arrowleft ? 1 : 0), iz = J.y + (KEY.s || KEY.arrowdown ? 1 : 0) - (KEY.z || KEY.w || KEY.arrowup ? 1 : 0)
       if (Math.hypot(ix, iz) > .1) auto = null
