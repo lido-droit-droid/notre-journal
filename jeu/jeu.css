@@ -166,3 +166,17 @@ iframe.carte{width:100%;height:100%;min-height:300px;border:0;border-radius:8px;
 .elec .schema .s{fill:#bbb;font:600 8px -apple-system,sans-serif;text-anchor:middle}
 .elec .actions{display:flex;gap:8px;flex-wrap:wrap}.elec .actions .gros{flex:1;min-width:150px}
 .elec .schema .t2{fill:#fff;font:700 7px -apple-system,sans-serif;text-anchor:middle}
+#plan .corps{height:calc(100% - 82px);max-width:none}
+.carteplan{position:relative;height:100%;min-height:360px;border-radius:12px;overflow:hidden;background:#0c0a18;touch-action:none}
+.carteplan svg{width:100%;height:100%;display:block;touch-action:none}
+.carteplan .nm{fill:#fff;font:800 10px -apple-system,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#0c0a18;stroke-width:3px}
+.carteplan .kj{fill:#aaa;font:600 7px 'IBM Plex Mono',monospace;text-anchor:middle;paint-order:stroke;stroke:#0c0a18;stroke-width:3px}
+.carteplan .hub{fill:#111;font:900 11px serif;text-anchor:middle}
+.carteplan .ici{animation:ici 1.6s ease-in-out infinite;transform-origin:center}
+@keyframes ici{50%{opacity:.25}}
+.carteplan .st{cursor:pointer}.carteplan .st.choisie circle:nth-child(2){fill:#ffd45a}
+.carteplan .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.carteplan .zoom button{width:38px;height:38px;border-radius:50%;border:1.5px solid #ffffff40;background:#14102ae6;color:#fff;font:700 18px sans-serif}
+.carteplan .legende{position:absolute;left:8px;right:56px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 10px;font:700 9px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#ddd;pointer-events:none}
+.carteplan .legende i{display:inline-block;width:14px;height:5px;border-radius:3px;margin-right:4px;vertical-align:middle}
+@media (orientation:landscape){#plan .sous{display:none}#plan .corps{height:calc(100% - 52px)}}

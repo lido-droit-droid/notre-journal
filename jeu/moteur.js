@@ -188,9 +188,34 @@ $('#pause').addEventListener('click', e => { const p = e.target.dataset && e.tar
   if (p === 'site') { sauver(true); location.href = 'index.html' } })
 
 // ---------- plan des lignes ----------
-export function ouvrirPlan(voyage = true) { const C = $('#plan .corps'); $('#plan .sous').textContent = voyage ? 'Choisis ta station, le train t’y emmène.' : 'Pour voyager il faut monter dans le train, à la gare.'; C.innerHTML = ''
-  for (const l of LIGNES) { const t = document.createElement('div'); t.className = 'ln'; t.style.background = l.c; t.textContent = `${l.k} · ${l.nom} · ${l.kj}`; C.appendChild(t)
-    l.st.forEach(([h, nm, kj], i) => { const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', l.c); b.innerHTML = `<span class="o"></span><span><b>${nm}</b><small>${l.k}${String(i + 1).padStart(2, '0')} · ${kj}</small></span>`; b.disabled = !voyage; b.onclick = () => { sfx.clic(); montre('#plan', false); voyager(h, nm, kj, l, i) }; C.appendChild(b) }) }
+// le plan de métro dessiné : toutes les lignes passent par la gare, on fait glisser, on zoome, on touche sa station
+const HUB = [200, 290]
+const PLAN_XY = { F: [[55, 135], [125, 135], [260, 395], [345, 470]], S: [[45, 290], [295, 290], [352, 290]], V: [[70, 480], [135, 410], [275, 185], [350, 115]], M: [[200, 70], [200, 175], [200, 520]] }
+const TRACE = { F: [[55, 135], [125, 135], [125, 235], HUB, [260, 395], [345, 470]], S: [[45, 290], HUB, [295, 290], [352, 290]], V: [[70, 480], [135, 410], HUB, [275, 185], [350, 115]], M: [[200, 70], [200, 175], HUB, [200, 520]] }
+const chemin = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ')
+export function ouvrirPlan(voyage = true) { const C = $('#plan .corps'); $('#plan .sous').textContent = voyage ? 'Touche ta station, le train t’y emmène. Fais glisser pour te déplacer, pince pour zoomer.' : 'Pour voyager il faut monter dans le train, à la gare.'
+  const immeubles = Array.from({ length: 46 }, (_, k) => `<rect x="${(k * 37) % 400}" y="${430 + ((k * 53) % 160)}" width="${14 + (k * 7) % 14}" height="${50 + (k * 29) % 140}" />`).join('')
+  const lignes = LIGNES.map(l => `<path d="${chemin(TRACE[l.k])}" stroke="${l.c}" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+  const stations = LIGNES.map(l => l.st.map(([h, nm, kj], i) => { const [x, y] = PLAN_XY[l.k][i]; let haut = y < HUB[1] && l.k !== 'S' ? -1 : 1
+    const pl = { F1: 'bas', V2: 'droite', S1: 'haut', V3: 'haut' }[l.k + i]; const cote = l.k === 'M' || pl === 'droite'; if (pl === 'bas') haut = 1; if (pl === 'haut') haut = -1; return `<g class="st" data-l="${l.k}" data-i="${i}" transform="translate(${x} ${y})"><circle r="17" fill="transparent"/><circle r="9" fill="#fff" stroke="#111" stroke-width="3.5"/><circle r="3.5" fill="${l.c}"/>${cote ? `<text x="14" y="2" class="nm" style="text-anchor:start">${nm}</text><text x="14" y="12" class="kj" style="text-anchor:start">${l.k}${String(i + 1).padStart(2, '0')} · ${kj}</text>` : `<text y="${haut < 0 ? -16 : 24}" class="nm">${nm}</text><text y="${haut < 0 ? -28 : 35}" class="kj">${l.k}${String(i + 1).padStart(2, '0')} · ${kj}</text>`}</g>` }).join('')).join('')
+  C.innerHTML = `<div class="carteplan"><svg viewBox="0 0 400 580" preserveAspectRatio="xMidYMid meet"><g class="vue"><rect x="-400" y="-400" width="1200" height="1400" fill="#0c0a18"/><g fill="#3a3a6a" opacity=".22">${immeubles}</g>
+    <g opacity=".08" stroke="#8a8ad8" stroke-width="1">${Array.from({ length: 12 }, (_, k) => `<line x1="${k * 40}" y1="0" x2="${k * 40}" y2="580"/><line x1="0" y1="${k * 50}" x2="400" y2="${k * 50}"/>`).join('')}</g>
+    ${lignes}<g transform="translate(${HUB[0]} ${HUB[1]})"><rect x="-26" y="-14" width="52" height="28" rx="14" fill="#fff" stroke="#111" stroke-width="3.5"/><circle r="40" fill="none" stroke="#ffd45a" stroke-width="2.5" class="ici"/><text y="5" class="hub">赤い糸駅</text><text y="-46" class="kj" fill="#ffd45a">ICI · LA GARE</text></g>${stations}</g></svg>
+    <div class="zoom"><button type="button" data-z="1.3">＋</button><button type="button" data-z="0.77">－</button></div>
+    <div class="legende">${LIGNES.map(l => `<span><i style="background:${l.c}"></i>${l.k} · ${l.nom.replace('LIGNE ', '')}</span>`).join('')}</div></div>`
+  const svg = C.querySelector('svg'), vue = C.querySelector('.vue'); let z = 1, tx = 0, ty = 0
+  const app = () => vue.setAttribute('transform', `translate(${tx} ${ty}) scale(${z})`)
+  const zoome = (f, cx = 200, cy = 290) => { const nz = Math.max(.8, Math.min(3.2, z * f)); tx = cx - (cx - tx) * nz / z; ty = cy - (cy - ty) * nz / z; z = nz; app() }
+  C.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { sfx.clic(); zoome(+b.dataset.z) })
+  const pts = new Map(); let d0 = 0, bouge = 0
+  const enSvg = e => { const r = svg.getBoundingClientRect(), k = Math.min(r.width / 400, r.height / 580), ox = (r.width - 400 * k) / 2, oy = (r.height - 580 * k) / 2; return [(e.clientX - r.left - ox) / k, (e.clientY - r.top - oy) / k] }
+  svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); pts.set(e.pointerId, enSvg(e)); bouge = 0; if (pts.size === 2) { const [a, b] = [...pts.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]) } })
+  svg.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const p = enSvg(e), o = pts.get(e.pointerId); if (pts.size === 1) { tx += p[0] - o[0]; ty += p[1] - o[1]; bouge += Math.abs(p[0] - o[0]) + Math.abs(p[1] - o[1]); app() } pts.set(e.pointerId, p); if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d0) zoome(d / d0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); d0 = d; bouge = 99 } })
+  const fin = e => { pts.delete(e.pointerId); if (pts.size < 2) d0 = 0 }; svg.addEventListener('pointerup', fin); svg.addEventListener('pointercancel', fin)
+  svg.addEventListener('wheel', e => { e.preventDefault(); const p = enSvg(e); zoome(e.deltaY < 0 ? 1.12 : .89, p[0], p[1]) }, { passive: false })
+  C.querySelectorAll('.st').forEach(g => g.addEventListener('click', () => { if (bouge > 8) return; const l = LIGNES.find(x => x.k === g.dataset.l), i = +g.dataset.i, [h, nm, kj] = l.st[i]
+    if (!voyage) { sfx.non(); $('#plan .sous').textContent = `${nm}, c’est la station ${l.k}${String(i + 1).padStart(2, '0')}. Pour y aller, prends le train à la gare.`; return }
+    sfx.clic(); g.classList.add('choisie'); setTimeout(() => { montre('#plan', false); voyager(h, nm, kj, l, i) }, 350) }))
   montre('#plan', true) }
 $('#plan .x').onclick = () => { sfx.clic(); montre('#plan', false); if (L && L.id === 'train') aller('gare', 'quai') }
 async function voyager(h, nm, kj, l, i) { const tr = LIEUX.train; tr.dest(nm, kj, l.c); sfx.carillon(); sfx.train(); tr.vite = 1; await new Promise(r => setTimeout(r, 3400)); tr.vite = 0
