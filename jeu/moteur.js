@@ -81,7 +81,7 @@ function ambianceDetails(dt) { if (!AC || !amb) return; tAmb -= dt; if (tAmb > 0
 
 // ---------- interface ----------
 const UI = document.createElement('div'); UI.id = 'ui'
-UI.innerHTML = `<div id="hud"><div id="lieu"><i>F</i><div><b></b><small></small></div></div><div class="btns"><button class="bt rond" id="bRetour" type="button" aria-label="Retour">↩</button><button class="bt" id="bPhoto" type="button" aria-label="Photo">写 PHOTO</button><button class="bt" id="bCarnet" type="button" aria-label="Carnet">帳 CARNET</button><button class="bt rond" id="bPause" type="button" aria-label="Pause">Ⅱ</button></div></div>
+UI.innerHTML = `<div id="hud"><div id="lieu"><i>F</i><div><b></b><small></small></div></div><div class="btns"><button class="bt rond" id="bRetour" type="button" aria-label="Retour">↩</button><button class="bt rond" id="bMetro" type="button" aria-label="Métro">🚇</button><button class="bt rond" id="bPhoto" type="button" aria-label="Photo">📷</button><button class="bt rond" id="bCarnet" type="button" aria-label="Carnet">📒</button><button class="bt rond" id="bPause" type="button" aria-label="Pause">Ⅱ</button></div></div>
 <div id="obj"></div><div id="bourse"></div>
 <div id="joy"><b></b></div>
 <div id="act"><button type="button" id="bA">A</button><span id="aLab"></span></div>
@@ -100,6 +100,11 @@ const sonde = document.createElement('div'); sonde.style.cssText = 'position:fix
 const safe = () => { const c = getComputedStyle(sonde); window.__safe = { t: parseFloat(c.paddingTop) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0 } }; safe(); addEventListener('resize', safe)
 const fondu = $('#fondu')
 export const noir = (on, a = '', b = '') => new Promise(r => { fondu.querySelector('b').textContent = a; fondu.querySelector('small').textContent = b; fondu.classList.toggle('off', !on); setTimeout(r, on ? 650 : 500) })
+function ici() { if (!L || L.fixe) return; const S = /SORTIR|LA GARE|DESCENDRE|MONTER|L’ÉTAGE|LA RUE|ENTRER|NOS CHAMBRES|SORTIE/
+  const l = (L.choses || []).filter(c => c.r > 0 && (!c.si || c.si())).map(c => ({ c, d: Math.hypot(c.x - pos.x, c.z - pos.z) })).sort((a, b) => (S.test(b.c.lab) - S.test(a.c.lab)) || a.d - b.d)
+  ctx.panneau(`${L.nom[0]} · ICI`, [['i', '']], (k, C) => { C.innerHTML = `<p class="aide">Tout ce qu’on peut faire ici. « Y aller » te fait marcher jusque-là.</p><div class="sons">${l.map(({ c }, i) => `<div class="ligne" style="display:flex;align-items:center;gap:8px"><span style="flex:1"><b>${S.test(c.lab) ? '🚪 ' : '◆ '}${c.lab}</b></span><button type="button" class="mot" data-g="${i}">Y ALLER</button><button type="button" class="mot" data-f="${i}">FAIRE</button></div>`).join('')}</div>`
+    C.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { ctx.fermerPanneau(); allerVers(l[+b.dataset.g].c.x, l[+b.dataset.g].c.z) })
+    C.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { ctx.fermerPanneau(); const c = l[+b.dataset.f].c; c.act() }) }) }
 function setLieu([kj, nm, c, k]) { const l = $('#lieu'); l.style.setProperty('--c', c); l.querySelector('i').textContent = k; l.querySelector('b').textContent = kj; l.querySelector('small').textContent = nm }
 let bloque = true
 const ouvert = () => [...document.querySelectorAll('.ov')].some(o => o.classList.contains('on')) || photo.on || $('#dlg').classList.contains('on')
@@ -150,9 +155,10 @@ export function enigme(id, qui = 'LINA') { if (E.e.includes(id)) { dire(['Celle-
 
 // ---------- carnet ----------
 let onglet = 'jour'
-function carnet(o = onglet) { onglet = o; jourNeuf(); const C = $('#carnet .corps'), O = $('#carnet .onglets')
-  O.innerHTML = [['jour', 'AUJOURD’HUI'], ['chap', 'CHAPITRES'], ['quetes', 'QUÊTES'], ['tampons', 'TAMPONS'], ['sac', 'SAC'], ['mysteres', 'MYSTÈRES'], ['enigmes', 'ÉNIGMES'], ['photos', 'PHOTOS'], ['succes', 'SUCCÈS']].map(([k, n]) => `<button type="button" data-o="${k}" class="${k === o ? 'on' : ''}">${n}</button>`).join('')
-  O.querySelectorAll('button').forEach(b => b.onclick = () => { sfx.clic(); carnet(b.dataset.o) })
+const TUILES = [['jour', '今日', 'AUJOURD’HUI', () => `${E.jour.faits.length}/3 quêtes du jour`], ['chap', '章', 'CHAPITRES', () => `${A.CHAPITRES.filter(c => E.chap[c.id]).length} finis`], ['mysteres', '謎', 'MYSTÈRES', () => `${Object.keys(E.mys || {}).length}/10`], ['quetes', '旅', 'QUÊTES', () => `${QUETES.filter(q => E.fini[q.id]).length}/${QUETES.length}`], ['tampons', '印', 'TAMPONS', () => `${Object.keys(E.tp).length}/${Object.keys(A.STATIONS).length}`], ['sac', '鞄', 'MON SAC', () => `¥${E.pieces * 5}`], ['enigmes', '問', 'ÉNIGMES', () => `${E.e.length}/12`], ['photos', '写', 'PHOTOS', () => `${Object.keys(E.ph).length}/5`], ['succes', '★', 'SUCCÈS', () => `${Object.keys(E.succ).length}/${A.SUCCES.length}`]]
+function carnet(o = 'accueil') { if (o === 'accueil') { jourNeuf(); $('#carnet .onglets').innerHTML = ''; $('#carnet .corps').innerHTML = `<div class="tuiles-c">${TUILES.map(([k, kj, n, f]) => `<button type="button" data-o="${k}"><i>${kj}</i><b>${n}</b><small>${f()}</small></button>`).join('')}</div>`; $('#carnet .corps').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { sfx.clic(); carnet(b.dataset.o) }); return montre('#carnet', true) }
+  onglet = o; jourNeuf(); const C = $('#carnet .corps'), O = $('#carnet .onglets')
+  O.innerHTML = '<button type="button" data-o="accueil" class="retourc">← LE CARNET</button>'; O.querySelector('button').onclick = () => { sfx.clic(); carnet('accueil') }; if (0) O.innerHTML = [['jour', 'AUJOURD’HUI'], ['chap', 'CHAPITRES'], ['quetes', 'QUÊTES'], ['tampons', 'TAMPONS'], ['sac', 'SAC'], ['mysteres', 'MYSTÈRES'], ['enigmes', 'ÉNIGMES'], ['photos', 'PHOTOS'], ['succes', 'SUCCÈS']].map(([k, n]) => `<button type="button" data-o="${k}" class="${k === o ? 'on' : ''}">${n}</button>`).join('')
   const et = (ok, n) => `<div class="et${ok ? ' ok' : ''}">${ok ? '☑' : '☐'} ${n}</div>`
   if (o === 'jour') { const q = A.quetesDuJour(), pj = A.piecesDuJour(), f = A.FETES.filter(([k]) => A.saison()[k])
     C.innerHTML = `<div class="q"><div class="qt"><span>今日</span><b>Les quêtes du jour</b><em>${A.jourId()}</em></div>${q.map(([k, n]) => et(E.jour.faits.includes(k), n)).join('')}<small>5 pièces par quête, et un bonus quand les trois sont faites.</small></div>
@@ -194,7 +200,9 @@ const HUB = [200, 290]
 const PLAN_XY = { F: [[55, 135], [125, 135], [260, 395], [345, 470]], S: [[45, 290], [295, 290], [352, 290]], V: [[70, 480], [135, 410], [275, 185], [350, 115]], M: [[200, 70], [200, 175], [200, 520]] }
 const TRACE = { F: [[55, 135], [125, 135], [125, 235], HUB, [260, 395], [345, 470]], S: [[45, 290], HUB, [295, 290], [352, 290]], V: [[70, 480], [135, 410], HUB, [275, 185], [350, 115]], M: [[200, 70], [200, 175], HUB, [200, 520]] }
 const chemin = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ')
-export function ouvrirPlan(voyage = true) { const C = $('#plan .corps'); $('#plan .sous').textContent = voyage ? 'Touche ta station, le train t’y emmène. Fais glisser pour te déplacer, pince pour zoomer.' : 'Pour voyager il faut monter dans le train, à la gare.'
+let trajet = null
+export const trajetEnAttente = () => { const t = trajet; trajet = null; return t }
+export function ouvrirPlan(voyage = true) { const C = $('#plan .corps'); $('#plan .sous').textContent = voyage ? 'Touche ta station, le train t’y emmène. Fais glisser pour te déplacer, pince pour zoomer.' : 'Touche une station, tu prends le métro direct pour y aller.'
   const immeubles = Array.from({ length: 46 }, (_, k) => `<rect x="${(k * 37) % 400}" y="${430 + ((k * 53) % 160)}" width="${14 + (k * 7) % 14}" height="${50 + (k * 29) % 140}" />`).join('')
   const lignes = LIGNES.map(l => `<path d="${chemin(TRACE[l.k])}" stroke="${l.c}" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
   const stations = LIGNES.map(l => l.st.map(([h, nm, kj], i) => { const [x, y] = PLAN_XY[l.k][i]; let haut = y < HUB[1] && l.k !== 'S' ? -1 : 1
@@ -212,11 +220,11 @@ export function ouvrirPlan(voyage = true) { const C = $('#plan .corps'); $('#pla
   const enSvg = e => { const r = svg.getBoundingClientRect(), k = Math.min(r.width / 400, r.height / 580), ox = (r.width - 400 * k) / 2, oy = (r.height - 580 * k) / 2; return [(e.clientX - r.left - ox) / k, (e.clientY - r.top - oy) / k] }
   svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); pts.set(e.pointerId, enSvg(e)); bouge = 0; if (pts.size === 2) { const [a, b] = [...pts.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]) } })
   svg.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const p = enSvg(e), o = pts.get(e.pointerId); if (pts.size === 1) { tx += p[0] - o[0]; ty += p[1] - o[1]; bouge += Math.abs(p[0] - o[0]) + Math.abs(p[1] - o[1]); app() } pts.set(e.pointerId, p); if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d0) zoome(d / d0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); d0 = d; bouge = 99 } })
-  const fin = e => { pts.delete(e.pointerId); if (pts.size < 2) d0 = 0 }; svg.addEventListener('pointerup', fin); svg.addEventListener('pointercancel', fin)
+  const fin = e => { pts.delete(e.pointerId); if (pts.size < 2) d0 = 0; if (e.type === 'pointerup' && !pts.size && bouge < 8) { const el = document.elementFromPoint(e.clientX, e.clientY), g = el && el.closest && el.closest('.st'); if (g) choisir(g) } }; svg.addEventListener('pointerup', fin); svg.addEventListener('pointercancel', fin)
   svg.addEventListener('wheel', e => { e.preventDefault(); const p = enSvg(e); zoome(e.deltaY < 0 ? 1.12 : .89, p[0], p[1]) }, { passive: false })
-  C.querySelectorAll('.st').forEach(g => g.addEventListener('click', () => { if (bouge > 8) return; const l = LIGNES.find(x => x.k === g.dataset.l), i = +g.dataset.i, [h, nm, kj] = l.st[i]
-    if (!voyage) { sfx.non(); $('#plan .sous').textContent = `${nm}, c’est la station ${l.k}${String(i + 1).padStart(2, '0')}. Pour y aller, prends le train à la gare.`; return }
-    sfx.clic(); g.classList.add('choisie'); setTimeout(() => { montre('#plan', false); voyager(h, nm, kj, l, i) }, 350) }))
+  const choisir = g => { const l = LIGNES.find(x => x.k === g.dataset.l), i = +g.dataset.i, [h, nm, kj] = l.st[i]
+    if (!voyage) { sfx.clic(); g.classList.add('choisie'); setTimeout(() => { montre('#plan', false); trajet = { h, nm, kj, l, i }; aller('train', 'debut', ['電車', 'LE MÉTRO']) }, 300); return }
+    sfx.clic(); g.classList.add('choisie'); setTimeout(() => { montre('#plan', false); voyager(h, nm, kj, l, i) }, 350) }
   montre('#plan', true) }
 $('#plan .x').onclick = () => { sfx.clic(); montre('#plan', false); if (L && L.id === 'train') aller('gare', 'quai') }
 async function voyager(h, nm, kj, l, i) { const tr = LIEUX.train; tr.dest(nm, kj, l.c); sfx.carillon(); sfx.train(); tr.vite = 1; await new Promise(r => setTimeout(r, 3400)); tr.vite = 0
@@ -251,9 +259,17 @@ function photoOn() { if (!L || L.fixe) return; photo.on = true; photo.yaw = ang 
 function photoOff() { photo.on = false; perso.visible = true; $('#viseur').classList.remove('on'); ajuste(); majCommandes() }
 function missionsVisibles() { const m = Object.entries(PHOTOS).filter(([k, p]) => p.lieu === L.id && !E.ph[k]); $('#viseur .mis').textContent = m.length ? 'Il y a une belle photo à faire ici.' : '' }
 $('#bPhoto').onclick = () => { sfx.clic(); photoOn() }
+$('#bMetro').onclick = () => { if (ouvert()) return; sfx.clic(); ouvrirPlan(L && L.id === 'train') }
 $('#bRetour').onclick = () => { if (ouvert()) return; retour() }
+$('#lieu').style.pointerEvents = 'auto'; $('#lieu').onclick = () => { sfx.clic(); ici() }
 $('#bSortiePh').onclick = () => { sfx.clic(); photoOff() }
 const vis = R.domElement; let pDrag = null
+const rc = new T.Raycaster(), solP = new T.Plane(new T.Vector3(0, 1, 0), 0); let tap = null
+vis.addEventListener('pointerdown', e => { if (!photo.on) tap = { x: e.clientX, y: e.clientY, t: Date.now() } })
+vis.addEventListener('pointerup', e => { if (!tap || photo.on || !L || L.fixe || ouvert() || bloque) return; const ok = Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10 && Date.now() - tap.t < 400; tap = null; if (!ok) return
+  const v = new T.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); rc.setFromCamera(v, cam)
+  const m = rc.intersectObjects(marques, false)[0]; if (m) { const c = m.object.userData.c; allerVers(c.x, c.z); return }
+  const p = new T.Vector3(); if (rc.ray.intersectPlane(solP, p)) { allerVers(p.x, p.z); pointeur(p) } })
 vis.addEventListener('pointerdown', e => { if (photo.on) pDrag = { x: e.clientX, y: e.clientY, yaw: photo.yaw, pitch: photo.pitch } })
 addEventListener('pointermove', e => { if (!photo.on || !pDrag) return; photo.yaw = pDrag.yaw - (e.clientX - pDrag.x) * .006; photo.pitch = Math.max(-.9, Math.min(1.2, pDrag.pitch + (e.clientY - pDrag.y) * .006)) })
 addEventListener('pointerup', () => pDrag = null)
@@ -286,8 +302,10 @@ const HOOKS = []; export const chaqueImage = f => HOOKS.push(f)
 export const ALLER = []
 let L = null
 const pos = new T.Vector3(), dir = new T.Vector3(), cible = new T.Vector3()
+let auto = null
+function allerVers(x, z) { auto = { x, z, t: 0, d0: 1e9 } }
 let ang = Math.PI, pas = 0, pasSon = 0
-export const ctx = { T, K, oublier: id => oublier(id), ac: () => AC, master: () => master, ang: () => ang, pnjCaches: [], entree: () => ({ x: J.x + (KEY.d || KEY.arrowright ? 1 : 0) - (KEY.q || KEY.a || KEY.arrowleft ? 1 : 0), y: J.y + (KEY.s || KEY.arrowdown ? 1 : 0) - (KEY.z || KEY.w || KEY.arrowup ? 1 : 0), bloque: bloque || ouvert() }), cam, R, montre, majCommandes, get L() { return L }, pos, cfg: CFG, creer, animer, base, dire, demander, enigme, banniere, ev, action, gagner, donner, partir, aller, ouvrirPlan, miroir, pnjAutre, sfx, bip, cuisineOk, studioOk, chambreOk, heure, hTokyo, E: () => E, sauver, WHO, LIGNES, refaireCiel, A, gacha, omikuji, saisen, ema, omamori, donnees, chapEtape: c => { chapEtape(c); majObjectif(); sauver() } }
+export const ctx = { trajetEnAttente, voyager: (...a) => voyager(...a), T, K, oublier: id => oublier(id), ac: () => AC, master: () => master, ang: () => ang, pnjCaches: [], entree: () => ({ x: J.x + (KEY.d || KEY.arrowright ? 1 : 0) - (KEY.q || KEY.a || KEY.arrowleft ? 1 : 0), y: J.y + (KEY.s || KEY.arrowdown ? 1 : 0) - (KEY.z || KEY.w || KEY.arrowup ? 1 : 0), bloque: bloque || ouvert() }), cam, R, montre, majCommandes, get L() { return L }, pos, cfg: CFG, creer, animer, base, dire, demander, enigme, banniere, ev, action, gagner, donner, partir, aller, ouvrirPlan, miroir, pnjAutre, sfx, bip, cuisineOk, studioOk, chambreOk, heure, hTokyo, E: () => E, sauver, WHO, LIGNES, refaireCiel, A, gacha, omikuji, saisen, ema, omamori, donnees, chapEtape: c => { chapEtape(c); majObjectif(); sauver() } }
 export function scene(ext) { const s = new T.Scene(); s.background = new T.Color('#0a0816'); s.fog = new T.Fog('#0a0816', ext ? 20 : 30, ext ? 75 : 80); const h = new T.HemisphereLight('#8a7cff', '#3a2a30', ext ? 1.3 : .9); s.add(h); s.userData.hemi = h; if (ext) { const lu = new T.DirectionalLight('#c8c0ff', .9); lu.position.set(-20, 30, 10); s.add(lu); s.userData.lune = lu; s.userData.etoiles = K.etoiles(s) } s.userData.ext = ext; return s }
 // le ciel suit l'heure de Tokyo
 function refaireCiel(s) { if (!s.userData.ext) return; const h = hTokyo(), jour = h >= 7 && h < 17, crep = (h >= 17 && h < 19) || (h >= 5 && h < 7)
@@ -316,6 +334,16 @@ function ramasser(m) { const d = m.userData; L.scene.remove(m); L._n.splice(L._n
   if (d.type === 'objet') { E.obj[d.id] = Date.now(); banniere('見つけた · TROUVÉ', d.nom, 'quete'); chapEtape('o:' + d.id); majObjectif() }
   if (d.type === 'piece') { E.pj.push(d.id); sfx.objet(); gagner(1); banniere(`五円 · PIÈCE DU JOUR ${A.piecesDuJour().filter(p => E.pj.includes(p.id)).length}/3`, 'Une pièce de 5 yen', 'objet'); if (A.piecesDuJour().every(p => E.pj.includes(p.id))) action('pieces') }
   succes(); sauver() }
+// les repères : un petit losange au-dessus de chaque chose à faire, vert pour les sorties, et le nom quand on s'approche
+const marques = [], SORT = /SORTIR|LA GARE|DESCENDRE|MONTER|L’ÉTAGE|LA RUE|ENTRER|NOS CHAMBRES/
+const texEtiq = (t, sortie) => { const c = document.createElement('canvas'), x = c.getContext('2d'); x.font = '800 30px -apple-system,sans-serif'; const w = Math.min(512, x.measureText(t).width + 40); c.width = w; c.height = 52; x.font = '800 30px -apple-system,sans-serif'; x.fillStyle = sortie ? '#2aa86bee' : '#14102aee'; x.beginPath(); x.roundRect(0, 0, w, 52, 26); x.fill(); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(t, 20, 27); const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx._w = w; return tx }
+const matLos = new T.MeshBasicMaterial({ color: '#ffd45a', transparent: true, opacity: .85, depthTest: false }), matSor = new T.MeshBasicMaterial({ color: '#2aa86b', transparent: true, opacity: .9, depthTest: false }), geoLos = new T.OctahedronGeometry(.09)
+function reperes(l) { for (const m of marques) m.parent && m.parent.remove(m); marques.length = 0; if (l.fixe) return
+  for (const c of l.choses || []) { if (!(c.r > 0) || c.x < -90) continue; const sortie = SORT.test(c.lab), g = new T.Group(); g.position.set(c.x, 1.95, c.z); const los = new T.Mesh(geoLos, sortie ? matSor : matLos); los.renderOrder = 10; g.add(los)
+    const tx = texEtiq((sortie ? '🚪 ' : '') + c.lab, sortie), sp = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false, transparent: true })); sp.scale.set(tx._w / 52 * .26, .26, 1); sp.position.y = .26; sp.renderOrder = 11; g.add(sp)
+    const hit = new T.Mesh(new T.SphereGeometry(.45, 8, 6), new T.MeshBasicMaterial({ visible: false })); hit.userData.c = c; g.add(hit); g.userData = { c, sp, los, sortie }; l.scene.add(g); marques.push(hit) } }
+function bougerReperes(t) { for (const h of marques) { const g = h.parent, u = g.userData; if (u.c.si && !u.c.si()) { g.visible = false; continue } g.visible = true; const d = Math.hypot(u.c.x - pos.x, u.c.z - pos.z); u.los.position.y = Math.sin(t * 2.4 + u.c.x) * .05; u.los.rotation.y = t; u.sp.material.opacity = d < 5 || u.sortie ? 1 : 0; u.los.scale.setScalar(d < u.c.r ? 1.4 : 1) } }
+let pt = null; function pointeur(p) { if (!L) return; if (!pt) { pt = new T.Mesh(new T.RingGeometry(.18, .26, 24), new T.MeshBasicMaterial({ color: '#ffd45a', transparent: true, depthTest: false })); pt.rotation.x = -Math.PI / 2 } L.scene.add(pt); pt.position.set(p.x, .03, p.z); pt.userData.t = 1 }
 // la météo : neige, pétales, pluie, lucioles
 let meteo = null
 function poserMeteo(l) { if (meteo) { meteo.parent && meteo.parent.remove(meteo); meteo = null } if (!l.scene.userData.ext) return; const S = A.saison(); const type = S.pluie ? 'pluie' : S.neige ? 'neige' : S.sakura ? 'sakura' : S.lucioles ? 'lucioles' : S.momiji ? 'momiji' : null; if (!type) return
@@ -333,7 +361,7 @@ export async function aller(id, spawn = 'debut', titre, sansFondu, enArriere) { 
   const l = construire(id); if (L && L.sortir) L.sortir(); L = l; refaireCiel(l.scene)
   if (!l.fixe) { l.scene.add(perso); const s = (l.spawns && (l.spawns[spawn] || l.spawns.debut)) || { x: 0, z: 0, a: Math.PI }; pos.set(s.x, 0, s.z); ang = s.a ?? Math.PI; perso.position.copy(pos); perso.rotation.y = ang; placeCam(true) }
   else { cam.position.fromArray(l.camFixe.pos); cam.lookAt(new T.Vector3().fromArray(l.camFixe.look)) }
-  objets(l); poserMeteo(l)
+  objets(l); poserMeteo(l); reperes(l); auto = null
   setLieu(l.nom); ambiance(l.ambiance); E.lieu = id; E.spawn = spawn; E.x = null; majCommandes()
   const h = hTokyo(); if (h >= 2 && h < 5) E.vu.nuit = 1
   if (A.STATIONS[id] && !E.tp[id]) { E.tp[id] = Date.now(); setTimeout(() => banniere('スタンプ · NOUVEAU TAMPON', A.STATIONS[id][1], 'quete'), 900) }
@@ -372,9 +400,11 @@ function frame() { const dt = Math.min(horloge.getDelta(), .05); t += dt
     if (L.update) L.update(dt, t)
     if (Math.floor(Date.now() / 60000) !== min) { min = Math.floor(Date.now() / 60000); for (const k in LIEUX) { LIEUX[k].minute && LIEUX[k].minute(); refaireCiel(LIEUX[k].scene) } }
     for (const m of L._n || []) { m.rotation.y += dt * 1.6; m.position.y = (m.userData.y || .9) + Math.sin(t * 2 + m.userData.x) * .08 }
-    bougerMeteo(dt, t)
+    bougerMeteo(dt, t); bougerReperes(t); if (pt && pt.userData.t > 0) { pt.userData.t -= dt * 1.5; pt.material.opacity = Math.max(0, pt.userData.t); pt.scale.setScalar(1 + (1 - pt.userData.t) * .6) }
     if (!L.fixe && !photo.on) {
       let ix = J.x + (KEY.d || KEY.arrowright ? 1 : 0) - (KEY.q || KEY.a || KEY.arrowleft ? 1 : 0), iz = J.y + (KEY.s || KEY.arrowdown ? 1 : 0) - (KEY.z || KEY.w || KEY.arrowup ? 1 : 0)
+      if (Math.hypot(ix, iz) > .1) auto = null
+      if (auto && !bloque && !ouvert()) { const dx = auto.x - pos.x, dz = auto.z - pos.z, d = Math.hypot(dx, dz); auto.t += dt; if (d < .75 || auto.t > 12) auto = null; else { if (auto.t > 1.2) { if (d > auto.d0 - .05) { auto = null } else { auto.d0 = d; auto.t = .01 } } if (auto) { const cy = Math.atan2(cam.position.x - pos.x, cam.position.z - pos.z), fx = -Math.sin(cy), fz = -Math.cos(cy), ux = dx / d, uz = dz / d; iz = -(ux * fx + uz * fz) * .9; ix = (ux * -fz + uz * fx) * .9 } } }
       if (bloque || ouvert() || avantCam) ix = iz = 0
       const n = Math.min(1, Math.hypot(ix, iz)); let mv = 0
       if (n > .08) { const cy = Math.atan2(cam.position.x - pos.x, cam.position.z - pos.z), fx = -Math.sin(cy), fz = -Math.cos(cy); dir.set(fx * -iz - fz * ix, 0, fz * -iz + fx * ix).normalize()

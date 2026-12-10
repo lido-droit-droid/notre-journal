@@ -97,7 +97,7 @@ enregistrer('train', ctx => {
   box(g, 1.2, 2, .08, std('#2a2a30', { metalness: .4 }), 0, 1, -11.9); plane(g, 1, .32, lcd, 0, 2.05, -11.8, 0, true)
   const l = { nom: ['電車', 'DANS LE TRAIN', '#e8283a', 'F'], scene: g, fixe: true, ambiance: 'train', camFixe: { pos: [.2, 1.55, 8], look: [0, 1.4, -12] }, vite: 0,
     dest(nm, kj, c) { D = [nm, kj, c]; redraw(lcd) },
-    entrer() { D = null; redraw(lcd); ctx.ouvrirPlan(true) },
+    entrer() { D = null; redraw(lcd); const t = ctx.trajetEnAttente(); if (t) return setTimeout(() => ctx.voyager(t.h, t.nm, t.kj, t.l, t.i), 600); ctx.ouvrirPlan(true) },
     update(dt, t) { for (const v of defile) v.offset.x += dt * (.02 + l.vite * .35) } }
   return l
 })
@@ -227,7 +227,10 @@ enregistrer('bar', ctx => {
   for (const x of [-2.4, -.5, 1.4]) { cyl(g, .01, .01, .8, std('#111'), x, 2.8, -2.2, 4); put(g, new T.SphereGeometry(.16, 16, 10, 0, 6.29, 0, 1.6), em('#ffcf8a', .9), x, 2.35, -2.2); lum(g, '#ffcf8a', 2.4, 4, x, 2.2, -2.2) }
   // le mur de disques à droite
   const mdisq = tex(512, 512, (c, w, h) => { c.fillStyle = '#2a1a10'; c.fillRect(0, 0, w, h); const cs = ['#e8283a', '#f2efe8', '#1c1b22', '#e8b923', '#2a4a7a', '#3a5a3a', '#c8a878', '#7a3a6a']; for (let r = 0; r < 8; r++) for (let i = 0; i < 60; i++) { c.fillStyle = cs[(r * 7 + i * 3) % 8]; c.fillRect(6 + i * 8.4, 6 + r * 63, 6, 56) } })
-  plane(g, 3.6, 2.4, mdisq, 4.19, 1.6, .6, -Math.PI / 2)
+  const murP = plane(g, 3.6, 2.4, mdisq, 4.19, 1.6, .6, -Math.PI / 2)
+  // nos vraies pochettes sur le mur
+  ctx.nosSons && ctx.nosSons().then(l => { const arts = l.map(t => t.art).filter(Boolean).slice(0, 40); if (!arts.length) return; const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 683; const x = cv.getContext('2d'); x.fillStyle = '#2a1a10'; x.fillRect(0, 0, 1024, 683); const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; murP.material.map = tx; murP.material.needsUpdate = true
+    arts.forEach((u, i) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { x.drawImage(im, 8 + (i % 8) * 127, 8 + Math.floor(i / 8) * 135, 120, 120); tx.needsUpdate = true }; im.src = u.replace('600x600', '300x300') }) })
   // les enceintes, à gauche, et le piano
   for (const z of [-2.6, 2.2]) { rbox(g, .7, 1.4, .6, .02, std('#4a2e1a'), -3.8, .7, z); for (const y of [.4, 1.0]) { const c = cyl(g, .22, .22, .03, std('#111'), -3.45, y, z, 24); c.rotation.z = Math.PI / 2 } }
   const pia = grp(g, -3.75, 0, .2, Math.PI / 2); box(pia, 1.5, 1.25, .55, std('#111', { roughness: .25 }), 0, .63, 0); box(pia, 1.4, .04, .25, std('#f2efe8'), 0, .78, .36); for (let i = 0; i < 20; i++) box(pia, .03, .02, .14, std('#111'), -.65 + i * .07, .8, .32)

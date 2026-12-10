@@ -40,18 +40,30 @@ export function borneCinema() { panneau('映画 · LA BORNE', [['nous', 'NOTRE L
   if (k === 'cherche') { C.innerHTML = `<div class="cherche"><input type="search" placeholder="Un titre de film" autocomplete="off"><button type="button">OK</button></div><div class="res"></div>`; const inp = C.querySelector('input'), go = async () => { const q = inp.value.trim(); if (!q) return; const { search } = await import('../tmdb.js'); const r = await search(q).catch(() => []); grilleFilms(C.querySelector('.res'), r.map(x => ({ title: x.title, year: +x.year || null, poster: x.poster, src: 'search' })), 'Rien trouvé.') }; C.querySelector('button').onclick = go; inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') go() } }
 }) }
 
-// ---------- le jukebox : notre playlist, en extraits ----------
-let audio = null, SONS = null
-export function stopMusique() { if (audio) { audio.pause(); audio = null } const b = $('#musique'); if (b) b.remove() }
-async function jouer(s) { stopMusique(); let url = s.preview || ''
-  try { if (!url && s.id) { const { preview } = await import('../nana.js'); url = await preview(s.id) } if (!url) { const j = await (await fetch('https://itunes.apple.com/search?media=music&limit=1&term=' + encodeURIComponent(s.artist + ' ' + s.title))).json(); url = (j.results[0] || {}).previewUrl || '' } } catch (e) { }
-  if (!url) return ctx.dire(['Celui-là le jukebox le trouve pas. Il est dans la musique du site.'])
-  audio = new Audio(url); audio.volume = .8; audio.play().catch(() => { }); const b = document.createElement('div'); b.id = 'musique'; b.innerHTML = `<span>♪ ${esc(s.title)} · ${esc(s.artist)}</span><button type="button">■</button>`; document.body.appendChild(b); b.querySelector('button').onclick = stopMusique; audio.onended = stopMusique; ctx.action('disque') }
-export function jukebox() { panneau('音 · LE JUKEBOX', [['nous', 'NOTRE PLAYLIST'], ['site', 'TOUT ÉCOUTER']], async (k, C) => {
+// ---------- le jukebox : notre musique en entier, avec les pochettes ----------
+// même lecteur que la page Saturne : le morceau complet, et l'extrait de 30 s seulement s'il est introuvable
+let L = null, liste = [], idx = -1, son = null, SONS = null, PLS = null
+async function lecteur() { if (L) return L; L = await import('../lecteur.js?v=12'); barre(); L.mount(document.querySelector('#musique .yt')); return L }
+function barre() { if (document.getElementById('musique')) return; const b = document.createElement('div'); b.id = 'musique'; b.innerHTML = `<div class="yt"></div><div class="cov"></div><span><b></b><small></small></span><button type="button" data-a="pp">❚❚</button><button type="button" data-a="nx">⏭</button><button type="button" data-a="x">✕</button>`; document.body.appendChild(b)
+  b.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (a === 'pp' && son) { if (son.paused) son.play().catch(() => { }); else son.pause(); setTimeout(maj, 300) } if (a === 'nx') jouer(liste, (idx + 1) % liste.length); if (a === 'x') stopMusique() } }
+function maj() { const b = document.getElementById('musique'); if (!b) return; const t = liste[idx] || {}; b.classList.add('on'); b.querySelector('.cov').style.backgroundImage = t.art ? `url('${t.art}')` : ''; b.querySelector('b').textContent = t.title || ''; b.querySelector('small').textContent = (t.artist || '') + (t.album ? ' · ' + t.album : ''); b.querySelector('[data-a=pp]').textContent = son && !son.paused ? '❚❚' : '▶' }
+export function stopMusique() { try { son && (son.stop ? son.stop() : son.pause()) } catch (e) { } son = null; const b = document.getElementById('musique'); if (b) b.classList.remove('on', 'vid') }
+async function jouer(l, i) { liste = l; idx = i; const t = l[i]; await lecteur(); try { son && (son.stop ? son.stop() : son.pause()) } catch (e) { } son = null; maj(); const b = document.getElementById('musique'); b.querySelector('small').textContent = 'je cherche le morceau…'
+  let tr = await L.track({ trackId: t.id, title: t.title, artist: t.artist, art: t.art }).catch(() => null)
+  if (tr) { son = tr; tr.volume = .8; tr.onended = () => jouer(liste, (idx + 1) % liste.length); tr.onplay = maj; tr.onblocked = () => { b.classList.add('vid'); b.querySelector('small').textContent = 'touche la petite vidéo pour lancer' }; b.classList.add('vid'); tr.play().then(maj).catch(() => { }); ctx.action('disque'); return }
+  // sinon l'extrait
+  let url = t.preview || ''; try { if (!url && t.id && /^\d+$/.test(String(t.id))) { const { preview } = await import('../nana.js'); url = await preview(t.id) } } catch (e) { }
+  if (!url) { b.querySelector('small').textContent = 'introuvable, essaie un autre'; return } const a = new Audio(url); a.onended = () => jouer(liste, (idx + 1) % liste.length); son = a; b.classList.remove('vid'); a.play().then(maj).catch(() => { }); b.querySelector('small').textContent = (t.artist || '') + ' · extrait' }
+const grilleSons = (C, l, aide) => { C.innerHTML = `<p class="aide">${aide}</p><div class="pochettes">${l.map((t, i) => `<button type="button" data-i="${i}"><span style="background-image:url('${esc(t.art || '')}')"></span><b>${esc(t.title)}</b><small>${esc(t.artist || '')}</small></button>`).join('')}</div>`; C.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { ctx.sfx.clic(); jouer(l, +b.dataset.i) }) }
+export async function nosSons() { if (SONS) return SONS; let base = []; try { const { NANA } = await import('../nana.js'); base = NANA.map(n => ({ id: n.id, title: n.title, artist: n.artist, album: n.album, year: n.year, art: n.art })) } catch (e) { }
+  const a = await ctx.donnees('songs'); SONS = base.concat((a || []).filter(x => x && x.title && !x.hidden).map(x => ({ id: x.trackId || 0, title: x.title, artist: x.artist || '', album: x.album || '', art: x.art || '', preview: x.preview || x.previewUrl || '', note: x.note }))); return SONS }
+export function jukebox() { panneau('音 · ÉCOUTER', [['nous', 'NOTRE MUSIQUE'], ['pl', 'NOS PLAYLISTS'], ['site', 'SATURNE']], async (k, C) => {
   if (k === 'site') return ctx.partir('musique.html', 'SATURNE', '土星')
-  if (!SONS) { let base = []; try { const { NANA } = await import('../nana.js'); base = NANA.map(n => ({ id: n.id, title: n.title, artist: n.artist, year: n.year })) } catch (e) { } const a = await ctx.donnees('songs'); SONS = base.concat((a || []).filter(x => x && x.title && !x.hidden).map(x => ({ id: x.trackId || 0, title: x.title, artist: x.artist || '', preview: x.preview || x.previewUrl || '', note: x.note }))) }
-  C.innerHTML = `<p class="aide">Touche un morceau, le jukebox joue l’extrait. Pour l’écouter en entier, l’onglet d’à côté ouvre notre musique.</p><div class="sons">${SONS.map((s, i) => `<button type="button" data-i="${i}"><b>${esc(s.title)}</b><small>${esc(s.artist)}${s.year ? ' · ' + s.year : ''}${s.note ? ' · « ' + esc(s.note) + ' »' : ''}</small></button>`).join('')}</div>`
-  C.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { ctx.sfx.clic(); jouer(SONS[+b.dataset.i]) }) }) }
+  if (k === 'nous') return grilleSons(C, await nosSons(), 'Touche une pochette, le morceau passe en entier. La musique continue pendant que tu te promènes.')
+  if (!PLS) PLS = ((await ctx.donnees('playlists')) || []).filter(x => x && x.tracks && x.tracks.length)
+  if (!PLS.length) { C.innerHTML = '<p class="aide">Pas encore de playlist. On les importe depuis Deezer sur la page Saturne.</p>'; return }
+  C.innerHTML = `<div class="pochettes">${PLS.map((p, i) => `<button type="button" data-p="${i}"><span style="background-image:url('${esc(p.cover || '')}')"></span><b>${esc(p.name)}</b><small>${p.tracks.length} morceaux</small></button>`).join('')}</div>`
+  C.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const p = PLS[+b.dataset.p]; grilleSons(C, p.tracks.map(t => ({ id: 'dz' + t.d, title: t.t, artist: t.a, album: t.al || '', art: t.art || p.cover })), p.name) }) }) }
 
 // ---------- les lettres ----------
 export function lettres() { panneau('手紙 · NOS LETTRES', [['l', 'LES LETTRES']], async (k, C) => {
@@ -92,4 +104,4 @@ export function album(depart) { panneau('写真 · NOS PHOTOS', [['a', '']], asy
   const grille = () => { C.innerHTML = `<div class="album">${L.map((p, i) => `<img data-i="${i}" src="${p.thumb || p.th}" alt="">`).join('')}</div>`; C.querySelectorAll('[data-i]').forEach(im => im.onclick = () => { ctx.sfx.clic(); vue(+im.dataset.i) }) }
   depart != null ? vue(depart % L.length) : grille() }) }
 
-Object.assign(ctx, { carte, album, lesPhotos, imageEntiere, borneCinema, jukebox, lettres, ecoutes, ficheAdresse, panneau, fermerPanneau: fermer, stopMusique })
+Object.assign(ctx, { nosSons, carte, album, lesPhotos, imageEntiere, borneCinema, jukebox, lettres, ecoutes, ficheAdresse, panneau, fermerPanneau: fermer, stopMusique })
