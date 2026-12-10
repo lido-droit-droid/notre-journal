@@ -39,7 +39,7 @@ a.btn{display:inline-block;text-decoration:none}
 <main id="m"></main>
 <script type="module">
 import { store, watch, who, NAME } from './lib.js?v=19'
-import { SECRETS, DEFAUT } from './secrets.js?v=18'
+import { SECRETS, DEFAUT } from './secrets.js?v=19'
 import { compress } from './photos-lib.js?v=8'
 const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const me = who(), M = $('#m')

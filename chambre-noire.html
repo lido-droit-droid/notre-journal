@@ -92,7 +92,7 @@ import { store, watch, who, NAME, notify } from './lib.js?v=19'
 import * as LAB from './chambre-lab.js?v=1'
 import { COURS, FORMULES } from './chambre-cours.js?v=1'
 import { compress } from './photos-lib.js?v=8'
-import * as GRM from './chambre-gr.js?v=2'
+import * as GRM from './chambre-gr.js?v=3'
 
 const $ = s => document.querySelector(s), me = who()
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
@@ -282,7 +282,7 @@ function appareil() { const n = ETAT.roll, r = rollCur(), ps = posesDe(n), nb = 
   h += `<p class="d">${nb} / 36 · <span style="color:#ff6a5a">■</span> ${paris} à Paris · <span style="color:#6a9aff">■</span> ${tokyo} à Tokyo</p>`
   if (r && r.dev) h += `<div class="pro">Cette pellicule est développée. Les négatifs sont à l’agrandisseur.</div>`
   else if (nb >= 36) h += `<div class="pro"><b>La pellicule est pleine.</b> ${me === 'evan' ? 'Elle t’attend : va dans le noir pour la charger dans la spirale.' : 'C’est Evan qui la développera.'}</div>`
-  else if (!r) h += `<div class="lab">CHARGER L’APPAREIL</div><p class="d">Le premier qui prend une photo choisit le film. Le film et sa sensibilité valent pour les 36 poses.</p>${seg('film', Object.entries(LAB.FILMS).map(([k, f]) => [k, f.nom]), 'hp5')}${seg('ei', [[100, '100'], [125, '125'], [200, '200'], [400, '400'], [800, '800'], [1600, '1600']], 400)}<p class="d" id="eiTxt"></p>`
+  else if (!r) h += `<div class="lab">CHARGER L’APPAREIL</div><p class="d">Celui de nous deux qui prend la première photo choisit le film, et c’est ce film pour les 36 poses</p>${seg('film', Object.entries(LAB.FILMS).map(([k, f]) => [k, f.nom]), 'hp5')}${seg('ei', [[100, '100'], [125, '125'], [200, '200'], [400, '400'], [800, '800'], [1600, '1600']], 400)}<p class="d" id="eiTxt"></p>`
   if (!(r && r.dev) && nb < 36) h += `<div class="fr"><label>UN MOT POUR CETTE PHOTO (FACULTATIF)</label></div><input id="note" maxlength="80" placeholder="Où, quoi…" style="width:100%;padding:12px;border-radius:10px;border:1px solid #4a2a2a;background:#1a0c0c;text-transform:none;letter-spacing:0;font:400 15px Archivo"><button class="big" type="button" id="bCam">📷 PRENDRE UNE PHOTO</button><button class="big alt" type="button" id="bGal">CHOISIR UNE PHOTO DÉJÀ PRISE</button>`
   h += `<div class="lab">LA PELLICULE D’ENTRAÎNEMENT</div><p class="d">Pour apprendre sans risquer la vraie : une pellicule faite de ${PHOTOS.length ? 'vos photos de la carte' : 'mires d’essai'}, que tu peux développer, rater et recommencer autant que tu veux.</p><button class="big alt" type="button" id="bEss">${ESSAI && !ESSAI.dev ? 'ELLE EST PRÊTE · VA DANS LE NOIR' : 'NOUVELLE PELLICULE D’ENTRAÎNEMENT'}</button>`
   pan('appareil', 'L’appareil', 'カメラ · LA PELLICULE À DEUX', h)
@@ -302,7 +302,7 @@ function appareil() { const n = ETAT.roll, r = rollCur(), ps = posesDe(n), nb = 
 }
 function nouvelEssai() { let h = `<p class="d">Choisis le film et la sensibilité à laquelle « tu as photographié ». Les images viennent ${PHOTOS.length ? 'de vos photos de la carte, plus la charte des zones (pour lire tes négatifs)' : 'de trois mires d’essai, dont la charte des zones'}.</p>${seg('film', Object.entries(LAB.FILMS).map(([k, f]) => [k, f.nom]), 'hp5')}${seg('ei', [[100, '100'], [125, '125'], [200, '200'], [400, '400'], [800, '800'], [1600, '1600'], [3200, '3200']], 400)}<button class="big" type="button" id="go">CHARGER CETTE PELLICULE</button>`
   pan('appareil', 'La pellicule d’entraînement', 'カメラ · 練習', h); let film = 'hp5', ei = 400; segs((k, v) => { if (k === 'film') film = v; else ei = +v })
-  B('#go').onclick = async () => { ESSAI = { film, ei, frames: ['m:zones', ...(PHOTOS.length ? PHOTOS.slice(0, 11).map(p => 'p:' + p.id) : ['m:fenetre', 'm:soir'])], at: Date.now(), charge: false, dev: null }; await saveEssai(); toast('La pellicule d’entraînement est exposée. Direction le noir.'); sasNoir() } }
+  B('#go').onclick = async () => { ESSAI = { film, ei, frames: ['m:zones', ...(PHOTOS.length ? PHOTOS.slice(0, 11).map(p => 'p:' + p.id) : ['m:fenetre', 'm:soir'])], at: Date.now(), charge: false, dev: null }; await saveEssai(); toast('Ta pellicule d’entraînement est prête, maintenant direction le noir'); sasNoir() } }
 
 /* ================= 2. LE NOIR : charger la spirale ================= */
 function quelFilm() { const r = rollCur(), plein = posesDe(ETAT.roll).length >= 36 && r && !r.dev
@@ -332,8 +332,8 @@ function etapeNoir() { const N = NOIR, g = GESTES[N.i]; $('#nI').textContent = g
 $('#nA').onclick = () => { if (!NOIR) return; const g = GESTES[NOIR.i]; $('#nI').textContent = g ? g[2] : ''; $('#nI').style.color = '#5a2a2a'; setTimeout(() => { if ($('#nI')) $('#nI').style.color = '#1c1414' }, 3500) }
 $('#nL').onclick = async () => { if (!NOIR) return
   if (NOIR.sortie && NOIR.i < GESTES.length) { if (!confirm('Le film est hors de sa cartouche. Si tu allumes, il sera voilé. Allumer quand même ?')) return
-    if (NOIR.quoi === 'vraie') { toast('Tu as rallumé avant de fermer la cuve. On fait comme si de rien n’était, pour cette fois : la vraie pellicule est unique. Recommence dans le noir.', 6000); finNoir(false); return }
-    ESSAI.voile = 1; ESSAI.charge = true; await saveEssai(); toast('Lumière. Le film est voilé : il sortira noir du développement. Tu peux le développer pour voir, ou recommencer une pellicule.', 6000); finNoir(true); return }
+    if (NOIR.quoi === 'vraie') { toast('T’as rallumé avant de fermer la cuve. Pour cette fois je fais comme si j’avais rien vu, la vraie pellicule on en a qu’une. Recommence dans le noir', 6000); finNoir(false); return }
+    ESSAI.voile = 1; ESSAI.charge = true; await saveEssai(); toast('Oups la lumière, le film est voilé et il va sortir tout noir. Tu peux quand même le développer pour voir, ou recommencer une pellicule', 6000); finNoir(true); return }
   finNoir(NOIR.i >= GESTES.length) }
 async function finNoir(ok) { const N = NOIR; NOIR = null; $('#noir').classList.remove('on'); relacheEveil(); if (!ok || !N) return sasNoir()
   if (N.quoi === 'vraie') { ETAT.rolls[ETAT.roll].charge = true; await saveEtat() } else { ESSAI.charge = true; await saveEssai() }
@@ -429,7 +429,7 @@ async function tableLum(src, neuf) { const pl = pellicule(src); if (!pl || !pl.d
 let AG = null
 async function agrandisseur(src, idx = 0) {
   const dispo = [...Object.entries(ETAT.rolls).filter(([, r]) => r.dev).map(([n]) => n).reverse(), ...(ESSAI?.dev ? ['essai'] : [])]
-  if (!dispo.length) { pan('agrandisseur', 'L’agrandisseur', '引伸 · TIRER', `<p class="d">Pas encore de négatif développé. L’agrandisseur attend une pellicule.</p><button class="big" type="button" id="g">COMMENCER PAR L’APPAREIL</button>`); B('#g').onclick = appareil; return }
+  if (!dispo.length) { pan('agrandisseur', 'L’agrandisseur', '引伸 · TIRER', `<p class="d">Y a pas encore de négatif développé, l’agrandisseur attend ta pellicule</p><button class="big" type="button" id="g">COMMENCER PAR L’APPAREIL</button>`); B('#g').onclick = appareil; return }
   src = src || (AG && dispo.includes(AG.src) ? AG.src : dispo[0]); const pl = pellicule(src)
   AG = AG && AG.src === src && AG.i === idx ? AG : { src, i: idx, t: 10, f: 8, grade: 3, papier: 'rc', foc: 20, but: 40 + Math.random() * 40, mode: 'voir', pinceau: 'masquer', force: .5, traits: [], pas: 3 }
   const A = AG
@@ -488,7 +488,7 @@ async function bacs(neg, p, essai, pl) { const A = AG, fb = p.papier === 'fb', t
   if (essai) segs((k, v) => { A.t = +v; toast('Temps retenu : ' + v + ' s. Retour à l’agrandisseur.'); setTimeout(() => agrandisseur(pl.src, A.i), 700) })
   else B('#bFil').onclick = async () => { const doc = { src: pl.src, frame: pl.frames[A.i], i: A.i, p: { t: p.t, f: p.f, grade: p.grade, papier: p.papier, flou: +p.flou.toFixed(3), dev: s, fix: fx }, traits: A.traits, virage: {}, ok: note.ok && !msgs.length, by: me, at: Date.now() }
     try { await col('chambre_tirages').doc(rid()).set(doc) } catch (e) { return toast('L’enregistrement a échoué, réessaie.') }
-    toast('Le tirage sèche sur le fil.'); await sleep(300); if (doc.ok && pl.src !== 'essai' && me !== 'lina') setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'chambre-noire' } })), 1200)
+    toast('Ton tirage sèche sur le fil'); await sleep(300); if (doc.ok && pl.src !== 'essai' && me !== 'lina') setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'chambre-noire' } })), 1200)
     if (pl.src !== 'essai' && me !== 'lina') notify({ title: '🖼 Un tirage sur le fil', message: 'Evan a tiré une photo de votre pellicule.', tags: ['frame_with_picture'], page: 'chambre-noire.html' })
     filP() } }
 
@@ -504,7 +504,7 @@ async function filP(tab = 'fil', src) { const devs = [...Object.entries(ETAT.rol
   let h = `<div class="tabs">${[['fil', 'Le fil'], ['planche', 'La planche-contact']].map(([k, n]) => `<button type="button" data-tab="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div><div id="tz"></div>`
   pan('fil', 'Le fil', '乾燥 · LES TIRAGES', h); BA('[data-tab]').forEach(b => b.onclick = () => filP(b.dataset.tab, src))
   const z = B('#tz')
-  if (tab === 'fil') { const L = TIRAGES.filter(t => !t.hidden).sort((a, b) => b.at - a.at); if (!L.length) { z.innerHTML = '<p class="d">Le fil est vide. Les tirages s’y accrochent pour sécher.</p>'; return }
+  if (tab === 'fil') { const L = TIRAGES.filter(t => !t.hidden).sort((a, b) => b.at - a.at); if (!L.length) { z.innerHTML = '<p class="d">Le fil est encore vide, tes tirages viendront sécher ici</p>'; return }
     z.innerHTML = `<div class="grid" id="gr"></div>`; for (const T of L) { const bt = document.createElement('button'); bt.type = 'button'; bt.innerHTML = `<span>${T.src === 'essai' ? 'ENTRAÎNEMENT' : 'PELLICULE ' + T.src} · ${T.i + 1} · ${esc(NAME[T.by] || '')}</span>`; B('#gr').appendChild(bt); bt.onclick = () => voirTirage(T); rendreTirage(T, 300).then(c => c && bt.prepend(c)) } return }
   if (!devs.length) { z.innerHTML = '<p class="d">Pas encore de pellicule développée.</p>'; return }
   src = src && devs.some(d => d[0] === src) ? src : devs[0][0]; const pl = pellicule(src); let p = { t: 8, f: 8, grade: 3, papier: 'rc' }
@@ -593,7 +593,7 @@ async function lumiere(tab = 'c41', arg) {
 /* ================= 8. LE MINUTEUR : pour un vrai labo ================= */
 function minuteur() { const M = minuteur.M || (minuteur.M = { film: 'hp5', dev: 'id11', ei: 400, T: 20, rouge: false })
   const tc = LAB.tempsConseille(M.film, M.dev, M.ei, M.T)
-  let h = `<p class="d">Un vrai minuteur de labo, pour le jour où tu développeras chez toi. Il calcule le temps, sonne à chaque minute pour l’agitation, et garde l’écran allumé.</p>${seg('film', Object.entries(LAB.FILMS).map(([k, f]) => [k, f.nom]), M.film)}${seg('dev', Object.entries(LAB.REVELATEURS).filter(([k]) => !k.startsWith('d76')).map(([k, r]) => [k, r.nom]), M.dev)}${seg('ei', [[100, '100'], [125, '125'], [200, '200'], [400, '400'], [800, '800'], [1600, '1600']], M.ei)}${range('mT', 'TEMPÉRATURE MESURÉE', 16, 26, .5, M.T, M.T + ' °C')}`
+  let h = `<p class="d">Un vrai minuteur de labo pour le jour où tu développeras chez toi. Il calcule le temps, il sonne chaque minute pour agiter, et ton écran reste allumé</p>${seg('film', Object.entries(LAB.FILMS).map(([k, f]) => [k, f.nom]), M.film)}${seg('dev', Object.entries(LAB.REVELATEURS).filter(([k]) => !k.startsWith('d76')).map(([k, r]) => [k, r.nom]), M.dev)}${seg('ei', [[100, '100'], [125, '125'], [200, '200'], [400, '400'], [800, '800'], [1600, '1600']], M.ei)}${range('mT', 'TEMPÉRATURE MESURÉE', 16, 26, .5, M.T, M.T + ' °C')}`
   h += tc ? `<div class="pro">Révélateur : <b>${LAB.fmt(tc.t)}</b>${tc.exact ? ' (fiche fabricant)' : ' (estimation : note le résultat)'}. Arrêt : 30 s. Fixateur rapide 1+4 : 2 fois le temps de clarification (souvent 4 à 5 min). Lavage Ilford 5-10-20. Agent mouillant : 1 min.</div><button class="big" type="button" id="mGo">LANCER LE MINUTEUR</button>` : `<div class="warn">Pas de temps connu pour ce couple.</div>`
   h += seg('rouge', [['0', 'Écran normal'], ['1', 'Écran rouge (pour le labo)']], M.rouge ? 1 : 0)
   pan('minuteur', 'Le minuteur', 'タイマー · POUR TON VRAI LABO', h)
@@ -603,7 +603,7 @@ function chrono(etapes, rouge) { let i = 0, s = 0, pause = false; eveil()
   const P = $('#pan .pi'); if (rouge) { P.style.filter = 'sepia(1) saturate(6) hue-rotate(-50deg) brightness(.6)' }
   const draw = () => { const [n, d, ag] = etapes[i]; $('#pb').innerHTML = `<div class="tank"><div><div class="ph">${i + 1} / ${etapes.length} · ${esc(n).toUpperCase()}</div><div class="tm" style="font-size:clamp(56px,16vw,96px)" id="cc">${mmss(d - s)}</div><div class="ph" id="ca"></div></div></div><div class="acts"><button type="button" id="cp" style="flex:1;padding:16px">${pause ? 'REPRENDRE' : 'PAUSE'}</button><button type="button" id="cs" style="flex:1;padding:16px">ÉTAPE SUIVANTE</button></div>`
     $('#cp').onclick = () => { pause = !pause; draw() }; $('#cs').onclick = () => { i++; s = 0; if (i >= etapes.length) return finir(); bip(660, .3); draw() } }
-  const finir = () => { clearInterval(iv); P.style.filter = ''; relacheEveil(); $('#pb').innerHTML = `<p class="d">C’est fini. Suspends le film avec une pince lestée, dans une pièce sans poussière.</p><button class="big" type="button" id="cr">RETOUR</button>`; $('#cr').onclick = minuteur; [784, 988, 1175].forEach((f, k) => setTimeout(() => bip(f, .3), k * 200)) }
+  const finir = () => { clearInterval(iv); P.style.filter = ''; relacheEveil(); $('#pb').innerHTML = `<p class="d">C’est fini, suspends le film avec une pince lestée dans une pièce sans poussière</p><button class="big" type="button" id="cr">RETOUR</button>`; $('#cr').onclick = minuteur; [784, 988, 1175].forEach((f, k) => setTimeout(() => bip(f, .3), k * 200)) }
   FERME = () => { clearInterval(iv); P.style.filter = '' }
   draw(); const iv = setInterval(() => { if (pause) return; s++; const [, d, ag] = etapes[i]; if ($('#cc')) $('#cc').textContent = mmss(d - s)
     if (ag && s % 60 === 0 && s < d) { [0, 300, 600, 900].forEach(k => setTimeout(() => bip(880, .12), k)); $('#ca') && ($('#ca').textContent = 'AGITE : 4 RETOURNEMENTS'); setTimeout(() => $('#ca') && ($('#ca').textContent = ''), 10000) }

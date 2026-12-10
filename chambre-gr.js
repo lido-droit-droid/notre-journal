@@ -122,15 +122,15 @@ async function importer(files, defi) {
     C.toast(`Lecture de ${f.name}…`, 20000)
     const buf = await f.arrayBuffer(), ex = exif(buf)
     let blob = f
-    if (/\.dng$/i.test(f.name) || (!/^image\/(jpe?g|png|heic|heif|webp)/.test(f.type) && new DataView(buf).getUint16(0) !== 0xFFD8)) { blob = await apercuDNG(buf); if (!blob) { C.toast('Je n’arrive pas à lire ce fichier. Envoie le JPEG.'); continue } }
-    let c; try { c = await compress(new File([blob], 'p.jpg', { type: blob.type || 'image/jpeg' })) } catch (e) { C.toast('Ce format ne s’ouvre pas ici. Envoie le JPEG.'); continue }
+    if (/\.dng$/i.test(f.name) || (!/^image\/(jpe?g|png|heic|heif|webp)/.test(f.type) && new DataView(buf).getUint16(0) !== 0xFFD8)) { blob = await apercuDNG(buf); if (!blob) { C.toast('Ce fichier s’ouvre pas ici, essaie avec le JPEG'); continue } }
+    let c; try { c = await compress(new File([blob], 'p.jpg', { type: blob.type || 'image/jpeg' })) } catch (e) { C.toast('Ce format passe pas, mets plutôt le JPEG'); continue }
     const id = rid(), meta = { by: C.me, at: Date.now(), nom: f.name, th: c.th, w: c.w, h: c.h, ex, ...(defi ? { defi } : {}) }
     IMG[id] = c.img
-    if (C.store.db) { try { await C.col('chambre_gr_img').doc(id).set({ img: c.img }); await C.col('chambre_gr').doc(id).set(meta) } catch (e) { C.toast('L’envoi a échoué, réessaie.'); continue } }
+    if (C.store.db) { try { await C.col('chambre_gr_img').doc(id).set({ img: c.img }); await C.col('chambre_gr').doc(id).set(meta) } catch (e) { C.toast('Ça a pas marché, réessaie'); continue } }
     else PHOTOS.unshift({ id, ...meta })
     n++
   }
-  C.toast(n ? (n > 1 ? `${n} photos rangées dans le labo.` : 'La photo est rangée dans le labo.') : 'Rien n’a été ajouté.')
+  C.toast(n ? (n > 1 ? `${n} photos rangées dans le labo` : 'Ta photo est rangée dans le labo') : 'Rien a été ajouté')
   return n
 }
 
@@ -140,18 +140,17 @@ function lecture(ex, st) {
   const gr2 = /GR II/i.test(ex.model || '')
   if (t && N && iso) {
     const ev = ev100(N, t, iso), lum = ev >= 14 ? 'plein soleil' : ev >= 12 ? 'ciel couvert ou ombre en plein jour' : ev >= 9.5 ? 'fin de journée, intérieur très lumineux' : ev >= 7 ? 'intérieur, rue éclairée au crépuscule' : ev >= 4 ? 'rue la nuit, néons, vitrines' : ev >= 1 ? 'nuit sombre, éclairage faible' : 'quasi-noir, ciel étoilé'
-    out.push(['', `La lumière de la scène vaut environ <b>IL ${ev.toFixed(1).replace('.', ',')}</b> (indice de lumination ramené à ISO 100) : ${lum}. Tu l’as captée avec ${vit(t)}, f/${N}, ISO ${iso}.`])
-    if (t > 1 / 30) out.push(['ko', `<b>${vit(t)}, c’est lent à main levée.</b> Le GR II n’a pas de stabilisation. À 28 mm, la règle est 1/30 s au minimum, et 1/60 s pour garder toute la netteté des 16 Mpx. Si c’était voulu (flou de mouvement), cale l’appareil contre un mur ou bloque ta respiration en déclenchant.`])
-    else if (t > 1 / 125) out.push(['', `${vit(t)} : assez rapide pour une scène calme, mais un passant qui marche bougera un peu. Pour figer quelqu’un qui marche, vise 1/250 s, et 1/500 s pour un vélo.`])
-    if (iso >= 6400) out.push(['ko', `<b>ISO ${iso}</b> : le capteur du GR II montre beaucoup de bruit à ce niveau, et les fins détails disparaissent. Tu pouvais peut-être ouvrir à f/2.8 ou ralentir pour descendre à 3200.`])
-    else if (iso >= 3200) out.push(['', `ISO ${iso} : le bruit est visible mais il ressemble à du grain. En noir et blanc il passe très bien.`])
-    if (N) { const P = pdc(N, 2.5), H = hyper(N); out.push(['', `À f/${N}, l’hyperfocale du GR II est à <b>${m(H)}</b> : si tu fais la mise au point là, tout est net de ${m(H / 2)} à l’infini. En snap à 2,5 m, la zone nette va de ${m(P.pres)} à ${m(P.loin)}.`]) }
-  } else out.push(['', 'Cette photo n’a pas gardé ses réglages (vitesse, diaphragme, ISO). Les photos envoyées par certaines applis les effacent. Avec l’appli Ricoh « Image Sync », elles restent.'])
-  if (ex.comp) out.push(['', `Correction d’exposition : ${ex.comp > 0 ? '+' : ''}${(Math.round(ex.comp * 10) / 10).toString().replace('.', ',')} IL.`])
+    out.push(['', `Là la lumière vaut à peu près <b>IL ${ev.toFixed(1).replace('.', ',')}</b> à ISO 100, ${lum}. Toi t’étais à ${vit(t)}, f/${N}, ISO ${iso}`])
+    if (t > 1 / 30) out.push(['ko', `<b>${vit(t)} à main levée</b> c’est risqué sur le GR II, il a pas de stabilisation. Si le flou c’était pas voulu, cale toi contre un mur la prochaine fois`])
+    if (iso >= 6400) out.push(['ko', `<b>ISO ${iso}</b> ça fait beaucoup de bruit sur ce capteur, à f/2.8 ou un peu plus lent t’aurais pu rester à 3200`])
+    else if (iso >= 3200) out.push(['', `ISO ${iso}, le bruit se voit mais ça fait grain, en noir et blanc ça passe trop bien`])
+    if (N) { const P = pdc(N, 2.5), H = hyper(N); out.push(['', `À f/${N} l’hyperfocale tombe à <b>${m(H)}</b>, en snap 2,5 m t’es net de ${m(P.pres)} à ${m(P.loin)}`]) }
+  } else out.push(['', 'Cette photo a perdu ses réglages en route, certaines applis les effacent. Avec Image Sync ils restent'])
+  if (ex.comp) out.push(['', `Correction ${ex.comp > 0 ? '+' : ''}${(Math.round(ex.comp * 10) / 10).toString().replace('.', ',')} IL`])
   if (st) {
-    if (st.hauts > 2) out.push(['ko', `<b>${st.hauts.toFixed(1).replace('.', ',')} % de l’image est brûlée</b> (blanc pur, plus aucune information). ${gr2 ? 'Sur le GR II, en JPEG ces zones sont perdues. En DNG tu peux récupérer environ un diaphragme.' : ''} La prochaine fois, une correction de −0,7 ou −1 sur cette scène.`])
-    if (st.bas > 8) out.push(['', `${st.bas.toFixed(0)} % de l’image est dans le noir complet. C’est souvent voulu (les ombres franches font la force d’une image), mais rien n’y sera récupérable.`])
-    out.push(['', `La médiane de l’image tombe en <b>zone ${['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][st.zone]}</b>${st.zone < 4 ? ' : une image basse, sombre, dans les tons graves' : st.zone > 6 ? ' : une image haute, claire' : ' : une image équilibrée autour du gris moyen'}. Active « les zones » pour voir où tombe chaque partie.`])
+    if (st.hauts > 2) out.push(['ko', `<b>${st.hauts.toFixed(1).replace('.', ',')} % de l’image est blanc pur.</b> ${gr2 ? 'En JPEG c’est perdu, en DNG tu peux en récupérer un peu. ' : ''}Sur ce genre de scène tente −0,7`])
+    if (st.bas > 8) out.push(['', `${st.bas.toFixed(0)} % de l’image est dans le noir complet, c’est peut-être voulu mais y a plus rien dedans`])
+    out.push(['', `Le milieu de l’image tombe en <b>zone ${['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][st.zone]}</b>${st.zone < 4 ? ', plutôt sombre' : st.zone > 6 ? ', plutôt clair' : ', pile autour du gris'}. Mets « les zones » pour voir où tombe chaque partie`])
   }
   return out
 }
@@ -233,10 +232,10 @@ export function gr(onglet) {
 }
 function ongletPhotos() {
   const el = B('#go'), miens = PHOTOS
-  el.innerHTML = `<p class="d">Tes photos du GR II, en JPEG ou en DNG. Je lis leurs réglages, je te dis ce que la lumière valait, et tu peux les développer ici (noir et blanc avec filtres, effets du GR, masquage).</p>
+  el.innerHTML = `<p class="d">Mets tes photos du GR ici, en JPEG ou en DNG. Le labo lit leurs réglages et te dit ce que valait la lumière, et tu peux les développer comme tu veux, en noir et blanc avec les filtres, avec les effets du GR, en masquant et en brûlant. Moi je les vois aussi</p>
 <label class="big" style="text-align:center;cursor:pointer">+ AJOUTER DES PHOTOS DU GR<input type="file" id="gf" accept="image/*,.dng,.DNG" multiple hidden></label>
-<p class="d" style="font-size:12px">Pour les avoir sur ton téléphone : l’appli Ricoh « Image Sync » en Wi-Fi, ou la carte SD dans un lecteur. Le DNG pèse lourd, je prends l’aperçu qu’il contient.</p>
-${miens.length ? `<div class="lab">DANS LE LABO · ${miens.length}</div><div class="grl">${miens.map(p => `<button type="button" data-p="${p.id}"><img src="${p.th}" alt=""><i>${p.by === 'lina' ? 'LINA' : ''}${p.defi ? ' DÉFI' : ''}${p.ex && p.ex.N ? ' f/' + p.ex.N : ''}</i></button>`).join('')}</div>` : '<p class="d">Aucune photo pour l’instant.</p>'}`
+<p class="d" style="font-size:12px">Pour les mettre sur ton tel, passe par l’appli Image Sync de Ricoh en wifi, ou la carte SD dans un lecteur. Le DNG est lourd, le labo prend juste l’aperçu qui est dedans</p>
+${miens.length ? `<div class="lab">DANS LE LABO · ${miens.length}</div><div class="grl">${miens.map(p => `<button type="button" data-p="${p.id}"><img src="${p.th}" alt=""><i>${p.by === 'lina' ? 'LINA' : ''}${p.defi ? ' DÉFI' : ''}${p.ex && p.ex.N ? ' f/' + p.ex.N : ''}</i></button>`).join('')}</div>` : '<p class="d">Y a encore rien ici</p>'}`
   B('#gf').onchange = async e => { const n = await importer([...e.target.files]); if (n && !C.store.db) ongletPhotos() }
   BA('[data-p]').forEach(b => b.onclick = () => photo(b.dataset.p))
 }
@@ -246,7 +245,7 @@ async function photo(id) {
   C.pan('gr', 'Ta photo', 'GR · LA LECTURE', `<div class="wrap-cv"><canvas class="cv" id="gv"></canvas></div><div class="acts"><button type="button" id="gz">LES ZONES</button><button type="button" id="gd">LA DÉVELOPPER</button><button type="button" id="gb">← TES PHOTOS</button>${p.by === C.me ? '<button type="button" id="gx">RETIRER</button>' : ''}</div><div id="gex"></div><canvas class="hist" id="gh"></canvas><div id="gl"></div>`)
   B('#gb').onclick = () => gr('photos')
   if (B('#gx')) B('#gx').onclick = async () => { try { await C.col('chambre_gr').doc(id).update({ hidden: true }) } catch (e) { } PHOTOS = PHOTOS.filter(x => x.id !== id); gr('photos') }
-  const src = await imgDe(id); if (!src) { C.toast('La photo ne se charge pas.'); return }
+  const src = await imgDe(id); if (!src) { C.toast('La photo veut pas charger'); return }
   const base = await imageDe(src, 1200), cv = B('#gv'), st = stats(base)
   const draw = () => { if (ZONES) zones(base, cv); else { cv.width = base.width; cv.height = base.height; cv.getContext('2d').drawImage(base, 0, 0) } B('#gz').classList.toggle('on', ZONES) }
   draw(); B('#gz').onclick = () => { ZONES = !ZONES; draw(); if (ZONES) C.toast('Noir : zone 0. Gris : zone V (le gris moyen). Blanc : zone X.') }
@@ -282,8 +281,8 @@ ${C.range('avi', 'VIGNETTAGE', 0, .8, .05, P.vig, Math.round(P.vig * 100) + ' %'
     R('aex', 'exp'); R('aco', 'con'); R('aom', 'ombres'); R('aha', 'hautes'); R('asa', 'sat'); R('ate', 'tempo'); R('agr', 'grain'); R('avi', 'vig')
     B('#aS').onclick = async () => { C.toast('Développement en pleine taille…', 8000); await sleep(30); const src = await imgDe(id), full = await imageDe(src, 4000), mk = new Float32Array(full.width * full.height), sx = apercu.width / full.width
       for (let y = 0; y < full.height; y++) for (let x = 0; x < full.width; x++) mk[y * full.width + x] = masque[Math.min(apercu.height - 1, Math.floor(y * sx)) * apercu.width + Math.min(apercu.width - 1, Math.floor(x * sx))]
-      const o = document.createElement('canvas'); developper(full, P, mk, o); telecharger(o, 'gr-atelier.jpg'); C.toast('C’est enregistré.') }
-    B('#aN').onclick = () => { const o = document.createElement('canvas'); developper(apercu, { ...P, mono: 1 }, masque, o); const sc = C.LAB.scene(o, 2000), n = document.createElement('canvas'); C.LAB.negatifNumerique(sc, n); telecharger(n, 'negatif-numerique.png', 'image/png'); C.toast('Imprime-le sur un transparent jet d’encre, puis pose-le sur le papier au cyanotype (voir « La lumière »).', 6000) }
+      const o = document.createElement('canvas'); developper(full, P, mk, o); telecharger(o, 'gr-atelier.jpg'); C.toast('C’est enregistré') }
+    B('#aN').onclick = () => { const o = document.createElement('canvas'); developper(apercu, { ...P, mono: 1 }, masque, o); const sc = C.LAB.scene(o, 2000), n = document.createElement('canvas'); C.LAB.negatifNumerique(sc, n); telecharger(n, 'negatif-numerique.png', 'image/png'); C.toast('Imprime le sur un transparent jet d’encre et pose le sur le papier au cyanotype, tout est expliqué dans « La lumière »', 6000) }
   }
   B('#aAv').onclick = () => { avant = !avant; B('#aAv').classList.toggle('on', avant); rendu() }
   const setOutil = o => { outil = outil === o ? null : o; B('#aE').classList.toggle('on', outil === 1); B('#aB').classList.toggle('on', outil === -1) }
@@ -303,7 +302,7 @@ function tableNettete() {
   const el = B('#go'); let N = 8, s = 2.5, crop = 28
   const w = () => {
     const c = GR.coc * (crop / 28), P = pdc(N, s, GR.f, c), X = v => v === Infinity ? 100 : clamp(Math.log10(v / .3) / Math.log10(30 / .3) * 100, 0, 100)
-    el.innerHTML = `<p class="d">Ce qui est net quand tu fixes la mise au point (mode snap). Plus le diaphragme est fermé, plus la zone nette est profonde.</p>
+    el.innerHTML = `<p class="d">Ce qui est net quand tu fixes la mise au point en snap, plus tu fermes plus ça va loin</p>
 ${C.seg('nN', [2.8, 4, 5.6, 8, 11, 16].map(v => [v, 'f/' + v]), N)}${C.seg('nS', GR.snaps.map(v => [v, v === Infinity ? '∞' : String(v).replace('.', ',') + ' m']), s)}${C.seg('nC', [[28, '28 mm'], [35, 'RECADRAGE 35'], [47, 'RECADRAGE 47']], crop)}
 <div class="dof"><i style="left:${X(P.pres)}%;right:${100 - X(P.loin)}%"></i><u style="left:${X(s)}%"></u>${[.5, 1, 2, 5, 10, 30].map(v => `<s style="left:${X(v)}%">${m(v)}</s>`).join('')}<s style="left:97%">∞</s></div>
 <div class="ex"><div><span>NET DE</span><b>${m(P.pres)}</b></div><div><span>JUSQU’À</span><b>${m(P.loin)}</b></div><div><span>HYPERFOCALE</span><b>${m(P.H)}</b></div></div>
@@ -331,7 +330,7 @@ const MANUEL = [
   ['La macro', `<p>Sous 30 cm, le GR passe en macro tout seul (jusqu’à 10 cm). À 10 cm et f/2.8, la zone nette ne fait que quelques millimètres : ferme à f/5.6 ou f/8.</p>`]
 ]
 function manuel() {
-  B('#go').innerHTML = `<p class="d">Ce que le GR II sait faire et comment s’en servir dans la rue. Tout est vérifiable dans le manuel Ricoh.</p>${MANUEL.map(([t, h], i) => `<details class="maitre"${i === 0 ? ' open' : ''}><summary><h3 style="display:inline">${t}</h3></summary><div class="cours" style="margin-top:8px">${h}</div></details>`).join('')}`
+  B('#go').innerHTML = `<p class="d">Tout ce que ton GR sait faire, t’en connais sûrement déjà une bonne partie</p>${MANUEL.map(([t, h], i) => `<details class="maitre"${i === 0 ? ' open' : ''}><summary><h3 style="display:inline">${t}</h3></summary><div class="cours" style="margin-top:8px">${h}</div></details>`).join('')}`
 }
 
 /* ================= le simulateur : un GR II dans une rue de Tokyo ================= */
@@ -431,7 +430,7 @@ function simulateur(mission) {
   SIMU = { R, sc: sc0 }
   const cible = M ? C.pan('defis', M.t, '課題 · LA MISSION', '<div id="go"></div>') : null
   const el = B('#go')
-  el.innerHTML = `${M ? `<p class="d">${M.d}</p>` : `<p class="d">Un GR II virtuel. Change le mode, le diaphragme, la vitesse, les ISO, la mise au point : tu vois ce que l’appareil fait et ce que ça donne.</p>${C.seg('sc', Object.entries(SCENES).map(([k, s]) => [k, s.nom.toUpperCase()]), sc0)}`}
+  el.innerHTML = `${M ? `<p class="d">${M.d}</p>` : `<p class="d">Un GR II pour t’entraîner. Change le mode, le diaphragme, la vitesse, les ISO, le snap, et regarde ce que ça donne</p>${C.seg('sc', Object.entries(SCENES).map(([k, s]) => [k, s.nom.toUpperCase()]), sc0)}`}
 <div class="wrap-cv"><canvas class="cv" id="sv" width="900" height="600"></canvas></div><div class="meter"><span>−3</span><i><b id="smk"></b></i><span>+3</span></div><div id="sr" class="ex"></div><div id="sctl"></div>${M ? '<button class="big" type="button" id="sOk">DÉCLENCHER</button><div id="sres"></div><button class="big alt" type="button" id="sAide">UN INDICE</button>' : ''}`
   const cv = B('#sv')
   const ctl = () => {
@@ -452,16 +451,16 @@ ${R.mode !== 'M' ? C.range('sc2', 'CORRECTION D’EXPOSITION', -4, 4, 1 / 3, R.c
     B('#smk').style.left = clamp(50 - R.ecart / 3 * 50, 0, 100) + '%'
     const P = R.focus === 'AF' ? null : pdc(R.N, R.focus)
     B('#sr').innerHTML = [['VITESSE', vit(R.t)], ['DIAPH.', 'f/' + R.N], ['ISO', R.iso], ['EXPO', Math.abs(R.ecart) < .2 ? 'juste' : (R.ecart < 0 ? '+' : '−') + Math.abs(R.ecart).toFixed(1).replace('.', ',')], ['NET', P ? m(P.pres) + '→' + m(P.loin) : 'AF'], ['BLANC PUR', res.brule.toFixed(1).replace('.', ',') + ' %']].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')
-    if (R.focus === 'AF' && SCENES[SIMU.sc].il < 1.5) C.toast('Trop sombre : l’autofocus du GR hésite (il lui faut au moins IL 1,5). En snap, pas de souci.')
+    if (R.focus === 'AF' && SCENES[SIMU.sc].il < 1.5) C.toast('Trop sombre, l’autofocus du GR hésite là. En snap aucun souci')
   }
   ctl()
   if (M) {
     B('#sAide').onclick = () => C.toast(M.aide, 7000)
-    B('#sOk').onclick = async () => { C.declic(); const ok = M.ok(R, SIMU.res || {}); B('#sres').innerHTML = `<div class="note ${ok ? 'ok' : 'ko'}">${ok ? '<b>Réussi.</b> ' + bilanMission(M, R) : '<b>Pas encore.</b> ' + pourquoi(M, R, SIMU.res || {})}</div>`
+    B('#sOk').onclick = async () => { C.declic(); const ok = M.ok(R, SIMU.res || {}); B('#sres').innerHTML = `<div class="note ${ok ? 'ok' : 'ko'}">${ok ? '<b>Bien joué.</b> ' + bilanMission(M, R) : '<b>Presque.</b> ' + pourquoi(M, R, SIMU.res || {})}</div>`
       if (ok) { PROG = PROG || {}; if (!PROG[M.id]) { PROG[M.id] = Date.now(); try { await C.col('chambre').doc('gr-' + C.me).set({ missions: PROG }) } catch (e) { } } } }
   }
 }
-function bilanMission(M, R) { return `${vit(R.t)}, f/${R.N}, ISO ${R.iso}${R.focus !== 'AF' ? ', snap ' + m(R.focus) : ''}${R.nd ? ', ND' : ''}. Avec ton vrai GR, ces réglages marchent pareil.` }
+function bilanMission(M, R) { return `${vit(R.t)}, f/${R.N}, ISO ${R.iso}${R.focus !== 'AF' ? ', snap ' + m(R.focus) : ''}${R.nd ? ', ND' : ''}. Sur ton vrai GR ça marche pareil` }
 function pourquoi(M, R, r) {
   const t = []
   if (Math.abs(R.ecart) > .7 && M.id !== 'silhouette') t.push(R.ecart > 0 ? 'l’image est sous-exposée' : 'l’image est surexposée')
@@ -490,8 +489,8 @@ export function defis() {
   C.pan('defis', 'Les défis', '課題 · MISSIONS ET DÉFI DU JOUR', `<div class="lab">LE DÉFI DU JOUR · AVEC TON VRAI GR</div><div class="note"><b>${d}</b></div>
 <label class="big" style="text-align:center;cursor:pointer">+ AJOUTER MA PHOTO DU DÉFI<input type="file" id="df" accept="image/*,.dng,.DNG" multiple hidden></label>
 ${dj.length ? `<div class="grl">${dj.map(p => `<button type="button" data-p="${p.id}"><img src="${p.th}" alt=""><i>${p.by === 'lina' ? 'LINA' : 'EVAN'}</i></button>`).join('')}</div>` : ''}
-<p class="d" style="font-size:12px">Un nouveau défi chaque jour, à minuit à Tokyo.</p>
-<div class="lab">LES MISSIONS DU SIMULATEUR · ${faits} / ${MISSIONS.length}</div><p class="d">Chaque mission est une situation de rue avec une contrainte. Il faut trouver les bons réglages sur le GR virtuel. Les mêmes réglages marchent sur le tien.</p>
+<p class="d" style="font-size:12px">Un nouveau défi chaque jour, à minuit chez toi</p>
+<div class="lab">LES MISSIONS DU SIMULATEUR · ${faits} / ${MISSIONS.length}</div><p class="d">Chaque mission c’est une situation de rue avec une contrainte, à toi de trouver les bons réglages sur le GR virtuel. Ça marche pareil sur le tien</p>
 <div class="mis">${MISSIONS.map((x, i) => `<button type="button" data-m="${x.id}"><div>${i + 1}. ${esc(x.t)}<span>${esc(x.d)}</span></div><em>${PROG && PROG[x.id] ? '✓' : '→'}</em></button>`).join('')}</div>
 <div class="lab">L’ÉNIGME DU LABO</div><div id="en"></div>`)
   B('#df').onchange = async e => { await importer([...e.target.files], d); setTimeout(defis, 400) }
@@ -520,7 +519,7 @@ function enigme() {
   el.innerHTML = `<div class="note">${esc(E.q)}</div><div style="display:flex;gap:6px"><input id="er" type="text" inputmode="text" autocomplete="off" placeholder="Ta réponse" style="flex:1;padding:12px;border-radius:10px;border:1px solid #3a1a1a;background:#1d0f0d;color:#fff;font:400 16px Archivo"><button class="big" type="button" id="eo" style="width:auto;margin:0;padding:12px 16px">OK</button></div><div id="ee"></div>`
   const nz = x => x.trim().toLowerCase().replace(/\s+/g, '').replace(/(\d)(s|sec|m|%)$/, '$1').replace(/^plus/, '').replace('.', ',')
   B('#eo').onclick = () => { const v = nz(B('#er').value); const ok = v && E.r.some(r => nz(r) === v)
-    B('#ee').innerHTML = `<div class="note ${ok ? 'ok' : 'ko'}">${ok ? '<b>Oui.</b> ' + esc(E.e) : '<b>Non.</b> Réessaie, ou regarde le manuel du GR et l’onglet « Netteté ».'}</div>` }
+    B('#ee').innerHTML = `<div class="note ${ok ? 'ok' : 'ko'}">${ok ? '<b>Oui.</b> ' + esc(E.e) : '<b>Non</b>, réessaie, le manuel et l’onglet Netteté peuvent t’aider'}</div>` }
 }
 
 /* ================= LE MUR : les photographes ================= */
@@ -539,7 +538,7 @@ const MAITRES = [
   ['Joel Meyerowitz', 'NÉ EN 1938 · NEW YORK', 'Photographe de rue des années 1960, il passe à la couleur au début des années 1970, puis à la chambre 8×10 (<b>Cape Light</b>).', 'Le même coin de rue à la lumière du matin et du soir : comment la couleur change tout.']
 ]
 export function maitres() {
-  C.pan('maitres', 'Le mur des photographes', '師 · CE QU’ILS PEUVENT T’APPRENDRE', `<p class="d">Pour chacun : qui il est, ce qu’il faut regarder, et un exercice à faire avec ton GR.</p>${MAITRES.map(([n, k, h, ex]) => `<div class="maitre"><h3>${n}</h3><div class="k">${k}</div><div class="cours"><p>${h}</p></div><div class="note"><b>Exercice :</b> ${ex}</div></div>`).join('')}`)
+  C.pan('maitres', 'Le mur des photographes', '師 · CE QU’ILS PEUVENT T’APPRENDRE', `<p class="d">Pour chacun, qui c’est, ce qu’il faut regarder, et un truc à faire avec ton GR</p>${MAITRES.map(([n, k, h, ex]) => `<div class="maitre"><h3>${n}</h3><div class="k">${k}</div><div class="cours"><p>${h}</p></div><div class="note"><b>À toi</b> · ${ex}</div></div>`).join('')}`)
 }
 
 /* ================= LA CELLULE : mesurer la lumière ================= */
@@ -548,7 +547,7 @@ export function cellule() {
   let il = 12, iso = 400
   const w = () => {
     const paires = [2.8, 4, 5.6, 8, 11, 16].map(N => { const t = N * N / 2 ** (il + log2(iso / 100)); return [N, t] })
-    C.pan('cellule', 'La cellule', '露出 · MESURER LA LUMIÈRE', `<p class="d">Choisis la lumière et la sensibilité : voici toutes les combinaisons qui donnent la même exposition. C’est la « loi de réciprocité » : un diaphragme de plus, une vitesse deux fois plus lente.</p>
+    C.pan('cellule', 'La cellule', '露出 · MESURER LA LUMIÈRE', `<p class="d">Choisis la lumière et les ISO, ça te donne toutes les combinaisons pour la même expo. C’est la « loi de réciprocité » : un diaphragme de plus, une vitesse deux fois plus lente.</p>
 <div class="lab">LA LUMIÈRE</div><select id="cl" style="width:100%;padding:12px;border-radius:10px;background:#1d0f0d;color:#fff;border:1px solid #3a1a1a;font:400 15px Archivo">${LUMIERES.map(([v, n]) => `<option value="${v}" ${v === il ? 'selected' : ''}>IL ${v} · ${n}</option>`).join('')}</select>
 ${C.range('ci', 'ISO', 0, GR.isos.length - 1, 1, GR.isos.indexOf(iso), 'ISO ' + iso)}
 <table class="t"><tr><th>DIAPH.</th><th>VITESSE</th><th></th></tr>${paires.map(([N, t]) => `<tr><td>f/${N}</td><td>${t < 1 / 4000 ? '—' : vit(nearest(GR.vitesses, t, v => log2(v)))}</td><td>${t < 1 / 4000 ? 'trop de lumière : ND, ou ferme' : t > 1 / 30 ? 'appui nécessaire' : t <= 1 / 500 ? 'fige le mouvement' : ''}</td></tr>`).join('')}</table>

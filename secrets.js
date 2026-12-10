@@ -83,7 +83,7 @@ export const DEFAUT = {
   studio: 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 36.',
   'round-midnight': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 37.',
   'nombre-or': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 38.',
-  'chambre-noire': 'Je t’ai mis un cadeau dans ta boîte, pour ton retour : c’est le paquet n° 39.',
+  'chambre-noire': 'Je t’ai mis un cadeau pour ton retour, c’est le paquet n° 39',
   filante: 'Un vœu de plus. Dans ta boîte, pour ton retour, je t’ai mis un paquet marqué d’une étoile filante.',
 }
 // où se cache chaque étoile, en pourcentage de l'écran
