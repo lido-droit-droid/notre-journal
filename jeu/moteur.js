@@ -1,9 +1,14 @@
 // Le moteur du jeu : rendu, personnage, caméra, commandes, lieux, dialogues, quêtes, sauvegarde, son.
 import * as T from 'three'
-import * as K from './kit.js?v=1796941728'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796941728'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796941728'
-import * as A from './annee.js?v=1796941728'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import * as K from './kit.js?v=1796941954'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796941954'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796941954'
+import * as A from './annee.js?v=1796941954'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -27,11 +32,23 @@ export const chambreOk = () => WHO === 'lina' || ls.get('nj-ouvert-chambre') ===
 // ---------- rendu ----------
 const R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true })
 R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(innerWidth, innerHeight)
-R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.5; R.outputColorSpace = T.SRGBColorSpace
+// le rendu « réel », comme le 4x4 du site : reflets d'un vrai environnement, ombres douces, halo des lumières
+const REEL = ls.get('nj-jeu-rendu') !== 'simple'
+R.shadowMap.enabled = REEL; if (REEL) R.toneMappingExposure = 1.05; R.shadowMap.type = T.PCFSoftShadowMap
+const PM = new T.PMREMGenerator(R), ENV = REEL ? PM.fromScene(new RoomEnvironment(), .04).texture : null
+let COMPO = null
+if (REEL) { COMPO = new EffectComposer(R); COMPO.addPass(new RenderPass(new T.Scene(), new T.PerspectiveCamera())); COMPO.addPass(new UnrealBloomPass(new T.Vector2(innerWidth, innerHeight), .35, .5, .85)); COMPO.addPass(new OutputPass()) }
+const rendre = (sc, c) => { if (!COMPO) return R.render(sc, c); COMPO.passes[0].scene = sc; COMPO.passes[0].camera = c; COMPO.render() }
+function reel(l) { if (!REEL || l.scene.userData.reel) return; const sc = l.scene; sc.userData.reel = 1; sc.environment = ENV
+  if (sc.userData.hemi) sc.userData.hemi.intensity *= .55
+  const so = new T.DirectionalLight(l.soleil || '#fff1e0', l.soleilI ?? (sc.userData.ext ? 1.1 : .7)); so.position.set(6, 14, 8); so.castShadow = true; so.shadow.mapSize.set(1024, 1024); so.shadow.bias = -.0004; so.shadow.normalBias = .02; const cs = so.shadow.camera; cs.left = cs.bottom = -18; cs.right = cs.top = 18; cs.near = 1; cs.far = 60; sc.add(so); sc.userData.soleil = so
+  sc.traverse(o => { if (!o.isMesh) return; const m = o.material; if (m && m.isMeshBasicMaterial) return; const g = o.geometry; if (g && g.type === 'PlaneGeometry') { o.receiveShadow = true; return } o.castShadow = o.receiveShadow = true; if (m && m.isMeshStandardMaterial && m.envMapIntensity === 1) m.envMapIntensity = l.env ?? .35 }) }
+
+R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = REEL ? 1.05 : 1.5; R.outputColorSpace = T.SRGBColorSpace
 document.body.prepend(R.domElement)
 const cam = new T.PerspectiveCamera(60, innerWidth / innerHeight, .05, 300)
 const portrait = () => innerWidth < innerHeight
-const ajuste = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = photo.on ? (portrait() ? 70 : 50) : (portrait() ? 62 : 48); cam.updateProjectionMatrix() }
+const ajuste = () => { R.setSize(innerWidth, innerHeight); COMPO && COMPO.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = photo.on ? (portrait() ? 70 : 50) : (portrait() ? 62 : 48); cam.updateProjectionMatrix() }
 addEventListener('resize', ajuste)
 
 // ---------- état et sauvegarde ----------
@@ -402,7 +419,7 @@ export async function aller(id, spawn = 'debut', titre, sansFondu, enArriere) { 
   const l = construire(id); if (L && L.sortir) L.sortir(); L = l; refaireCiel(l.scene)
   if (!l.fixe) { l.scene.add(perso); const s = (l.spawns && (l.spawns[spawn] || l.spawns.debut)) || { x: 0, z: 0, a: Math.PI }; pos.set(s.x, 0, s.z); ang = s.a ?? Math.PI; perso.position.copy(pos); perso.rotation.y = ang; placeCam(true) }
   else { cam.position.fromArray(l.camFixe.pos); cam.lookAt(new T.Vector3().fromArray(l.camFixe.look)) }
-  objets(l); poserMeteo(l); reperes(l); chips(l); auto = null
+  reel(l); objets(l); poserMeteo(l); reperes(l); chips(l); auto = null
   setLieu(l.nom); barre(l); ambiance(l.ambiance); E.lieu = id; E.spawn = spawn; E.x = null; majCommandes()
   const h = hTokyo(); if (h >= 2 && h < 5) E.vu.nuit = 1
   if (A.STATIONS[id] && !E.tp[id]) { E.tp[id] = Date.now(); setTimeout(() => banniere('スタンプ · NOUVEAU TAMPON', A.STATIONS[id][1], 'quete'), 900) }
@@ -467,7 +484,7 @@ function frame() { const dt = Math.min(horloge.getDelta(), .05); t += dt
     } else if (photo.on) { cam.position.set(pos.x, 1.55, pos.z); cam.rotation.set(0, 0, 0); cam.rotation.order = 'YXZ'; cam.rotation.y = photo.yaw; cam.rotation.x = photo.pitch; $('#act').classList.remove('on') }
     else $('#act').classList.remove('on')
     ambianceDetails(dt); for (const f of HOOKS) f(dt, t)
-    R.render(L.scene, cam)
+    rendre(L.scene, cam)
   } else if (titre.scene) { const a = t * .15; titre.anim(cam, t); R.render(titre.scene, cam) }
   requestAnimationFrame(frame) }
 
