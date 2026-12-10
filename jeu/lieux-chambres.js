@@ -1,7 +1,7 @@
 // Nos chambres (Paris et Tokyo, côte à côte, avec nos livres) et la chambre noire, en vraies pièces du jeu.
 import * as T from 'three'
-import { enregistrer, scene } from './moteur.js?v=1796937010'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, plane, lum, rep, bois, tatami, piece, lit, etagere, lampe, plante, tapis, chaise, table, cadre, enseigne, tabouret } from './kit.js?v=1796937010'
+import { enregistrer, scene } from './moteur.js?v=1796937618'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, plane, lum, rep, bois, tatami, piece, lit, etagere, lampe, plante, tapis, chaise, table, cadre, enseigne, tabouret } from './kit.js?v=1796937618'
 
 const SEED_LIVRES = [{"id": "s-coltrane", "by": "evan", "title": "Une prière pour John Coltrane", "author": "Jérôme Schmidt", "year": "2026", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/56/27/38/5627389d-4bb3-6952-7d87-67c1c7a14be2/9782889832293.jpg/600x600bb.jpg"}, {"id": "s-jazzlife", "by": "evan", "title": "Jazzlife", "author": "William Claxton, Joachim E. Berendt", "year": "1961", "cover": "https://covers.openlibrary.org/b/id/7873882-L.jpg"}, {"id": "s-joints", "by": "evan", "title": "Tokyo Jazz Joints", "author": "Philip Arneill, James Catchpole", "year": "2022", "cover": "https://wsrv.nl/?url=i.pinimg.com/736x/5a/db/d9/5adbd9f3e6f7f73b5b37642f4a151712.jpg&w=600"}]
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -96,22 +96,24 @@ enregistrer('cn-jeu', ctx => {
     cam: { off: [0, 5, 6], look: [0, 1, -1.4], bornes: [-2, 2, -9, 12] },
     spawns: { debut: { x: 0, z: 2.8, a: Math.PI }, porte: { x: 0, z: 2.8, a: Math.PI } },
     choses: [
-      { x: -2.6, z: -2.7, r: 1.1, lab: 'LES BACS', act: go('cuve', 'LA CUVE', '現像') },
-      { x: .2, z: -2.7, r: 1.0, lab: 'L’ÉVIER', act: go('evier', 'L’ÉVIER', '水洗') },
-      { x: 2.4, z: -2.6, r: 1.1, lab: 'L’AGRANDISSEUR', act: go('agrandisseur', 'L’AGRANDISSEUR', '引伸') },
-      { x: -4.1, z: -2.9, r: 1.0, lab: 'LA CHIMIE', act: go('chimie', 'LA CHIMIE', '薬品') },
-      { x: -.9, z: -2.9, r: .9, lab: 'LE MINUTEUR', act: go('minuteur', 'LE MINUTEUR', 'タイマー') },
-      { x: 0, z: -2.6, r: .6, lab: 'LA LAMPE', act: go('lampe', 'LA LAMPE', '安全光') },
-      { x: 0, z: -1.2, r: 1.3, lab: 'LE FIL', act: go('fil', 'LE FIL', '乾燥') },
-      { x: -4.2, z: 1.9, r: 1.0, lab: 'LE NOIR', act: go('sas', 'LE NOIR', '暗闇') },
-      { x: 3.4, z: 1.4, r: 1.0, lab: 'LE GR II', act: go('gr', 'LE GR II', 'リコー') },
-      { x: 4.2, z: -1.8, r: 1.0, lab: 'LE MUR', act: go('maitres', 'LE MUR', '師') },
-      { x: -2.6, z: 2.8, r: 1.0, lab: 'LES DÉFIS', act: go('defis', 'LES DÉFIS', '課題') },
-      { x: -1.4, z: .9, r: .9, lab: 'L’APPAREIL', act: go('appareil', 'L’APPAREIL', 'カメラ') },
-      { x: -.8, z: 1.0, r: .6, lab: 'LA CELLULE', act: go('cellule', 'LA CELLULE', '露出') },
-      { x: 1.2, z: 1.1, r: .9, lab: 'LA LUMIÈRE', act: go('lumiere', 'LA LUMIÈRE', '光') },
-      { x: 2.6, z: 2.8, r: .9, lab: 'LE CAHIER', act: go('cahier', 'LE CAHIER', 'ノート') },
+      { x: -2.6, z: -2.7, r: 1.1, lab: 'LES BACS', act: go('cuve', 'LA CUVE', '現像'), aide: 'développer le film' },
+      { x: .2, z: -2.7, r: 1.0, lab: 'L’ÉVIER', act: go('evier', 'L’ÉVIER', '水洗'), aide: 'laver, sécher' },
+      { x: 2.4, z: -2.6, r: 1.1, lab: 'L’AGRANDISSEUR', act: go('agrandisseur', 'L’AGRANDISSEUR', '引伸'), aide: 'tirer sur papier' },
+      { x: -4.1, z: -2.9, r: 1.0, lab: 'LA CHIMIE', act: go('chimie', 'LA CHIMIE', '薬品'), aide: 'peser, mélanger les bains' },
+      { x: -.9, z: -2.9, r: .9, lab: 'LE MINUTEUR', act: go('minuteur', 'LE MINUTEUR', 'タイマー'), aide: 'pour ton vrai labo' },
+      { x: 0, z: -2.6, r: .6, lab: 'LA LAMPE', act: go('lampe', 'LA LAMPE', '安全光'), aide: 'le test du voile' },
+      { x: 0, z: -1.2, r: 1.3, lab: 'LE FIL', act: go('fil', 'LE FIL', '乾燥'), aide: 'tirages, planche-contact' },
+      { x: -4.2, z: 1.9, r: 1.0, lab: 'LE NOIR', act: go('sas', 'LE NOIR', '暗闇'), aide: 'charger la spirale dans le noir' },
+      { x: 3.4, z: 1.4, r: 1.0, lab: 'LE GR II', act: go('gr', 'LE GR II', 'リコー'), aide: 'tes photos, le simulateur' },
+      { x: 4.2, z: -1.8, r: 1.0, lab: 'LE MUR', act: go('maitres', 'LE MUR', '師'), aide: 'les photographes' },
+      { x: -2.6, z: 2.8, r: 1.0, lab: 'LES DÉFIS', act: go('defis', 'LES DÉFIS', '課題'), aide: 'missions, défi du jour' },
+      { x: -1.4, z: .9, r: .9, lab: 'L’APPAREIL', act: go('appareil', 'L’APPAREIL', 'カメラ'), aide: 'la pellicule à deux' },
+      { x: -.8, z: 1.0, r: .6, lab: 'LA CELLULE', act: go('cellule', 'LA CELLULE', '露出'), aide: 'mesurer la lumière' },
+      { x: 1.2, z: 1.1, r: .9, lab: 'LA LUMIÈRE', act: go('lumiere', 'LA LUMIÈRE', '光'), aide: 'couleur, cyanotype, virages' },
+      { x: 2.6, z: 2.8, r: .9, lab: 'LE CAHIER', act: go('cahier', 'LE CAHIER', 'ノート'), aide: 'tout le cours' },
+      { x: -1.2, z: 3.0, r: .8, lab: 'LE LABO COMPLET', aide: 'toutes les étapes avec les boutons, comme avant', act: () => ctx.partir('chambre-noire.html', 'LE LABO', '暗室') },
       { x: 1.6, z: 3.0, r: .7, lab: 'CONSTRUIRE', act: () => ctx.carton() },
       { x: 0, z: 3.2, r: .8, lab: 'SORTIR', act: () => { ctx.sfx.porte(); ctx.aller('maison', 'porte-rouge') } }],
+    entrer() { setTimeout(() => ctx.partir('chambre-noire.html', 'LE LABO', '暗室'), 400) },
     noeuds: [], update(dt, t) { lr.intensity = 5 + Math.sin(t * 2) * .3 } }
 })

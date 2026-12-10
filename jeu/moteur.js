@@ -1,9 +1,9 @@
 // Le moteur du jeu : rendu, personnage, caméra, commandes, lieux, dialogues, quêtes, sauvegarde, son.
 import * as T from 'three'
-import * as K from './kit.js?v=1796937010'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796937010'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796937010'
-import * as A from './annee.js?v=1796937010'
+import * as K from './kit.js?v=1796937618'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796937618'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796937618'
+import * as A from './annee.js?v=1796937618'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -102,7 +102,7 @@ const fondu = $('#fondu')
 export const noir = (on, a = '', b = '') => new Promise(r => { fondu.querySelector('b').textContent = a; fondu.querySelector('small').textContent = b; fondu.classList.toggle('off', !on); setTimeout(r, on ? 650 : 500) })
 function ici() { if (!L || L.fixe) return; const S = /SORTIR|LA GARE|DESCENDRE|MONTER|L’ÉTAGE|LA RUE|ENTRER|NOS CHAMBRES|SORTIE/
   const l = (L.choses || []).filter(c => c.r > 0 && (!c.si || c.si())).map(c => ({ c, d: Math.hypot(c.x - pos.x, c.z - pos.z) })).sort((a, b) => (S.test(b.c.lab) - S.test(a.c.lab)) || a.d - b.d)
-  ctx.panneau(`${L.nom[0]} · ICI`, [['i', '']], (k, C) => { C.innerHTML = `<p class="aide">Tout ce qu’on peut faire ici. « Y aller » te fait marcher jusque-là.</p><div class="sons">${l.map(({ c }, i) => `<div class="ligne" style="display:flex;align-items:center;gap:8px"><span style="flex:1"><b>${S.test(c.lab) ? '🚪 ' : '◆ '}${c.lab}</b></span><button type="button" class="mot" data-g="${i}">Y ALLER</button><button type="button" class="mot" data-f="${i}">FAIRE</button></div>`).join('')}</div>`
+  ctx.panneau(`${L.nom[0]} · ICI`, [['i', '']], (k, C) => { C.innerHTML = `<p class="aide">Tout ce qu’on peut faire ici. « Y aller » te fait marcher jusque-là.</p><div class="sons">${l.map(({ c }, i) => `<div class="ligne" style="display:flex;align-items:center;gap:8px"><span style="flex:1"><b>${S.test(c.lab) ? '🚪 ' : '◆ '}${c.lab}</b>${c.aide ? `<br><small style="opacity:.75">${c.aide}</small>` : ''}</span><button type="button" class="mot" data-g="${i}">Y ALLER</button><button type="button" class="mot" data-f="${i}">FAIRE</button></div>`).join('')}</div>`
     C.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { ctx.fermerPanneau(); allerVers(l[+b.dataset.g].c.x, l[+b.dataset.g].c.z) })
     C.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { ctx.fermerPanneau(); const c = l[+b.dataset.f].c; c.act() }) }) }
 function setLieu([kj, nm, c, k]) { const l = $('#lieu'); l.style.setProperty('--c', c); l.querySelector('i').textContent = k; l.querySelector('b').textContent = kj; l.querySelector('small').textContent = nm }
@@ -367,6 +367,7 @@ export async function aller(id, spawn = 'debut', titre, sansFondu, enArriere) { 
   if (A.STATIONS[id] && !E.tp[id]) { E.tp[id] = Date.now(); setTimeout(() => banniere('スタンプ · NOUVEAU TAMPON', A.STATIONS[id][1], 'quete'), 900) }
   chapEtape('v:' + id); succes(); majObjectif(); sauver(); for (const f of ALLER) f(l)
   await noir(false); bloque = false; if (l.entrer) l.entrer()
+  if (!l.fixe && !l.entrer && !E.vu['ici:' + id] && E.vu.intro) { E.vu['ici:' + id] = 1; let n = 0; const t = setInterval(() => { if (L !== l || ++n > 40) return clearInterval(t); if (!ouvert() && !bloque) { clearInterval(t); ici() } }, 1200) }
   const fid = 'fete-' + A.jourId(), f = A.FETES.find(([k]) => A.saison()[k]); if (f && !E.vu[fid] && E.vu.intro) { E.vu[fid] = 1; setTimeout(() => dire([f[2]]), 900) }
   if (A.saison().notreDate) chapEtape('a:1406') }
 
