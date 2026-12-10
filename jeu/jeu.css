@@ -180,3 +180,4 @@ iframe.carte{width:100%;height:100%;min-height:300px;border:0;border-radius:8px;
 .carteplan .legende{position:absolute;left:8px;right:56px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 10px;font:700 9px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#ddd;pointer-events:none}
 .carteplan .legende i{display:inline-block;width:14px;height:5px;border-radius:3px;margin-right:4px;vertical-align:middle}
 @media (orientation:landscape){#plan .sous{display:none}#plan .corps{height:calc(100% - 52px)}}
+#bRetour{font-size:16px;padding:4px 0}

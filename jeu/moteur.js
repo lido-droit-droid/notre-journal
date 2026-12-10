@@ -81,14 +81,14 @@ function ambianceDetails(dt) { if (!AC || !amb) return; tAmb -= dt; if (tAmb > 0
 
 // ---------- interface ----------
 const UI = document.createElement('div'); UI.id = 'ui'
-UI.innerHTML = `<div id="hud"><div id="lieu"><i>F</i><div><b></b><small></small></div></div><div class="btns"><button class="bt" id="bPhoto" type="button" aria-label="Photo">写 PHOTO</button><button class="bt" id="bCarnet" type="button" aria-label="Carnet">帳 CARNET</button><button class="bt rond" id="bPause" type="button" aria-label="Pause">Ⅱ</button></div></div>
+UI.innerHTML = `<div id="hud"><div id="lieu"><i>F</i><div><b></b><small></small></div></div><div class="btns"><button class="bt rond" id="bRetour" type="button" aria-label="Retour">↩</button><button class="bt" id="bPhoto" type="button" aria-label="Photo">写 PHOTO</button><button class="bt" id="bCarnet" type="button" aria-label="Carnet">帳 CARNET</button><button class="bt rond" id="bPause" type="button" aria-label="Pause">Ⅱ</button></div></div>
 <div id="obj"></div><div id="bourse"></div>
 <div id="joy"><b></b></div>
 <div id="act"><button type="button" id="bA">A</button><span id="aLab"></span></div>
 <div id="dlg"><span class="qui">LINA</span><div id="dTxt"></div><div id="dRep"><input id="dIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse"><button type="button" id="dOk">OK</button></div><span class="suite">▼</span></div>
 <div id="banniere"><small></small><b></b></div>
 <div id="carnet" class="ov"><div class="tete"><b>帳 · LE CARNET</b><button type="button" class="x">✕</button></div><div class="onglets"></div><div class="corps"></div></div>
-<div id="pause" class="ov"><div class="milieu"><h2>Ⅱ PAUSE</h2><button type="button" data-p="reprendre">REPRENDRE</button><button type="button" data-p="perso">MON PERSONNAGE</button><button type="button" data-p="son"></button><button type="button" data-p="plan">LE PLAN DES LIGNES</button><button type="button" data-p="carte">NOTRE CARTE</button><button type="button" data-p="batir">CONSTRUIRE ICI</button><button type="button" data-p="site">RETOUR AU SITE</button></div></div>
+<div id="pause" class="ov"><div class="milieu"><h2>Ⅱ PAUSE</h2><button type="button" data-p="reprendre">REPRENDRE</button><button type="button" data-p="gare">RETOUR À LA GARE</button><button type="button" data-p="perso">MON PERSONNAGE</button><button type="button" data-p="son"></button><button type="button" data-p="plan">LE PLAN DES LIGNES</button><button type="button" data-p="carte">NOTRE CARTE</button><button type="button" data-p="batir">CONSTRUIRE ICI</button><button type="button" data-p="site">RETOUR AU SITE</button></div></div>
 <div id="plan" class="ov"><div class="tete"><b>路線図 · OÙ ON VA</b><button type="button" class="x">✕</button></div><p class="sous"></p><div class="corps"></div></div>
 <div id="studio" class="ov"><div class="tete"><b>鏡 · LE MIROIR</b><button type="button" class="x">✓ FINI</button></div><div class="qui"></div><div class="corps"></div></div>
 <div id="viseur"><div class="cadre"><i></i><i></i><i></i><i></i></div><div class="info">GR II · 28 mm · f/2.8 · ISO 400</div><div class="mis"></div><button type="button" id="bDecl" aria-label="Déclencher"></button><button type="button" id="bSortiePh" class="bt">✕ SORTIR</button></div>
@@ -180,6 +180,7 @@ majSon()
 $('#bPause').onclick = () => { sfx.clic(); montre('#pause', true) }
 $('#pause').addEventListener('click', e => { const p = e.target.dataset && e.target.dataset.p; if (!p) { if (e.target.id === 'pause') montre('#pause', false); return } sfx.clic()
   if (p === 'reprendre') montre('#pause', false)
+  if (p === 'gare') { montre('#pause', false); aller('gare', 'quai', ['赤い糸駅', 'LA GARE']) }
   if (p === 'son') { sonOn = !sonOn; ls.set('nj-jeu-son', sonOn ? '1' : '0'); if (master) master.gain.value = sonOn ? 1 : 0; majSon() }
   if (p === 'perso') { montre('#pause', false); miroir() }
   if (p === 'plan') { montre('#pause', false); ouvrirPlan(false) }
@@ -250,6 +251,7 @@ function photoOn() { if (!L || L.fixe) return; photo.on = true; photo.yaw = ang 
 function photoOff() { photo.on = false; perso.visible = true; $('#viseur').classList.remove('on'); ajuste(); majCommandes() }
 function missionsVisibles() { const m = Object.entries(PHOTOS).filter(([k, p]) => p.lieu === L.id && !E.ph[k]); $('#viseur .mis').textContent = m.length ? 'Il y a une belle photo à faire ici.' : '' }
 $('#bPhoto').onclick = () => { sfx.clic(); photoOn() }
+$('#bRetour').onclick = () => { if (ouvert()) return; retour() }
 $('#bSortiePh').onclick = () => { sfx.clic(); photoOff() }
 const vis = R.domElement; let pDrag = null
 vis.addEventListener('pointerdown', e => { if (photo.on) pDrag = { x: e.clientX, y: e.clientY, yaw: photo.yaw, pitch: photo.pitch } })
@@ -325,7 +327,9 @@ function poserMeteo(l) { if (meteo) { meteo.parent && meteo.parent.remove(meteo)
 function bougerMeteo(dt, t) { if (!meteo) return; const a = meteo.geometry.attributes.position.array, ty = meteo.userData.type, v = { pluie: 14, neige: 1.1, sakura: .9, lucioles: 0, momiji: 1 }[ty]
   for (let i = 0; i < a.length; i += 3) { if (ty === 'lucioles') { a[i] += Math.sin(t + i) * dt * .3; a[i + 1] = 1 + ((Math.sin(t * .5 + i) + 1) * 1.5); a[i + 2] += Math.cos(t * .7 + i) * dt * .3; continue } a[i + 1] -= v * dt; if (ty !== 'pluie') { a[i] += Math.sin(t + i) * dt * .4; a[i + 2] += Math.cos(t * .8 + i) * dt * .2 } if (a[i + 1] < 0) { a[i + 1] = 12; a[i] = pos.x + (Math.random() - .5) * 30; a[i + 2] = pos.z + (Math.random() - .5) * 30 } }
   meteo.geometry.attributes.position.needsUpdate = true; if (ty === 'lucioles') meteo.material.opacity = .5 + Math.sin(t * 3) * .4 }
-export async function aller(id, spawn = 'debut', titre, sansFondu) { bloque = true; if (!sansFondu) await noir(true, titre ? titre[0] : '', titre ? titre[1] : ''); if (photo.on) photoOff()
+const histo = []
+export async function retour() { sfx.clic(); const h = histo.pop(); if (!h) return aller('gare', 'quai', ['赤い糸駅', 'LA GARE'], false, true); await aller(h.id, 'debut', null, false, true); if (!L.fixe && h.x != null) { pos.set(h.x, 0, h.z); ang = h.a; if (!libre(pos.x, pos.z)) { const s = L.spawns.debut; pos.set(s.x, 0, s.z) } placeCam(true) } }
+export async function aller(id, spawn = 'debut', titre, sansFondu, enArriere) { if (L && L.id !== id && !enArriere) { histo.push({ id: L.id, x: L.fixe ? null : +pos.x.toFixed(2), z: +pos.z.toFixed(2), a: ang }); if (histo.length > 12) histo.shift() } bloque = true; if (!sansFondu) await noir(true, titre ? titre[0] : '', titre ? titre[1] : ''); if (photo.on) photoOff()
   const l = construire(id); if (L && L.sortir) L.sortir(); L = l; refaireCiel(l.scene)
   if (!l.fixe) { l.scene.add(perso); const s = (l.spawns && (l.spawns[spawn] || l.spawns.debut)) || { x: 0, z: 0, a: Math.PI }; pos.set(s.x, 0, s.z); ang = s.a ?? Math.PI; perso.position.copy(pos); perso.rotation.y = ang; placeCam(true) }
   else { cam.position.fromArray(l.camFixe.pos); cam.lookAt(new T.Vector3().fromArray(l.camFixe.look)) }
