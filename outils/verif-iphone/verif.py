@@ -128,7 +128,7 @@ try:
         for mode, vp, ins in MODES:
             ctx = b.new_context(viewport=vp, has_touch=True, is_mobile=True, device_scale_factor=1,
                                 user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1')
-            ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#essai{display:none!important}';document.head.appendChild(s)});try{for(const[k,v]of Object.entries({'nj-who':'evan','nj-cle':'local','nj-cabine-vu-evan':'1','nj-notif':'off','nj-essai':'1','nj-cuisine':'1'}))localStorage.setItem(k,v);sessionStorage.setItem('cx-sonne-x','1')}catch(e){}")
+            ctx.add_init_script("window.__NJ_VERIF=true;document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#essai{display:none!important}';document.head.appendChild(s)});try{for(const[k,v]of Object.entries({'nj-who':'evan','nj-cle':'local','nj-cabine-vu-evan':'1','nj-notif':'off','nj-essai':'1','nj-cuisine':'1'}))localStorage.setItem(k,v);sessionStorage.setItem('cx-sonne-x','1')}catch(e){}")
 
             def rt(r):
                 u = r.request.url

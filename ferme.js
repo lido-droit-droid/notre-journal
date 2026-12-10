@@ -4,7 +4,7 @@
   var FERME = true
   var qui = null; try { qui = localStorage.getItem('nj-who') } catch (e) { }
   var apercu = /apercu-ferme/.test(location.search)
-  if (!FERME || (qui === 'lina' && !apercu)) return
+  if (!FERME || window.__NJ_VERIF || (qui === 'lina' && !apercu)) return
   var css = 'html,body{background:#05040a!important;overflow:hidden!important}body>*:not(#nj-ferme){display:none!important}' +
     '#nj-ferme{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#05040a;color:#f4f1ea;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);text-align:center}' +
     '#nj-ferme b{font:900 64px/1 serif;color:#ff2a3a;letter-spacing:.06em}#nj-ferme span{font:500 13px/1.5 -apple-system,Helvetica,sans-serif;letter-spacing:.06em;color:#bbb}'
