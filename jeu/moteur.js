@@ -1,0 +1,298 @@
+// Le moteur du jeu : rendu, personnage, caméra, commandes, lieux, dialogues, quêtes, sauvegarde, son.
+import * as T from 'three'
+import * as K from './kit.js'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js'
+
+const $ = s => document.querySelector(s)
+const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
+const ss = { get(k) { try { return sessionStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { sessionStorage.setItem(k, v) } catch (e) { } } }
+export const WHO = ls.get('nj-who') === 'lina' ? 'lina' : 'evan'
+const AUTRE = WHO === 'lina' ? 'evan' : 'lina'
+const heure = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
+const hTokyo = () => +new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Asia/Tokyo' }).format(new Date()) % 24
+
+// ---------- les lignes ----------
+export const LIGNES = [
+  { k: 'F', nom: 'LIGNE DU FIL', kj: '赤い糸線', c: '#e8283a', st: [['journal.html', 'LE FIL ROUGE', '赤い糸'], ['cabine.html', 'LA CABINE', '風の電話'], ['carnet.html', 'LES CONSTELLATIONS', '星座'], ['cadeaux.html', 'LE COFFRE', '宝']] },
+  { k: 'S', nom: 'LIGNE DU SON', kj: '音線', c: '#f39700', st: [['@ruelle', 'LE BAR JAZZ', '喫茶'], ['titan.html', 'LES ÉCOUTES', '聴'], ['salle.html', 'LE CINÉMA', '映画館']] },
+  { k: 'V', nom: 'LIGNE DES VOYAGES', kj: '旅線', c: '#00a86b', st: [['voiture.html', 'LE GARAGE · 4x4', '車庫'], ['carte.html', 'NOS COORDONNÉES', '地図'], ['photos.html', 'NOS PHOTOS', '写真'], ['vues.html', 'LES DEUX VUES', '景色']] },
+  { k: 'M', nom: 'LIGNE DE LA MAISON', kj: '家線', c: '#9b7fe0', st: [['@rue', 'LA MAISON', '家'], ['chambres.html', 'NOS CHAMBRES', '部屋'], ['index.html', 'NOTRE ANNÉE', '年']] }
+]
+export const cuisineOk = () => WHO === 'lina' || ls.get('nj-cuisine') === '1'
+export const studioOk = () => WHO === 'lina' || ls.get('nj-ouvert-studio') === '1'
+export const chambreOk = () => WHO === 'lina' || ls.get('nj-ouvert-chambre') === '1'
+
+// ---------- rendu ----------
+const R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true })
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(innerWidth, innerHeight)
+R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.5; R.outputColorSpace = T.SRGBColorSpace
+document.body.prepend(R.domElement)
+const cam = new T.PerspectiveCamera(60, innerWidth / innerHeight, .05, 300)
+const portrait = () => innerWidth < innerHeight
+const ajuste = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = photo.on ? (portrait() ? 70 : 50) : (portrait() ? 62 : 48); cam.updateProjectionMatrix() }
+addEventListener('resize', ajuste)
+
+// ---------- état et sauvegarde ----------
+const ETAT0 = { lieu: 'gare', spawn: 'debut', x: null, z: null, a: Math.PI, q: {}, fini: {}, n: [], e: [], ph: {}, sac: { pass: 1, gr: 1 }, vu: {} }
+let E = (() => { try { return { ...ETAT0, ...JSON.parse(ls.get('nj-jeu2') || '{}') } } catch (e) { return { ...ETAT0 } } })()
+const CFG = { evan: { ...DEFAUTS.evan }, lina: { ...DEFAUTS.lina } }
+try { Object.assign(CFG.evan, JSON.parse(ls.get('nj-jeu-perso-evan') || '{}')); Object.assign(CFG.lina, JSON.parse(ls.get('nj-jeu-perso-lina') || '{}')) } catch (e) { }
+let DB = null, tSauve = 0
+const enLigne = !/claudeusercontent|claude\.ai/.test(location.hostname) && (WHO === 'evan' || WHO === 'lina')
+async function base() { if (!enLigne) return null; if (DB) return DB; try { const { store } = await import('../lib.js?v=19'); await Promise.race([store.ready, new Promise(r => setTimeout(r, 6000))]); return DB = store.db || null } catch (e) { return null } }
+function sauver(vite) { ls.set('nj-jeu2', JSON.stringify(E)); clearTimeout(tSauve); tSauve = setTimeout(async () => { const db = await base(); if (db) db.collection('reglages').doc('jeu-' + WHO).set({ ...E, at: Date.now() }).catch(() => { }) }, vite ? 200 : 4000) }
+async function charger() { const db = await base(); if (!db) return
+  try { const d = await db.collection('reglages').doc('jeu-' + WHO).get(); if (d && d.at && (!E.at || d.at > E.at)) { const { at, ...r } = d; E = { ...ETAT0, ...r } } } catch (e) { }
+  for (const w of ['evan', 'lina']) try { const d = await db.collection('reglages').doc('jeu-perso-' + w).get(); if (d && d.cfg) { Object.assign(CFG[w], d.cfg); ls.set('nj-jeu-perso-' + w, JSON.stringify(CFG[w])) } } catch (e) { } }
+async function sauverPerso(w) { ls.set('nj-jeu-perso-' + w, JSON.stringify(CFG[w])); const db = await base(); if (db) db.collection('reglages').doc('jeu-perso-' + w).set({ cfg: CFG[w], at: Date.now() }).catch(() => { }) }
+
+// ---------- son ----------
+let AC = null, sonOn = ls.get('nj-jeu-son') !== '0', master = null, amb = null
+function audio() { if (AC) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = sonOn ? 1 : 0; master.connect(AC.destination) } catch (e) { } }
+export function bip(f, t0, d, v = .12, type = 'sine') { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; const t = AC.currentTime + t0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(master); o.start(t); o.stop(t + d + .05) }
+function bruit(d, v, f = 800, q = 1, type = 'bandpass', t0 = 0) { if (!AC) return; const b = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length); const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; s.buffer = b; s.connect(fl).connect(g).connect(master); s.start(AC.currentTime + t0) }
+export const sfx = {
+  clic: () => bip(880, 0, .07, .05, 'square'),
+  ok: () => { bip(784, 0, .15, .08); bip(1175, .1, .3, .08) },
+  non: () => { bip(220, 0, .2, .08, 'triangle'); bip(196, .12, .25, .08, 'triangle') },
+  objet: () => [523, 659, 784, 1047].forEach((f, i) => bip(f, i * .08, .3, .07, 'triangle')),
+  quete: () => [523, 659, 784, 659, 784, 1047].forEach((f, i) => bip(f, i * .12, .45, .08, 'triangle')),
+  noeud: () => { bip(1319, 0, .5, .06); bip(1760, .08, .6, .05) },
+  carillon: () => [659, 523, 587, 392, 392, 587, 659, 523].forEach((f, i) => bip(f, i * .32, .9, .08)),
+  pas: sol => { const s = { bois: [380, 2.5, .05], pierre: [1400, 1.5, .035], bitume: [900, 1.2, .03], tatami: [300, 1, .03] }[sol] || [900, 1.2, .03]; bruit(.07, s[2], s[0], s[1]) },
+  photo: () => { bruit(.05, .25, 3000, .7, 'highpass'); bruit(.06, .2, 1800, .7, 'highpass', .07) },
+  porte: () => { bip(140, 0, .25, .1, 'triangle'); bruit(.2, .08, 500, .8) },
+  train: () => { for (let i = 0; i < 8; i++) { bruit(.08, .12, 220, 1.5, 'bandpass', i * .45); bruit(.08, .1, 220, 1.5, 'bandpass', i * .45 + .14) } }
+}
+function ambiance(type) { if (!AC) return; if (amb) { const a = amb; a.g.gain.setTargetAtTime(0, AC.currentTime, .4); setTimeout(() => { try { a.s.stop() } catch (e) { } }, 1500); amb = null } if (!type || type === 'aucune') return
+  const len = 4, b = AC.createBuffer(1, AC.sampleRate * len, AC.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = l * .98 + (Math.random() * 2 - 1) * .02; d[i] = l * 3 }
+  const s = AC.createBufferSource(); s.buffer = b; s.loop = true; const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = { gare: 500, rue: 700, int: 260, bar: 380, toit: 900, train: 200 }[type] || 500; const g = AC.createGain(); g.gain.value = 0; g.gain.setTargetAtTime({ gare: .5, rue: .45, int: .2, bar: .3, toit: .5, train: .9 }[type] || .3, AC.currentTime, .6); s.connect(f).connect(g).connect(master); s.start(); amb = { s, g, type } }
+let tAmb = 0
+function ambianceDetails(dt) { if (!AC || !amb) return; tAmb -= dt; if (tAmb > 0) return; tAmb = 3 + Math.random() * 7
+  if (amb.type === 'bar') { const n = [261, 311, 349, 392, 466, 523][(Math.random() * 6) | 0]; for (let i = 0; i < 3; i++) bip(n * [1, 1.25, 1.5][i], i * .02, 1.6, .02, 'triangle') }
+  if (amb.type === 'rue' && Math.random() < .4) bip(1900 + Math.random() * 400, 0, .08, .012)
+  if (amb.type === 'gare' && Math.random() < .25) { bip(988, 0, .3, .02); bip(784, .3, .4, .02) }
+  if (amb.type === 'toit' && Math.random() < .5) bruit(1.5, .06, 300, .5, 'lowpass') }
+
+// ---------- interface ----------
+const UI = document.createElement('div'); UI.id = 'ui'
+UI.innerHTML = `<div id="hud"><div id="lieu"><i>F</i><div><b></b><small></small></div></div><div class="btns"><button class="bt" id="bPhoto" type="button" aria-label="Photo">写 PHOTO</button><button class="bt" id="bCarnet" type="button" aria-label="Carnet">帳 CARNET</button><button class="bt rond" id="bPause" type="button" aria-label="Pause">Ⅱ</button></div></div>
+<div id="obj"></div>
+<div id="joy"><b></b></div>
+<div id="act"><button type="button" id="bA">A</button><span id="aLab"></span></div>
+<div id="dlg"><span class="qui">LINA</span><div id="dTxt"></div><div id="dRep"><input id="dIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse"><button type="button" id="dOk">OK</button></div><span class="suite">▼</span></div>
+<div id="banniere"><small></small><b></b></div>
+<div id="carnet" class="ov"><div class="tete"><b>帳 · LE CARNET</b><button type="button" class="x">✕</button></div><div class="onglets"></div><div class="corps"></div></div>
+<div id="pause" class="ov"><div class="milieu"><h2>Ⅱ PAUSE</h2><button type="button" data-p="reprendre">REPRENDRE</button><button type="button" data-p="perso">MON PERSONNAGE</button><button type="button" data-p="son"></button><button type="button" data-p="plan">LE PLAN DES LIGNES</button><button type="button" data-p="site">RETOUR AU SITE</button></div></div>
+<div id="plan" class="ov"><div class="tete"><b>路線図 · OÙ ON VA</b><button type="button" class="x">✕</button></div><p class="sous"></p><div class="corps"></div></div>
+<div id="studio" class="ov"><div class="tete"><b>鏡 · LE MIROIR</b><button type="button" class="x">✓ FINI</button></div><div class="qui"></div><div class="corps"></div></div>
+<div id="viseur"><div class="cadre"><i></i><i></i><i></i><i></i></div><div class="info">GR II · 28 mm · f/2.8 · ISO 400</div><div class="mis"></div><button type="button" id="bDecl" aria-label="Déclencher"></button><button type="button" id="bSortiePh" class="bt">✕ SORTIR</button></div>
+<div id="flash"></div>
+<div id="fondu"><b></b><small></small></div>`
+document.body.appendChild(UI)
+const fondu = $('#fondu')
+export const noir = (on, a = '', b = '') => new Promise(r => { fondu.querySelector('b').textContent = a; fondu.querySelector('small').textContent = b; fondu.classList.toggle('off', !on); setTimeout(r, on ? 650 : 500) })
+function setLieu([kj, nm, c, k]) { const l = $('#lieu'); l.style.setProperty('--c', c); l.querySelector('i').textContent = k; l.querySelector('b').textContent = kj; l.querySelector('small').textContent = nm }
+let bloque = true
+const ouvert = () => [...document.querySelectorAll('.ov')].some(o => o.classList.contains('on')) || photo.on || $('#dlg').classList.contains('on')
+function montre(id, on) { $(id).classList.toggle('on', on); majCommandes() }
+function majCommandes() { const o = ouvert() || !L || L.fixe; $('#joy').style.visibility = o ? 'hidden' : ''; $('#hud').classList.toggle('on', !photo.on && !$('#studio').classList.contains('on') && !!L) }
+
+// dialogues
+let dQ = [], dFin = null, dTimer = 0, dQui = 'LINA', dRep = null
+export function dire(lignes, apres, qui = 'LINA') { dQ = [...lignes]; dFin = apres || null; dQui = qui; dRep = null; $('#dRep').style.display = 'none'; montre('#dlg', true); suiteDlg() }
+function suiteDlg() { clearInterval(dTimer); const t = dQ.shift(); if (t == null) { montre('#dlg', false); const f = dFin; dFin = null; f && f(); return }
+  $('#dlg .qui').textContent = dQui; $('#dlg .qui').style.background = dQui === 'LINA' ? '#e8283a' : dQui === 'EVAN' ? '#2b3a5a' : '#3a3438'
+  const el = $('#dTxt'); el.textContent = ''; el._plein = t; let i = 0; dTimer = setInterval(() => { el.textContent = t.slice(0, ++i); if (i % 3 === 0) bip(dQui === 'LINA' ? 620 + Math.random() * 60 : 300 + Math.random() * 40, 0, .03, .02, 'square'); if (i >= t.length) clearInterval(dTimer) }, 26) }
+$('#dlg').addEventListener('pointerdown', e => { if (e.target.closest('#dRep')) return; e.stopPropagation(); if (dRep) return; const el = $('#dTxt'); if (el.textContent.length < (el._plein || '').length) { clearInterval(dTimer); el.textContent = el._plein } else suiteDlg() })
+// une question avec réponse à taper
+export function demander(texte, verif, ok, qui = 'LINA') { dQ = []; dFin = null; dQui = qui; montre('#dlg', true); $('#dlg .qui').textContent = qui; const el = $('#dTxt'); clearInterval(dTimer); el.textContent = texte; el._plein = texte; $('#dRep').style.display = 'flex'; const inp = $('#dIn'); inp.value = ''; setTimeout(() => inp.focus(), 50)
+  dRep = () => { const v = inp.value.trim(); if (!v) { dRep = null; $('#dRep').style.display = 'none'; montre('#dlg', false); return } if (verif(v)) { sfx.ok(); dRep = null; $('#dRep').style.display = 'none'; inp.blur(); ok() } else { sfx.non(); el.textContent = 'Non, réessaie. ' + texte; inp.select() } } }
+$('#dOk').onclick = () => dRep && dRep(); $('#dIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') dRep && dRep() }); $('#dIn').addEventListener('blur', () => scrollTo(0, 0))
+let tBan = 0
+export function banniere(petit, grand, son = 'objet') { const b = $('#banniere'); b.querySelector('small').textContent = petit; b.querySelector('b').textContent = grand; b.classList.add('on'); sfx[son] && sfx[son](); vibre(30); clearTimeout(tBan); tBan = setTimeout(() => b.classList.remove('on'), 3200) }
+const vibre = ms => { try { navigator.vibrate && navigator.vibrate(ms) } catch (e) { } }
+
+// ---------- quêtes ----------
+function compte(q) { return q.compte === 'noeuds' ? E.n.length : q.compte === 'enigmes' ? E.e.length : q.compte === 'photos' ? Object.keys(E.ph).length : 0 }
+export function ev(etape) { let rien = true
+  for (const q of QUETES) { if (E.fini[q.id]) continue; const st = E.q[q.id] || (E.q[q.id] = {}); for (const [id] of q.etapes) if (id === etape && !st[id] && !q.compte) { st[id] = 1; rien = false }
+    const fait = q.compte ? compte(q) >= q.total : q.etapes.every(([id]) => st[id]); if (fait) { E.fini[q.id] = 1; rien = false; setTimeout(() => { banniere('クエスト完了 · QUÊTE TERMINÉE', q.nom, 'quete'); setTimeout(() => dire([BRAVO[q.id]]), 1800); verifierFin() }, 600) } }
+  majObjectif(); if (!rien) sauver() }
+function verifierFin() { if (QUETES.every(q => E.fini[q.id]) && !E.vu.fin) { E.vu.fin = 1; sauver(true); setTimeout(() => dire(['T’as tout fini, toute la ville, toutes les quêtes.', 'Je l’ai construite pour toi, morceau par morceau, et maintenant t’en connais chaque coin.', 'Reviens quand tu veux, je serai là.']), 6000) } }
+function objectif() { for (const q of QUETES) { if (E.fini[q.id] || q.compte) continue; const st = E.q[q.id] || {}; const e = q.etapes.find(([id]) => !st[id]); if (e) return e[1] } const q = QUETES.find(q => !E.fini[q.id]); return q ? `${q.etapes[0][1]} · ${compte(q)}/${q.total}` : '' }
+function majObjectif() { const o = objectif(); $('#obj').textContent = o ? '◆ ' + o : ''; $('#obj').style.display = o ? '' : 'none' }
+export function donner(id) { if (E.sac[id]) return; E.sac[id] = 1; const o = OBJETS[id]; banniere('ちょうだい · DANS TON SAC', `${o[0]} ${o[1]}`); sauver() }
+export function enigme(id, qui = 'LINA') { if (E.e.includes(id)) { dire(['Celle-là tu l’as déjà trouvée.'], null, qui); return } demander(ENIGMES[id].q, v => bonne(id, v), () => { E.e.push(id); montre('#dlg', false); banniere(`謎 · ÉNIGME ${E.e.length}/12`, 'Bien joué'); ev('enigmes'); sauver() }, qui) }
+
+// ---------- carnet ----------
+let onglet = 'quetes'
+function carnet(o = onglet) { onglet = o; const C = $('#carnet .corps'), O = $('#carnet .onglets')
+  O.innerHTML = [['quetes', 'QUÊTES'], ['sac', 'SAC'], ['enigmes', 'ÉNIGMES'], ['photos', 'PHOTOS']].map(([k, n]) => `<button type="button" data-o="${k}" class="${k === o ? 'on' : ''}">${n}</button>`).join('')
+  O.querySelectorAll('button').forEach(b => b.onclick = () => { sfx.clic(); carnet(b.dataset.o) })
+  if (o === 'quetes') C.innerHTML = QUETES.map(q => { const st = E.q[q.id] || {}, f = E.fini[q.id]; return `<div class="q${f ? ' fini' : ''}"><div class="qt"><span>${q.kj}</span><b>${q.nom}</b>${f ? '<em>完了 FINI</em>' : ''}</div>${q.compte ? `<div class="bar"><i style="width:${100 * compte(q) / q.total}%"></i></div><small>${q.etapes[0][1]} · ${compte(q)}/${q.total}</small>` : q.etapes.map(([id, n]) => `<div class="et${st[id] ? ' ok' : ''}">${st[id] ? '☑' : '☐'} ${n}</div>`).join('')}</div>` }).join('')
+  if (o === 'sac') C.innerHTML = `<div class="grille">${Object.keys(OBJETS).map(k => E.sac[k] ? `<div class="it"><span>${OBJETS[k][0]}</span><b>${OBJETS[k][1]}</b><small>${OBJETS[k][2]}</small></div>` : `<div class="it vide"><span>?</span><b>· · ·</b></div>`).join('')}<div class="it"><span>🪢</span><b>Nœuds du fil · ${E.n.length}/12</b><small>Ils brillent en rouge, quelque part dans la ville.</small></div></div>`
+  if (o === 'enigmes') C.innerHTML = Object.keys(ENIGMES).map((k, i) => E.e.includes(k) ? `<div class="en ok"><b>${i + 1}</b><span>${ENIGMES[k].q}</span><em>✓ ${ENIGMES[k].r[0]}</em></div>` : `<div class="en"><b>${i + 1}</b><span>Pas encore trouvée.</span></div>`).join('') + '<p class="aide">Elles sont cachées dans la ville, sur le panneau de la gare, sur des post-it à la maison, au kissa et sur le toit.</p>'
+  if (o === 'photos') { const ph = mesPhotos(); C.innerHTML = `<div class="mis">${Object.entries(PHOTOS).map(([k, p]) => `<div class="${E.ph[k] ? 'ok' : ''}">${E.ph[k] ? '☑' : '☐'} ${p.nom}</div>`).join('')}</div><div class="album">${ph.length ? ph.map(u => `<img src="${u}" alt="">`).join('') : '<p class="aide">Tes photos du jeu arrivent ici.</p>'}</div>` }
+  montre('#carnet', true) }
+$('#bCarnet').onclick = () => { sfx.clic(); carnet() }
+$('#carnet .x').onclick = () => { sfx.clic(); montre('#carnet', false) }
+
+// ---------- pause ----------
+const majSon = () => $('#pause [data-p=son]').textContent = 'SON · ' + (sonOn ? 'OUI' : 'NON')
+majSon()
+$('#bPause').onclick = () => { sfx.clic(); montre('#pause', true) }
+$('#pause').addEventListener('click', e => { const p = e.target.dataset && e.target.dataset.p; if (!p) { if (e.target.id === 'pause') montre('#pause', false); return } sfx.clic()
+  if (p === 'reprendre') montre('#pause', false)
+  if (p === 'son') { sonOn = !sonOn; ls.set('nj-jeu-son', sonOn ? '1' : '0'); if (master) master.gain.value = sonOn ? 1 : 0; majSon() }
+  if (p === 'perso') { montre('#pause', false); miroir() }
+  if (p === 'plan') { montre('#pause', false); ouvrirPlan(false) }
+  if (p === 'site') { sauver(true); location.href = 'index.html' } })
+
+// ---------- plan des lignes ----------
+export function ouvrirPlan(voyage = true) { const C = $('#plan .corps'); $('#plan .sous').textContent = voyage ? 'Choisis ta station, le train t’y emmène.' : 'Pour voyager il faut monter dans le train, à la gare.'; C.innerHTML = ''
+  for (const l of LIGNES) { const t = document.createElement('div'); t.className = 'ln'; t.style.background = l.c; t.textContent = `${l.k} · ${l.nom} · ${l.kj}`; C.appendChild(t)
+    l.st.forEach(([h, nm, kj], i) => { const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', l.c); b.innerHTML = `<span class="o"></span><span><b>${nm}</b><small>${l.k}${String(i + 1).padStart(2, '0')} · ${kj}</small></span>`; b.disabled = !voyage; b.onclick = () => { sfx.clic(); montre('#plan', false); voyager(h, nm, kj, l, i) }; C.appendChild(b) }) }
+  montre('#plan', true) }
+$('#plan .x').onclick = () => { sfx.clic(); montre('#plan', false); if (L && L.id === 'train') aller('gare', 'quai') }
+async function voyager(h, nm, kj, l, i) { const tr = LIEUX.train; tr.dest(nm, kj, l.c); sfx.carillon(); sfx.train(); tr.vite = 1; await new Promise(r => setTimeout(r, 3400)); tr.vite = 0
+  const code = `${l.k}${String(i + 1).padStart(2, '0')}`
+  if (h === '@rue') return aller('rue', 'gare', [kj, `${code} · ${nm}`])
+  if (h === '@ruelle') return aller('ruelle', 'gare', [kj, `${code} · ${nm}`])
+  partir(h, nm, kj) }
+export async function partir(h, nm, kj) { bloque = true; sauver(true); ss.set('nj-jeu-retour', '1'); ls.set('nj-jeu-retour', '1'); await noir(true, kj, nm); location.href = h }
+
+// ---------- le personnage ----------
+let perso = null
+function refairePerso() { const old = perso; perso = creer(CFG[WHO]); perso.traverse(o => o.isMesh && (o.castShadow = true)); if (old) { old.parent && old.parent.add(perso); perso.position.copy(old.position); perso.rotation.copy(old.rotation); old.parent && old.parent.remove(old) } }
+refairePerso()
+export const autreCfg = () => CFG[AUTRE]
+export const linaCfg = () => CFG.lina, evanCfg = () => CFG.evan
+
+// ---------- le miroir (personnalisation) ----------
+let qui = WHO, avantCam = null
+function miroir(w = WHO) { qui = w; montre('#studio', true); avantCam = true; const Q = $('#studio .qui')
+  Q.innerHTML = (WHO === 'lina' ? ['lina', 'evan'] : ['evan']).map(x => `<button type="button" data-w="${x}" class="${x === qui ? 'on' : ''}">${x === 'lina' ? 'LINA' : 'EVAN'}</button>`).join('')
+  Q.querySelectorAll('button').forEach(b => b.onclick = () => { sfx.clic(); miroir(b.dataset.w) })
+  const C = $('#studio .corps'); C.innerHTML = Object.entries(OPTIONS).map(([k, o]) => `<div class="opt"><small>${o.nom}</small><div class="ch">${o.v.map(v => v[0] === '#' ? `<button type="button" class="pastille${CFG[qui][k] === v ? ' on' : ''}" data-k="${k}" data-v="${v}" style="background:${v}" aria-label="${v}"></button>` : `<button type="button" class="mot${CFG[qui][k] === v ? ' on' : ''}" data-k="${k}" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('')
+  C.querySelectorAll('button').forEach(b => b.onclick = () => { sfx.clic(); vibre(8); CFG[qui][b.dataset.k] = b.dataset.v; C.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x => x.classList.toggle('on', x === b)); if (qui === WHO) refairePerso(); else majPnj(); sauverPerso(qui) }) }
+$('#studio .x').onclick = () => { sfx.ok(); montre('#studio', false); avantCam = null; ev('perso') }
+export { miroir }
+const pnjAutres = new Set()
+export function pnjAutre(parent, x, z, a = 0) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = a; parent.add(g); g.add(creer(CFG[AUTRE], false)); g.userData.autre = 1; pnjAutres.add(g); return g }
+function majPnj() { for (const g of pnjAutres) { g.clear(); g.add(creer(CFG[AUTRE], false)) } }
+
+// ---------- mode photo ----------
+const photo = { on: false, yaw: 0, pitch: 0 }
+function photoOn() { if (!L || L.fixe) return; photo.on = true; photo.yaw = ang + Math.PI; photo.pitch = .05; perso.visible = false; ajuste(); montre('#viseur', true); $('#viseur').classList.add('on'); majCommandes(); missionsVisibles() }
+function photoOff() { photo.on = false; perso.visible = true; $('#viseur').classList.remove('on'); ajuste(); majCommandes() }
+function missionsVisibles() { const m = Object.entries(PHOTOS).filter(([k, p]) => p.lieu === L.id); $('#viseur .mis').textContent = m.length ? m.map(([k, p]) => (E.ph[k] ? '☑ ' : '☐ ') + p.nom).join('   ') : '' }
+$('#bPhoto').onclick = () => { sfx.clic(); photoOn() }
+$('#bSortiePh').onclick = () => { sfx.clic(); photoOff() }
+const vis = R.domElement; let pDrag = null
+vis.addEventListener('pointerdown', e => { if (photo.on) pDrag = { x: e.clientX, y: e.clientY, yaw: photo.yaw, pitch: photo.pitch } })
+addEventListener('pointermove', e => { if (!photo.on || !pDrag) return; photo.yaw = pDrag.yaw - (e.clientX - pDrag.x) * .006; photo.pitch = Math.max(-.9, Math.min(1.2, pDrag.pitch + (e.clientY - pDrag.y) * .006)) })
+addEventListener('pointerup', () => pDrag = null)
+$('#bDecl').onclick = () => { if (!photo.on) return; sfx.photo(); vibre(20); const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go')
+  R.render(L.scene, cam); let url = ''; try { const c = document.createElement('canvas'), s = 360 / Math.max(vis.width, vis.height); c.width = vis.width * s; c.height = vis.height * s; const g = c.getContext('2d'); g.filter = 'contrast(1.08) saturate(1.1)'; g.drawImage(vis, 0, 0, c.width, c.height); url = c.toDataURL('image/jpeg', .72) } catch (e) { }
+  if (url) { const a = mesPhotos(); a.unshift(url); ls.set('nj-jeu-photos', JSON.stringify(a.slice(0, 18))) }
+  // une mission réussie ?
+  for (const [k, p] of Object.entries(PHOTOS)) { if (p.lieu !== L.id || E.ph[k] || !L.cibles || !L.cibles[k]) continue; const c = L.cibles[k](); if (!c) continue; const v = c.clone().project(cam), d = cam.position.distanceTo(c); if (v.z < 1 && Math.abs(v.x) < .55 && Math.abs(v.y) < .6 && d < 16) { E.ph[k] = 1; setTimeout(() => { banniere(`写真 · PHOTO ${Object.keys(E.ph).length}/5`, p.nom, 'quete'); ev('photos'); missionsVisibles() }, 400); sauver() } } }
+const mesPhotos = () => { try { return JSON.parse(ls.get('nj-jeu-photos') || '[]') } catch (e) { return [] } }
+
+// ---------- commandes ----------
+const joy = $('#joy'), knob = joy.querySelector('b'), J = { x: 0, y: 0, id: null }
+joy.addEventListener('pointerdown', e => { J.id = e.pointerId; joy.setPointerCapture(e.pointerId); bouge(e) })
+joy.addEventListener('pointermove', e => e.pointerId === J.id && bouge(e))
+const lache = e => { if (e.pointerId !== J.id) return; J.id = null; J.x = J.y = 0; knob.style.transform = '' }
+joy.addEventListener('pointerup', lache); joy.addEventListener('pointercancel', lache)
+function bouge(e) { const r = joy.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), m = r.width / 2 - 14, d = Math.min(1, Math.hypot(dx, dy) / m), a = Math.atan2(dy, dx); J.x = Math.cos(a) * d; J.y = Math.sin(a) * d; knob.style.transform = `translate(${J.x * m}px,${J.y * m}px)` }
+const KEY = {}
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; KEY[e.key.toLowerCase()] = 1; if (e.key === ' ' || e.key === 'Enter') { if ($('#dlg').classList.contains('on')) $('#dlg').dispatchEvent(new PointerEvent('pointerdown')); else if (proche && !ouvert()) agir() } })
+addEventListener('keyup', e => KEY[e.key.toLowerCase()] = 0)
+let proche = null
+function agir() { if (!proche || ouvert()) return; sfx.clic(); vibre(10); proche.act() }
+$('#bA').addEventListener('pointerdown', e => { e.preventDefault(); agir() })
+
+// ---------- lieux ----------
+const LIEUX = {}, MODULES = {}
+export function enregistrer(id, f) { MODULES[id] = f }
+let L = null
+const pos = new T.Vector3(), dir = new T.Vector3(), cible = new T.Vector3()
+let ang = Math.PI, pas = 0, pasSon = 0
+export const ctx = { T, K, dire, demander, enigme, banniere, ev, donner, partir, aller, ouvrirPlan, miroir, pnjAutre, sfx, bip, cuisineOk, studioOk, chambreOk, heure, hTokyo, E: () => E, sauver, WHO, LIGNES, refaireCiel }
+export function scene(ext) { const s = new T.Scene(); s.background = new T.Color('#0a0816'); s.fog = new T.Fog('#0a0816', ext ? 20 : 30, ext ? 75 : 80); const h = new T.HemisphereLight('#8a7cff', '#3a2a30', ext ? 1.3 : .9); s.add(h); s.userData.hemi = h; if (ext) { const lu = new T.DirectionalLight('#c8c0ff', .9); lu.position.set(-20, 30, 10); s.add(lu); s.userData.lune = lu; s.userData.etoiles = K.etoiles(s) } s.userData.ext = ext; return s }
+// le ciel suit l'heure de Tokyo
+function refaireCiel(s) { if (!s.userData.ext) return; const h = hTokyo(), jour = h >= 7 && h < 17, crep = (h >= 17 && h < 19) || (h >= 5 && h < 7)
+  const c = jour ? '#7aa8d8' : crep ? '#c86a6a' : '#0a0816'; s.background = new T.Color(c); s.fog.color = new T.Color(c); s.userData.hemi.intensity = jour ? 2.2 : crep ? 1.6 : 1.3; s.userData.hemi.color = new T.Color(jour ? '#ffffff' : crep ? '#ffb89a' : '#8a7cff'); if (s.userData.etoiles) s.userData.etoiles.visible = !jour; if (s.userData.lune) { s.userData.lune.intensity = jour ? 2.4 : .9; s.userData.lune.color = new T.Color(jour ? '#fff4e0' : '#c8c0ff') } }
+function construire(id) { if (!LIEUX[id]) { LIEUX[id] = MODULES[id](ctx); LIEUX[id].id = id; noeuds(LIEUX[id]) } return LIEUX[id] }
+// les nœuds du fil
+const geoNoeud = new T.TorusKnotGeometry(.13, .04, 64, 8), matNoeud = new T.MeshStandardMaterial({ color: '#ff2a3a', emissive: '#ff2a3a', emissiveIntensity: 1.4, roughness: .3 })
+function noeuds(l) { l._n = []; for (const n of l.noeuds || []) { if (E.n.includes(n.id)) continue; const m = new T.Mesh(geoNoeud, matNoeud); m.position.set(n.x, n.y || .9, n.z); m.userData = n; const lm = new T.PointLight('#ff2a3a', 1.2, 2.5, 1.6); m.add(lm); l.scene.add(m); l._n.push(m) } }
+export async function aller(id, spawn = 'debut', titre, sansFondu) { bloque = true; if (!sansFondu) await noir(true, titre ? titre[0] : '', titre ? titre[1] : ''); if (photo.on) photoOff()
+  const l = construire(id); if (L && L.sortir) L.sortir(); L = l; refaireCiel(l.scene)
+  if (!l.fixe) { l.scene.add(perso); const s = (l.spawns && (l.spawns[spawn] || l.spawns.debut)) || { x: 0, z: 0, a: Math.PI }; pos.set(s.x, 0, s.z); ang = s.a ?? Math.PI; perso.position.copy(pos); perso.rotation.y = ang; placeCam(true) }
+  else { cam.position.fromArray(l.camFixe.pos); cam.lookAt(new T.Vector3().fromArray(l.camFixe.look)) }
+  setLieu(l.nom); ambiance(l.ambiance); E.lieu = id; E.spawn = spawn; E.x = null; sauver(); majCommandes(); majObjectif()
+  await noir(false); bloque = false; if (l.entrer) l.entrer() }
+
+// ---------- caméra ----------
+function placeCam(net) { const c = L.cam || {}, off = c.off || [0, 3.4, 6], k = portrait() ? 1 : .85
+  const v = new T.Vector3(pos.x + off[0] * k, off[1], pos.z + off[2] * k)
+  if (c.bornes) { const [a, b, d, e] = c.bornes; v.x = Math.max(a, Math.min(b, v.x)); v.z = Math.max(d, Math.min(e, v.z)) }
+  if (net) cam.position.copy(v); else cam.position.lerp(v, .07)
+  const lk = c.look || [-.4, 1.1, -2.2], t = new T.Vector3(pos.x + lk[0], lk[1], pos.z + lk[2]); if (net) cible.copy(t); else cible.lerp(t, .1); cam.lookAt(cible) }
+function libre(x, z) { const l = L; let dans = false; for (const [a, b, c, d] of l.zones) if (x >= a && x <= b && z >= c && z <= d) { dans = true; break } if (!dans) return false
+  for (const [x1, z1, x2, z2] of l.obst || []) if (x > x1 - .22 && x < x2 + .22 && z > z1 - .22 && z < z2 + .22) return false; return true }
+
+// ---------- boucle ----------
+const horloge = new T.Clock(); let t = 0, min = -1
+function frame() { const dt = Math.min(horloge.getDelta(), .05); t += dt
+  if (L) {
+    if (L.update) L.update(dt, t)
+    if (Math.floor(Date.now() / 60000) !== min) { min = Math.floor(Date.now() / 60000); for (const k in LIEUX) { LIEUX[k].minute && LIEUX[k].minute(); refaireCiel(LIEUX[k].scene) } }
+    for (const m of L._n || []) { m.rotation.y += dt * 1.6; m.position.y = (m.userData.y || .9) + Math.sin(t * 2 + m.userData.x) * .08 }
+    if (!L.fixe && !photo.on) {
+      let ix = J.x + (KEY.d || KEY.arrowright ? 1 : 0) - (KEY.q || KEY.a || KEY.arrowleft ? 1 : 0), iz = J.y + (KEY.s || KEY.arrowdown ? 1 : 0) - (KEY.z || KEY.w || KEY.arrowup ? 1 : 0)
+      if (bloque || ouvert() || avantCam) ix = iz = 0
+      const n = Math.min(1, Math.hypot(ix, iz)); let mv = 0
+      if (n > .08) { const cy = Math.atan2(cam.position.x - pos.x, cam.position.z - pos.z), fx = -Math.sin(cy), fz = -Math.cos(cy); dir.set(fx * -iz - fz * ix, 0, fz * -iz + fx * ix).normalize()
+        const court = n > .92 || KEY.shift, v = (court ? 4.6 : 2.6 * Math.max(.45, n)) * dt, nx = pos.x + dir.x * v, nz = pos.z + dir.z * v
+        if (libre(nx, nz)) pos.x = nx, pos.z = nz; else if (libre(nx, pos.z)) pos.x = nx; else if (libre(pos.x, nz)) pos.z = nz
+        let d = Math.atan2(dir.x, dir.z) - ang; d = Math.atan2(Math.sin(d), Math.cos(d)); ang += d * Math.min(1, dt * 12); mv = court ? 1.3 : n
+        pasSon += dt * (court ? 3.4 : 2.4) * Math.max(.6, n); if (pasSon > 1) { pasSon = 0; sfx.pas(L.sol) } }
+      pas += dt * 10 * mv
+      perso.position.set(pos.x, Math.abs(Math.sin(pas)) * .05 * mv, pos.z); perso.rotation.y = ang; animer(perso, pas, Math.min(1, mv), t)
+      if (avantCam) { const f = new T.Vector3(Math.sin(ang), 0, Math.cos(ang)); cam.position.lerp(new T.Vector3(pos.x + f.x * 3.2, 1.5, pos.z + f.z * 3.2), .1); cible.lerp(new T.Vector3(pos.x, portrait() ? .7 : 1.1, pos.z), .1); cam.lookAt(cible); perso.rotation.y = ang + Math.sin(t * .6) * .5 }
+      else placeCam(false)
+      // les nœuds
+      for (const m of [...(L._n || [])]) if (Math.hypot(m.position.x - pos.x, m.position.z - pos.z) < .9) { L.scene.remove(m); L._n.splice(L._n.indexOf(m), 1); E.n.push(m.userData.id); sfx.noeud(); banniere(`結び · NŒUD ${E.n.length}/12`, 'Un nœud du fil rouge', 'noeud'); ev('noeuds'); sauver() }
+      // ce qu'on peut faire
+      proche = null; let best = 9; if (!bloque && !ouvert()) for (const c of L.choses || []) { if (c.si && !c.si()) continue; const d = Math.hypot(c.x - pos.x, c.z - pos.z); if (d < c.r && d < best) { best = d; proche = c } }
+      const a = $('#act'); a.classList.toggle('on', !!proche); if (proche) $('#aLab').textContent = proche.lab
+      if (Math.floor(t * 2) % 8 === 0) { E.x = +pos.x.toFixed(2); E.z = +pos.z.toFixed(2); E.a = +ang.toFixed(2) }
+    } else if (photo.on) { cam.position.set(pos.x, 1.55, pos.z); cam.rotation.set(0, 0, 0); cam.rotation.order = 'YXZ'; cam.rotation.y = photo.yaw; cam.rotation.x = photo.pitch; $('#act').classList.remove('on') }
+    else $('#act').classList.remove('on')
+    ambianceDetails(dt)
+    R.render(L.scene, cam)
+  } else if (titre.scene) { const a = t * .15; titre.anim(cam, t); R.render(titre.scene, cam) }
+  requestAnimationFrame(frame) }
+
+// ---------- écran titre ----------
+const titre = { scene: null, anim: null }
+export async function demarrer() {
+  const T0 = document.createElement('div'); T0.id = 'titre'; T0.innerHTML = `<h1>赤い糸</h1><div class="s">AKAI ITO</div><div class="go">TOUCHE POUR COMMENCER</div><div class="bas">PARIS ⇄ TOKYO</div>`; document.body.appendChild(T0)
+  const g = construire('gare'); titre.scene = g.scene; g.scene.add(perso); perso.position.set(-1.2, 0, -5); titre.anim = (c, t) => { const a = t * .15; c.position.set(Math.sin(a) * 1.6 - .4, 2.6 + Math.sin(a * .7) * .5, 7 + Math.cos(a) * 2); c.lookAt(-1, 1.6, -14) }
+  charger().then(() => { refairePerso() })
+  const retour = ss.get('nj-jeu-retour') === '1'; ss.set('nj-jeu-retour', '0')
+  majCommandes(); await noir(false); requestAnimationFrame(frame)
+  const go = async () => { audio(); try { AC.resume() } catch (e) { } T0.remove(); titre.scene = null
+    const l = E.lieu && MODULES[E.lieu] && E.lieu !== 'train' ? E.lieu : 'gare'
+    await aller(l, E.x != null ? 'sauve' : (E.spawn || 'debut'), null, true)
+    if (E.x != null && !L.fixe) { pos.set(E.x, 0, E.z); ang = E.a; if (!libre(pos.x, pos.z)) { const s = L.spawns.debut; pos.set(s.x, 0, s.z) } placeCam(true) }
+    if (!E.vu.intro) { E.vu.intro = 1; sauver(); if (L.intro) L.intro() } }
+  if (retour) { const once = () => { audio(); try { AC.resume() } catch (e) { } removeEventListener('pointerdown', once) }; addEventListener('pointerdown', once); go() }
+  else T0.addEventListener('pointerdown', go, { once: true })
+}
+window.__jeu = { aller, ctx, get L() { return L }, pos, E: () => E, carnet, miroir, ouvrirPlan, photoOn, photoOff, enigme }

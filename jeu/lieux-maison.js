@@ -1,0 +1,165 @@
+// La maison : le rez-de-chaussée (entrée, salon, cuisine), l'étage (la chambre) et le toit (l'observatoire).
+import * as T from 'three'
+import { enregistrer, scene } from './moteur.js'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, bois, tatami, carrelage, piece, canape, tableBasse, table, chaise, lit, etagere, lampe, plante, tapis, fenetre, porte, cadre, escalier, tv, platine, frigo, plan as planTravail, etoiles, ville, enseigne } from './kit.js'
+
+// un post-it avec une énigme
+function postit(p, x, y, z, ry, c = '#fff6a0', rx = 0) { const t = tex(64, 64, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#c8261e'; g.font = '900 40px serif'; g.textAlign = 'center'; g.fillText('?', 32, 46) }); const o = plane(p, .16, .16, t, x, y, z, ry); o.rotation.x = rx; o.rotation.z = (Math.random() - .5) * .3; return o }
+
+// ======================= LE REZ-DE-CHAUSSÉE =======================
+enregistrer('maison', ctx => {
+  const g = scene(false); g.background = new T.Color('#120e14'); g.fog = new T.Fog('#120e14', 14, 34)
+  const sol = std('#fff', { map: rep(bois('#a87a4e', '#8a6038', 10), 3, 3), roughness: .55 })
+  piece(g, { x0: -5, x1: 5, z0: -4, z1: 4, h: 2.9, sol, murs: '#ece4d4' })
+  // l'entrée (genkan) : un sol plus bas en pierre, des chaussures
+  box(g, 2, .12, 1.6, std('#7a7670', { roughness: .9 }), 4, .0, 3.2); box(g, 2, .14, .06, std('#5a4a3a'), 4, .07, 2.4)
+  for (const [x, c] of [[3.5, '#f2efe8'], [3.8, '#1c1b22'], [4.4, '#c8261e']]) { rbox(g, .13, .08, .3, .03, std(c), x, .1, 3.2); rbox(g, .13, .08, .3, .03, std(c), x + .16, .1, 3.25) }
+  porte(g, 4.0, 4.0, Math.PI, '#7a5236')
+  const ge = grp(g, 4.95, 0, 1.4, -Math.PI / 2); box(ge, 1, 1, .35, std('#8a6038'), 0, .5, 0)
+  // le salon (à gauche)
+  tapis(g, -2.6, -1.4, 3.2, 2.4, '#c8261e', '#f2efe8')
+  canape(g, -2.6, -.4, Math.PI, '#5a6a7a')
+  tableBasse(g, -2.6, -1.8, 1.1, .6)
+  const ecran = tex(256, 144, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#1a2a4a'); gr.addColorStop(1, '#4a1a2a'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = '700 18px monospace'; c.fillText('映画館 · LE CINÉMA', 16, 30); c.font = '900 26px serif'; c.fillText('ce soir, un film', 16, 90) })
+  tv(g, -2.6, -3.65, 0, ecran)
+  const mp = grp(g, -4.4, 0, -3.5); box(mp, 1, .7, .45, std('#6b4226'), 0, .35, 0); const pl = platine(g, -4.4, .72, -3.5, 0)
+  etagere(g, -4.8, -1.4, Math.PI / 2, 1.4, 2.2)
+  lampe(g, -.9, -3.4, 1.5); plante(g, -4.5, 1.4, 1.2)
+  fenetre(g, -.9, 1.7, -3.93, 0, 1.1, 1.1); fenetre(g, -4.93, 1.7, -3.0, Math.PI / 2, .7, 1.0)
+  cadre(g, -3.6, 2.0, -3.93, 0, .5, .4, (c, w, h) => { c.fillStyle = '#111'; c.fillRect(0, 0, w, h); c.fillStyle = '#e8283a'; c.beginPath(); c.arc(w / 2, h / 2, h / 4, 0, 7); c.fill() })
+  // la cuisine (à droite, au fond)
+  const carr = std('#fff', { map: rep(carrelage('#f2efe8', '#e0d8c8'), 4, 2), roughness: .4 }); box(g, 4.4, 1.2, .02, carr, 2.7, 1.5, -3.92)
+  planTravail(g, 2.3, -3.6, 0, 3); frigo(g, 4.35, -3.6, 0)
+  box(g, .6, .02, .45, std('#222', { roughness: .3 }), 1.4, .91, -3.6); for (const x of [1.25, 1.55]) put(g, new T.TorusGeometry(.08, .012, 6, 16), std('#555'), x, .93, -3.6).rotation.x = Math.PI / 2
+  const bouil = cyl(g, .1, .12, .2, std('#e8283a', { roughness: .3 }), 1.25, 1.03, -3.6, 16)
+  box(g, 1.4, .5, .32, std('#e8e2d8'), 2.6, 2.3, -3.8)
+  table(g, 2.6, -1.6, 1.2, .75, '#8a6038'); chaise(g, 2.0, -1.6, Math.PI / 2); chaise(g, 3.2, -1.6, -Math.PI / 2)
+  sph(g, .12, std('#e8b923'), 2.5, .86, -1.6); sph(g, .1, std('#c8261e'), 2.7, .84, -1.5)
+  lum(g, '#ffe0b0', 4, 7, 2.6, 2.5, -2.2)
+  // la trappe vers le studio, la porte rouge vers la chambre noire
+  box(g, 1, .02, 1, std('#6b4226', { roughness: .5 }), .6, .012, 1.6); box(g, .3, .02, .05, std('#d4b060', { metalness: .8 }), .6, .025, 1.25)
+  const pr = porte(g, .4, -3.95, 0, '#c8201c'); lum(g, '#ff3a2a', 1.4, 3, .4, 2.4, -3.4)
+  plane(g, .5, .14, enseigne('暗室', '', '#111', '#ff5a5a', null, 256, 70), .4, 2.25, -3.88, 0, true)
+  // l'escalier vers l'étage
+  escalier(g, -4.4, 3.6, 0, 12, 1, 2.9, 3.2)
+  // lumière générale
+  lum(g, '#ffe0b0', 5, 9, -2.4, 2.6, -1); lum(g, '#ffe0b0', 3, 6, 3.6, 2.4, 2.4)
+  // les post-it
+  postit(g, 4.35, 1.3, -3.26, 0, '#fff6a0'); postit(g, -2.25, 1.15, -3.6, 0, '#ffd0d8'); postit(g, -4.15, .55, -3.27, 0, '#d0f0ff'); postit(g, -3.86, .8, 3.25, Math.PI / 2, '#d8ffd0')
+  // Lina (ou Evan, si c'est Lina qui joue) est là
+  const autre = ctx.pnjAutre(g, -1.0, .9, Math.PI * .85)
+  let parle = 0
+  const phrases = ctx.WHO === 'lina' ? ['Evan est là, il t’attendait.'] : ['T’es rentré. Je t’ai fait une place sur le canapé.', 'La cuisine c’est par là, tu peux tout changer comme tu veux.', 'En haut c’est la chambre, et par l’échelle on monte sur le toit voir les étoiles.', 'J’ai laissé des post-it un peu partout, à toi de trouver.', 'Je reste là, reviens me voir quand tu veux.']
+  const l = { nom: ['家 · 一階', 'LE REZ-DE-CHAUSSÉE', '#9b7fe0', 'M'], scene: g, sol: 'bois', ambiance: 'int',
+    zones: [[-4.8, 4.8, -3.0, 3.6], [3.0, 4.8, 2.4, 3.8]],
+    obst: [[-3.75, -.95, -1.45, .2], [-3.2, -2.15, -2.0, -1.45], [-3.5, -4, -1.7, -3.3], [-4.95, -3.8, -3.85, -3.2], [-5, -2.2, -4.6, -.6], [.8, -4, 4.8, -3.2], [1.7, -2.05, 3.5, -1.15], [-4.95, .4, -3.85, 3.8], [-1.3, .6, -.7, 1.2], [-4.8, 1.1, -4.2, 1.7]],
+    cam: { off: [0, 5.6, 6.6], look: [0, .8, -1.4], bornes: [-2.6, 2.6, -9, 12] },
+    spawns: { debut: { x: 3.9, z: 3.0, a: Math.PI }, entree: { x: 3.9, z: 3.0, a: Math.PI }, etage: { x: -3.4, z: 3.2, a: Math.PI / 2 } },
+    choses: [
+      { x: -1.0, z: 1.5, r: 1.2, lab: 'PARLER', act: () => { ctx.dire([phrases[parle % phrases.length]]); parle++; if (!ctx.E().sac.ticket && parle >= 3) ctx.donner('ticket') } },
+      { x: -2.6, z: -2.6, r: 1.2, lab: 'REGARDER', act: () => ctx.partir('salle.html', 'LE CINÉMA', '映画館') },
+      { x: -4.2, z: -2.8, r: 1.1, lab: 'ÉCOUTER', act: () => ctx.partir('musique.html', 'SATURNE', '土星') },
+      { x: -4.2, z: -1.4, r: 1.0, lab: 'LIRE', act: () => ctx.partir('carnet.html', 'LES CONSTELLATIONS', '星座') },
+      { x: 2.4, z: -2.9, r: 1.2, lab: 'CUISINER', act: () => ctx.cuisineOk() ? ctx.partir('cuisine.html', 'LA CUISINE', '台所') : ctx.dire(['La cuisine est pas encore prête, j’y travaille.']) },
+      { x: .6, z: 1.6, r: .9, lab: 'LA TRAPPE', act: () => ctx.studioOk() ? ctx.partir('studio.html', 'LE STUDIO', '音楽室') : ctx.dire(['La trappe est fermée. Y a de la musique qui monte d’en dessous, mais c’est pas encore le moment.']) },
+      { x: .4, z: -3.0, r: 1.0, lab: 'LA PORTE ROUGE', act: () => ctx.chambreOk() ? ctx.partir('chambre-noire.html', 'LA CHAMBRE NOIRE', '暗室') : ctx.dire(['La porte rouge est fermée à clé. Derrière il fait tout noir, sauf une petite lumière rouge.']) },
+      { x: -3.5, z: 3.0, r: 1.1, lab: 'MONTER', act: () => { ctx.ev('etage'); ctx.aller('etage', 'escalier', ['家 · 二階', 'L’ÉTAGE']) } },
+      { x: 3.9, z: 3.5, r: .8, lab: 'SORTIR', act: () => { ctx.sfx.porte(); ctx.aller('rue', 'maison') } },
+      { x: 4.0, z: -2.9, r: .9, lab: 'POST-IT', act: () => ctx.enigme('e8') },
+      { x: -2.0, z: -2.6, r: .8, lab: 'POST-IT', act: () => ctx.enigme('e6') },
+      { x: -3.9, z: -2.9, r: .8, lab: 'POST-IT', act: () => ctx.enigme('e7') },
+      { x: -3.4, z: 2.4, r: .7, lab: 'POST-IT', act: () => ctx.enigme('e5') },
+      { x: 1.3, z: -2.9, r: .8, lab: 'LE THÉ', act: () => { ctx.dire(['La bouilloire siffle. Un thé au jasmin, pour toi.']); [784, 988, 784, 1175].forEach((f, i) => ctx.bip(f, i * .25, .3, .04)) } }
+    ],
+    noeuds: [{ id: 'n-maison-1', x: 4.5, z: 2.0, y: .5 }, { id: 'n-maison-2', x: -.6, z: -2.9, y: 1.5 }],
+    entrer() { if (!ctx.E().vu.salon) { ctx.E().vu.salon = 1; ctx.sauver(); setTimeout(() => ctx.dire(phrases.slice(0, 1)), 300) } ctx.ev('salon') },
+    update(dt, t) { autre.rotation.y = Math.PI * .85 + Math.sin(t * .5) * .25; const a = autre.children[0]; if (a && a.userData.tete) a.userData.tete.position.y = 1.68 + Math.sin(t * 2) * .008 } }
+  return l
+})
+
+// ======================= L'ÉTAGE =======================
+enregistrer('etage', ctx => {
+  const g = scene(false); g.background = new T.Color('#100c16'); g.fog = new T.Fog('#100c16', 14, 34)
+  const sol = std('#fff', { map: rep(tatami(), 3, 2), roughness: .9 })
+  piece(g, { x0: -4, x1: 4, z0: -3.5, z1: 3.5, h: 2.7, sol, murs: '#e6e0d6' })
+  // trémie de l'escalier
+  box(g, 1.2, .02, 1.6, std('#1a1410'), -3.4, .01, 2.6); for (let i = 0; i < 4; i++) box(g, 1, .06, .3, std('#7a5236'), -3.4, -.1 - i * .25, 2.2 + i * .3)
+  lit(g, -2.0, -2.2, 0, '#f2efe8', '#c84a52'); tapis(g, -2.0, -.6, 2.2, 1.2, '#2a3a5a', '#e8e4dc')
+  box(g, .5, .5, .4, std('#7a5236'), -3.4, .25, -3.1); lampe(g, -3.4, -3.1, .55)
+  fenetre(g, .6, 1.6, -3.43, 0, 1.4, 1.2)
+  // le bureau avec les lettres
+  const bu = grp(g, 3.55, 0, -1.2, -Math.PI / 2); box(bu, 1.4, .05, .6, std('#8a6038'), 0, .75, 0); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(bu, .05, .75, .05, std('#8a6038'), a * .64, .37, b * .25)
+  for (let i = 0; i < 5; i++) { const e = box(bu, .22, .01, .15, std(i % 2 ? '#f2efe8' : '#f4e4c8'), -.4 + i * .06, .78 + i * .01, .05); e.rotation.y = (i - 2) * .15 } box(bu, .06, .02, .16, std('#c8261e'), .1, .8, .05)
+  chaise(g, 3.0, -1.2, Math.PI / 2); const lb = lampe(g, 3.7, -1.8, .9)
+  // l'armoire avec le miroir
+  const ar = grp(g, 3.7, 0, 1.6, -Math.PI / 2); box(ar, 1.4, 2.2, .55, std('#7a5236'), 0, 1.1, 0); box(ar, .62, 1.9, .02, std('#cfe0ea', { metalness: .95, roughness: .05 }), -.33, 1.1, .29); box(ar, .62, 1.9, .02, std('#8a6038'), .33, 1.1, .29)
+  // le mur de photos (comme un mur d'expo)
+  for (let i = 0; i < 6; i++) cadre(g, 1.8 + (i % 3) * .55, 1.5 + Math.floor(i / 3) * .5, -3.43, 0, .42, .3, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); const tons = [['#2a2a2a', '#aaa'], ['#3a2a1a', '#d8b878'], ['#1a2a3a', '#8ab0d8'], ['#111', '#e8e4dc'], ['#4a1a1a', '#e8a8a0'], ['#1a3a2a', '#a8d8b8']][i]; gr.addColorStop(0, tons[0]); gr.addColorStop(1, tons[1]); c.fillStyle = gr; c.fillRect(0, 0, w, h) })
+  // l'échelle vers le toit
+  for (const x of [-.25, .25]) box(g, .05, 2.7, .05, std('#8a6038'), -.4 + x + 3.4, 1.35, -3.3); for (let i = 0; i < 8; i++) box(g, .5, .04, .04, std('#8a6038'), 3.0, .3 + i * .32, -3.3)
+  box(g, .9, .02, .9, std('#2a2420'), 3.0, 2.69, -3.0)
+  plante(g, -.6, -3.0, .9)
+  lum(g, '#ffe0b0', 4.5, 8, 0, 2.4, 0); lum(g, '#ffd0a0', 2, 4, -2, 1.4, -1)
+  postit(g, 3.38, 1.6, 1.9, -Math.PI / 2, '#ffd0d8'); postit(g, 1.4, 1.0, -3.38, 0, '#fff6a0')
+  const l = { nom: ['家 · 二階', 'LA CHAMBRE', '#9b7fe0', 'M'], scene: g, sol: 'tatami', ambiance: 'int',
+    zones: [[-3.8, 3.8, -2.9, 3.3]],
+    obst: [[-2.8, -3.4, -1.2, -1.1], [-3.7, -3.4, -3.1, -2.8], [3.2, -1.95, 3.9, -.45], [2.75, -1.45, 3.25, -.95], [3.4, .9, 3.9, 2.3], [-.85, -3.3, -.35, -2.8], [-4, 2.0, -2.8, 3.4]],
+    cam: { off: [0, 5.2, 6.0], look: [0, .8, -1.4], bornes: [-1.8, 1.8, -9, 12] },
+    spawns: { debut: { x: -2.4, z: 2.4, a: Math.PI / 2 }, escalier: { x: -2.4, z: 2.4, a: Math.PI / 2 }, toit: { x: 2.6, z: -2.4, a: Math.PI } },
+    choses: [
+      { x: -2.0, z: -.9, r: 1.3, lab: 'NOS CHAMBRES', act: () => ctx.partir('chambres.html', 'NOS CHAMBRES', '部屋') },
+      { x: 2.7, z: -1.6, r: 1.0, lab: 'LES LETTRES', act: () => ctx.partir('journal.html', 'LE FIL ROUGE', '赤い糸') },
+      { x: 3.0, z: 1.6, r: 1.1, lab: 'LE MIROIR', act: () => ctx.miroir() },
+      { x: .6, z: -2.7, r: 1.1, lab: 'LA FENÊTRE', act: () => ctx.partir('vues.html', 'LES DEUX VUES', '景色') },
+      { x: 2.3, z: -2.7, r: .8, lab: 'LES PHOTOS', act: () => ctx.partir('photos.html', 'NOS PHOTOS', '写真') },
+      { x: 3.0, z: -2.6, r: .8, lab: 'MONTER', act: () => { if (!ctx.E().sac.ticket) return ctx.dire(['L’échelle est fermée par une petite trappe. Je t’ai donné le ticket du toit, il est en bas avec moi.']); ctx.ev('toit'); ctx.aller('toit', 'echelle', ['屋上', 'LE TOIT']) } },
+      { x: -2.6, z: 2.8, r: 1.0, lab: 'DESCENDRE', act: () => ctx.aller('maison', 'etage', ['家 · 一階', 'LE REZ-DE-CHAUSSÉE']) },
+      { x: 3.0, z: 2.1, r: .7, lab: 'POST-IT', act: () => ctx.enigme('e3') },
+      { x: 1.4, z: -2.7, r: .7, lab: 'POST-IT', act: () => ctx.enigme('e4') }
+    ],
+    noeuds: [{ id: 'n-etage-1', x: -3.5, z: -1.0, y: .3 }, { id: 'n-etage-2', x: 3.5, z: 3.0, y: .5 }],
+    entrer() { if (!ctx.E().vu.etage) { ctx.E().vu.etage = 1; ctx.sauver(); ctx.dire(['La chambre. L’armoire avec le miroir c’est pour te changer, et l’échelle au fond monte sur le toit.']) } } }
+  return l
+})
+
+// ======================= LE TOIT ET L'OBSERVATOIRE =======================
+enregistrer('toit', ctx => {
+  const g = scene(true)
+  box(g, 11, .2, 11, std('#4a4852', { roughness: .9 }), 0, -.1, 0); for (const [x, z, w, d] of [[0, -5.4, 11, .2], [0, 5.4, 11, .2], [-5.4, 0, .2, 11], [5.4, 0, .2, 11]]) box(g, w, .9, d, std('#3a3842'), x, .45, z)
+  for (let i = -5; i <= 5; i += 1) box(g, .04, .04, 11, std('#5a5862'), i, .01, 0)
+  const dome = put(g, new T.SphereGeometry(2.4, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), std('#f2efe8', { roughness: .45, metalness: .1 }), 0, 2, -3); cyl(g, 2.45, 2.45, 2, std('#e8e2d8'), 0, 1, -3, 40)
+  box(g, .9, 2.4, .2, std('#1a1820'), 0, 3.2, -.7); box(g, .9, 1.9, .05, std('#2a2420'), 0, .95, -.55)
+  const tube = cyl(g, .14, .18, 1.6, std('#f2f2f2', { metalness: .3 }), .3, 3.4, -1.4, 20); tube.rotation.x = -.9
+  // la lunette dehors, sur son trépied
+  const lu = grp(g, 2.8, 0, .8); for (let i = 0; i < 3; i++) { const p = cyl(lu, .02, .02, 1.3, std('#222'), Math.sin(i * 2.1) * .25, .6, Math.cos(i * 2.1) * .25, 6); p.rotation.set(Math.cos(i * 2.1) * .35, 0, -Math.sin(i * 2.1) * .35) } const lt = cyl(lu, .07, .09, .9, std('#e8283a', { roughness: .4 }), 0, 1.3, 0, 16); lt.rotation.x = -1
+  // une table avec une carte, des chaises pliantes
+  table(g, -3, 1.5, 1, .7, '#d8d0c2', .72); plane(g, .8, .5, tex(256, 160, (c, w, h) => { c.fillStyle = '#e8dcc0'; c.fillRect(0, 0, w, h); c.strokeStyle = '#2a4a7a'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 30; i++) c.lineTo(20 + i * 7, 80 + Math.sin(i * .7) * 30); c.stroke(); c.fillStyle = '#c8261e'; c.beginPath(); c.arc(60, 90, 5, 0, 7); c.fill(); c.beginPath(); c.arc(210, 70, 5, 0, 7); c.fill(); c.setLineDash([4, 4]); c.beginPath(); c.moveTo(60, 90); c.quadraticCurveTo(140, 10, 210, 70); c.stroke() }), -3, .755, 1.5).rotation.x = -Math.PI / 2
+  chaise(g, -3.7, 1.5, Math.PI / 2, '#c8c4bc'); chaise(g, -2.3, 1.5, -Math.PI / 2, '#c8c4bc')
+  // un carnet d'étoiles sur un tabouret, une couverture et deux coussins
+  box(g, .4, .45, .4, std('#7a5236'), 1.8, .22, 3.2); box(g, .22, .03, .3, std('#2a3a6a'), 1.8, .46, 3.2)
+  box(g, 2, .05, 1.4, std('#c8261e', { roughness: 1 }), -.6, .03, 3.4); for (const x of [-1.2, -.1]) rbox(g, .5, .16, .35, .06, std('#f2efe8', { roughness: 1 }), x, .12, 3.9)
+  // des guirlandes
+  const pts = []; for (let i = 0; i <= 20; i++) { const t = i / 20; pts.push(new T.Vector3(-5.2 + 10.4 * t, 2.4 - Math.sin(t * Math.PI) * .5, 5.2)) } g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, .008, 4), bas('#222'))); for (let i = 1; i < 20; i += 2) sph(g, .05, em('#ffd88a', 1.6), pts[i].x, pts[i].y - .05, 5.2)
+  lum(g, '#ffd88a', 3, 8, 0, 2, 4.6)
+  // la lune
+  const lune = put(g, new T.SphereGeometry(2.2, 32, 24), em('#f4f0e0', .9), -18, 26, -60)
+  // l'écoutille pour redescendre
+  box(g, .9, .1, .9, std('#2a2420'), 3.8, .05, 3.8); box(g, .9, .3, .05, std('#5a5862'), 3.8, .2, 3.35)
+  ville(g, 0, -50, 0, 150, 34); ville(g, 0, 50, Math.PI, 150, 34); ville(g, -50, 0, Math.PI / 2, 150, 34); ville(g, 50, 0, -Math.PI / 2, 150, 34)
+  const l = { nom: ['屋上', 'LE TOIT', '#9b7fe0', 'M'], scene: g, sol: 'pierre', ambiance: 'toit',
+    zones: [[-5, 5, -5, 5]], obst: [[-2.5, -5.5, 2.5, -.7], [-3.55, 1.1, -2.45, 1.9], [-4, 1.25, -3.45, 1.75], [-2.55, 1.25, -2, 1.75], [2.5, .5, 3.1, 1.1], [1.55, 2.95, 2.05, 3.45]],
+    cam: { off: [0, 4.2, 6.8], look: [0, 1.6, -2.6] },
+    spawns: { debut: { x: 3.2, z: 3.0, a: Math.PI }, echelle: { x: 3.2, z: 3.0, a: Math.PI } },
+    choses: [
+      { x: 0, z: -.2, r: 1.1, lab: 'L’OBSERVATOIRE', act: () => ctx.partir('carnet.html', 'LES CONSTELLATIONS', '星座') },
+      { x: 2.8, z: 1.5, r: 1.0, lab: 'REGARDER', act: () => { ctx.dire(['Là-haut, le petit amas tout serré, tu le vois ?'], () => ctx.enigme('e11')) } },
+      { x: -3, z: 2.4, r: 1.1, lab: 'LA CARTE', act: () => ctx.partir('carte.html', 'NOS COORDONNÉES', '地図') },
+      { x: 1.8, z: 2.6, r: .9, lab: 'LE CARNET', act: () => ctx.enigme('e12') },
+      { x: -.6, z: 3.0, r: 1.1, lab: 'S’ALLONGER', act: () => ctx.dire(['On voit la même lune, toi à Tokyo et moi à Paris. Juste pas à la même heure.']) },
+      { x: 3.8, z: 3.7, r: .9, lab: 'DESCENDRE', act: () => ctx.aller('etage', 'toit', ['家 · 二階', 'LA CHAMBRE']) }
+    ],
+    noeuds: [{ id: 'n-toit', x: -4.6, z: -4.6, y: 1.1 }],
+    cibles: { lune: () => lune.position.clone() },
+    entrer() { if (!ctx.E().vu.toit) { ctx.E().vu.toit = 1; ctx.sauver(); ctx.dire(['Le toit. Le dôme c’est l’observatoire, et la lunette rouge c’est pour regarder dehors.']) } } }
+  return l
+})

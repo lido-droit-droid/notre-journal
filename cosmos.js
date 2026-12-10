@@ -119,6 +119,8 @@ bar.innerHTML = `<a class="cx-brand" href="index.html"><i></i>AKAI ITO<span clas
 <nav aria-label="Notre système">${PAGES.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<span class="cx-code" title="Le même code chez nous deux, et on est dans le même espace">ESPACE ${(() => { try { return (localStorage.getItem('nj-cle') || '').slice(0, 4).toUpperCase() || '—' } catch (e) { return '—' } })()}</span></nav>
 <span class="cx-clk"></span><button class="cx-who" type="button" title="Changer">${WHO === 'evan' ? 'EVAN · TOKYO' : WHO === 'lina' ? 'LINA · PARIS' : 'QUI ES-TU ?'}</button><button class="cx-burger" type="button" aria-label="Menu">MENU</button>`
 document.body.appendChild(bar)
+// venu du jeu : le bouton du nom ramène dans la ville
+try { if (sessionStorage.getItem('nj-jeu-retour') === '1') { const w = bar.querySelector('.cx-who'), a = document.createElement('a'); a.className = 'cx-who'; a.href = 'jeu.html'; a.textContent = '↩ LA VILLE'; a.style.textDecoration = 'none'; w.replaceWith(a) } } catch (e) { }
 /* ---------- le menu : une carte du ciel. Chaque page est un astre. ---------- */
 // [page, nom, kanji, orbite (0 = centre, 1 = bord), angle en degrés, astre, autour de]
 const SKY = [
