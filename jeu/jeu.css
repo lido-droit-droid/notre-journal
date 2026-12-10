@@ -144,3 +144,8 @@ button{font-family:inherit;cursor:pointer}
 #volant button{background:#14102ae6;border:1.5px solid #ffffff50;color:#fff;border-radius:999px;padding:10px 14px;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.1em}
 #volant button:first-child{background:#e8283a;border-color:#e8283a}
 .ov.on~#volant,#dlg.on~#volant{display:none}
+#panneau.plein .corps{max-width:none;height:calc(100% - 50px)}
+iframe.carte{width:100%;height:100%;min-height:300px;border:0;border-radius:8px;background:#0a0816}
+.photo-g img{display:block;max-width:100%;max-height:62vh;margin:0 auto;border:8px solid #f4f1ea;border-bottom-width:28px;box-shadow:0 10px 30px #000}
+.photo-g .leg{text-align:center;margin:10px 0}.photo-g .leg b{display:block;font:600 14px -apple-system,sans-serif}.photo-g .leg small{font:400 11px -apple-system,sans-serif;color:#aaa}
+.photo-g .nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.photo-g .nav button{background:#14102a;border:1.5px solid #ffffff30;color:#fff;border-radius:999px;padding:8px 12px;font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.1em}

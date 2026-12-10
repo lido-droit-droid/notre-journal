@@ -249,23 +249,34 @@ enregistrer('adresses', ctx => {
 })
 
 // ======================= LA GALERIE (V03) =======================
+// nos photos tirées et suspendues à des fils rouges, avec des pinces à linge, comme dans une chambre noire
 enregistrer('galerie', ctx => {
-  const g = scene(false); g.background = new T.Color('#141416')
-  piece(g, { x0: -5, x1: 5, z0: -4.5, z1: 4, h: 3.4, sol: std('#fff', { map: rep(bois('#c8b090', '#b09878', 12), 3, 3), roughness: .5 }), murs: '#f4f2ee' })
-  const cadres = []; const pose = (x, y, z, ry) => { const c = grp(g, x, y, z, ry); box(c, 1.06, .8, .04, std('#1a1a1a'), 0, 0, 0); const p = plane(c, .96, .7, tex(128, 96, (t, W, H) => { const gr = t.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#3a3a3a'); gr.addColorStop(1, '#bbb'); t.fillStyle = gr; t.fillRect(0, 0, W, H) }), 0, 0, .025); const s = new T.SpotLight('#fff8ec', 4, 4, .5, .6); s.position.set(x + Math.sin(ry) * 1.4, 3.2, z + Math.cos(ry) * 1.4); s.target = c; g.add(s); cadres.push(p) }
-  for (let i = 0; i < 4; i++) pose(-3.3 + i * 2.2, 1.7, -4.47, 0); for (let i = 0; i < 3; i++) { pose(-4.97, 1.7, -2.6 + i * 2.1, Math.PI / 2); pose(4.97, 1.7, -2.6 + i * 2.1, -Math.PI / 2) }
-  box(g, 1.2, 1.1, .5, std('#1a1a1a'), 4.4, .55, 1.6); for (let i = 0; i < 6; i++) box(g, .02, .18, .24, std(['#8ab0d8', '#d8b878', '#a8d8b8', '#d8a8d0', '#e8e4dc', '#e8e0a8'][i]), 4.12, .8 + Math.floor(i / 3) * .24, 1.3 + (i % 3) * .3)
-  box(g, 2.2, .45, .6, std('#2a2a2a'), 0, .22, .4); plane(g, 1.6, .5, enseigne('写真 · V03', 'LA GALERIE', '#f4f2ee', '#111', '#00a86b', 512, 150), 0, 2.95, -4.45, 0, true)
-  lum(g, '#fff8ec', 3, 10, 0, 3, 0)
-  ctx.donnees('photos').then(a => { if (!a) return; const l = a.filter(p => p && !p.gone && (p.th || p.thumb)).slice(-cadres.length); l.forEach((p, i) => charger(p.th || p.thumb, t => { cadres[i].material.map = t; cadres[i].material.needsUpdate = true })) })
+  const g = scene(false); g.background = new T.Color('#0e0c0c')
+  piece(g, { x0: -5, x1: 5, z0: -4.5, z1: 4, h: 3.4, sol: std('#fff', { map: rep(bois('#6b4a32', '#5a3a26', 12), 3, 3), roughness: .6 }), murs: '#2a2422' })
+  const FILS = [-3.2, -1.4, .4], tirages = []
+  for (const z of FILS) { const pts = []; for (let i = 0; i <= 30; i++) { const t = i / 30; pts.push(new T.Vector3(-4.9 + 9.8 * t, 2.55 - Math.sin(t * Math.PI) * .18, z)) } g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, .008, 5), em('#ff2a3a', 1.2)))
+    for (let k = 0; k < 6; k++) { const x = -3.9 + k * 1.56, t = (x + 4.9) / 9.8, y = 2.55 - Math.sin(t * Math.PI) * .18, h = grp(g, x, y, z); const pin = box(h, .03, .1, .025, std('#c8a070'), 0, -.02, 0)
+      const cad = grp(h, 0, -.07, 0); box(cad, .66, .5, .005, std('#f4f1ea', { roughness: .9 }), 0, -.27, -.004); const ph = plane(cad, .6, .42, tex(64, 48, (x2, W, H) => { x2.fillStyle = '#2a2a2a'; x2.fillRect(0, 0, W, H) }), 0, -.27, .002); ph.material.side = T.DoubleSide; tirages.push({ cad, ph, ph0: k + FILS.indexOf(z) * 6 }) } }
+  // des lampes inactiniques rouges, une table lumineuse avec la carte, des bacs de développement
+  for (const x of [-3, 0, 3]) { cyl(g, .01, .01, .6, std('#111'), x, 3.1, -1.4, 4); put(g, new T.SphereGeometry(.16, 14, 8, 0, 6.29, 0, 1.6), em('#ff3a2a', 1.1), x, 2.8, -1.4); lum(g, '#ff5a3a', 2.2, 6, x, 2.6, -1.4) }
+  lum(g, '#fff2dc', 2.2, 12, 0, 3, 2); for (const z of [-3.2, -1.4, .4]) lum(g, '#fff4e4', 2.6, 6, 0, 3.1, z + .9)
+  const tl = grp(g, 2.6, 0, 2.6); box(tl, 1.8, .8, 1, std('#2a2a2a'), 0, .4, 0); box(tl, 1.7, .04, .9, em('#f4f1ea', .8), 0, .82, 0); plane(tl, 1.5, .8, tex(256, 140, (x2, W, H) => { x2.fillStyle = '#e8e4dc'; x2.fillRect(0, 0, W, H); x2.strokeStyle = '#8ab0d8'; x2.lineWidth = 3; x2.beginPath(); for (let i = 0; i < 40; i++) x2.lineTo(i * 7, 70 + Math.sin(i * .4) * 30); x2.stroke(); x2.fillStyle = '#e8283a'; for (const [a, b] of [[40, 60], [120, 90], [200, 50], [160, 110]]) { x2.beginPath(); x2.arc(a, b, 6, 0, 7); x2.fill() } }), 0, .845, 0).rotation.x = -Math.PI / 2
+  for (let i = 0; i < 3; i++) box(g, .5, .08, .4, std(['#3a3a3a', '#5a5a5a', '#2a2a2a'][i]), -3.6 + i * .6, .82, 3.0); box(g, 2, .8, .6, std('#3a2a1e'), -3, .4, 3.0)
+  box(g, 1.2, 1.1, .5, std('#1a1a1a'), 4.4, .55, -.2); for (let i = 0; i < 6; i++) box(g, .02, .18, .24, std(['#8ab0d8', '#d8b878', '#a8d8b8', '#d8a8d0', '#e8e4dc', '#e8e0a8'][i]), 4.12, .8 + Math.floor(i / 3) * .24, -.5 + (i % 3) * .3)
+  box(g, 2, .45, .55, std('#2a2a2a'), -.6, .22, 1.9)
+  plane(g, 1.6, .5, enseigne('写真 · V03', 'LA GALERIE', '#2a2422', '#f4f1ea', '#e8283a', 512, 150), 0, 3.0, -4.45, 0, true)
+  // les tirages : nos vraies photos, en bonne qualité
+  ctx.lesPhotos().then(L => L.slice(0, tirages.length).forEach((p, i) => { const t = tirages[i]; t.p = p; const charge = u => charger(u, tx => { t.ph.material.map = tx; t.ph.material.needsUpdate = true; const a = tx.image.width / tx.image.height || 1.4; const w = a >= 1 ? .6 : .42 * a, h = a >= 1 ? .6 / a : .42; t.ph.scale.set(w / .6, h / .42, 1); t.cad.children[0].scale.set((w + .06) / .66, (h + .08) / .5, 1) }); charge(p.thumb || p.th); ctx.imageEntiere(p).then(u => u && u !== (p.thumb || p.th) && charge(u)) }))
+  const choses = FILS.map((z, i) => ({ x: 0, z: z + .7, r: 2.2, lab: 'REGARDER', act: () => { ctx.action('expo'); ctx.album(i * 6) } }))
   return { nom: ['写真 · V03', 'LA GALERIE', '#00a86b', 'V'], scene: g, sol: 'bois', ambiance: 'int',
-    zones: [[-4.6, 4.6, -4, 3.8]], obst: [[-1.15, .05, 1.15, .75], [4.15, 1.3, 4.7, 1.9]], cam: { off: [0, 5, 6.4], look: [0, 1.2, -1.8], bornes: [-2, 2, -9, 12] },
-    spawns: { debut: { x: 3, z: 3, a: Math.PI }, gare: { x: 3, z: 3, a: Math.PI } },
-    choses: [
-      { x: 0, z: -3.4, r: 1.3, lab: 'L’EXPO', act: () => { ctx.action('expo'); ctx.dire(['Nos photos, encadrées comme dans une vraie expo. Tu veux voir tout l’album ?'], () => ctx.partir('photos.html', 'NOS PHOTOS', '写真')) } },
-      { x: 0, z: 1.2, r: 1.0, lab: 'S’ASSEOIR', act: () => ctx.dire(['Tu t’assois sur le banc. Il y a personne d’autre, juste nous sur les murs.', 'Y a un petit mot posé sur le banc, de mon écriture. « Dans le présentoir, cherche celle avec le fil. »']) },
-      { x: 3.6, z: 1.6, r: 1.0, lab: 'LE PRÉSENTOIR', act: () => ctx.mystere('photo') },
-      { x: 3, z: 3.6, r: 1.0, lab: 'LA GARE', act: () => ctx.aller('gare', 'quai', ['赤い糸駅', 'LA GARE']) }], noeuds: [] }
+    zones: [[-4.6, 4.6, -4, 3.8]], obst: [[-1.65, 1.6, .45, 2.2], [1.65, 2.05, 3.55, 3.15], [-4.05, 2.65, -1.95, 3.35], [4.15, -.5, 4.7, .1]], cam: { off: [0, 3.4, 5], look: [0, 1.9, -2], bornes: [-2, 2, -9, 12] },
+    spawns: { debut: { x: 3, z: 1.2, a: Math.PI }, gare: { x: 3, z: 1.2, a: Math.PI } },
+    choses: [...choses,
+      { x: 2.6, z: 1.8, r: 1.1, lab: 'LA CARTE', act: () => ctx.carte() },
+      { x: -.6, z: 2.6, r: 1.0, lab: 'S’ASSEOIR', act: () => ctx.dire(['Tu t’assois sur le banc. Il y a personne d’autre, juste nous sur les fils.', 'Y a un petit mot posé sur le banc, de mon écriture. « Dans le présentoir, cherche celle avec le fil. »']) },
+      { x: 3.8, z: -.2, r: 1.0, lab: 'LE PRÉSENTOIR', act: () => ctx.mystere('photo') },
+      { x: 3, z: 3.6, r: 1.0, lab: 'LA GARE', act: () => ctx.aller('gare', 'quai', ['赤い糸駅', 'LA GARE']) }], noeuds: [],
+    update(dt, t) { for (const p of tirages) p.cad.rotation.z = Math.sin(t * .8 + p.ph0) * .04 } }
 })
 
 // ======================= LE BELVÉDÈRE (V04) =======================

@@ -88,7 +88,7 @@ UI.innerHTML = `<div id="hud"><div id="lieu"><i>F</i><div><b></b><small></small>
 <div id="dlg"><span class="qui">LINA</span><div id="dTxt"></div><div id="dRep"><input id="dIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse"><button type="button" id="dOk">OK</button></div><span class="suite">▼</span></div>
 <div id="banniere"><small></small><b></b></div>
 <div id="carnet" class="ov"><div class="tete"><b>帳 · LE CARNET</b><button type="button" class="x">✕</button></div><div class="onglets"></div><div class="corps"></div></div>
-<div id="pause" class="ov"><div class="milieu"><h2>Ⅱ PAUSE</h2><button type="button" data-p="reprendre">REPRENDRE</button><button type="button" data-p="perso">MON PERSONNAGE</button><button type="button" data-p="son"></button><button type="button" data-p="plan">LE PLAN DES LIGNES</button><button type="button" data-p="site">RETOUR AU SITE</button></div></div>
+<div id="pause" class="ov"><div class="milieu"><h2>Ⅱ PAUSE</h2><button type="button" data-p="reprendre">REPRENDRE</button><button type="button" data-p="perso">MON PERSONNAGE</button><button type="button" data-p="son"></button><button type="button" data-p="plan">LE PLAN DES LIGNES</button><button type="button" data-p="carte">NOTRE CARTE</button><button type="button" data-p="site">RETOUR AU SITE</button></div></div>
 <div id="plan" class="ov"><div class="tete"><b>路線図 · OÙ ON VA</b><button type="button" class="x">✕</button></div><p class="sous"></p><div class="corps"></div></div>
 <div id="studio" class="ov"><div class="tete"><b>鏡 · LE MIROIR</b><button type="button" class="x">✓ FINI</button></div><div class="qui"></div><div class="corps"></div></div>
 <div id="viseur"><div class="cadre"><i></i><i></i><i></i><i></i></div><div class="info">GR II · 28 mm · f/2.8 · ISO 400</div><div class="mis"></div><button type="button" id="bDecl" aria-label="Déclencher"></button><button type="button" id="bSortiePh" class="bt">✕ SORTIR</button></div>
@@ -183,6 +183,7 @@ $('#pause').addEventListener('click', e => { const p = e.target.dataset && e.tar
   if (p === 'son') { sonOn = !sonOn; ls.set('nj-jeu-son', sonOn ? '1' : '0'); if (master) master.gain.value = sonOn ? 1 : 0; majSon() }
   if (p === 'perso') { montre('#pause', false); miroir() }
   if (p === 'plan') { montre('#pause', false); ouvrirPlan(false) }
+  if (p === 'carte') { montre('#pause', false); ctx.carte() }
   if (p === 'site') { sauver(true); location.href = 'index.html' } })
 
 // ---------- plan des lignes ----------

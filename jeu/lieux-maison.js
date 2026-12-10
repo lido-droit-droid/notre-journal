@@ -111,7 +111,7 @@ enregistrer('etage', ctx => {
       { x: 2.7, z: -1.6, r: 1.0, lab: 'LES LETTRES', act: () => ctx.partir('journal.html', 'LE FIL ROUGE', '赤い糸') },
       { x: 3.0, z: 1.6, r: 1.1, lab: 'LE MIROIR', act: () => ctx.miroir() },
       { x: .6, z: -2.7, r: 1.1, lab: 'LA FENÊTRE', act: () => ctx.partir('vues.html', 'LES DEUX VUES', '景色') },
-      { x: 2.3, z: -2.7, r: .8, lab: 'LES PHOTOS', act: () => ctx.partir('photos.html', 'NOS PHOTOS', '写真') },
+      { x: 2.3, z: -2.7, r: .8, lab: 'LES PHOTOS', act: () => ctx.album() },
       { x: 3.0, z: -2.6, r: .8, lab: 'MONTER', act: () => { if (!ctx.E().sac.ticket) return ctx.dire(['L’échelle est fermée par une petite trappe. Je t’ai donné le ticket du toit, il est en bas avec moi.']); ctx.ev('toit'); ctx.aller('toit', 'echelle', ['屋上', 'LE TOIT']) } },
       { x: -2.6, z: 2.8, r: 1.0, lab: 'DESCENDRE', act: () => ctx.aller('maison', 'etage', ['家 · 一階', 'LE REZ-DE-CHAUSSÉE']) },
       { x: 3.0, z: 2.1, r: .7, lab: 'POST-IT', act: () => ctx.enigme('e3') },
@@ -160,7 +160,7 @@ enregistrer('toit', ctx => {
     choses: [
       { x: 0, z: -.2, r: 1.1, lab: 'L’OBSERVATOIRE', act: () => ctx.partir('carnet.html', 'LES CONSTELLATIONS', '星座') },
       { x: 2.8, z: 1.5, r: 1.0, lab: 'REGARDER', act: () => { ctx.dire(['Là-haut, le petit amas tout serré, tu le vois ?'], () => ctx.enigme('e11')) } },
-      { x: -3, z: 2.4, r: 1.1, lab: 'LA CARTE', act: () => ctx.partir('carte.html', 'NOS COORDONNÉES', '地図') },
+      { x: -3, z: 2.4, r: 1.1, lab: 'LA CARTE', act: () => ctx.carte() },
       { x: 1.8, z: 2.6, r: .9, lab: 'LE CARNET', act: () => ctx.enigme('e12') },
       { x: -.6, z: 3.0, r: 1.1, lab: 'S’ALLONGER', act: () => { ctx.dire([['On voit la même lune, toi à Tokyo et moi à Paris. Juste pas à la même heure.', 'Si tu vois une étoile filante, fais un vœu pour nous deux.', 'Le ciel de Tokyo est trop éclairé, mais d’ici on en voit quand même.'][(ctx.E().cpt.allonge || 0) % 3]]); ctx.action('allonge') } },
       { x: 4.0, z: -.8, r: 1.0, lab: 'NOTRE ARBRE', act: () => { const e = ctx.E(); if (!e.vu.plante) { if (!e.obj.graine) return ctx.dire(['Un grand pot vide. Il attend une graine.']); e.vu.plante = Date.now(); ctx.chapEtape('a:planter'); majArbre(); return ctx.dire(['Tu as planté la graine de cerisier. Il faudra l’arroser.']) } ctx.action('arroser'); e.vu.arrose = (e.vu.arrose || 0) + 1; majArbre(); ctx.dire(['Tu l’arroses. ' + (e.vu.arrose < 10 ? 'Il pousse doucement.' : e.vu.arrose < 40 ? 'Il a pris des branches.' : 'C’est un vrai petit arbre maintenant.')]) } },

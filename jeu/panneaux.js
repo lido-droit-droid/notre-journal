@@ -11,7 +11,7 @@ const P = document.createElement('div'); P.id = 'panneau'; P.className = 'ov'
 P.innerHTML = `<div class="tete"><b></b><button type="button" class="x">✕</button></div><div class="onglets"></div><div class="corps"></div>`
 document.body.appendChild(P)
 let auRevoir = null
-export function panneau(titre, onglets, rendu, fin) { P.querySelector('.tete b').textContent = titre; auRevoir = fin || null; const O = P.querySelector('.onglets'), C = P.querySelector('.corps')
+export function panneau(titre, onglets, rendu, fin) { P.classList.remove('plein'); P.querySelector('.tete b').textContent = titre; auRevoir = fin || null; const O = P.querySelector('.onglets'), C = P.querySelector('.corps')
   const va = k => { O.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); C.innerHTML = '<p class="aide">…</p>'; rendu(k, C) }
   O.innerHTML = (onglets || []).map(([k, n]) => `<button type="button" data-k="${k}">${n}</button>`).join(''); O.style.display = onglets && onglets.length > 1 ? '' : 'none'
   O.querySelectorAll('button').forEach(b => b.onclick = () => { ctx.sfx.clic(); va(b.dataset.k) }); ctx.montre('#panneau', true); va(onglets && onglets.length ? onglets[0][0] : '') ; return { C, va } }
@@ -73,7 +73,23 @@ export function ficheAdresse(id, nom, cat) { panneau('地図 · ' + nom.toUpperC
   const notes = av.filter(x => x.kind === 'note' && x.v), txt = av.filter(x => x.text)
   C.innerHTML = `<div class="papier"><h3 style="margin:0 0 4px">${esc(nom)}</h3><small>${esc((cat || 'lieu').toUpperCase())}${p.addr ? ' · ' + esc(p.addr) : ''}</small>${notes.length ? `<p>${notes.map(n => `${n.who === 'lina' ? 'Lina' : 'Evan'} ${'★'.repeat(n.v)}`).join(' · ')}</p>` : ''}${txt.map(t => `<p><b>${esc(t.kind === 'plat' ? 'Plat à reprendre' : t.kind === 'souvenir' ? 'Souvenir' : t.kind === 'envie' ? 'Envie' : 'Anecdote')}</b> · ${esc(t.text)}</p>`).join('') || '<p>Rien d’écrit pour l’instant.</p>'}</div>
     <button type="button" class="gros" data-a>AJOUTER UN SOUVENIR</button><button type="button" class="gros sec" data-c>VOIR SUR LA CARTE</button>`
-  C.querySelector('[data-c]').onclick = () => ctx.partir('carte.html?lieu=' + encodeURIComponent(id), nom.toUpperCase(), '地図')
+  C.querySelector('[data-c]').onclick = () => carte(id)
   C.querySelector('[data-a]').onclick = () => { fermer(); ctx.demander('Un souvenir, une anecdote, un plat à reprendre ?', () => true, async () => { const t = document.querySelector('#dIn').value.trim(); document.querySelector('#dlg').classList.remove('on'); const db = await ctx.base(); if (db) await db.collection('avis').doc().set({ place: id, kind: 'souvenir', who: ctx.WHO, text: t.slice(0, 500), at: Date.now() }).catch(() => { }); ctx.banniere('地図 · AJOUTÉ', nom) }) } }) }
 
-Object.assign(ctx, { borneCinema, jukebox, lettres, ecoutes, ficheAdresse, panneau, fermerPanneau: fermer, stopMusique })
+// ---------- la carte de nos adresses et de nos photos, en entier ----------
+export function carte(lieu) { const { C } = panneau('地図 · NOTRE CARTE', [['c', '']], (k, C) => { C.innerHTML = `<iframe class="carte" src="carte.html?jeu=1${lieu ? '&lieu=' + encodeURIComponent(lieu) : ''}" title="Notre carte"></iframe>` }); P.classList.add('plein') }
+const P0 = P.querySelector('.x').onclick; P.querySelector('.x').onclick = () => { P.classList.remove('plein'); P0() }
+
+// ---------- l'album de nos photos ----------
+let PHOTOS = null
+export async function lesPhotos() { if (PHOTOS) return PHOTOS; const a = await ctx.donnees('photos'); PHOTOS = (a || []).filter(p => p && !p.gone && (p.img || p.thumb || p.th)).sort((x, y) => (y.taken || y.at || 0) - (x.taken || x.at || 0)); return PHOTOS }
+export async function imageEntiere(p) { if (p.img) return p.img; try { const db = await ctx.base(); const d = db && await db.collection('photos_img').doc(p.id).get(); if (d && d.img) return p.img = d.img } catch (e) { } return p.thumb || p.th }
+export function album(depart) { panneau('写真 · NOS PHOTOS', [['a', '']], async (k, C) => { const L = await lesPhotos()
+  if (!L.length) { C.innerHTML = '<p class="aide">Pas encore de photo. On en pose sur la carte, et elles arrivent ici.</p><button type="button" class="gros" data-c>LA CARTE</button>'; C.querySelector('[data-c]').onclick = () => carte(); return }
+  const vue = async i => { const p = L[i]; C.innerHTML = `<div class="photo-g"><img alt=""><div class="leg"><b>${esc(p.cap || '')}</b><small>${esc([p.place, p.city].filter(Boolean).join(' · '))}${p.taken || p.at ? ' · ' + new Date(p.taken || p.at).toLocaleDateString('fr-FR') : ''}</small></div><div class="nav"><button type="button" data-p>←</button><button type="button" data-g>TOUTES</button><button type="button" data-c>SUR LA CARTE</button><button type="button" data-n>→</button></div></div>`
+    C.querySelector('img').src = p.thumb || p.th || ''; imageEntiere(p).then(u => { const im = C.querySelector('img'); if (im && u) im.src = u })
+    C.querySelector('[data-p]').onclick = () => vue((i - 1 + L.length) % L.length); C.querySelector('[data-n]').onclick = () => vue((i + 1) % L.length); C.querySelector('[data-g]').onclick = grille; C.querySelector('[data-c]').onclick = () => carte(p.lieu || '') }
+  const grille = () => { C.innerHTML = `<div class="album">${L.map((p, i) => `<img data-i="${i}" src="${p.thumb || p.th}" alt="">`).join('')}</div>`; C.querySelectorAll('[data-i]').forEach(im => im.onclick = () => { ctx.sfx.clic(); vue(+im.dataset.i) }) }
+  depart != null ? vue(depart % L.length) : grille() }) }
+
+Object.assign(ctx, { carte, album, lesPhotos, imageEntiere, borneCinema, jukebox, lettres, ecoutes, ficheAdresse, panneau, fermerPanneau: fermer, stopMusique })
