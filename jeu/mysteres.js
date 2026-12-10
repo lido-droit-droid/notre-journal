@@ -1,7 +1,7 @@
 // Les mystères : des choses à manipuler dans la ville, comme dans la cuisine.
 // Les indices sont dans les lieux eux-mêmes, rien n'est écrit dans le carnet avant d'avoir trouvé.
-import { ctx } from './moteur.js?v=1796941241'
-import { panneau, fermer } from './panneaux.js?v=1796941241'
+import { ctx } from './moteur.js?v=1796941728'
+import { panneau, fermer } from './panneaux.js?v=1796941728'
 
 export const MYSTERES = {
   casier: { lieu: 'poste-int', nom: 'Le casier postal', kj: '私書箱', type: 'code', n: 4, sol: '2511', aide: 'Un petit casier fermé par un cadenas à quatre chiffres.', fin: 'Dedans il y avait une carte postale de moi. Je t’écris même quand t’es pas là.' },

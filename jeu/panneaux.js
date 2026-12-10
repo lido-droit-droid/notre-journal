@@ -1,6 +1,6 @@
 // Les écrans du jeu qui gardent le site utile : la borne du cinéma (nos films, son Letterboxd),
 // le jukebox (notre playlist), les lettres, les écoutes, la fiche d'une adresse.
-import { ctx } from './moteur.js?v=1796941241'
+import { ctx } from './moteur.js?v=1796941728'
 
 const $ = s => document.querySelector(s)
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -105,5 +105,5 @@ export function album(depart) { panneau('写真 · NOS PHOTOS', [['a', '']], asy
   depart != null ? vue(depart % L.length) : grille() }) }
 
 // une page du site, ouverte par-dessus le jeu : la croix ramène exactement où on était
-export function pageJeu(h, nm, kj) { const url = h + (h.includes('?') ? '&' : '?') + 'jeu=1'; panneau(`${kj || ''} · ${nm || ''}`.trim(), [['p', '']], (k, C) => { C.innerHTML = `<iframe class="carte" src="${esc(url)}" title="${esc(nm || '')}" allow="autoplay; encrypted-media; fullscreen"></iframe>` }); P.classList.add('plein') }
+export function pageJeu(h, nm, kj) { const [h0, ha] = h.split('#'), url = h0 + (h0.includes('?') ? '&' : '?') + 'jeu=1' + (ha ? '#' + ha : ''); panneau(`${kj || ''} · ${nm || ''}`.trim(), [['p', '']], (k, C) => { C.innerHTML = `<iframe class="carte" src="${esc(url)}" title="${esc(nm || '')}" allow="autoplay; encrypted-media; fullscreen"></iframe>` }); P.classList.add('plein') }
 Object.assign(ctx, { pageJeu, nosSons, carte, album, lesPhotos, imageEntiere, borneCinema, jukebox, lettres, ecoutes, ficheAdresse, panneau, fermerPanneau: fermer, stopMusique })

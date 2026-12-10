@@ -1,7 +1,7 @@
 // Nos chambres (Paris et Tokyo, côte à côte, avec nos livres) et la chambre noire, en vraies pièces du jeu.
 import * as T from 'three'
-import { enregistrer, scene } from './moteur.js?v=1796941241'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, plane, lum, rep, bois, tatami, piece, lit, etagere, lampe, plante, tapis, chaise, table, cadre, enseigne, tabouret } from './kit.js?v=1796941241'
+import { enregistrer, scene } from './moteur.js?v=1796941728'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, plane, lum, rep, bois, tatami, piece, lit, etagere, lampe, plante, tapis, chaise, table, cadre, enseigne, tabouret } from './kit.js?v=1796941728'
 
 const SEED_LIVRES = [{"id": "s-coltrane", "by": "evan", "title": "Une prière pour John Coltrane", "author": "Jérôme Schmidt", "year": "2026", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/56/27/38/5627389d-4bb3-6952-7d87-67c1c7a14be2/9782889832293.jpg/600x600bb.jpg"}, {"id": "s-jazzlife", "by": "evan", "title": "Jazzlife", "author": "William Claxton, Joachim E. Berendt", "year": "1961", "cover": "https://covers.openlibrary.org/b/id/7873882-L.jpg"}, {"id": "s-joints", "by": "evan", "title": "Tokyo Jazz Joints", "author": "Philip Arneill, James Catchpole", "year": "2022", "cover": "https://wsrv.nl/?url=i.pinimg.com/736x/5a/db/d9/5adbd9f3e6f7f73b5b37642f4a151712.jpg&w=600"}]
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -40,29 +40,29 @@ enregistrer('chambres', ctx => {
   // les livres : ceux de Lina flottent dans sa chambre, ceux d'Evan sont rangés sur son étagère
   const flottants = [], LIV = { lina: [], evan: [] }
   const poser = l => { for (const m of [...flottants]) { m.parent.remove(m) } flottants.length = 0; LIV.lina = l.filter(b => b.by === 'lina'); LIV.evan = l.filter(b => b.by === 'evan')
-    LIV.lina.slice(0, 14).forEach((b, i) => { const m = livre(g, b, -6.8 + (i % 5) * 1.1, 1.3 + Math.floor(i / 5) * .45, -1 + (i % 3) * .9, i); m.userData.f = i; flottants.push(m) })
-    LIV.evan.slice(0, 12).forEach((b, i) => { const m = livre(g, b, 3.85 + (i % 6) * .2, .3 + Math.floor(i / 6) * .42, -3.3, 0); m.scale.setScalar(.85); flottants.push(m) }) }
+    LIV.lina.slice(0, 14).forEach((b, i) => { const m = livre(g, b, -6.8 + (i % 5) * 1.1, 1.3 + Math.floor(i / 5) * .45, -1 + (i % 3) * .9, i); m.userData.f = i; m.userData.y0 = 1.3 + Math.floor(i / 5) * .45; flottants.push(m) })
+    LIV.evan.slice(0, 14).forEach((b, i) => { const m = livre(g, b, 2.6 + (i % 5) * 1.0, 1.3 + Math.floor(i / 5) * .45, -1 + (i % 3) * .9, -i); m.userData.f = i + 7; m.userData.y0 = 1.3 + Math.floor(i / 5) * .45; flottants.push(m) }) }
   poser(SEED_LIVRES)
   ctx.donnees('livres').then(a => { if (!a) return; const cach = new Set(a.filter(b => b.hideSeed).map(b => b.hideSeed)); poser([...SEED_LIVRES.filter(b => !cach.has(b.id)), ...a.filter(b => b && b.title && !b.hideSeed && !b.removed)]) })
   const voirLivres = qui => ctx.panneau(qui === 'lina' ? '本 · LES LIVRES DE LINA' : '本 · LES LIVRES D’EVAN', [['l', '']], (k, C) => { const L = LIV[qui]
     C.innerHTML = `<button type="button" class="gros" data-a>POSER UN LIVRE</button>` + (L.length ? `<div class="films">${L.map((b, i) => `<button type="button" class="film" data-i="${i}"><span class="aff" style="background-image:url('${esc(b.cover)}')"></span><b>${esc(b.title)}</b><small>${esc(b.author || '')}</small></button>`).join('')}</div>` : '<p class="aide">Pas encore de livre.</p>')
     C.querySelector('[data-a]').onclick = () => ctx.partir('chambres.html', 'NOS CHAMBRES', '部屋')
     C.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { const b = L[+x.dataset.i]; C.innerHTML = `<div class="fiche"><div class="gaff" style="background-image:url('${esc(b.cover)}')"></div><div><h3>${esc(b.title)}</h3><p class="aide">${esc(b.author || '')}${b.year ? ' · ' + esc(b.year) : ''}${b.lent ? ' · prêté par le fil rouge' : ''}</p>${b.note ? `<div class="papier"><p>${esc(b.note)}</p></div>` : ''}${b.passage ? `<div class="papier" style="margin-top:8px"><small>UN PASSAGE</small><p>« ${esc(b.passage)} »</p></div>` : ''}<button type="button" class="gros sec" data-s>LE LIRE ENSEMBLE, LE PRÊTER</button><button type="button" class="gros sec" data-r>← TOUS LES LIVRES</button></div></div>`; C.querySelector('[data-r]').onclick = () => voirLivres(qui); C.querySelector('[data-s]').onclick = () => ctx.partir('chambres.html', 'NOS CHAMBRES', '部屋') }) })
-  return { nom: ['部屋', 'NOS CHAMBRES', '#9b7fe0', 'M'], scene: g, sol: 'bois', ambiance: 'int',
+  return { barre: true, nom: ['部屋', 'NOS CHAMBRES', '#9b7fe0', 'M'], scene: g, sol: 'bois', ambiance: 'int',
     zones: [[-7.7, -.35, -2.9, 3.1], [.35, 7.7, -2.9, 3.1], [-.4, .4, 1.05, 2.15]], obst: [[-6.8, -3.4, -5.2, -1.2], [-2.1, -3.4, -.7, -2.2], [5.2, -3.5, 6.8, -1.3], [.7, -3.4, 2.1, -2.1], [7.1, .3, 7.7, 1.3], [3.6, -3.6, 5.2, -3], [-7, 2.6, -5.4, 3.2]],
     cam: { off: [0, 5.2, 6], look: [0, 1, -1.4], bornes: [-5, 5, -9, 12] },
     spawns: { debut: { x: 0, z: 2.6, a: Math.PI }, etage: { x: -.2, z: 2.6, a: Math.PI } },
     choses: [
-      { x: -4.6, z: -.4, r: 1.6, lab: 'SES LIVRES', act: () => voirLivres('lina') },
-      { x: 4.4, z: -2.4, r: 1.2, lab: 'SES LIVRES', act: () => voirLivres('evan') },
+      { x: -4.6, z: -.4, r: 1.6, bar: 1, lab: 'CHEZ LINA', aide: 'ses livres, poser, prêter, souligner', act: () => ctx.partir('chambres.html#lina', 'CHEZ LINA', '部屋') },
+      { x: 4.4, z: -.4, r: 1.6, bar: 2, lab: 'CHEZ EVAN', aide: 'ses livres, poser, prêter, souligner', act: () => ctx.partir('chambres.html#evan', 'CHEZ EVAN', '部屋') },
       { x: -3.6, z: -2.8, r: 1.1, lab: 'LA FENÊTRE', act: () => ctx.dire([`Paris, il est ${ctx.heure('Europe/Paris')}. C’est ma fenêtre.`]) },
       { x: 3.6, z: -2.8, r: 1.1, lab: 'LA FENÊTRE', act: () => ctx.dire([`Tokyo, il est ${ctx.heure('Asia/Tokyo')}. C’est la tienne.`]) },
       { x: -6, z: -.9, r: 1.1, lab: 'LE LIT', act: () => ctx.dire(['Mon lit. Ça sent encore un peu ton parfum, je fais exprès de pas laver la taie.']) },
-      { x: 6.9, z: 1.6, r: 1.0, lab: 'LA PLATINE', act: () => ctx.jukebox() },
+      { x: 6.9, z: 1.6, r: 1.0, bar: 3, aide: 'notre musique', lab: 'LA PLATINE', act: () => ctx.jukebox() },
       { x: 1.4, z: -1.9, r: 1.0, lab: 'LE BUREAU', act: () => ctx.partir('chambre-noire.html?station=gr', 'LE GR II', 'リコー') },
-      { x: -2.8, z: 2.6, r: 1.0, lab: 'CONSTRUIRE', act: () => ctx.carton() },
+      { x: -2.8, z: 2.6, r: 1.0, bar: 4, aide: 'poser des meubles', lab: 'CONSTRUIRE', act: () => ctx.carton() },
       { x: 0, z: 3.0, r: .8, lab: 'L’ÉTAGE', act: () => ctx.aller('etage', 'chambres', ['家 · 二階', 'LA CHAMBRE']) }],
-    noeuds: [], update(dt, t) { for (const m of flottants) if (m.userData.f != null) { const i = m.userData.f; m.position.y = 1.3 + Math.floor(i / 5) * .45 + Math.sin(t * .6 + i) * .12; m.rotation.y += dt * .2; m.rotation.x = Math.sin(t * .4 + i) * .3 } } }
+    noeuds: [], update(dt, t) { for (const m of flottants) if (m.userData.f != null) { const i = m.userData.f; m.position.y = m.userData.y0 + Math.sin(t * .6 + i) * .12; m.rotation.y += dt * .2; m.rotation.x = Math.sin(t * .4 + i) * .3 } } }
 })
 
 // ======================= LA CHAMBRE NOIRE, EN PIÈCE DU JEU =======================
