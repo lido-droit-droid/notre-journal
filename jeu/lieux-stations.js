@@ -89,9 +89,9 @@ enregistrer('planetarium', ctx => {
   let seance = 0
   const l = { nom: ['星座 · F03', 'LE PLANÉTARIUM', '#e8283a', 'F'], scene: g, sol: 'pierre', ambiance: 'toit',
     zones: [[-5.5, 5.5, -3.6, 5]], obst: [[-3.95, -2.55, -2.45, -1.45], [-4.95, .7, -3.05, 1.3], [3.05, .7, 4.95, 1.3], [3.3, 2.4, 5.2, 4.8]], cam: { off: [0, 3.8, 7], look: [0, 2, -3] },
-    spawns: { debut: { x: 3, z: 3.4, a: Math.PI }, gare: { x: 3, z: 3.4, a: Math.PI } },
+    spawns: { debut: { x: 3, z: 3.4, a: Math.PI }, gare: { x: 3, z: 3.4, a: Math.PI }, sortie: { x: 0, z: -2.6, a: 0 } },
     choses: [
-      { x: 0, z: -3.2, r: 1.3, lab: 'LA SÉANCE', act: () => { ctx.action('seance'); seance = 4; ctx.dire(['Les lumières s’éteignent, le ciel s’allume au-dessus de toi.', 'Ce soir c’est les constellations d’hiver, Orion, le Taureau, et les Pléiades.'], () => ctx.partir('carnet.html', 'LES CONSTELLATIONS', '星座')) } },
+      { x: 0, z: -3.2, r: 1.3, lab: 'ENTRER', act: () => { ctx.sfx.porte(); ctx.aller('planetarium-int', 'entree') } },
       { x: -3.2, z: -1.2, r: 1.0, lab: 'LE GUICHET', act: () => ctx.dire(['Un ticket pour deux, s’il vous plaît. Le deuxième c’est pour moi, je le garde pour plus tard.']) },
       versGare(ctx, 3.3, 3.6)],
     noeuds: [], update(dt, t) { if (seance > 0) { seance -= dt; g.background.lerp(new T.Color('#000'), .05) } } }
@@ -333,4 +333,43 @@ enregistrer('sanctuaire', ctx => {
     cibles: { sakura: () => arbres[1].position.clone().add(new T.Vector3(0, 2.8, 0)) }, noeuds: [],
     entrer() { if (!ctx.E().vu.sanctuaire) { ctx.E().vu.sanctuaire = 1; ctx.sauver(); ctx.dire(['Le petit sanctuaire du quartier. La cloche pour saluer, l’omikuji pour ta fortune, et le mur des vœux.', 'Les pièces de 5 yen que tu gagnes, c’est ici et au konbini qu’elles servent.']) } },
     update(dt, t) { if (son > 0) { son -= dt; corde.rotation.z = Math.sin(t * 10) * .15 * son; suzu.position.x = Math.sin(t * 10) * .1 * son } } }
+})
+
+// ======================= LE PLANÉTARIUM, DEDANS =======================
+enregistrer('planetarium-int', ctx => {
+  const g = scene(false); g.background = new T.Color('#05040c'); g.fog = null
+  const R = 9
+  box(g, 2 * R, .1, 2 * R, std('#1a1630', { roughness: 1 }), 0, -.05, 0)
+  const mur = cyl(g, R, R, 1.6, std('#2a2440'), 0, .8, 0, 48); mur.material.side = T.BackSide
+  const voute = put(g, new T.SphereGeometry(R, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ color: '#0a0818', side: T.BackSide }), 0, 1.6, 0)
+  // le ciel projeté : des étoiles et quelques constellations, sur une coupole qui tourne
+  const ciel = grp(g, 0, 1.6, 0); const pts = [], col = []
+  for (let i = 0; i < 1500; i++) { const u = Math.random() * 6.28, v = Math.random() * 1.45, r = R - .15; pts.push(r * Math.cos(u) * Math.cos(v), r * Math.sin(v), r * Math.sin(u) * Math.cos(v)); const k = .5 + Math.random() * .5; col.push(k, k, k * (.9 + Math.random() * .1)) }
+  const gs = new T.BufferGeometry(); gs.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); gs.setAttribute('color', new T.Float32BufferAttribute(col, 3))
+  const etoiles = new T.Points(gs, new T.PointsMaterial({ size: .07, vertexColors: true, transparent: true })); ciel.add(etoiles)
+  const dir = (az, h) => new T.Vector3((R - .2) * Math.cos(az) * Math.cos(h), (R - .2) * Math.sin(h), (R - .2) * Math.sin(az) * Math.cos(h))
+  const CONST = { orion: [[.2, .5], [.35, .52], [.27, .62], [.26, .7], [.28, .78], [.18, .85], [.38, .86]], cassiopee: [[2.2, .9], [2.35, .98], [2.48, .92], [2.6, 1.0], [2.75, .93]], pleiades: [[1.1, .7], [1.13, .72], [1.15, .69], [1.12, .67], [1.17, .71], [1.1, .73]], cygne: [[4, 1.1], [4, .9], [4, .7], [3.8, .9], [4.2, .9]] }
+  const lignes = []
+  for (const [k, l] of Object.entries(CONST)) { const p = l.map(([a, h]) => dir(a, h)); for (const v of p) { const s = sph(ciel, .06, new T.MeshBasicMaterial({ color: '#fff8e0' }), v.x, v.y, v.z) } const ln = new T.Line(new T.BufferGeometry().setFromPoints(k === 'pleiades' ? [] : k === 'cygne' ? [p[0], p[1], p[2], p[1], p[3], p[1], p[4]] : p), new T.LineBasicMaterial({ color: '#6ac8ff', transparent: true, opacity: 0 })); ciel.add(ln); lignes.push(ln) }
+  // la Voie lactée
+  const vl = []; for (let i = 0; i < 900; i++) { const u = i / 900 * 6.28, v = .6 + Math.sin(u * 2) * .25 + (Math.random() - .5) * .18; vl.push(...dir(u, v).toArray()) } const gv = new T.BufferGeometry(); gv.setAttribute('position', new T.Float32BufferAttribute(vl, 3)); ciel.add(new T.Points(gv, new T.PointsMaterial({ color: '#b8b0ff', size: .05, transparent: true, opacity: .5 })))
+  // le projecteur au centre
+  const pr = grp(g, 0, 0, 0); cyl(pr, .5, .7, .9, std('#2a2a34', { metalness: .6 }), 0, .45, 0, 16); cyl(pr, .12, .12, 1.4, std('#3a3a44', { metalness: .7 }), 0, 1.5, 0, 12)
+  for (const s of [-1, 1]) { const b = sph(pr, .45, std('#1a1a22', { metalness: .7, roughness: .3 }), s * .55, 2.2, 0); for (let i = 0; i < 14; i++) sph(b, .05, em('#ffe8a0', 1.5), Math.cos(i) * .42 * (i % 2 ? 1 : .8), Math.sin(i * 1.7) * .3, Math.sin(i) * .42) }
+  // les fauteuils inclinables, en cercles
+  for (const r of [3.2, 5.0, 6.8]) { const n = Math.round(r * 2.2); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; if (Math.abs(Math.sin(a)) < .2 && Math.cos(a) > 0) continue; const f = grp(g, Math.cos(a) * r, 0, Math.sin(a) * r, -a - Math.PI / 2); rbox(f, .6, .35, .6, .06, std('#3a2a6a', { roughness: 1 }), 0, .35, 0); const d = rbox(f, .6, .75, .14, .06, std('#3a2a6a', { roughness: 1 }), 0, .75, .3); d.rotation.x = .6 } }
+  const veil = new T.HemisphereLight('#8a7cff', '#1a1020', .6); g.add(veil); const sol_ = lum(g, '#ffb070', 1.2, 10, 0, .3, 0)
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; sph(g, .05, em('#ff9a5a', 1.2), Math.cos(a) * (R - .1), .2, Math.sin(a) * (R - .1)) }
+  let seance = 0, vitesse = .01
+  const PAROLES = ['Les lumières s’éteignent. Le ciel d’hiver tourne au-dessus de toi.', 'Là, les trois étoiles alignées, c’est la ceinture d’Orion. On la voit de Paris et de Tokyo en même temps.', 'Le petit amas tout serré, ce sont les Pléiades. Au Japon on les appelle Subaru.', 'Plus haut, le W de Cassiopée. Et le Cygne qui vole le long de la Voie lactée.', 'Peu importe où on est, on a le même ciel au-dessus de la tête.']
+  return { nom: ['星座 · F03', 'DANS LE PLANÉTARIUM', '#e8283a', 'F'], scene: g, sol: 'tatami', ambiance: 'int',
+    zones: [[-1.5, 1.5, 2, 8.4], [-8, 8, -1.2, 1.2], [-2.4, 2.4, -2.4, 2.4]], obst: [[-.75, -.75, .75, .75]],
+    cam: { off: [0, 3.2, 5.6], look: [0, 2.6, -4] },
+    spawns: { debut: { x: 0, z: 7.6, a: Math.PI }, entree: { x: 0, z: 7.6, a: Math.PI } },
+    choses: [
+      { x: 0, z: 2.4, r: 1.4, lab: 'LA SÉANCE', act: () => { if (seance > 0) return; ctx.action('seance'); seance = 1; [262, 330, 392, 523].forEach((f, i) => ctx.bip(f, i * .6, 2.4, .03, 'triangle')); ctx.dire(PAROLES, () => { seance = 0 }) } },
+      { x: -1.4, z: -1.2, r: 1.0, lab: 'LES CONSTELLATIONS', act: () => ctx.partir('carnet.html', 'LES CONSTELLATIONS', '星座') },
+      { x: 0, z: 8.2, r: 1.1, lab: 'SORTIR', act: () => { ctx.sfx.porte(); ctx.aller('planetarium', 'sortie') } }],
+    noeuds: [],
+    update(dt, t) { const c = seance ? 1 : 0; vitesse += ((seance ? .06 : .008) - vitesse) * dt; ciel.rotation.y += vitesse * dt; veil.intensity += ((seance ? .08 : .6) - veil.intensity) * dt * 2; sol_.intensity += ((seance ? .2 : 1.2) - sol_.intensity) * dt * 2; for (const l of lignes) l.material.opacity += ((seance ? .7 : .12) - l.material.opacity) * dt; pr.rotation.y += dt * (seance ? .3 : .05) } }
 })
