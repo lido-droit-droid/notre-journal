@@ -86,7 +86,8 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 /* la carte du ciel : le menu */
 #cx-sky{position:fixed;inset:0;z-index:2147483500;background:radial-gradient(ellipse at 50% 50%,#120b33 0%,#04030c 70%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility 0s .22s;will-change:opacity;contain:strict;overflow:hidden;font-family:'IBM Plex Mono',monospace;color:var(--cx-moon)}
 #cx-sky.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s}
-#cx-sky svg{position:absolute;inset:0;width:100%;height:100%}
+#cx-sky .sc{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#cx-sky .sc>svg{display:block;width:100%;height:100%}
 #cx-sky .bd{cursor:pointer;outline:none}
 #cx-sky .bd text{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;fill:var(--cx-moon);text-anchor:middle;transition:fill .2s}
 #cx-sky .bd text.k{font:500 10px 'IBM Plex Mono',monospace;fill:rgba(180,155,255,.85);letter-spacing:.15em}
@@ -94,10 +95,10 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 #cx-sky .bd .hit{fill:transparent}
 #cx-sky .bd.cur text:not(.k){fill:#ff5a68}
 #cx-sky .orb{fill:none;stroke:rgba(180,155,255,.13);stroke-width:1}
-#cx-sky .top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 22px 16px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+#cx-sky .top{position:absolute;z-index:2;left:0;right:0;top:0;gap:12px;background:linear-gradient(#0b0722 75%,rgba(11,7,34,0));display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) 16px calc(22px + env(safe-area-inset-left));font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
 #cx-sky .top b{font:900 clamp(18px,2.4vw,26px)/1 'Archivo',sans-serif;font-stretch:125%;letter-spacing:-.01em;color:#fff}
-#cx-sky .top button{background:none;border:1px solid rgba(236,232,255,.35);color:inherit;font:inherit;padding:8px 12px;cursor:pointer}
-#cx-sky .foot{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;opacity:.5;text-transform:uppercase}
+#cx-sky .top button{background:none;border:1px solid rgba(236,232,255,.35);color:inherit;font:inherit;padding:8px 10px;cursor:pointer;white-space:nowrap}
+#cx-sky .foot{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;opacity:.5;text-transform:uppercase}
 @keyframes cx-tw{50%{opacity:.25}}
 /* les anciennes barres de chaque page sont remplacées par celle-ci */
 /* la Terre : mêmes polices que le reste */
@@ -133,7 +134,7 @@ const SKY = [
   ['cuisine.html', 'LA CUISINE', '台所', .6, 0, 'cuisine']
 ]
 const sky = document.createElement('div'); sky.id = 'cx-sky'; sky.setAttribute('role', 'dialog'); sky.setAttribute('aria-label', 'La carte du ciel')
-sky.innerHTML = `<svg aria-hidden="false"></svg><div class="top"><div><b>LA CARTE DU CIEL</b><div style="margin-top:6px;opacity:.7">ESPACE ${(() => { try { return (localStorage.getItem('nj-cle') || '').slice(0, 4).toUpperCase() || '—' } catch (e) { return '—' } })()}</div></div><div style="display:flex;gap:8px"><button type="button" class="cx-bug">🐞 UN BUG ?</button><button type="button" aria-label="Fermer" class="cx-fermer">FERMER</button></div></div><div class="foot">TOUCHE UN ASTRE POUR T’Y POSER</div>`
+sky.innerHTML = `<div class="sc"><svg aria-hidden="false"></svg></div><div class="top"><div><b>LA CARTE DU CIEL</b><div style="margin-top:6px;opacity:.7">ESPACE ${(() => { try { return (localStorage.getItem('nj-cle') || '').slice(0, 4).toUpperCase() || '—' } catch (e) { return '—' } })()}</div></div><div style="display:flex;gap:8px"><button type="button" class="cx-bug">🐞 UN BUG ?</button><button type="button" aria-label="Fermer" class="cx-fermer">FERMER</button></div></div><div class="foot">TOUCHE UN ASTRE POUR T’Y POSER</div>`
 document.body.appendChild(sky)
 const SVGNS = 'http://www.w3.org/2000/svg'
 function bodySvg(kind, r) {
@@ -156,7 +157,8 @@ function bodySvg(kind, r) {
 let skyT0 = performance.now() - 40000
 function drawSky() {
   const W = innerWidth, H = innerHeight, svg = sky.querySelector('svg'), cx = W / 2, cy = H / 2 + 10, RX = W * (W < 700 ? .3 : .42), RY = (H - 170) * .46, M = Math.min(W, H)
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+  const V = enRangs(), LV = V ? layoutV() : null, HC = V ? LV.h : H
+  svg.style.height = HC + 'px'; svg.setAttribute('viewBox', `0 0 ${W} ${HC}`); sky._hc = HC
   let html = `<defs><radialGradient id="cx-sun"><stop offset="0" stop-color="#fff6d8"/><stop offset=".6" stop-color="#ffcf7a"/><stop offset="1" stop-color="#ff8a3d"/></radialGradient>
     <radialGradient id="cx-glow"><stop offset="0" stop-color="rgba(255,207,122,.55)"/><stop offset="1" stop-color="rgba(255,207,122,0)"/></radialGradient>
     <radialGradient id="cx-glow2"><stop offset="0" stop-color="rgba(255,255,255,.25)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></radialGradient>
@@ -169,17 +171,19 @@ function drawSky() {
     <linearGradient id="cx-tail" x1="0" x2="1"><stop offset="0" stop-color="rgba(255,42,58,.8)"/><stop offset="1" stop-color="rgba(255,42,58,0)"/></linearGradient></defs>`
   let sd = 5; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280
   // les étoiles : trois groupes seulement qui scintillent (léger pour le téléphone)
-  for (let gI = 0; gI < 3; gI++) { html += `<g style="animation:cx-tw ${3 + gI * 1.3}s ${gI}s infinite">`; for (let i = 0; i < 30; i++) html += `<circle cx="${(rnd() * W) | 0}" cy="${(rnd() * H) | 0}" r="${(rnd() * 1.1 + .4).toFixed(1)}" fill="#fff" opacity="${(rnd() * .6 + .3).toFixed(2)}"/>`; html += '</g>' }
+  for (let gI = 0; gI < 3; gI++) { html += `<g style="animation:cx-tw ${3 + gI * 1.3}s ${gI}s infinite">`; for (let i = 0; i < 30 * HC / H; i++) html += `<circle cx="${(rnd() * W) | 0}" cy="${(rnd() * HC) | 0}" r="${(rnd() * 1.1 + .4).toFixed(1)}" fill="#fff" opacity="${(rnd() * .6 + .3).toFixed(2)}"/>`; html += '</g>' }
   const sy = 110 + (H - 160) * (W / H < 1.05 ? .53 : .5)
-  for (const k of [.3, .55, .8, 1.05]) html += `<ellipse class="orb" cx="${cx}" cy="${sy}" rx="${W * .47 * k}" ry="${(H - 160) * .5 * k}"/>`
-  html += `<ellipse class="orb" cx="${W * (W / H < 1.05 ? .3 : .28)}" cy="${110 + (H - 160) * (W / H < 1.05 ? .38 : .4)}" rx="${Math.min(W, H) * .2}" ry="${Math.min(W, H) * .12}" style="stroke:rgba(110,170,255,.2)"/>`
+  if (V) { const so = LV.pos['index.html']; for (const k of [.3, .55, .8, 1.05]) html += `<ellipse class="orb" cx="${so[0]}" cy="${so[1]}" rx="${W * .47 * k}" ry="${(HC - LV.top) * .5 * k}"/>` }
+  else { for (const k of [.3, .55, .8, 1.05]) html += `<ellipse class="orb" cx="${cx}" cy="${sy}" rx="${W * .47 * k}" ry="${(H - 160) * .5 * k}"/>`
+    html += `<ellipse class="orb" cx="${W * .28}" cy="${110 + (H - 160) * .4}" rx="${Math.min(W, H) * .2}" ry="${Math.min(W, H) * .12}" style="stroke:rgba(110,170,255,.2)"/>` }
   const size = { soleil: .055, terre: .03, saturne: .026, lune: .012, titan: .011, satellite: .01, station: .018, comete: .012, double: .012, nebuleuse: .02, constellation: .022, coffre: .013, cabine: .013, cuisine: .012 }
   for (const [h, name, kj, , , kind] of SKY) {
     if (kind === 'cuisine' && !cuisineVue() && !window.__forceCuisine) continue
-    const r = Math.max(5, M * size[kind]), dy = r * (kind === 'saturne' ? 1.2 : 1) + 18
+    const r = Math.max(5, M * size[kind]), dy = Math.max(r * (kind === 'saturne' ? 1.2 : 1) + 18, h === here ? r * 1.9 + 14 : 0)
     html += `<a class="bd${h === here ? ' cur' : ''}" href="${h}" data-h="${h}" data-r="${r}" aria-label="${name}"><g class="mv"><circle class="hit" cy="10" r="${Math.max(28, r * 2)}"/>${bodySvg(kind, r)}${h === here ? `<circle r="${r * 1.9}" fill="none" stroke="#ff2a3a" stroke-width="1.5" stroke-dasharray="3 4"/>` : ''}<text y="${dy}">${name}</text><text class="k" y="${dy + 14}">${kj}</text></g></a>`
   }
-  svg.innerHTML = html
+  if (V) html += `<text x="${W / 2}" y="${HC - 26 - (parseFloat(getComputedStyle(sky.querySelector('.foot')).bottom) || 14)}" class="ft" style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;fill:rgba(236,232,255,.5);text-anchor:middle">TOUCHE UN ASTRE POUR T’Y POSER</text>`
+  svg.innerHTML = html; sky.querySelector('.foot').style.display = V ? 'none' : ''
   sky._geo = { cx, cy, RX, RY, M }; moveSky()
 }
 // des places choisies à la main, pour que rien ne se chevauche (portrait et paysage)
@@ -187,11 +191,24 @@ const SPOTS = {
   v: { 'index.html': [50, 50], 'titan.html': [27, 17], 'musique.html': [73, 17], 'salle.html': [27, 28], 'carte.html': [73, 28], 'voiture.html': [27, 39], 'chambres.html': [73, 39], 'cabine.html': [16, 51], 'cuisine.html': [84, 51], 'vues.html': [27, 64], 'journal.html': [73, 64], 'photos.html': [27, 76], 'carnet.html': [73, 76], 'cadeaux.html': [50, 87] },
   h: { 'index.html': [50, 50], 'journal.html': [62, 72], 'voiture.html': [28, 40], 'salle.html': [13, 30], 'carte.html': [40, 22], 'chambres.html': [72, 58], 'musique.html': [80, 26], 'titan.html': [62, 16], 'vues.html': [36, 76], 'photos.html': [14, 64], 'carnet.html': [88, 76], 'cadeaux.html': [52, 90], 'cabine.html': [90, 46], 'cuisine.html': [68, 38] }
 }
+// en portrait : des rangées aérées, la carte défile si l'écran est court
+const RANGS = [['titan.html', 'musique.html'], ['salle.html', 'carte.html'], ['voiture.html', 'chambres.html'], ['index.html'], ['cabine.html', 'cuisine.html'], ['vues.html', 'journal.html'], ['photos.html', 'carnet.html'], ['cadeaux.html']]
+const RANGS4 = [['titan.html', 'musique.html', 'salle.html', 'carte.html'], ['index.html'], ['voiture.html', 'chambres.html', 'cabine.html', 'cuisine.html'], ['vues.html', 'journal.html', 'photos.html', 'carnet.html'], ['cadeaux.html']]
+// les rangées servent sur téléphone (portrait, et paysage quand l'écran est bas) ; le grand écran garde la carte libre
+const enRangs = () => innerWidth / innerHeight < 1.05 || innerHeight < 600
+function layoutV() {
+  const W = innerWidth, top = (sky.querySelector('.top')?.offsetHeight || 110) + 34, pos = {}; let y = top
+  const sl = parseFloat(getComputedStyle(sky.querySelector('.top')).paddingLeft) || 22, sr = parseFloat(getComputedStyle(sky.querySelector('.top')).paddingRight) || 22, larg = W - sl - sr
+  for (const r of (W >= 640 ? RANGS4 : RANGS)) { const haut = r[0] === 'index.html' ? 190 : 132; const cy = y + (r[0] === 'index.html' ? 70 : 34)
+    r.forEach((h, i) => { pos[h] = [r.length === 1 ? W / 2 : sl + larg * (i + .5) / r.length, cy] }); y += haut }
+  const bas = 70 + (parseFloat(getComputedStyle(sky.querySelector('.foot')).bottom) || 14)
+  return { pos, top, h: Math.max(innerHeight, y + bas) }
+}
 function moveSky() {
-  const W = innerWidth, H = innerHeight, L = SPOTS[W / H < 1.05 ? 'v' : 'h'], top = 110, bot = 50
+  const W = innerWidth, H = innerHeight, V = enRangs(), LV = V ? layoutV() : null, L = SPOTS.h, top = 110, bot = 50
   for (const [h, , , , , kind] of SKY) {
     const A = sky.querySelector(`[data-h="${h}"]`); if (!A) continue
-    const [px, py] = L[h], x = W * px / 100, y = top + (H - top - bot) * py / 100
+    const [px, py] = V ? [0, 0] : L[h], x = V ? LV.pos[h][0] : W * px / 100, y = V ? LV.pos[h][1] : top + (H - top - bot) * py / 100
     A.firstChild.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`)
   }
 }
@@ -334,7 +351,7 @@ window.__revelerCuisine = (apercu = false, apres = 'cuisine.html') => { const RA
     sky.style.transition = 'none'; sky.style.transform = 'scale(2.4)'; RAF(() => { sky.style.transition = 'transform 1.6s cubic-bezier(.2,.8,.2,1), opacity .4s'; sky.style.transform = 'scale(1)'; flash.style.opacity = '0' }) }, 450)
   // 2. la caméra glisse jusqu'à la place de la cuisine
   setTimeout(() => { const svg = sky.querySelector('svg'), A = sky.querySelector('[data-h="cuisine.html"]'); if (!A) return; const m = /translate\(([\d.-]+) ([\d.-]+)\)/.exec(A.firstChild.getAttribute('transform') || ''), x = m ? +m[1] : innerWidth * .84, y = m ? +m[2] : innerHeight * .5, W = innerWidth, H = innerHeight
-    const from = [0, 0, W, H], to = [x - W / 5, y - H / 5, W / 2.5, H / 2.5], ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
+    y0 = Math.max(0, Math.min((sky._hc || H) - H, y - H / 2)); svg.style.height = H + 'px'; sky.querySelector('.sc').scrollTop = 0; const from = [0, y0, W, H], to = [x - W / 5, y - H / 5, W / 2.5, H / 2.5], ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
     const vb = (a, b, k) => svg.setAttribute('viewBox', a.map((v, i) => v + (b[i] - v) * ease(k)).join(' '))
     const t0 = performance.now(); const zoomIn = () => { const k = Math.min(1, (performance.now() - t0) / 1300); vb(from, to, k); if (k < 1) RAF(zoomIn); else allume() }; zoomIn()
     // 3. l'astre s'allume : des anneaux, des étincelles, il grossit puis se pose

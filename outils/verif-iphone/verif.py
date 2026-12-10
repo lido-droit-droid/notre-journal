@@ -82,6 +82,36 @@ SONDE = r"""
 }
 """
 
+# Le menu (la carte du ciel) : aucun texte ne doit en toucher un autre, ni un astre voisin, ni l'en-tête
+SONDE_MENU = r"""
+async (ins) => {
+  const f = [], W = innerWidth, sky = document.getElementById('cx-sky'); if (!sky) return f
+  const sc = sky.querySelector('.sc'), top = sky.querySelector('.top').getBoundingClientRect()
+  for (const b of sky.querySelectorAll('.top button')) if (b.getBoundingClientRect().height > 48) f.push('menu : bouton coupé sur deux lignes « ' + b.innerText.replace(/\s+/g, ' ') + ' »')
+  const H = sc ? sc.scrollHeight : innerHeight
+  for (let pos = 0; pos <= Math.max(0, H - innerHeight); pos += Math.max(200, innerHeight * .6)) {
+    if (sc) { sc.scrollTop = pos; await new Promise(r => setTimeout(r, 60)) }
+    const T = [...sky.querySelectorAll('.bd')].map(a => ({ a, txt: [...a.querySelectorAll('text')].map(t => t.getBoundingClientRect()), corps: [...a.querySelectorAll('.mv > :not(.hit):not(text)')].map(e => e.getBoundingClientRect()).filter(r => r.width > 1 && r.width < W * .6) }))
+    const inter = (p, q, m = 1) => p.left < q.right - m && p.right > q.left + m && p.top < q.bottom - m && p.bottom > q.top + m
+    const nom = a => a.getAttribute('aria-label')
+    for (const x of T) for (const r of x.txt) {
+      if (r.bottom < 0 || r.top > innerHeight) continue
+      if (r.left < ins.left - 1 || r.right > W - ins.right + 1) f.push('menu : « ' + nom(x.a) + ' » sort de l’écran')
+      if (r.top < top.bottom - 2 && r.bottom > top.top && (!sc || sc.scrollTop === 0)) f.push('menu : « ' + nom(x.a) + ' » sous l’en-tête')
+      for (const y of T) { if (y === x) continue
+        if (y.txt.some(q => inter(r, q))) f.push('menu : « ' + nom(x.a) + ' » touche « ' + nom(y.a) + ' »')
+        if (y.corps.some(q => inter(r, q, 3))) f.push('menu : le texte de « ' + nom(x.a) + ' » passe sur l’astre de « ' + nom(y.a) + ' »') }
+      for (const ft of sky.querySelectorAll('.foot, text.ft')) { const q = ft.getBoundingClientRect(); if (q.width && getComputedStyle(ft).display !== 'none' && inter(r, q)) f.push('menu : « ' + nom(x.a) + ' » touche le texte du bas') }
+      const cur = x.a.querySelector('circle[stroke-dasharray]'); if (cur && inter(r, cur.getBoundingClientRect(), 2)) f.push('menu : « ' + nom(x.a) + ' » touche son cercle rouge')
+    }
+    if (!sc || sc.scrollHeight <= innerHeight) break
+  }
+  if (sc) sc.scrollTop = 0
+  return [...new Set(f)]
+}
+"""
+MENU_PAGES = {'index.html', 'cuisine.html', 'journal.html', 'chambre-noire.html'}
+
 MODES = [
     ('portrait', {'width': 390, 'height': 844}, {'top': 47, 'bottom': 34, 'left': 0, 'right': 0}),
     ('paysage', {'width': 844, 'height': 390}, {'top': 0, 'bottom': 21, 'left': 47, 'right': 47}),
@@ -98,7 +128,7 @@ try:
         for mode, vp, ins in MODES:
             ctx = b.new_context(viewport=vp, has_touch=True, is_mobile=True, device_scale_factor=1,
                                 user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1')
-            ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#essai{display:none!important}';document.head.appendChild(s)});try{for(const[k,v]of Object.entries({'nj-who':'evan','nj-cle':'local','nj-cabine-vu-evan':'1','nj-notif':'off','nj-essai':'1'}))localStorage.setItem(k,v);sessionStorage.setItem('cx-sonne-x','1')}catch(e){}")
+            ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#essai{display:none!important}';document.head.appendChild(s)});try{for(const[k,v]of Object.entries({'nj-who':'evan','nj-cle':'local','nj-cabine-vu-evan':'1','nj-notif':'off','nj-essai':'1','nj-cuisine':'1'}))localStorage.setItem(k,v);sessionStorage.setItem('cx-sonne-x','1')}catch(e){}")
 
             def rt(r):
                 u = r.request.url
@@ -126,6 +156,12 @@ try:
                     pg.goto(f'http://127.0.0.1:{PORT}/{n}', wait_until='commit', timeout=20000)
                     pg.wait_for_timeout(8000)
                     f = pg.evaluate(SONDE, ins)
+                    if n in MENU_PAGES:
+                        pg.evaluate("document.querySelector('.cx-burger') && document.querySelector('.cx-burger').click()")
+                        pg.wait_for_timeout(700)
+                        f += pg.evaluate(SONDE_MENU, ins)
+                        pg.screenshot(path=f'{OUT}/{mode}_menu_{n}.png')
+                        pg.evaluate("document.querySelector('.cx-fermer') && document.querySelector('.cx-fermer').click()")
                 except Exception as e:
                     f = ['la page n’a pas pu être vérifiée : ' + str(e)[:120]]
                 pg.screenshot(path=f'{OUT}/{mode}_{n}.png')
