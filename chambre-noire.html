@@ -87,6 +87,7 @@ table.t{width:100%;border-collapse:collapse;font-size:10px;margin:8px 0}table.t 
 <script type="module" src="cosmos.js?v=64"></script>
 <script type="module">
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { store, watch, who, NAME, notify } from './lib.js?v=19'
 import * as LAB from './chambre-lab.js?v=1'
 import { COURS, FORMULES } from './chambre-cours.js?v=1'
@@ -179,7 +180,28 @@ const evr = tag(G(-W / 2 + .42, .95, -.71), 'evier'); box(.44, .02, .44, std('#9
 box(.03, .32, .03, std('#bbb', { metalness: .8, roughness: .2 }), -.2, .16, 0, evr); box(.16, .03, .03, std('#bbb', { metalness: .8, roughness: .2 }), -.13, .32, 0, evr); box(.03, .06, .03, std('#bbb', { metalness: .8, roughness: .2 }), -.06, .29, 0, evr)
 // le bureau numérique : le GR II, sur la table lumineuse
 const grd = tag(G(W / 2 - .42, 0, .5), 'gr'); box(.7, .72, .5, std('#1a1414'), 0, .36, 0, grd); box(.5, .02, .34, new THREE.MeshBasicMaterial({ color: '#f4efe8' }), 0, .73, 0, grd)
-{ const cam3 = new THREE.Group(); cam3.position.set(-.04, .78, .02); cam3.rotation.y = -Math.PI / 2 + .3; grd.add(cam3); box(.234, .126, .07, std('#151515', { roughness: .55, metalness: .2 }), 0, 0, 0, cam3); box(.07, .14, .074, std('#101010', { roughness: .7 }), -.085, 0, 0, cam3); put(new THREE.CylinderGeometry(.04, .044, .04, 24).rotateX(Math.PI / 2), std('#0b0b0b', { metalness: .5, roughness: .3 }), .03, 0, .05, cam3); put(new THREE.CircleGeometry(.026, 24), std('#1a2a4a', { metalness: .9, roughness: .1 }), .03, 0, .071, cam3); box(.035, .012, .02, std('#888', { metalness: .8 }), -.07, .069, 0, cam3) }
+{ const cam3 = new THREE.Group(); cam3.position.set(-.02, .793, .02); cam3.rotation.y = -Math.PI / 2 + .35; grd.add(cam3)
+  // un compact noir à grand capteur, au 1/2 de sa taille réelle multipliée par 2 (117 × 63 × 35 mm) : boîtier, poignée, objectif rentrant, molette, déclencheur, écran
+  const noirMat = std('#151515', { roughness: .62, metalness: .15 }), caout = std('#0c0c0c', { roughness: .95 }), metal = std('#2a2a2a', { metalness: .85, roughness: .28 }), chrome = std('#b8b8b8', { metalness: .95, roughness: .18 })
+  put(new RoundedBoxGeometry(.234, .126, .064, 4, .012), noirMat, 0, 0, 0, cam3)
+  put(new RoundedBoxGeometry(.052, .118, .03, 3, .012), caout, -.086, 0, .03, cam3)
+  ;[[.047, .012, .036], [.041, .014, .048], [.035, .012, .061]].forEach(([r, h, z], k) => put(new THREE.CylinderGeometry(r, r, h, 40).rotateX(Math.PI / 2), k ? metal : noirMat, .02, -.004, z, cam3))
+  put(new THREE.TorusGeometry(.03, .0025, 10, 40), chrome, .02, -.004, .067, cam3)
+  put(new THREE.CircleGeometry(.026, 40), new THREE.MeshPhysicalMaterial({ color: '#0a1830', metalness: .6, roughness: .04, clearcoat: 1, clearcoatRoughness: .02, iridescence: .6 }), .02, -.004, .0685, cam3)
+  put(new THREE.CircleGeometry(.011, 30), std('#020202', { roughness: .2 }), .02, -.004, .069, cam3)
+  const dial = new THREE.Group(); dial.position.set(.072, .069, -.004); cam3.add(dial); put(new THREE.CylinderGeometry(.019, .019, .012, 36), metal, 0, 0, 0, dial)
+  for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2, b = box(.003, .011, .004, noirMat, Math.cos(a) * .019, 0, Math.sin(a) * .019, dial); b.rotation.y = -a }
+  put(new THREE.CylinderGeometry(.0105, .0105, .004, 24), chrome, -.062, .065, .004, cam3); put(new THREE.CylinderGeometry(.008, .008, .007, 24), noirMat, -.062, .068, .004, cam3)
+  put(new THREE.CylinderGeometry(.005, .005, .004, 16), noirMat, -.025, .065, .004, cam3); put(new THREE.SphereGeometry(.0022, 8, 6), new THREE.MeshBasicMaterial({ color: '#3aff7a' }), -.025, .068, .004, cam3)
+  box(.07, .004, .03, std('#0f0f0f', { roughness: .4 }), .005, .064, -.006, cam3)
+  // l'écran au dos : une vue de la pièce avec les réglages
+  const ecran = ctex(320, 214, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3a0c08'); gr.addColorStop(1, '#120404'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#ff3a1a'; g.globalAlpha = .5; g.beginPath(); g.arc(w * .5, h * .25, 26, 0, 7); g.fill(); g.globalAlpha = 1; g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; for (const k of [1, 2]) { g.beginPath(); g.moveTo(w * k / 3, 0); g.lineTo(w * k / 3, h); g.stroke(); g.beginPath(); g.moveTo(0, h * k / 3); g.lineTo(w, h * k / 3); g.stroke() }
+    g.fillStyle = '#fff'; g.font = '700 17px monospace'; g.fillText('TAv', 10, 24); g.fillText('SNAP 2.5m', 200, 24); g.fillText('1/250  F8  ISO AUTO', 10, h - 12); g.fillStyle = '#7dff9a'; g.fillRect(w - 34, h - 26, 22, 12) })
+  const scr = put(new THREE.PlaneGeometry(.15, .1), new THREE.MeshBasicMaterial({ map: ecran }), -.022, 0, -.0325, cam3); scr.rotation.y = Math.PI
+  ;[[.073, .035], [.073, .012], [.073, -.012], [.073, -.035], [.095, .02], [.095, -.02]].forEach(([x, y]) => { const b = put(new THREE.CylinderGeometry(.0055, .0055, .004, 16).rotateX(Math.PI / 2), noirMat, x, y, -.033, cam3) })
+  box(.012, .02, .006, metal, .1, .05, -.032, cam3)
+  put(new THREE.TorusGeometry(.006, .0018, 8, 16), metal, .119, .045, 0, cam3).rotation.y = Math.PI / 2 }
+{ const l = new THREE.PointLight('#ffe2c8', 1.6, 1.4, 1.6); l.position.set(-.35, 1.25, .2); grd.add(l) } // la lumière de la table lumineuse, pour lire le boîtier
 box(.6, .9, .5, new THREE.MeshBasicMaterial({ visible: false }), 0, .55, 0, grd)
 // le tableau des défis, au fond à droite
 const dfs = tag(G(1.6, 1.45, -P / 2 + .03), 'defis'); box(.8, .56, .03, std('#7a5a3a', { roughness: 1 }), 0, 0, 0, dfs)
@@ -210,9 +232,10 @@ $('#bar').innerHTML = STATIONS.map(([k, n, kj, d]) => `<button type="button" dat
 $('#bar').onclick = e => { const b = e.target.closest('[data-st]'); if (b) ouvrir(b.dataset.st) }
 $('#labs').innerHTML = STATIONS.map(([k, n]) => `<span data-st="${k}">${n.toUpperCase()}</span>`).join('')
 $('#labs').onclick = e => { const b = e.target.closest('[data-st]'); if (b) ouvrir(b.dataset.st) }
-const LABP = { appareil: [0, .95, 0], sas: [0, 1, 0], cuve: [0, .4, 0], chimie: [0, 2.05, 0], agrandisseur: [0, 2.1, 0], fil: [0, .15, 0], lumiere: [0, 1.05, 0], minuteur: [0, .3, 0], cahier: [0, 1, 0], gr: [0, 1.05, 0], defis: [0, .42, 0], maitres: [0, .5, 0], cellule: [0, .3, 0], lampe: [0, .25, 0], evier: [0, .45, 0] }
+const LABP = { appareil: [0, .95, 0], sas: [0, 1, 0], cuve: [0, .4, 0], chimie: [0, 2.05, 0], agrandisseur: [0, 2.1, 0], fil: [0, .15, 0], lumiere: [0, 1.05, 0], minuteur: [0, .3, 0], cahier: [0, 1, 0], gr: [0, .92, 0], defis: [0, .42, 0], maitres: [0, .5, 0], cellule: [0, .3, 0], lampe: [0, .25, 0], evier: [0, .45, 0] }
 // regarder autour : on tourne sur place
 let yaw = 0, pitch = -.12, tYaw = 0, tPitch = -.12, fov = innerWidth < innerHeight ? 78 : 62
+window.__cnVue = (y, p, f) => { tYaw = y; tPitch = p; fov = f } // pour les captures de vérification
 const ptrs = new Map(); let drag = null, pinch = 0
 cv.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, yw: tYaw, pt: tPitch, m: 0 }; else { drag = null; const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]) } })
 cv.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) fov = Math.max(38, Math.min(80, fov * pinch / d)); pinch = d; return }
