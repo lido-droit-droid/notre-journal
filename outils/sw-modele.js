@@ -24,7 +24,8 @@ self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil((async (
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()))
 
 const delai = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('lent')), ms))])
-async function page(req) { const c = await caches.open(APP), u0 = new URL(req.url), cle = u0.origin + u0.pathname
+async function page(req) { if (/\/jeu\.html$/.test(new URL(req.url).pathname)) { try { return await fetch(req, { cache: 'no-store' }) } catch (x) { } }
+  const c = await caches.open(APP), u0 = new URL(req.url), cle = u0.origin + u0.pathname
   // réseau lent : la copie tout de suite, et la mise à jour en arrière-plan (sauf juste après une nouvelle version : ?u=)
   if (!u0.searchParams.has('u')) { const hit = (await c.match(cle)) || (cle.endsWith('/') && await c.match(cle + 'index.html')); if (hit) { fetch(req).then(r => { if (r.ok) c.put(cle, r) }).catch(() => { }); return hit } }
   try { const r = await delai(fetch(req), 4000); if (r.ok) c.put(new URL(req.url).origin + new URL(req.url).pathname, r.clone()); return r }

@@ -1,8 +1,8 @@
 // Les stations de la ville : chaque univers du site devient un vrai lieu.
 import * as T from 'three'
-import { enregistrer, scene } from './moteur.js?v=1796936573'
-import { creer, animer } from './perso.js?v=1796936573'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1796936573'
+import { enregistrer, scene } from './moteur.js?v=1796937010'
+import { creer, animer } from './perso.js?v=1796937010'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1796937010'
 
 // ---------- morceaux communs ----------
 const NOMS_BOUTIQUES = ['ラーメン', '本屋', '喫茶', '花屋', '古着', '銭湯', '居酒屋', 'パン屋', '写真館', '薬局', '八百屋', '豆腐']
@@ -194,7 +194,7 @@ enregistrer('salle-cine', ctx => {
       { x: -4.2, z: .4, r: 1.0, lab: 'LES BOBINES', act: () => ctx.mystere('bobines') },
       { x: 3.8, z: 4.4, r: .8, lab: 'SORTIR', act: () => { ctx.sfx.porte(); ctx.aller('cinema', 'sortie') } }],
     noeuds: [],
-    update(dt, t) { if (ctx.filmChoisi && ctx.filmChoisi !== montre_) { montre_ = ctx.filmChoisi; if (montre_.url) charger(montre_.url, tx => { ecran.material.map = tx; ecran.material.needsUpdate = true; ecranFilm = true }) } car.rotation.y += dt * .35; tA += dt; if (tA > 5) { tA = 0; const p = pans[k % pans.length], f = liste[(k + 8) % liste.length]; k++; if (f.url) charger(f.url, tx => { p.material.map = tx; p.material.needsUpdate = true }) }
+    update(dt, t) { if (ctx.filmChoisi && ctx.filmChoisi !== montre_) { montre_ = ctx.filmChoisi; if (montre_.url) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 435; const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 435); x.filter = 'blur(18px) brightness(.45)'; x.drawImage(im, 0, -300, 1024, 1024 * im.height / im.width); x.filter = 'none'; const h = 435, w = h * im.width / im.height; x.drawImage(im, (1024 - w) / 2, 0, w, h); const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; ecran.material.map = tx; ecran.material.needsUpdate = true; ecranFilm = true }; im.src = montre_.url } } car.rotation.y += dt * .35; tA += dt; if (tA > 5) { tA = 0; const p = pans[k % pans.length], f = liste[(k + 8) % liste.length]; k++; if (f.url) charger(f.url, tx => { p.material.map = tx; p.material.needsUpdate = true }) }
       if (ecranFilm) return; const h = (t * 20) % 360; eT.fillStyle = `hsl(${(h + Math.sin(t) * 40) | 0},40%,${55 + Math.sin(t * 3) * 10}%)`; eT.fillRect(0, 0, 512, 220); eT.fillStyle = `hsla(${(h + 180) | 0},50%,30%,.6)`; eT.beginPath(); eT.arc(256 + Math.sin(t * .7) * 150, 110 + Math.cos(t * .5) * 40, 60, 0, 7); eT.fill(); ecT.needsUpdate = true } }
 })
 
