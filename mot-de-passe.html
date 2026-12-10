@@ -41,7 +41,7 @@ a{color:#b49bff}
 const has = (() => { try { return !!localStorage.getItem('nj-cle') } catch (e) { return false } })()
 document.getElementById(has ? 'in' : 'out').hidden = false
 if (has) {
-  const { changePassword } = await import('./lib.js?v=17')
+  const { changePassword } = await import('./lib.js?v=19')
   const e = document.getElementById('e'), go = document.getElementById('go')
   document.getElementById('f').onsubmit = async ev => {
     ev.preventDefault(); e.className = 'e'

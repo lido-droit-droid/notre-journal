@@ -1,6 +1,6 @@
 // Les secrets du site : des étoiles cachées, des énigmes et des moments rares.
 // Chaque trouvaille ouvre un petit cadeau que Lina a préparé (page « Le coffre »).
-import { store, watch, add, who, NAME, notify } from './lib.js?v=17'
+import { store, watch, add, who, NAME, notify } from './lib.js?v=19'
 
 export const SECRETS = [
   { id: 'etoile-1', page: 'index.html', nom: 'Étoile 1', ou: 'Accueil, à droite, sous les constellations' },

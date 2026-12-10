@@ -99,7 +99,7 @@ a{color:inherit}
 </div></section>
 <div id="toast" role="status"></div>
 <script type="module">
-import { store, watch, add, who, NAME, notify, remove } from './lib.js?v=17'
+import { store, watch, add, who, NAME, notify, remove } from './lib.js?v=19'
 import { search, details, IMG } from './tmdb.js'
 import { SEEN_FILMS, WATCHLIST, lbLink } from './evan-films.js'
 const E = who() === 'evan', TA = E ? 'TA NOTE ' : 'SA NOTE '
@@ -191,7 +191,7 @@ $('#lQ').oninput = () => { clearTimeout(lqT); lqT = setTimeout(async () => {
   const q = $('#lQ').value.trim(), R = $('#lR'); if (q.length < 2) { R.textContent = ''; return }
   try { const r = await search(q); if ($('#lQ').value.trim() !== q) return; R.textContent = ''; r.forEach(m => R.append(card({ title: m.title, year: +m.year || null, poster: m.poster, tmdbId: m.id, src: 'search' }))) } catch (e) { R.textContent = 'La recherche ne répond pas, réessaie.' }
 }, 300) }
-import('./evan.js?v=6').then(m => { m.initEvan({}); $('#bEvan').onclick = () => document.querySelector('.ev-btn')?.click() })
+import('./evan.js?v=7').then(m => { m.initEvan({}); $('#bEvan').onclick = () => document.querySelector('.ev-btn')?.click() })
 $('#bRandom').onclick = () => { const a = ours.filter(f => f.status === 'avoir'); const l = a.length ? a : evanWant; openSheet(l[Math.floor(Math.random() * l.length)]) }
 
 /* nos films (même liste que la salle actuelle) */
@@ -228,6 +228,6 @@ $('#asc').onclick = () => { code = ''; show(); $('#ascP').classList.add('on') }
 $('#ascX').onclick = () => $('#ascP').classList.remove('on')
 $('#ascP').onclick = e => { if (e.target.id === 'ascP') $('#ascP').classList.remove('on') }
 </script>
-<script type="module" src="cosmos.js?v=61"></script>
+<script type="module" src="cosmos.js?v=62"></script>
 </body>
 </html>

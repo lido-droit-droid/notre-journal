@@ -93,8 +93,8 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
 <div class="kanji">土星</div>
 <script type="module">
 import { NANA, preview } from './nana.js'
-import * as L from './lecteur.js?v=11'
-import { store, watch, add, who, NAME, notify, remove } from './lib.js?v=17'
+import * as L from './lecteur.js?v=12'
+import { store, watch, add, who, NAME, notify, remove } from './lib.js?v=19'
 const $ = s => document.querySelector(s)
 /* ciel */
 const c = $('#sky'), g = c.getContext('2d'); let W, H, stars = []
@@ -255,6 +255,6 @@ $('#bPl').onclick = () => { plHome(); $('#pl').classList.add('on') }
 $('#plX').onclick = () => $('#pl').classList.remove('on')
 $('#pl').onclick = e => { if (e.target.id === 'pl') $('#pl').classList.remove('on') }
 </script>
-<script type="module" src="cosmos.js?v=61"></script>
+<script type="module" src="cosmos.js?v=62"></script>
 </body>
 </html>

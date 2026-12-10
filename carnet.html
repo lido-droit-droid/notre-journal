@@ -369,8 +369,8 @@ setTimeout(openSky, 300)
 </script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module" src="carnet-holo.js?v=25"></script>
-<script type="module" src="carnet.js?v=5"></script>
-<script type="module">if (!/[?&]nofx/.test(location.search)) import('./fx.js?v=15')</script>
+<script type="module" src="carnet.js?v=6"></script>
+<script type="module">if (!/[?&]nofx/.test(location.search)) import('./fx.js?v=16')</script>
 <style>
 .or-disc{position:absolute;right:18px;top:14px;width:34px;height:34px;border-radius:50%;border:0;padding:0;cursor:pointer;background:radial-gradient(circle at 40% 35%,#fff1b8,#d9a93a 55%,#7a5512);box-shadow:0 0 14px rgba(255,210,120,.55);animation:orT 9s linear infinite,orF 3s ease-in-out infinite;z-index:3}
 .or-disc:after{content:'';position:absolute;inset:44%;border-radius:50%;background:#5a3c0c}
@@ -382,7 +382,7 @@ setTimeout(openSky, 300)
 </style>
 <div id="lun" role="dialog" aria-label="La lunette"><canvas id="lunC"></canvas><div class="h">La lunette · ce soir au-dessus de Tokyo<b>すばる</b></div><button class="x" id="lunX" type="button">FERMER ×</button></div>
 <script type="module">
-import { store, watch, add, who } from './lib.js?v=17'
+import { store, watch, add, who } from './lib.js?v=19'
 const $ = s => document.querySelector(s), secret = sid => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid } }))
 const card = document.querySelector('#ciel .card'); if (card) card.style.position = 'relative'
 // le disque d'or, perdu dans le ciel
@@ -405,6 +405,6 @@ function draw(t = 0) { const c = $('#lunC'), d = Math.min(devicePixelRatio, 2), 
 $('#lunC').addEventListener('click', e => { let best = -1, bd = 26; PL.forEach(([x, y], i) => { if (hit.has(i)) return; const dd = Math.hypot(cx + x * k - e.clientX, cy + y * k - e.clientY); if (dd < bd) { bd = dd; best = i } }); if (best < 0) return; hit.add(best); if (hit.size === PL.length) setTimeout(() => secret('pleiades'), 1200) })
 $('#lunX').onclick = () => { $('#lun').classList.remove('on'); cancelAnimationFrame(raf) }
 </script>
-<script type="module" src="cosmos.js?v=61"></script>
+<script type="module" src="cosmos.js?v=62"></script>
 </body>
 </html>

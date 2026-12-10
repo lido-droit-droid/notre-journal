@@ -67,6 +67,7 @@ table.t{width:100%;border-collapse:collapse;font-size:10px;margin:8px 0}table.t 
 #noir .bt{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));border:1px solid #1a1010;background:none;color:#2a1a1a;border-radius:12px;padding:10px 12px;font-size:10px;font-weight:700}
 #hint{position:fixed;z-index:70;left:50%;top:calc(120px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(20,4,4,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:9px 14px;border-radius:14px;max-width:calc(100vw - 32px);text-align:center;transition:opacity .4s;text-transform:none;letter-spacing:0;font:400 13px/1.45 Archivo}
 #hint.off{opacity:0;pointer-events:none}
+#hint.bas{top:auto;bottom:calc(18px + env(safe-area-inset-bottom));z-index:80;max-width:calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right))}
 .svgc{width:100%;max-width:520px;height:auto;background:#fff4ec;border-radius:8px;display:block;margin:0 auto}
 @media(max-height:500px) and (orientation:landscape){.dest{display:none}#bar{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}#bar button{padding:6px 9px}#top{top:calc(56px + env(safe-area-inset-top))}#pan header{padding-top:8px}#pan header h2{font-size:17px}}
 </style>
@@ -83,17 +84,18 @@ table.t{width:100%;border-collapse:collapse;font-size:10px;margin:8px 0}table.t 
 <div id="hint" class="off"></div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden><input type="file" id="fGal" accept="image/*" hidden>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=61"></script>
+<script type="module" src="cosmos.js?v=62"></script>
 <script type="module">
 import * as THREE from 'three'
-import { store, watch, who, NAME, notify } from './lib.js?v=17'
+import { store, watch, who, NAME, notify } from './lib.js?v=19'
 import * as LAB from './chambre-lab.js?v=1'
 import { COURS, FORMULES } from './chambre-cours.js?v=1'
-import { compress } from './photos-lib.js?v=7'
+import { compress } from './photos-lib.js?v=8'
+import * as GRM from './chambre-gr.js?v=2'
 
 const $ = s => document.querySelector(s), me = who()
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
-const toast = (t, ms = 3200) => { $('#hint').textContent = t; $('#hint').classList.remove('off'); clearTimeout(toast.t); toast.t = setTimeout(() => $('#hint').classList.add('off'), ms) }
+const toast = (t, ms = 3200) => { $('#hint').classList.toggle('bas', $('#pan').classList.contains('on')); $('#hint').textContent = t; $('#hint').classList.remove('off'); clearTimeout(toast.t); toast.t = setTimeout(() => $('#hint').classList.add('off'), ms) }
 const MOBILE = matchMedia('(pointer:coarse)').matches || innerWidth < 700
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
@@ -147,7 +149,7 @@ const ST3 = [] // objets cliquables
 const tag = (o, st) => { o.traverse(m => { m.userData.st = st }); ST3.push(o); return o }
 const G = (x, y, z, ry = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; S.add(g); return g }
 // la lampe inactinique
-{ const g = G(0, 2.45, -2.15); box(.4, .26, .12, std('#111'), 0, 0, 0, g); put(new THREE.PlaneGeometry(.32, .18), new THREE.MeshBasicMaterial({ color: '#ff2a14' }), 0, 0, .065, g) }
+const lmp = tag(G(0, 2.45, -2.15), 'lampe'); { const g = lmp; box(.4, .26, .12, std('#111'), 0, 0, 0, g); put(new THREE.PlaneGeometry(.32, .18), new THREE.MeshBasicMaterial({ color: '#ff2a14' }), 0, 0, .065, g); box(.7, .5, .2, new THREE.MeshBasicMaterial({ visible: false }), 0, 0, .05, g) }
 // le côté humide (à gauche) : le plan de travail, l'évier, la cuve, les bacs
 const plan = std('#2b2424', { roughness: .4 }), noirM = std('#0e0b0b', { roughness: .6 })
 box(.75, .9, 3.6, std('#1a1414'), -W / 2 + .38, .45, -.1); box(.8, .05, 3.7, plan, -W / 2 + .4, .92, -.1)
@@ -172,6 +174,21 @@ const uvl = new THREE.PointLight('#8a5aff', 1.2, 1.6); uvl.position.set(W / 2 - 
 // le fil à linge et les tirages
 const fil = tag(G(0, 2.05, -.4), 'fil'); { const pts = [new THREE.Vector3(-W / 2 + .1, 0, 0), new THREE.Vector3(W / 2 - .1, 0, 0)]; fil.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#cbb' }))); const hit = box(W - .4, .4, .05, new THREE.MeshBasicMaterial({ visible: false }), 0, -.2, 0, fil); hit.userData.st = 'fil' }
 const filTirages = new THREE.Group(); fil.add(filTirages)
+// l'évier, entre la cuve et les bacs
+const evr = tag(G(-W / 2 + .42, .95, -.71), 'evier'); box(.44, .02, .44, std('#9a9a9a', { metalness: .7, roughness: .25 }), 0, .005, 0, evr); box(.38, .04, .38, std('#1c1c1c', { roughness: .3 }), 0, .02, 0, evr)
+box(.03, .32, .03, std('#bbb', { metalness: .8, roughness: .2 }), -.2, .16, 0, evr); box(.16, .03, .03, std('#bbb', { metalness: .8, roughness: .2 }), -.13, .32, 0, evr); box(.03, .06, .03, std('#bbb', { metalness: .8, roughness: .2 }), -.06, .29, 0, evr)
+// le bureau numérique : le GR II, sur la table lumineuse
+const grd = tag(G(W / 2 - .42, 0, .5), 'gr'); box(.7, .72, .5, std('#1a1414'), 0, .36, 0, grd); box(.5, .02, .34, new THREE.MeshBasicMaterial({ color: '#f4efe8' }), 0, .73, 0, grd)
+{ const cam3 = new THREE.Group(); cam3.position.set(-.04, .78, .02); cam3.rotation.y = -Math.PI / 2 + .3; grd.add(cam3); box(.234, .126, .07, std('#151515', { roughness: .55, metalness: .2 }), 0, 0, 0, cam3); box(.07, .14, .074, std('#101010', { roughness: .7 }), -.085, 0, 0, cam3); put(new THREE.CylinderGeometry(.04, .044, .04, 24).rotateX(Math.PI / 2), std('#0b0b0b', { metalness: .5, roughness: .3 }), .03, 0, .05, cam3); put(new THREE.CircleGeometry(.026, 24), std('#1a2a4a', { metalness: .9, roughness: .1 }), .03, 0, .071, cam3); box(.035, .012, .02, std('#888', { metalness: .8 }), -.07, .069, 0, cam3) }
+box(.6, .9, .5, new THREE.MeshBasicMaterial({ visible: false }), 0, .55, 0, grd)
+// le tableau des défis, au fond à droite
+const dfs = tag(G(1.6, 1.45, -P / 2 + .03), 'defis'); box(.8, .56, .03, std('#7a5a3a', { roughness: 1 }), 0, 0, 0, dfs)
+;[[-.25, .12, '#fff4c0'], [.05, .15, '#ffd8d0'], [.25, -.05, '#d8f0ff'], [-.15, -.15, '#fff'], [.12, -.16, '#f0e0ff']].forEach(([x, y, c], i) => { const p = box(.16, .12, .005, new THREE.MeshBasicMaterial({ color: c }), x, y, .02, dfs); p.rotation.z = (i % 2 ? 1 : -1) * .06; put(new THREE.SphereGeometry(.012, 8, 6), std('#c8261e'), x, y + .05, .03, dfs) })
+// le mur des photographes, à gauche au-dessus du plan humide
+const mtr = tag(G(-W / 2 + .02, 1.62, .95, Math.PI / 2), 'maitres'); [[-.45, .05, .3, .22], [-.1, .1, .24, .32], [.22, .06, .3, .2], [.5, .12, .2, .28], [-.3, -.27, .22, .16], [.08, -.26, .32, .2], [.42, -.24, .2, .16]].forEach(([x, y, w, h]) => { box(w + .03, h + .03, .015, std('#e8e2d8'), x, y, 0, mtr); box(w, h, .016, std('#0e0b0b'), x, y, .002, mtr) })
+box(1.3, .8, .05, new THREE.MeshBasicMaterial({ visible: false }), 0, -.05, .02, mtr)
+// la cellule, sur le bureau du cahier
+const cel = tag(G(1.4 - .3, .73, 1.55 + .12), 'cellule'); box(.06, .1, .025, std('#2a2a2a', { roughness: .5 }), 0, .05, 0, cel); put(new THREE.SphereGeometry(.022, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), std('#f4f0ea', { roughness: .3 }), 0, .1, 0, cel); box(.04, .025, .002, new THREE.MeshBasicMaterial({ color: '#7dff9a' }), 0, .055, .014, cel); box(.2, .25, .2, new THREE.MeshBasicMaterial({ visible: false }), 0, .1, 0, cel)
 const STATIONS = [
   ['appareil', 'L’appareil', 'カメラ', 'la pellicule à deux', app],
   ['sas', 'Le noir', '暗闇', 'charger la spirale', sas],
@@ -181,13 +198,19 @@ const STATIONS = [
   ['fil', 'Le fil', '乾燥', 'tirages, planche-contact', fil],
   ['lumiere', 'La lumière', '光', 'couleur, cyanotype, virages', uv],
   ['minuteur', 'Le minuteur', 'タイマー', 'pour ton vrai labo', mnt],
-  ['cahier', 'Le cahier', 'ノート', 'tout le cours', cah]
+  ['cahier', 'Le cahier', 'ノート', 'tout le cours', cah],
+  ['gr', 'Le GR II', 'リコー', 'tes photos, le simulateur', grd],
+  ['defis', 'Les défis', '課題', 'missions, défi du jour', dfs],
+  ['maitres', 'Le mur', '師', 'les photographes', mtr],
+  ['cellule', 'La cellule', '露出', 'mesurer la lumière', cel],
+  ['lampe', 'La lampe', '安全光', 'le test du voile', lmp],
+  ['evier', 'L’évier', '水洗', 'laver, sécher', evr]
 ]
 $('#bar').innerHTML = STATIONS.map(([k, n, kj, d]) => `<button type="button" data-st="${k}">${n}<i>${kj} · ${d}</i></button>`).join('')
 $('#bar').onclick = e => { const b = e.target.closest('[data-st]'); if (b) ouvrir(b.dataset.st) }
 $('#labs').innerHTML = STATIONS.map(([k, n]) => `<span data-st="${k}">${n.toUpperCase()}</span>`).join('')
 $('#labs').onclick = e => { const b = e.target.closest('[data-st]'); if (b) ouvrir(b.dataset.st) }
-const LABP = { appareil: [0, .95, 0], sas: [0, 1, 0], cuve: [0, .4, 0], chimie: [0, 2.05, 0], agrandisseur: [0, 2.1, 0], fil: [0, .15, 0], lumiere: [0, 1.05, 0], minuteur: [0, .3, 0], cahier: [0, 1, 0] }
+const LABP = { appareil: [0, .95, 0], sas: [0, 1, 0], cuve: [0, .4, 0], chimie: [0, 2.05, 0], agrandisseur: [0, 2.1, 0], fil: [0, .15, 0], lumiere: [0, 1.05, 0], minuteur: [0, .3, 0], cahier: [0, 1, 0], gr: [0, 1.05, 0], defis: [0, .42, 0], maitres: [0, .5, 0], cellule: [0, .3, 0], lampe: [0, .25, 0], evier: [0, .45, 0] }
 // regarder autour : on tourne sur place
 let yaw = 0, pitch = -.12, tYaw = 0, tPitch = -.12, fov = innerWidth < innerHeight ? 78 : 62
 const ptrs = new Map(); let drag = null, pinch = 0
@@ -207,7 +230,8 @@ function loop() { requestAnimationFrame(loop); if (window.__cxMenu || $('#pan').
   const cs = getComputedStyle(window.__njSafe), sl = (parseFloat(cs.paddingLeft) || 0) + 60, sr = innerWidth - (parseFloat(cs.paddingRight) || 0) - 60
   const hb = [...document.querySelectorAll('.cx-bar a,.cx-bar button')].reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0) + 30
   const zoneLibre = (x, y) => x > sl && x < sr && y > hb
-  const labs = $('#labs').children; STATIONS.forEach(([k, , , , o], i) => { const lp = LABP[k]; o.getWorldPosition(v3); v3.x += lp[0]; v3.y += lp[1]; v3.z += lp[2]; v3.project(cam); const s = labs[i], vis = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05; const lx = (v3.x * .5 + .5) * innerWidth, ly = (-v3.y * .5 + .5) * innerHeight, ok = vis && zoneLibre(lx, ly); s.style.display = ok ? '' : 'none'; if (ok) { s.style.left = lx + 'px'; s.style.top = ly + 'px' } })
+  const PRIS = ['.dest', '#top', '#hint:not(.off)'].map(q => document.querySelector(q)).filter(e => e && e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] })
+  const labs = $('#labs').children; STATIONS.forEach(([k, , , , o], i) => { const lp = LABP[k]; o.getWorldPosition(v3); v3.x += lp[0]; v3.y += lp[1]; v3.z += lp[2]; v3.project(cam); const s = labs[i], vis = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05; const lx = (v3.x * .5 + .5) * innerWidth, ly = (-v3.y * .5 + .5) * innerHeight, lw = s.offsetWidth || 90, lh = s.offsetHeight || 18, rr = [lx - lw / 2 - 4, ly - lh - 4, lx + lw / 2 + 4, ly + 2], ok = vis && zoneLibre(lx, ly) && !PRIS.some(q => rr[0] < q[2] && rr[2] > q[0] && rr[1] < q[3] && rr[3] > q[1]); if (ok) PRIS.push(rr); s.style.display = ok ? '' : 'none'; if (ok) { s.style.left = lx + 'px'; s.style.top = ly + 'px' } })
   R.render(S, cam) }
 
 /* ================= le panneau ================= */
@@ -225,7 +249,8 @@ const arreterTout = () => { TIMERS.forEach(clearInterval); TIMERS = []; relacheE
 let WL = null; async function eveil() { try { WL = await navigator.wakeLock?.request('screen') } catch (e) { } } function relacheEveil() { try { WL?.release() } catch (e) { } WL = null }
 const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') }
 const VILLE = w => w === 'evan' ? 'Tokyo' : 'Paris'
-function ouvrir(k) { ac(); ({ appareil, sas: sasNoir, cuve: cuveP, chimie, agrandisseur, tirage: agrandisseur, fil: filP, lumiere, minuteur, cahier })[k]?.() }
+function ouvrir(k) { ac(); ({ appareil, sas: sasNoir, cuve: cuveP, chimie, agrandisseur, tirage: agrandisseur, fil: filP, lumiere, minuteur, cahier, gr: () => GRM.gr(), defis: GRM.defis, maitres: GRM.maitres, cellule: GRM.cellule, lampe: GRM.lampe, evier: GRM.evier })[k]?.() }
+GRM.init({ pan, B, BA, seg, segs, range, esc, toast, col, store, me, NAME, notify, bip, declic, LAB, get TIMERS() { return TIMERS } })
 
 /* ================= 1. L'APPAREIL : la pellicule à deux ================= */
 function appareil() { const n = ETAT.roll, r = rollCur(), ps = posesDe(n), nb = ps.length, paris = ps.filter(p => p.by === 'lina').length, tokyo = nb - paris
@@ -592,6 +617,8 @@ async function start() { try { await store.ready } catch (e) { }
     watch('chambre', a => { const e = a.find(x => x && x.id === 'etat'); if (e) { const { id, by, at, ...rest } = e; ETAT = Object.assign({ roll: 1, rolls: {}, flacons: {}, fix: 0 }, rest) } const s = a.find(x => x && x.id === 'essai-' + me); if (s) { const { id, ...rest } = s; ESSAI = rest } majFil() })
     watch('chambre_poses', a => { POSES = a.filter(x => x && !x.hidden) })
     watch('chambre_tirages', a => { TIRAGES = a.filter(x => x && !x.hidden); majFil() })
+    watch('chambre_gr', a => GRM.setPhotos(a))
+    watch('chambre', a => { const g = a.find(x => x && x.id === 'gr-' + me); GRM.setProg(g && g.missions) })
     watch('photos', a => { PHOTOS = a.filter(x => x && !x.gone && x.th).sort((p, q) => (q.at || 0) - (p.at || 0)) })
   }
   resize(); loop(); setTimeout(() => $('#load').classList.add('off'), 500)

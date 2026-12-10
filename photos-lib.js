@@ -1,5 +1,5 @@
 // Photos géolocalisées : compression, lecture du GPS dans la photo, enregistrement, lecture en pleine taille.
-import { store, who } from './lib.js?v=17'
+import { store, who } from './lib.js?v=19'
 
 // réduit la photo (bord le plus long 1600 px) + une vignette de 220 px
 export async function compress(file) {

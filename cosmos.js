@@ -224,7 +224,7 @@ document.addEventListener('cx-menu', e => { if (e.detail) comete(); else { clear
 ;(window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => readySky())
 bar.querySelector('.cx-burger').addEventListener('pointerup', e => { e.preventDefault(); openSky(true) }); bar.querySelector('.cx-burger').onclick = () => { if (!skyOn) openSky(true) }
 sky.querySelector('.cx-fermer').onclick = () => openSky(false)
-sky.querySelector('.cx-bug').onclick = () => { openSky(false); import('./signaler.js?v=1').then(m => m.ouvrir(document.title.replace(/ — AKAI ITO$/, ''))).catch(() => { }) }
+sky.querySelector('.cx-bug').onclick = () => { openSky(false); import('./signaler.js?v=2').then(m => m.ouvrir(document.title.replace(/ — AKAI ITO$/, ''))).catch(() => { }) }
 addEventListener('keydown', e => { if (e.key === 'Escape' && skyOn) openSky(false) })
 addEventListener('resize', () => { if (skyOn) readySky() })
 const hm = tz => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date())
@@ -242,7 +242,7 @@ bar.querySelector('.cx-who').onclick = askWho
 if (WHO !== 'lina' && WHO !== 'evan') askWho()
 /* ---------- la cuisine cachée : n'apparaît dans le ciel qu'une fois l'énigme de la buée résolue (Lina la voit toujours) ---------- */
 function cuisineVue() { try { return WHO === 'lina' || localStorage.getItem('nj-cuisine') === '1' } catch (e) { return WHO === 'lina' } }
-if (WHO === 'evan' && !/claudeusercontent|claude\.ai/.test(location.hostname)) import('./lib.js?v=17').then(async ({ store }) => { await store.ready; if (!store.db) return
+if (WHO === 'evan' && !/claudeusercontent|claude\.ai/.test(location.hostname)) import('./lib.js?v=19').then(async ({ store }) => { await store.ready; if (!store.db) return
   const ref = store.db.collection('reglages').doc('cuisine'), d = await ref.get().catch(() => null); if (!d) return
   if (d.ouvert && !cuisineVue()) { try { localStorage.setItem('nj-cuisine', '1') } catch (e) { } skyW = 0 }
   // l'indice de Lina : affiché une seule fois
@@ -280,7 +280,7 @@ function linaGate(H, neuf) {
     if (a.length < 4) { m.textContent = '4 CARACTÈRES AU MOINS'; return }
     if (neuf && a !== g.querySelector('#cxl2').value) { m.textContent = 'LES DEUX NE SONT PAS PAREILS'; return }
     const h = await linaHash(a)
-    if (neuf) { try { const { store } = await import('./lib.js?v=17'); await store.ready; await store.db.collection('reglages').doc('lina').set({ h, at: Date.now() }) } catch (err) { m.textContent = 'ÉCHEC, RÉESSAIE'; return } }
+    if (neuf) { try { const { store } = await import('./lib.js?v=19'); await store.ready; await store.db.collection('reglages').doc('lina').set({ h, at: Date.now() }) } catch (err) { m.textContent = 'ÉCHEC, RÉESSAIE'; return } }
     else if (h !== H) { m.textContent = 'CE N’EST PAS LE BON CODE'; g.querySelector('#cxl1').value = ''; return }
     try { localStorage.setItem('nj-lina-ok', h) } catch (err) { } g.remove() }
   setTimeout(() => { const i = g.querySelector('#cxl1'); i && i.focus() }, 100)
@@ -288,7 +288,7 @@ function linaGate(H, neuf) {
 if (WHO === 'lina' && !/claudeusercontent|claude\.ai/.test(location.hostname)) {
   const ok = (() => { try { return localStorage.getItem('nj-lina-ok') } catch (e) { return null } })()
   if (!ok && (() => { try { return localStorage.getItem('nj-cle') } catch (e) { return null } })()) linaGate()   // écran noir tout de suite, rien ne s'affiche avant le code
-  import('./lib.js?v=17').then(async ({ store }) => { await store.ready; if (!store.db) { document.getElementById('cx-lina')?.remove(); return }
+  import('./lib.js?v=19').then(async ({ store }) => { await store.ready; if (!store.db) { document.getElementById('cx-lina')?.remove(); return }
     const d = await store.db.collection('reglages').doc('lina').get().catch(() => null), H = d && d.h
     if (!H) linaGate(null, true); else if (ok !== H) linaGate(H, false); else document.getElementById('cx-lina')?.remove() }).catch(() => { })
 }
@@ -308,7 +308,7 @@ setInterval(() => {
 // le 4x4 de la Terre se télécharge en avance, quand le site ne fait rien, pour que l'arrivée soit rapide
 if (!/voiture/.test(location.pathname) && !(navigator.connection && navigator.connection.saveData)) setTimeout(() => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = 'modeles/defender.glb?v=2'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; document.head.appendChild(l) }, 9000)
 // les secrets cachés dans le ciel du site (étoiles, énigmes, étoiles filantes)
-if (window.self === window.top && !/pour-toi|mot-de-passe|nettoyage/.test(location.pathname)) { import('./secrets.js?v=17').catch(() => { }); import('./chat.js?v=12').catch(() => { }) }
+if (window.self === window.top && !/pour-toi|mot-de-passe|nettoyage/.test(location.pathname)) { import('./secrets.js?v=18').catch(() => { }); import('./chat.js?v=13').catch(() => { }) }
 
 // la bande du mode essai
 if (window.__essaiSortir) { const b = document.createElement('div'); b.id = 'essai'; b.innerHTML = '<b>MODE ESSAI</b><span>Tu vois tout comme Evan. Lui ne voit rien, aucune notification.</span><button type="button" id="essaiU">TOUT DÉBLOQUER</button><button type="button" id="essaiQ">QUITTER</button>'
@@ -317,7 +317,7 @@ if (window.__essaiSortir) { const b = document.createElement('div'); b.id = 'ess
   document.head.appendChild(st); (document.body ? Promise.resolve() : new Promise(r => addEventListener('DOMContentLoaded', r))).then(() => document.body.appendChild(b))
   b.querySelector('#essaiQ').onclick = () => window.__essaiSortir()
   b.querySelector('#essaiU').onclick = async () => { const bt = b.querySelector('#essaiU'); bt.disabled = true; bt.textContent = '…'
-    try { const { store, add } = await import('./lib.js?v=17'); await store.ready; if (!store.db) throw 0
+    try { const { store, add } = await import('./lib.js?v=19'); await store.ready; if (!store.db) throw 0
       await store.db.collection('reglages').doc('cuisine').update({ ouvert: true }).catch(() => store.db.collection('reglages').doc('cuisine').set({ ouvert: true }))
       for (const sid of ['love-supreme', 'countdown', 'epices', 'mojo', 'detroit-313', 'house', 'vitesse', 'round-midnight', 'nombre-or']) await add('trouvailles', { by: 'evan', sid, at: Date.now(), essai: true })
       try { localStorage.setItem('nj-cuisine', '1') } catch (e) { } bt.textContent = 'C’EST DÉBLOQUÉ'; setTimeout(() => location.reload(), 800) } catch (e) { bt.disabled = false; bt.textContent = 'RÉESSAIE' } } }
@@ -357,7 +357,7 @@ window.__revelerCuisine = (apercu = false, apres = 'cuisine.html') => { const RA
 if (/[?&]apercu-cuisine\b/.test(location.search) && (WHO === 'lina' || window.__essaiSortir)) setTimeout(() => window.__revelerCuisine(true), 900)
 
 /* ---------- la cabine sonne : un message laissé et pas encore écouté s'annonce sur toutes les pages (sans notification), jusqu'à ce qu'on l'écoute ---------- */
-if ((WHO === 'evan' || WHO === 'lina') && !/cabine\.html/.test(location.pathname) && !/claudeusercontent|claude\.ai/.test(location.hostname)) import('./lib.js?v=17').then(async ({ store, watch, NAME }) => {
+if ((WHO === 'evan' || WHO === 'lina') && !/cabine\.html/.test(location.pathname) && !/claudeusercontent|claude\.ai/.test(location.hostname)) import('./lib.js?v=19').then(async ({ store, watch, NAME }) => {
   await store.ready; if (!store.db) return
   const peint = list => { const n = list.filter(c => c && !c.hidden && c.to === WHO && !c.ecoute).length; let e = document.getElementById('cx-sonne')
     if (!n || sessionStorage.getItem('cx-sonne-x') === String(n)) { e && e.remove(); return }
@@ -372,7 +372,7 @@ if ((WHO === 'evan' || WHO === 'lina') && !/cabine\.html/.test(location.pathname
 
 /* ---------- les annonces : un mot important (une nouveauté, une explication) reste affiché à chaque visite, sur n'importe quelle page,
    jusqu'à ce qu'on appuie sur « j'ai compris ». Avec une mauvaise connexion, il finit toujours par arriver. ---------- */
-if ((WHO === 'evan' || WHO === 'lina') && !/claudeusercontent|claude\.ai/.test(location.hostname)) import('./lib.js?v=17').then(async ({ store, watch, update }) => {
+if ((WHO === 'evan' || WHO === 'lina') && !/claudeusercontent|claude\.ai/.test(location.hostname)) import('./lib.js?v=19').then(async ({ store, watch, update }) => {
   await store.ready; if (!store.db) return
   let vus = new Set()
   watch('annonces', list => { const a = list.filter(x => x && !x.hidden && x.to === WHO && !x.vu && !vus.has(x.id)).sort((p, q) => p.at - q.at)[0]; let e = document.getElementById('cx-annonce')
