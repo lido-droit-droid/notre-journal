@@ -1,9 +1,9 @@
 // Le moteur du jeu : rendu, personnage, caméra, commandes, lieux, dialogues, quêtes, sauvegarde, son.
 import * as T from 'three'
-import * as K from './kit.js?v=1796938420'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796938420'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796938420'
-import * as A from './annee.js?v=1796938420'
+import * as K from './kit.js?v=1796939615'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796939615'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796939615'
+import * as A from './annee.js?v=1796939615'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -105,6 +105,11 @@ function ici() { if (!L || L.fixe) return; const S = /SORTIR|LA GARE|DESCENDRE|M
   ctx.panneau(`${L.nom[0]} · ICI`, [['i', '']], (k, C) => { C.innerHTML = `<p class="aide">Tout ce qu’on peut faire ici. « Y aller » te fait marcher jusque-là.</p><div class="sons">${l.map(({ c }, i) => `<div class="ligne" style="display:flex;align-items:center;gap:8px"><span style="flex:1"><b>${S.test(c.lab) ? '🚪 ' : '◆ '}${c.lab}</b>${c.aide ? `<br><small style="opacity:.75">${c.aide}</small>` : ''}</span><button type="button" class="mot" data-g="${i}">Y ALLER</button><button type="button" class="mot" data-f="${i}">FAIRE</button></div>`).join('')}</div>`
     C.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { ctx.fermerPanneau(); allerVers(l[+b.dataset.g].c.x, l[+b.dataset.g].c.z) })
     C.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { ctx.fermerPanneau(); const c = l[+b.dataset.f].c; c.act() }) }) }
+// une barre de boutons, comme sur le site, pour les lieux qui en ont une (le labo)
+function barre(l) { let b = $('#barre'); if (!b) { b = document.createElement('div'); b.id = 'barre'; document.body.appendChild(b) }
+  const ch = (l.barre && l.choses || []).filter(c => c.bar).sort((a, b) => a.bar - b.bar); b.classList.toggle('on', !!ch.length); if (!ch.length) return b.innerHTML = ''
+  b.innerHTML = ch.map((c, i) => `<button type="button" data-b="${i}"><b>${c.lab}</b><i>${c.aide || ''}</i></button>`).join('')
+  b.onclick = e => { const t = e.target.closest('[data-b]'); if (t && !ouvert()) { sfx.clic(); ch[+t.dataset.b].act() } } }
 function setLieu([kj, nm, c, k]) { const l = $('#lieu'); l.style.setProperty('--c', c); l.querySelector('i').textContent = k; l.querySelector('b').textContent = kj; l.querySelector('small').textContent = nm }
 let bloque = true
 const ouvert = () => [...document.querySelectorAll('.ov')].some(o => o.classList.contains('on')) || photo.on || $('#dlg').classList.contains('on')
@@ -385,7 +390,7 @@ export async function aller(id, spawn = 'debut', titre, sansFondu, enArriere) { 
   if (!l.fixe) { l.scene.add(perso); const s = (l.spawns && (l.spawns[spawn] || l.spawns.debut)) || { x: 0, z: 0, a: Math.PI }; pos.set(s.x, 0, s.z); ang = s.a ?? Math.PI; perso.position.copy(pos); perso.rotation.y = ang; placeCam(true) }
   else { cam.position.fromArray(l.camFixe.pos); cam.lookAt(new T.Vector3().fromArray(l.camFixe.look)) }
   objets(l); poserMeteo(l); reperes(l); auto = null
-  setLieu(l.nom); ambiance(l.ambiance); E.lieu = id; E.spawn = spawn; E.x = null; majCommandes()
+  setLieu(l.nom); barre(l); ambiance(l.ambiance); E.lieu = id; E.spawn = spawn; E.x = null; majCommandes()
   const h = hTokyo(); if (h >= 2 && h < 5) E.vu.nuit = 1
   if (A.STATIONS[id] && !E.tp[id]) { E.tp[id] = Date.now(); setTimeout(() => banniere('スタンプ · NOUVEAU TAMPON', A.STATIONS[id][1], 'quete'), 900) }
   chapEtape('v:' + id); succes(); majObjectif(); sauver(); for (const f of ALLER) f(l)

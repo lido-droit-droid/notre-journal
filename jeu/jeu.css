@@ -199,3 +199,9 @@ iframe.carte{width:100%;height:100%;min-height:300px;border:0;border-radius:8px;
 #lieu{cursor:pointer}#lieu::after{content:'▾';font-size:10px;color:#555;margin-left:2px}
 .tuiles button.on{background:#ffd45a!important;color:#111!important;border-color:#ffd45a!important;transform:scale(1.04)}
 .tuiles button{transition:transform .15s}
+
+#barre{position:fixed;z-index:4;left:0;right:0;top:calc(84px + env(safe-area-inset-top));display:none;gap:8px;overflow-x:auto;padding:0 calc(12px + env(safe-area-inset-right)) 4px calc(12px + env(safe-area-inset-left));-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#barre.on{display:flex}#barre::-webkit-scrollbar{display:none}
+#barre button{flex:none;background:#1a0808e6;border:1.5px solid #ff5a5a55;border-radius:12px;color:#fff;padding:8px 12px;text-align:left;display:flex;flex-direction:column;gap:2px}
+#barre b{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.1em}#barre i{font:400 11px -apple-system,sans-serif;font-style:normal;color:#ffb0a0}
+body:has(.ov.on) #barre,body:has(#dlg.on) #barre{display:none}
