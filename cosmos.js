@@ -90,9 +90,13 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 #cx-sky .sc>svg{display:block;width:100%;height:100%}
 #cx-sky .bd{cursor:pointer;outline:none}
 #cx-sky .bd text{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;fill:var(--cx-moon);text-anchor:middle;transition:fill .2s}
-#cx-sky .bd text.k{font:500 10px 'IBM Plex Mono',monospace;fill:rgba(180,155,255,.85);letter-spacing:.15em}
+#cx-sky .bd text.nm{font:700 13px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-anchor:start;fill:#fff}
+#cx-sky .bd text.k{text-anchor:start!important;font:500 10px 'IBM Plex Mono',monospace;fill:rgba(180,155,255,.85);letter-spacing:.15em}
 #cx-sky .bd:hover text,#cx-sky .bd:focus-visible text{fill:#ffcf7a}
 #cx-sky .bd .hit{fill:transparent}
+#cx-sky text.ln{font:700 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;fill:#fff}
+#cx-sky .bd.ferme{cursor:default}
+#cx-sky .bd:hover text.nm{fill:#ffcf7a}
 #cx-sky .bd.cur text:not(.k){fill:#ff5a68}
 #cx-sky .orb{fill:none;stroke:rgba(180,155,255,.13);stroke-width:1}
 #cx-sky .top{position:absolute;z-index:2;left:0;right:0;top:0;gap:12px;background:linear-gradient(#0b0722 75%,rgba(11,7,34,0));display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) 16px calc(22px + env(safe-area-inset-left));font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
@@ -133,8 +137,8 @@ const SKY = [
   ['cabine.html', 'LA CABINE', '風の電話', .6, 0, 'cabine'],
   ['cuisine.html', 'LA CUISINE', '台所', .6, 0, 'cuisine']
 ]
-const sky = document.createElement('div'); sky.id = 'cx-sky'; sky.setAttribute('role', 'dialog'); sky.setAttribute('aria-label', 'La carte du ciel')
-sky.innerHTML = `<div class="sc"><svg aria-hidden="false"></svg></div><div class="top"><div><b>LA CARTE DU CIEL</b><div style="margin-top:6px;opacity:.7">ESPACE ${(() => { try { return (localStorage.getItem('nj-cle') || '').slice(0, 4).toUpperCase() || '—' } catch (e) { return '—' } })()}</div></div><div style="display:flex;gap:8px"><button type="button" class="cx-bug">🐞 UN BUG ?</button><button type="button" aria-label="Fermer" class="cx-fermer">FERMER</button></div></div><div class="foot">TOUCHE UN ASTRE POUR T’Y POSER</div>`
+const sky = document.createElement('div'); sky.id = 'cx-sky'; sky.setAttribute('role', 'dialog'); sky.setAttribute('aria-label', 'Le plan')
+sky.innerHTML = `<div class="sc"><svg aria-hidden="false"></svg></div><div class="top"><div><b>LE PLAN</b><span style="margin-left:8px;color:#ff5a68;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.12em">路線図</span><div style="margin-top:6px;opacity:.7">ESPACE ${(() => { try { return (localStorage.getItem('nj-cle') || '').slice(0, 4).toUpperCase() || '—' } catch (e) { return '—' } })()}</div></div><div style="display:flex;gap:8px"><button type="button" class="cx-bug">🐞 UN BUG ?</button><button type="button" aria-label="Fermer" class="cx-fermer">FERMER</button></div></div><div class="foot">TOUCHE UN ASTRE POUR T’Y POSER</div>`
 document.body.appendChild(sky)
 const SVGNS = 'http://www.w3.org/2000/svg'
 function bodySvg(kind, r) {
@@ -155,36 +159,51 @@ function bodySvg(kind, r) {
   return g[kind] || ''
 }
 let skyT0 = performance.now() - 40000
+/* ---------- le plan du métro : chaque univers est une station ; ceux qui restent à débloquer sont « en construction » ---------- */
+const LIGNES = [
+  { k: 'F', nom: 'LIGNE DU FIL', kj: '赤い糸線', c: '#e8283a', st: ['journal.html', 'cabine.html', 'carnet.html', 'cadeaux.html'] },
+  { k: 'S', nom: 'LIGNE DU SON', kj: '音線', c: '#f39700', st: ['musique.html', 'titan.html', 'salle.html'] },
+  { k: 'V', nom: 'LIGNE DES VOYAGES', kj: '旅線', c: '#00a86b', st: ['voiture.html', 'carte.html', 'photos.html', 'vues.html'] },
+  { k: 'M', nom: 'LIGNE DE LA MAISON', kj: '家線', c: '#9b7fe0', st: ['chambres.html', 'cuisine.html', 'studio.html', 'chambre-noire.html', null, null] }
+]
+const NOMS = Object.fromEntries(SKY.map(([h, n, kj]) => [h, [n, kj]])); NOMS['studio.html'] = ['LE STUDIO', '音楽室'] ; NOMS['chambre-noire.html'] = ['LA CHAMBRE NOIRE', '暗室']; NOMS['index.html'] = ['NOTRE ANNÉE', '年 · LE TERMINUS']
+const ls1 = k => { try { return localStorage.getItem(k) === '1' } catch (e) { return false } }
+function ouverte(h) { if (!h) return false; if (h === here) return true; if (h === 'cuisine.html') return cuisineVue() || !!window.__forceCuisine; if (h === 'studio.html') return WHO === 'lina' || ls1('nj-ouvert-studio'); if (h === 'chambre-noire.html') return WHO === 'lina' || ls1('nj-ouvert-chambre'); return true }
 function drawSky() {
-  const W = innerWidth, H = innerHeight, svg = sky.querySelector('svg'), cx = W / 2, cy = H / 2 + 10, RX = W * (W < 700 ? .3 : .42), RY = (H - 170) * .46, M = Math.min(W, H)
-  const V = enRangs(), LV = V ? layoutV() : null, HC = V ? LV.h : H
+  const W = innerWidth, H = innerHeight, svg = sky.querySelector('svg'), tp = sky.querySelector('.top'), cs = getComputedStyle(tp)
+  const sl = parseFloat(cs.paddingLeft) || 22, sr = parseFloat(cs.paddingRight) || 22, larg = Math.min(560, W - sl - sr), x0 = sl + (W - sl - sr - larg) / 2
+  const XL = i => x0 + 16 + i * 15, LX = x0 + 16 + LIGNES.length * 15 + 22, top = tp.offsetHeight + 26, PAS = 66
+  let y = top + 24, html = `<defs><linearGradient id="cx-fond" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0b0722"/><stop offset="1" stop-color="#04030c"/></linearGradient></defs>`
+  const hub = y, fin = [], st = []
+  y += 58
+  LIGNES.forEach((L, i) => {
+    y += 14; st.push({ entete: L, y }); y += 26
+    L.st.forEach((h, n) => { y += n ? PAS : 34; st.push({ L, i, h, n, y }) })
+    fin[i] = y; y += 30
+  })
+  const HC = Math.max(H, y + 70 + (parseFloat(getComputedStyle(sky.querySelector('.foot')).bottom) || 14))
   svg.style.height = HC + 'px'; svg.setAttribute('viewBox', `0 0 ${W} ${HC}`); sky._hc = HC
-  let html = `<defs><radialGradient id="cx-sun"><stop offset="0" stop-color="#fff6d8"/><stop offset=".6" stop-color="#ffcf7a"/><stop offset="1" stop-color="#ff8a3d"/></radialGradient>
-    <radialGradient id="cx-glow"><stop offset="0" stop-color="rgba(255,207,122,.55)"/><stop offset="1" stop-color="rgba(255,207,122,0)"/></radialGradient>
-    <radialGradient id="cx-glow2"><stop offset="0" stop-color="rgba(255,255,255,.25)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></radialGradient>
-    <radialGradient id="cx-glow3"><stop offset="0" stop-color="rgba(255,207,122,.35)"/><stop offset="1" stop-color="rgba(255,207,122,0)"/></radialGradient>
-    <radialGradient id="cx-earth" cx=".35" cy=".35"><stop offset="0" stop-color="#9fd0ff"/><stop offset=".6" stop-color="#2d6fd6"/><stop offset="1" stop-color="#0d2a66"/></radialGradient>
-    <radialGradient id="cx-moon" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8f8aa6"/></radialGradient>
-    <radialGradient id="cx-sat" cx=".35" cy=".35"><stop offset="0" stop-color="#fff2d0"/><stop offset="1" stop-color="#b8935a"/></radialGradient>
-    <radialGradient id="cx-neb"><stop offset="0" stop-color="rgba(255,90,140,.55)"/><stop offset="1" stop-color="rgba(107,77,255,0)"/></radialGradient>
-    <radialGradient id="cx-neb2"><stop offset="0" stop-color="rgba(180,155,255,.7)"/><stop offset="1" stop-color="rgba(107,77,255,0)"/></radialGradient>
-    <linearGradient id="cx-tail" x1="0" x2="1"><stop offset="0" stop-color="rgba(255,42,58,.8)"/><stop offset="1" stop-color="rgba(255,42,58,0)"/></linearGradient></defs>`
   let sd = 5; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280
-  // les étoiles : trois groupes seulement qui scintillent (léger pour le téléphone)
-  for (let gI = 0; gI < 3; gI++) { html += `<g style="animation:cx-tw ${3 + gI * 1.3}s ${gI}s infinite">`; for (let i = 0; i < 30 * HC / H; i++) html += `<circle cx="${(rnd() * W) | 0}" cy="${(rnd() * HC) | 0}" r="${(rnd() * 1.1 + .4).toFixed(1)}" fill="#fff" opacity="${(rnd() * .6 + .3).toFixed(2)}"/>`; html += '</g>' }
-  const sy = 110 + (H - 160) * (W / H < 1.05 ? .53 : .5)
-  if (V) { const so = LV.pos['index.html']; for (const k of [.3, .55, .8, 1.05]) html += `<ellipse class="orb" cx="${so[0]}" cy="${so[1]}" rx="${W * .47 * k}" ry="${(HC - LV.top) * .5 * k}"/>` }
-  else { for (const k of [.3, .55, .8, 1.05]) html += `<ellipse class="orb" cx="${cx}" cy="${sy}" rx="${W * .47 * k}" ry="${(H - 160) * .5 * k}"/>`
-    html += `<ellipse class="orb" cx="${W * .28}" cy="${110 + (H - 160) * .4}" rx="${Math.min(W, H) * .2}" ry="${Math.min(W, H) * .12}" style="stroke:rgba(110,170,255,.2)"/>` }
-  const size = { soleil: .055, terre: .03, saturne: .026, lune: .012, titan: .011, satellite: .01, station: .018, comete: .012, double: .012, nebuleuse: .02, constellation: .022, coffre: .013, cabine: .013, cuisine: .012 }
-  for (const [h, name, kj, , , kind] of SKY) {
-    if (kind === 'cuisine' && !cuisineVue() && !window.__forceCuisine) continue
-    const r = Math.max(5, M * size[kind]), dy = Math.max(r * (kind === 'saturne' ? 1.2 : 1) + 18, h === here ? r * 1.9 + 14 : 0)
-    html += `<a class="bd${h === here ? ' cur' : ''}" href="${h}" data-h="${h}" data-r="${r}" aria-label="${name}"><g class="mv"><circle class="hit" cy="10" r="${Math.max(28, r * 2)}"/>${bodySvg(kind, r)}${h === here ? `<circle r="${r * 1.9}" fill="none" stroke="#ff2a3a" stroke-width="1.5" stroke-dasharray="3 4"/>` : ''}<text y="${dy}">${name}</text><text class="k" y="${dy + 14}">${kj}</text></g></a>`
+  for (let i = 0; i < 40 * HC / H; i++) html += `<circle cx="${(rnd() * W) | 0}" cy="${(rnd() * HC) | 0}" r="${(rnd() * .9 + .3).toFixed(1)}" fill="#fff" opacity="${(rnd() * .35 + .1).toFixed(2)}"/>`
+  // les lignes : elles partent du terminus et s'arrêtent à leur dernière station
+  LIGNES.forEach((L, i) => { const ouv = L.st.filter(ouverte).length, last = st.filter(s => s.L === L), yo = ouv ? last[Math.max(0, L.st.findLastIndex ? L.st.findLastIndex(ouverte) : ouv - 1)].y : hub
+    html += `<line x1="${XL(i)}" y1="${hub}" x2="${XL(i)}" y2="${yo}" stroke="${L.c}" stroke-width="7" stroke-linecap="round"/>`
+    if (fin[i] > yo) html += `<line x1="${XL(i)}" y1="${yo}" x2="${XL(i)}" y2="${fin[i]}" stroke="${L.c}" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".45"/>`
+    html += `<line x1="${XL(i) - 7}" y1="${fin[i] + 12}" x2="${XL(i) + 7}" y2="${fin[i] + 12}" stroke="${L.c}" stroke-width="3" opacity="${fin[i] > yo ? .35 : 1}"/>` })
+  // le terminus commun
+  const hc = here === 'index.html'
+  html += `<a class="bd${hc ? ' cur' : ''}" href="index.html" data-h="index.html" aria-label="NOTRE ANNÉE"><g class="mv" transform="translate(${XL(0) - 12} ${hub})"><rect class="hit" x="-6" y="-26" width="${W - x0 - 4}" height="52" fill="transparent"/><rect x="0" y="-13" width="${XL(LIGNES.length - 1) - XL(0) + 24}" height="26" rx="13" fill="#fff" stroke="#14102a" stroke-width="3"/>${hc ? `<rect x="-5" y="-18" width="${XL(LIGNES.length - 1) - XL(0) + 34}" height="36" rx="18" fill="none" stroke="#ff2a3a" stroke-width="1.5" stroke-dasharray="3 4"/>` : ''}<text x="${LX - XL(0) + 12}" y="-1" class="nm">NOTRE ANNÉE</text><text x="${LX - XL(0) + 12}" y="15" class="k">年 · LE TERMINUS${hc ? ' · <tspan fill="#ff5a68">現在地 TU ES ICI</tspan>' : ''}</text></g></a>`
+  for (const s of st) {
+    if (s.entete) { const L = s.entete, t = `${L.k} · ${L.nom} · ${L.kj}`, w = [...t].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e80 ? 11 : 6.9), 0) + 22; html += `<g transform="translate(${LX} ${s.y})"><rect x="0" y="-11" width="${w}" height="20" rx="10" fill="${L.c}"/><text x="9" y="3" class="ln">${L.k} · ${L.nom} · ${L.kj}</text></g>`; continue }
+    const { L, i, h, n } = s, ouv = ouverte(h), cur = h === here, code = L.k + String(n + 1).padStart(2, '0'), [nm, kj] = h ? NOMS[h] : ['', '']
+    const corps = `<circle r="9" fill="${ouv ? '#fff' : '#1a1630'}" stroke="${ouv ? L.c : '#5a5670'}" stroke-width="4"${ouv ? '' : ' stroke-dasharray="3 3"'}/>${cur ? '<circle r="16" fill="none" stroke="#ff2a3a" stroke-width="1.5" stroke-dasharray="3 4"/>' : ''}`
+    const etiq = ouv ? `<text x="${LX - XL(i)}" y="-1" class="nm">${nm}</text><text x="${LX - XL(i)}" y="15" class="k"><tspan class="cd" fill="${L.c}">${code}</tspan> · ${kj}${cur ? ' · <tspan fill="#ff5a68">現在地 TU ES ICI</tspan>' : ''}</text>`
+      : `<text x="${LX - XL(i)}" y="-1" class="nm" style="fill:#6a6585">· · ·</text><text x="${LX - XL(i)}" y="15" class="k" style="fill:#6a6585">${code} · 工事中 · EN CONSTRUCTION</text>`
+    if (ouv && h) html += `<a class="bd${cur ? ' cur' : ''}" href="${h}" data-h="${h}" aria-label="${nm}"><g class="mv" transform="translate(${XL(i)} ${s.y})"><rect class="hit" x="-${XL(i) - x0 + 4}" y="-${PAS / 2}" width="${W - x0 - 4}" height="${PAS}" fill="transparent"/>${corps}${etiq}</g></a>`
+    else html += `<g class="bd ferme" data-h="${h || ''}" aria-label="en construction"><g class="mv" transform="translate(${XL(i)} ${s.y})">${corps}${etiq}</g></g>`
   }
-  if (V) html += `<text x="${W / 2}" y="${HC - 26 - (parseFloat(getComputedStyle(sky.querySelector('.foot')).bottom) || 14)}" class="ft" style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;fill:rgba(236,232,255,.5);text-anchor:middle">TOUCHE UN ASTRE POUR T’Y POSER</text>`
-  svg.innerHTML = html; sky.querySelector('.foot').style.display = V ? 'none' : ''
-  sky._geo = { cx, cy, RX, RY, M }; moveSky()
+  html += `<text x="${W / 2}" y="${HC - 26 - (parseFloat(getComputedStyle(sky.querySelector('.foot')).bottom) || 14)}" class="ft" style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;fill:rgba(236,232,255,.5);text-anchor:middle">TOUCHE UNE STATION POUR T’Y RENDRE</text>`
+  svg.innerHTML = html; sky.querySelector('.foot').style.display = 'none'
 }
 // des places choisies à la main, pour que rien ne se chevauche (portrait et paysage)
 const SPOTS = {
@@ -204,7 +223,7 @@ function layoutV() {
   const bas = 70 + (parseFloat(getComputedStyle(sky.querySelector('.foot')).bottom) || 14)
   return { pos, top, h: Math.max(innerHeight, y + bas) }
 }
-function moveSky() {
+function moveSky() { return
   const W = innerWidth, H = innerHeight, V = enRangs(), LV = V ? layoutV() : null, L = SPOTS.h, top = 110, bot = 50
   for (const [h, , , , , kind] of SKY) {
     const A = sky.querySelector(`[data-h="${h}"]`); if (!A) continue
