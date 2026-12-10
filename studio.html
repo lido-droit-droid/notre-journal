@@ -307,7 +307,7 @@ function bind() { const B = $('#sB')
   if ($('#bPdf')) $('#bPdf').onclick = planPDF; if ($('#bLire')) $('#bLire').onclick = () => montrerMot()
   const nx = $('#bNext'); if (nx) nx.onclick = () => { const i = ST.etape; etapeOk(i); if (i === 8) { ST.fini = true; save(); after(); ui(); inaugurer(); return } ST.etape++; if (i === 0) { LISTE.nord = LISTE.sud = LISTE.est = LISTE.ouest = null } save(); after(); ui() } }
 let cutAuto = false
-function after() { PR.visible = !!ST.fini; $('#bCN').hidden = !ST.fini; drawAll(); drawPlanGuide(); if (ST.etape >= 4 && !cutAuto) { cutAuto = true; CUT = true; $('#bCut').classList.add('on') } const y = ST.etape >= 2 ? 1.3 : .3; tgt.set(0, y, 0) }
+function after() { const porte = !!ST.fini || me === 'lina'; PR.visible = porte; $('#bCN').hidden = !porte; drawAll(); drawPlanGuide(); if (ST.etape >= 4 && !cutAuto) { cutAuto = true; CUT = true; $('#bCut').classList.add('on') } const y = ST.etape >= 2 ? 1.3 : .3; tgt.set(0, y, 0) }
 // au plan : le contour de la salle et la porte, dessinés au sol
 const planG = new THREE.Group(); site.add(planG)
 function drawPlanGuide() { clearGroup(planG); if (ST.etape !== 0) return; const l = L(), p = P(), m = new THREE.MeshBasicMaterial({ color: '#7fd1c0', transparent: true, opacity: .25 }); put(new THREE.PlaneGeometry(l, p).rotateX(-Math.PI / 2), m, 0, .02, 0, planG)
