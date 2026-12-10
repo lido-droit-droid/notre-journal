@@ -149,12 +149,13 @@ enregistrer('rue', ctx => {
     nom: ['家 · M01', 'LA MAISON', '#9b7fe0', 'M'], scene: g, sol: 'bitume', ambiance: 'rue',
     zones: [[-3.1, 3.3, -30, 5], [-1.5, 1.5, -31, -29]], obst: [[-3.4, -10.9, -2.6, -8.6], [-3.25, -1.95, -2.55, -1.25], [3.0, -.2, 3.4, 4.6]],
     cam: { off: [1.2, 3.6, 6.4], look: [-.6, 1.1, -2.2] },
-    spawns: { debut: { x: 2.4, z: 2.2, a: Math.PI }, gare: { x: 2.4, z: 2.2, a: Math.PI }, sanctuaire: { x: 0, z: -28.4, a: 0 }, maison: { x: -2.3, z: -3.8, a: Math.PI / 2 }, magasin: { x: -2.3, z: -13.5, a: Math.PI / 2 } },
+    spawns: { debut: { x: 2.4, z: 2.2, a: Math.PI }, gare: { x: 2.4, z: 2.2, a: Math.PI }, konbini: { x: 2.4, z: -24, a: -Math.PI / 2 }, sanctuaire: { x: 0, z: -28.4, a: 0 }, maison: { x: -2.3, z: -3.8, a: Math.PI / 2 }, magasin: { x: -2.3, z: -13.5, a: Math.PI / 2 } },
     choses: [
       { x: -3.0, z: -3.8, r: 1.2, lab: 'ENTRER', act: () => { ctx.sfx.porte(); ctx.ev('entrer'); ctx.aller('maison', 'entree') } },
       { x: -3.0, z: -13.5, r: 1.6, lab: 'ENTRER', act: () => ctx.partir('magasin.html', 'LE MAGASIN', '家具') },
       { x: -2.4, z: -1.6, r: .9, lab: 'ÉCRIRE', act: () => ctx.partir('cabine.html', 'LA CABINE', '風の電話') },
-      { x: 3.0, z: -24, r: 1.6, lab: 'ENTRER', act: () => { ctx.sfx.piece(); [523, 659, 784, 659].forEach((f, i) => ctx.bip(f, i * .15, .2, .05)); ctx.dire([['Le konbini est ouvert toute la nuit, comme ceux en bas de chez toi.', 'Un onigiri au saumon et un thé au lait, comme d’hab.'], ['Un nikuman tout chaud. Fais attention c’est brûlant.'], ['Des mochi pour le nouvel an, et un magazine de photo.'], ['Une glace, même en hiver.']][(ctx.E().cpt.konbini || 0) % 4]); ctx.action('konbini') } },
+      { x: 3.0, z: -24, r: 1.6, lab: 'ENTRER', act: () => { [659, 523, 659, 784].forEach((f, i) => ctx.bip(f, i * .18, .25, .05)); ctx.aller('konbini', 'entree') } },
+      { x: -99, z: -99, r: 0, lab: 'X', act: () => { ctx.sfx.piece(); [523, 659, 784, 659].forEach((f, i) => ctx.bip(f, i * .15, .2, .05)); ctx.dire([['Le konbini est ouvert toute la nuit, comme ceux en bas de chez toi.', 'Un onigiri au saumon et un thé au lait, comme d’hab.'], ['Un nikuman tout chaud. Fais attention c’est brûlant.'], ['Des mochi pour le nouvel an, et un magazine de photo.'], ['Une glace, même en hiver.']][(ctx.E().cpt.konbini || 0) % 4]); ctx.action('konbini') } },
       { x: 3.0, z: -20.6, r: 1.0, lab: 'LES CAPSULES', act: () => ctx.gacha() },
       { x: 0, z: -29.6, r: 1.6, lab: 'LE SANCTUAIRE', act: () => ctx.aller('sanctuaire', 'rue', ['神社', 'LE SANCTUAIRE']) },
       { x: 2.9, z: 2.2, r: 1.5, lab: 'LA GARE', act: () => ctx.aller('gare', 'rue', ['赤い糸駅', 'LA GARE']) },
@@ -233,6 +234,10 @@ enregistrer('bar', ctx => {
   // une banquette et une table
   rbox(g, 1.8, .45, .6, .05, std('#7a2a2a', { roughness: .95 }), 1.8, .23, 2.9); rbox(g, 1.8, .6, .15, .05, std('#7a2a2a'), 1.8, .65, 3.2); table(g, 1.8, 2.2, 1.2, .6, '#4a2e1a', .7)
   lampe(g, 3.6, 3.1, 1.3)
+  // le jukebox, et l'ardoise du patron
+  const jb = grp(g, 3.9, 0, 2.2, -Math.PI / 2); rbox(jb, 1, 1.6, .6, .2, std('#7a2a1a', { roughness: .4 }), 0, .8, 0); put(jb, new T.CylinderGeometry(.5, .5, .62, 24, 1, false, 0, Math.PI), em('#ffb24a', .6), 0, 1.6, 0).rotation.set(Math.PI / 2, 0, Math.PI / 2); box(jb, .7, .4, .02, em('#ffe0a0', .7), 0, 1.0, .31); for (let i = 0; i < 12; i++) box(jb, .06, .04, .02, std('#ddd'), -.25 + (i % 4) * .17, .65 - Math.floor(i / 4) * .07, .31)
+  lum(g, '#ffb24a', 2, 3, 3.5, 1.4, 2.2)
+  plane(g, .8, .55, tex(256, 176, (x, W, H) => { x.fillStyle = '#1a1a1a'; x.fillRect(0, 0, W, H); x.strokeStyle = '#7a5236'; x.lineWidth = 10; x.strokeRect(0, 0, W, H); x.fillStyle = '#f4f1ea'; x.font = '400 26px cursive'; x.fillText('Ce soir', 24, 50); x.font = '700 30px cursive'; x.fillText('Kind of Blue', 24, 100); x.font = '400 26px cursive'; x.fillText('1959', 24, 145) }), -2.0, 1.9, -3.4, 0)
   // la platine sur le comptoir
   const pl = platine(g, 1.6, 1.11, -2.2, 0)
   // le patron
@@ -241,13 +246,15 @@ enregistrer('bar', ctx => {
   lum(g, '#ff8a4a', 2, 6, 0, 2.4, 1.5)
   let tourne = false
   const l = { nom: ['喫茶 · KISSA', 'SATURNE', '#f39700', 'S'], scene: g, sol: 'bois', ambiance: 'bar',
-    zones: [[-3.4, 3.8, -1.3, 3.3]], obst: [[.9, 1.8, 2.7, 3.6], [1.2, 1.9, 2.4, 2.5]],
+    zones: [[-3.4, 3.8, -1.3, 3.3]], obst: [[.9, 1.8, 2.7, 3.6], [1.2, 1.9, 2.4, 2.5], [3.6, 1.7, 4.3, 2.7]],
     cam: { off: [0, 5.2, 6.2], look: [0, .8, -1.6], bornes: [-1.2, 1.2, -9, 9] },
     spawns: { debut: { x: 3.2, z: 2.6, a: Math.PI }, porte: { x: 3.2, z: 2.6, a: Math.PI } },
     choses: [
       { x: -.8, z: -1.3, r: 1.2, lab: 'PARLER', act: () => { ctx.ev('patron'); const e = ctx.E(); if (!e.vu.patron) { e.vu.patron = 1; ctx.sauver(); ctx.dire(['Le patron te fait un petit signe de tête. Il parle pas beaucoup, mais il m’a dit qu’il te garderait toujours la place au bout du comptoir.', 'Il te tend un disque. Il dit que tu sauras quoi en faire.'], () => ctx.donner('disque')) } else ctx.enigme('e9') } },
       { x: 1.6, z: -1.3, r: 1.1, lab: 'LA PLATINE', act: () => { if (!ctx.E().sac.disque) return ctx.dire(['La platine attend un disque. Demande au patron.']); tourne = true; ctx.ev('disque'); ctx.action('disque'); ctx.dire(['Le disque tourne. Le patron ferme les yeux.', 'Si tu veux écouter pour de vrai, le kissa d’en haut t’attend.'], () => ctx.partir('interstellar.html', 'LE KISSA', '喫茶')) } },
-      { x: 3.6, z: .6, r: 1.3, lab: 'LES DISQUES', act: () => ctx.partir('musique.html', 'SATURNE', '土星') },
+      { x: 3.6, z: .6, r: 1.3, lab: 'LE JUKEBOX', act: () => ctx.jukebox() },
+      { x: 3.4, z: 2.2, r: .8, lab: 'LE CLAVIER', act: () => ctx.mystere('jukebox') },
+      { x: -2.0, z: -1.3, r: .9, lab: 'L’ARDOISE', act: () => ctx.dire(['À la craie, de la main du patron. « Ce soir · Kind of Blue · 1959 ».']) },
       { x: -3.0, z: .2, r: 1.2, lab: 'JOUER', act: () => { const M = [[261, 330, 392, 494, 587, 523, 392, 330], [349, 440, 523, 659, 587, 523, 440], [293, 349, 440, 523, 494, 440, 392]][(ctx.E().cpt.piano || 0) % 3]; M.forEach((f, i) => ctx.bip(f, i * .22, .8, .06, 'triangle')); ctx.dire(['Le piano est un peu faux, mais ça lui va bien.']); ctx.action('piano') } },
       { x: 3.2, z: 3.0, r: .9, lab: 'SORTIR', act: () => { ctx.sfx.porte(); ctx.aller('ruelle', 'bar') } }
     ],

@@ -12,7 +12,8 @@ function facades(g, s, x, z0, z1, saute = []) { for (let z = z0; z < z1; z += 4.
   box(b, 4.4, h, 4, std(c, { roughness: .9 }), 0, h / 2, 0); for (let y = 3; y < h - .5; y += 1.4) for (let k = -1; k <= 1; k++) box(b, .05, .7, .8, rnd() < .55 ? em('#ffd8a0', .7 + rnd() * .5) : std('#2a2a34'), -s * 2.21, y, k * 1.2)
   const sg = NOMS_BOUTIQUES[(rnd() * NOMS_BOUTIQUES.length) | 0], cc = ['#c8261e', '#2a6ad6', '#2aa86b', '#e8b923', '#9b7fe0'][(rnd() * 5) | 0]
   box(b, .06, 2.2, 3, em('#fff2dc', .5), -s * 2.21, 1.2, 0); const ens = plane(b, .5, 1.6, tex(64, 200, (x, W, H) => { x.fillStyle = cc; x.fillRect(0, 0, W, H); x.fillStyle = '#fff'; x.font = '900 40px serif'; x.textAlign = 'center';[...sg].forEach((ch, i) => x.fillText(ch, W / 2, 50 + i * 46)) }), -s * 2.6, 2.6, 1.4, -s * Math.PI / 2, true); ens.material.side = T.DoubleSide
-  box(b, .5, .05, 3.2, std(cc), -s * 2.45, 2.4, 0) } }
+  box(b, .5, .05, 3.2, std(cc), -s * 2.45, 2.4, 0)
+  const r = rnd(); if (r < .25) { const v = grp(b, -s * 2.7, 0, -1.4, -s * Math.PI / 2); box(v, .9, 1.8, .6, std(['#e8283a', '#2a6ad6', '#f2efe8'][(rnd() * 3) | 0], { roughness: .4 }), 0, .9, 0); box(v, .74, .9, .02, em('#fff6e8', .8), 0, 1.2, .31) } else if (r < .45) { for (let k = 0; k < 3; k++) { const pl = grp(b, -s * 2.6, 0, -1.4 + k * .5); cyl(pl, .14, .1, .26, std('#c8a080'), 0, .13, 0, 8); sph(pl, .2, std('#3a7a44'), 0, .4, 0) } } else if (r < .6) { const v = grp(b, -s * 2.8, 0, 1.6, Math.PI / 2); for (const z of [-.5, .5]) { const w = put(v, new T.TorusGeometry(.3, .03, 6, 20), std('#222'), 0, .3, z); w.rotation.y = Math.PI / 2 } box(v, .04, .04, 1, std('#c8261e'), 0, .5, 0); box(v, .3, .04, .1, std('#222'), 0, .75, -.3) } else if (r < .75) { sph(b, .28, em(['#ff3a2a', '#ffe0a0'][(rnd() * 2) | 0], 1), -s * 2.6, 2.1, -1.6).scale.set(.8, 1.2, .8) } } }
 function poteaux(g, x, z0, z1) { for (let z = z0; z < z1; z += 9) { cyl(g, .12, .15, 7.5, std('#6a6670'), x, 3.75, z, 8); box(g, 1.2, .07, .07, std('#4a4650'), x, 7, z); lum(g, '#ffe8c8', 4, 8, x - Math.sign(x) * .6, 5.4, z); box(g, .35, .08, .14, em('#fff2dc'), x - Math.sign(x) * .5, 5.5, z) } }
 // la bouche de métro, avec l'escalier qui descend vers le quai
 function sortie(g, x, z, ry, c, nom) { const s = grp(g, x, 0, z, ry)
@@ -40,9 +41,9 @@ enregistrer('poste', ctx => {
   sortie(g, 2, 3.2, -Math.PI / 2, '#e8283a', '郵便局駅 · F01'); ville(g, 0, -40, 0, 70, 30); const pas_ = passants(g, 3, 2.2, -16, 3)
   return { nom: ['郵便局 · F01', 'LA POSTE', '#e8283a', 'F'], scene: g, sol: 'bitume', ambiance: 'rue',
     zones: [[-2.6, 2.2, -16, 4.5]], obst: [[-2.5, -1.5, -1.9, -.9], [-2.5, 1.3, -1.9, 1.9], [1.1, 2.3, 2.6, 4.2]], cam: { off: [1, 3.6, 6.2], look: [-.5, 1.1, -2.2] },
-    spawns: { debut: { x: .6, z: 2.4, a: Math.PI }, gare: { x: .6, z: 2.4, a: Math.PI } },
+    spawns: { debut: { x: .6, z: 2.4, a: Math.PI }, gare: { x: .6, z: 2.4, a: Math.PI }, sortie: { x: -1.8, z: -1, a: Math.PI / 2 } },
     choses: [
-      { x: -2.3, z: 1.6, r: 1.2, lab: 'LE GUICHET', act: () => { ctx.action('guichet'); ctx.dire(['Le postier tamponne ta lettre. Paris, ça part demain.', 'Toutes nos lettres sont rangées dans le fil rouge.'], () => ctx.partir('journal.html', 'LE FIL ROUGE', '赤い糸')) } },
+      { x: -2.3, z: -1, r: 1.2, lab: 'ENTRER', act: () => { ctx.sfx.porte(); ctx.aller('poste-int', 'entree') } },
       { x: -2.2, z: -.2, r: 1.0, lab: 'POSTER', act: () => ctx.partir('journal.html', 'LE FIL ROUGE', '赤い糸') },
       versGare(ctx, 1.4, 3.2)],
     noeuds: [], update(dt, t) { pas_(dt, t); po.userData.bras[0].rotation.x = -1 + Math.sin(t * 3) * .3; animer(po, 0, 0, t) } }
@@ -71,7 +72,8 @@ enregistrer('falaise', ctx => {
     spawns: { debut: { x: 3.2, z: 1.2, a: Math.PI }, gare: { x: 3.2, z: 1.2, a: Math.PI } },
     choses: [
       { x: 0, z: -3.2, r: 1.1, lab: 'LE TÉLÉPHONE', act: () => { ctx.action('vent'); [880, 1320, 1760].forEach((f, i) => ctx.bip(f, i * .3, 1.4, .03)); ctx.dire(['Le téléphone n’est relié à rien. On parle, et le vent emporte.', 'Dis-moi ce que tu veux, ça arrive toujours quelque part.'], () => ctx.partir('cabine.html', 'LA CABINE', '風の電話')) } },
-      { x: 2.6, z: -1.4, r: 1.0, lab: 'S’ASSEOIR', act: () => ctx.dire(['La mer est calme. Au loin il y a un bateau de pêcheur.']) },
+      { x: 2.6, z: -1.4, r: 1.0, lab: 'S’ASSEOIR', act: () => ctx.dire(['La mer est calme. Au loin il y a un bateau de pêcheur.', 'Sur le dossier du banc il y a une petite plaque gravée. « D’ici, Paris est à 9 712 km. »']) },
+      { x: -.6, z: -3.2, r: .8, lab: 'LE CADRAN', act: () => ctx.mystere('telephone') },
       { x: -2.4, z: -2.4, r: 1.0, lab: 'LE CARILLON', act: () => { [1568, 2093, 1760].forEach((f, i) => ctx.bip(f, i * .2, 1.5, .03)); ctx.dire(['Le fūrin tinte avec le vent. C’est le son de l’été au Japon.']) } },
       versGare(ctx, 5.4, 1.4)],
     noeuds: [], update(dt, t) { const p = mer.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * .3 + t) * .15 + Math.cos(p.getY(i) * .4 + t * .8) * .12); p.needsUpdate = true; fu.position.x = .8 + Math.sin(t * 1.4) * .05 } }
@@ -112,13 +114,17 @@ enregistrer('disquaire', ctx => {
   box(g, 2, 1, .6, std('#3a2a1e'), 3, .5, 3); const pl = box(g, .4, .08, .32, std('#c8c4bc'), 3.3, 1.04, 3)
   const di = creer({ peau: '#b97f56', coiffure: 'bouclés', cheveux: '#141012', haut: 't-shirt', hautC: '#e8b923', basC: '#2b3a5a', lunettes: 'carrées', cou: 'rien', tete: 'bonnet', teteC: '#c8261e' }, false); di.position.set(3, 0, 3.8); di.rotation.y = Math.PI; g.add(di)
   lum(g, '#ffd8a0', 5, 10, 0, 2.6, 0); lum(g, '#ffb070', 2, 4, -3.6, 2.2, 2.6)
+  box(g, .5, .12, .35, std('#3a3a3a'), 2.3, 1.06, 3); for (let i = 0; i < 8; i++) box(g, .04, .02, .04, em(i % 2 ? '#ff5a3a' : '#ffd45a', .8), 2.1 + i * .05, 1.13, 2.92)
+  plane(g, .9, .6, tex(256, 170, (x, W, H) => { x.fillStyle = '#f4e8c8'; x.fillRect(0, 0, W, H); x.fillStyle = '#111'; x.font = '900 18px monospace'; x.fillText('SOIRÉE BOOM BAP', 14, 24); const S = [[0, 3, 4], [2, 6], [0, 2, 4, 6]]; ['BD', 'SD', 'HH'].forEach((r, i) => { x.font = '700 14px monospace'; x.fillText(r, 10, 64 + i * 36); for (let j = 0; j < 8; j++) { x.strokeStyle = '#111'; x.strokeRect(46 + j * 25, 46 + i * 36, 20, 20); if (S[i].includes(j)) { x.fillStyle = '#e8283a'; x.fillRect(48 + j * 25, 48 + i * 36, 16, 16); x.fillStyle = '#111' } } }) }), 4.43, 1.7, 2.4, -Math.PI / 2)
   plane(g, 1.6, .5, enseigne('聴 · S02', 'LE DISQUAIRE', '#e8b923', '#111', null, 512, 150), 0, 2.7, -3.9, 0, true)
   return { nom: ['聴 · S02', 'LE DISQUAIRE', '#f39700', 'S'], scene: g, sol: 'pierre', ambiance: 'bar',
     zones: [[-4.3, 4.3, -3.5, 3.8]], obst: [[-2.35, -2.35, .35, -1.65], [.85, -2.35, 3.55, -1.65], [-2.35, -.55, .35, .15], [.85, -.55, 3.55, .15], [-2.35, 1.25, .35, 1.95], [.85, 1.25, 3.55, 1.95], [1.95, 2.65, 4.05, 3.85], [-4.3, 1.85, -2.85, 2.05]],
     cam: { off: [0, 5.4, 6.2], look: [0, .8, -1.4], bornes: [-1.6, 1.6, -9, 12] },
     spawns: { debut: { x: 3.4, z: 2.2, a: Math.PI }, gare: { x: -.6, z: 3.4, a: Math.PI } },
     choses: [
-      { x: -3.6, z: 2.6, r: 1.0, lab: 'ÉCOUTER', act: () => { ctx.action('ecoute'); ctx.dire(['Tu mets le casque. Le disque crépite un peu avant la première note.'], () => ctx.partir('titan.html', 'LES ÉCOUTES', '聴')) } },
+      { x: -3.6, z: 2.6, r: 1.0, lab: 'ÉCOUTER', act: () => { ctx.action('ecoute'); ctx.jukebox() } },
+      { x: -3.0, z: -3.0, r: 1.0, lab: 'LE CARNET', act: () => ctx.ecoutes() },
+      { x: 2.2, z: 2.2, r: .8, lab: 'LA BOÎTE À RYTHMES', act: () => ctx.mystere('rythme') },
       { x: 3, z: 2.3, r: 1.0, lab: 'LE DISQUAIRE', act: () => ctx.dire([['Il te recommande un disque de Coltrane que t’as pas encore.', 'Il te montre une édition japonaise avec l’obi encore dessus.', 'Il dit qu’il a mis de côté un Bill Evans pour toi.'][(ctx.E().cpt.ecoute || 0) % 3]]) },
       { x: -1, z: -1.2, r: 1.0, lab: 'FOUILLER', act: () => { ctx.bip(1200, 0, .05, .02, 'square'); ctx.dire(['Tu fouilles dans les bacs. Ça sent le carton et le vieux vinyle.']) } },
       { x: -.6, z: 3.6, r: 1.0, lab: 'LA GARE', act: () => ctx.aller('gare', 'quai', ['赤い糸駅', 'LA GARE']) }],
@@ -162,6 +168,9 @@ enregistrer('salle-cine', ctx => {
   const car = grp(g, 0, 0, 1.6); cyl(car, .25, .25, 3.2, std('#c8a050', { metalness: .8, roughness: .3 }), 0, 1.6, 0, 16); cyl(car, 1.3, 1.3, .1, std('#c8a050', { metalness: .8 }), 0, 3.2, 0, 32)
   const pans = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, p = grp(car, Math.sin(a) * 1.05, 1.7, Math.cos(a) * 1.05, a); const m = plane(p, .8, 1.2, affiche(AFFICHES_SECOURS[i], i), 0, 0, .02, 0, true); box(p, .86, 1.26, .03, std('#111'), 0, 0, -.01); pans.push(m) }
   lum(g, '#ffd8a0', 4, 6, 0, 3, 1.6)
+  // la borne pour choisir le film, et la table des bobines
+  const bo = grp(g, -3.4, 0, 3.9); rbox(bo, .6, 1.5, .4, .05, std('#1c1b22'), 0, .75, 0); const be = plane(bo, .46, .62, tex(128, 170, (x, W, H) => { x.fillStyle = '#14102a'; x.fillRect(0, 0, W, H); x.fillStyle = '#ffb21e'; x.font = '700 14px monospace'; x.fillText('映画 · LA BORNE', 8, 22); for (let i = 0; i < 6; i++) { x.fillStyle = ['#e8283a', '#2a6ad6', '#e8b923', '#3a5a3a', '#9b7fe0', '#f39700'][i]; x.fillRect(8 + (i % 3) * 40, 36 + Math.floor(i / 3) * 62, 34, 54) } }), 0, 1.15, .21, 0, true)
+  box(g, 1, .75, .6, std('#3a2a1e'), -4.3, .38, .4); for (let i = 0; i < 4; i++) { const r = cyl(g, .18, .18, .05, std('#2a2a2a', { metalness: .6 }), -4.6 + (i % 2) * .4, .8 + Math.floor(i / 2) * .06, .25 + (i % 2) * .25, 20) }
   // le comptoir à pop-corn
   box(g, 2.6, 1.05, .7, std('#c8201c'), 3.4, .53, 3); const pm = grp(g, 4.2, 1.05, 3); box(pm, .6, .7, .5, std('#fff', { transparent: true, opacity: .4 }), 0, .35, 0); for (let i = 0; i < 30; i++) sph(pm, .04, std('#fff6d0'), (Math.random() - .5) * .5, .05 + Math.random() * .3, (Math.random() - .5) * .4)
   box(g, .06, .8, 1.6, em('#ffd88a', .5), 4.95, 2.6, 3); lum(g, '#ffcf8a', 3, 5, 3.4, 2.4, 3)
@@ -172,19 +181,21 @@ enregistrer('salle-cine', ctx => {
   const proj = new T.SpotLight('#fff6e0', 30, 18, .4, .6); proj.position.set(0, 3.5, 4.8); proj.target.position.set(0, 2.3, -12); g.add(proj, proj.target)
   for (let i = 0; i < 6; i++) { const x = i < 3 ? -4.8 : 4.8; sph(g, .08, em('#ffb070', 1.2), x, 2.6, -4.5 - (i % 3) * 2.5) }
   let liste = AFFICHES_SECOURS.map(t => ({ t })), tA = 0, k = 0; chargerAffiches(ctx, l => { liste = l; pans.forEach((p, j) => charger(l[j % l.length].url, tx => { p.material.map = tx; p.material.needsUpdate = true })) })
-  const ecT = tex(512, 220, () => { }), eT = ecT._c.getContext('2d'); ecran.material.map = ecT
+  const ecT = tex(512, 220, () => { }), eT = ecT._c.getContext('2d'); ecran.material.map = ecT; let montre_ = null, ecranFilm = false
   return { nom: ['映画館 · S03', 'LE HALL', '#f39700', 'S'], scene: g, sol: 'tatami', ambiance: 'int',
-    zones: [[-4.8, 4.8, -3.0, 4.6], [-.4, .4, -9.6, -3]], obst: [[-.6, 1, .6, 2.2], [2.05, 2.6, 4.75, 3.4]],
+    zones: [[-4.8, 4.8, -3.0, 4.6], [-.4, .4, -9.6, -3]], obst: [[-.6, 1, .6, 2.2], [2.05, 2.6, 4.75, 3.4], [-3.75, 3.65, -3.05, 4.15], [-4.85, .05, -3.75, .75]],
     cam: { off: [0, 5.2, 6.4], look: [0, 1, -2], bornes: [-2, 2, -12, 12] },
     spawns: { debut: { x: 3.6, z: 4.2, a: Math.PI }, entree: { x: 3.6, z: 4.2, a: Math.PI } },
     choses: [
       { x: 3.4, z: 2.2, r: 1.1, lab: 'POP-CORN', act: () => { ctx.action('popcorn'); for (let i = 0; i < 8; i++) ctx.bip(1800 + Math.random() * 1600, i * .06 + Math.random() * .05, .04, .03, 'square'); ctx.dire(['Un grand pot, moitié sucré moitié salé. Je pique dedans.']) } },
       { x: 0, z: 2.8, r: 1.2, lab: 'LES AFFICHES', act: () => ctx.dire(['Toutes nos affiches tournent. Celle qui s’arrête devant toi, c’est peut-être le film de ce soir.']) },
-      { x: 0, z: -8.8, r: 1.4, lab: 'S’ASSEOIR', act: () => { ctx.action('salle'); ctx.dire(['Les lumières baissent. Le projecteur fait son petit bruit.', 'On choisit le film ensemble ?'], () => ctx.partir('salle.html', 'LE CINÉMA', '映画館')) } },
+      { x: 0, z: -8.8, r: 1.4, lab: 'S’ASSEOIR', act: () => { ctx.action('salle'); if (ctx.filmChoisi) return ctx.dire(['Les lumières baissent. « ' + ctx.filmChoisi.title + ' » commence.']); ctx.dire(['Les lumières baissent. Le projecteur fait son petit bruit. On choisit le film ensemble ?'], () => ctx.borneCinema()) } },
+      { x: -3.4, z: 3.2, r: 1.1, lab: 'LA BORNE', act: () => ctx.borneCinema() },
+      { x: -4.2, z: .4, r: 1.0, lab: 'LES BOBINES', act: () => ctx.mystere('bobines') },
       { x: 3.8, z: 4.4, r: .8, lab: 'SORTIR', act: () => { ctx.sfx.porte(); ctx.aller('cinema', 'sortie') } }],
     noeuds: [],
-    update(dt, t) { car.rotation.y += dt * .35; tA += dt; if (tA > 5) { tA = 0; const p = pans[k % pans.length], f = liste[(k + 8) % liste.length]; k++; if (f.url) charger(f.url, tx => { p.material.map = tx; p.material.needsUpdate = true }) }
-      const h = (t * 20) % 360; eT.fillStyle = `hsl(${(h + Math.sin(t) * 40) | 0},40%,${55 + Math.sin(t * 3) * 10}%)`; eT.fillRect(0, 0, 512, 220); eT.fillStyle = `hsla(${(h + 180) | 0},50%,30%,.6)`; eT.beginPath(); eT.arc(256 + Math.sin(t * .7) * 150, 110 + Math.cos(t * .5) * 40, 60, 0, 7); eT.fill(); ecT.needsUpdate = true } }
+    update(dt, t) { if (ctx.filmChoisi && ctx.filmChoisi !== montre_) { montre_ = ctx.filmChoisi; if (montre_.url) charger(montre_.url, tx => { ecran.material.map = tx; ecran.material.needsUpdate = true; ecranFilm = true }) } car.rotation.y += dt * .35; tA += dt; if (tA > 5) { tA = 0; const p = pans[k % pans.length], f = liste[(k + 8) % liste.length]; k++; if (f.url) charger(f.url, tx => { p.material.map = tx; p.material.needsUpdate = true }) }
+      if (ecranFilm) return; const h = (t * 20) % 360; eT.fillStyle = `hsl(${(h + Math.sin(t) * 40) | 0},40%,${55 + Math.sin(t * 3) * 10}%)`; eT.fillRect(0, 0, 512, 220); eT.fillStyle = `hsla(${(h + 180) | 0},50%,30%,.6)`; eT.beginPath(); eT.arc(256 + Math.sin(t * .7) * 150, 110 + Math.cos(t * .5) * 40, 60, 0, 7); eT.fill(); ecT.needsUpdate = true } }
 })
 
 // ======================= LE GARAGE ET LE 4x4 (V01) =======================
@@ -208,9 +219,10 @@ enregistrer('garage', ctx => {
   return { nom: ['車庫 · V01', 'LE GARAGE', '#00a86b', 'V'], scene: g, sol: 'pierre', ambiance: 'int',
     zones: [[-4.8, 4.8, -3.4, 3.8]], obst: [[-1.6, -3.3, 1.6, 2.1], [-4.75, -4.3, -1.65, -3.5], [3.7, -4.1, 4.7, -3.1]],
     cam: { off: [0, 5, 6.6], look: [0, .8, -1.6], bornes: [-2, 2, -9, 12] },
-    spawns: { debut: { x: 3, z: 3, a: Math.PI }, gare: { x: 3, z: 3, a: Math.PI } },
+    spawns: { debut: { x: 3, z: 3, a: Math.PI }, gare: { x: 3, z: 3, a: Math.PI }, auto: { x: 2.2, z: .6, a: -Math.PI / 2 } },
     choses: [
-      { x: 1.6, z: .4, r: 1.2, lab: 'LE 4x4', act: () => { ctx.action('moteur'); vrombit = 2.5; for (let i = 0; i < 10; i++) ctx.bip(55 + i * 4, i * .12, .25, .08, 'sawtooth'); ctx.dire(['Le moteur tousse un peu et démarre. Le GPS s’allume.'], () => ctx.partir('voiture.html', 'LE 4x4', '車庫')) } },
+      { x: 1.6, z: .4, r: 1.2, lab: 'CONDUIRE', act: () => { ctx.action('moteur'); vrombit = 2.5; for (let i = 0; i < 10; i++) ctx.bip(55 + i * 4, i * .12, .25, .08, 'sawtooth'); ctx.aller('route', 'debut', ['車 · 4x4', 'EN ROUTE']) } },
+      { x: -1.4, z: -2.6, r: 1.0, lab: 'LE GPS', act: () => ctx.partir('voiture.html', 'LE 4x4', '車庫') },
       { x: -3.2, z: -3.0, r: 1.1, lab: 'L’ÉTABLI', act: () => ctx.dire(['Des cartes routières, une boussole, et la liste de nos prochains voyages.']) },
       { x: 3, z: 3.6, r: 1.0, lab: 'LA GARE', act: () => ctx.aller('gare', 'quai', ['赤い糸駅', 'LA GARE']) }],
     noeuds: [], update(dt, t) { if (vrombit > 0) { vrombit -= dt; v.position.y = Math.sin(t * 60) * .01 } } }
@@ -228,11 +240,11 @@ enregistrer('adresses', ctx => {
     box(b, .9, .08, 3.4, std(c), -s * 2.6, 2.55, 0); for (let k = 0; k < 6; k++) box(b, .85, .02, .5, std(k % 2 ? c : '#f2efe8'), -s * 2.6, 2.5, -1.4 + k * .56)
     const e = plane(b, 3.4, .55, enseigne(nom.length > 16 ? nom.slice(0, 15) + '…' : nom, (cat || 'lieu').toUpperCase(), '#f4f1ea', '#111', c, 512, 90), -s * 2.25, 3.1, 0, -s * Math.PI / 2, true)
     lum(g, '#ffd8a0', 2, 4, s * 2.4, 1.8, z)
-    choses.push({ x: s * 2.2, z, r: 1.3, lab: 'ENTRER', act: () => { ctx.action('adresse'); const E = ctx.E(); E.vu.adr = E.vu.adr || []; if (!E.vu.adr.includes(id)) E.vu.adr.push(id); if (E.vu.adr.length >= 3) ctx.chapEtape('a:adresse3'); ctx.partir('carte.html?lieu=' + encodeURIComponent(id), nom.toUpperCase(), '地図') } }) }
+    choses.push({ x: s * 2.2, z, r: 1.3, lab: 'ENTRER', act: () => { ctx.action('adresse'); const E = ctx.E(); E.vu.adr = E.vu.adr || []; if (!E.vu.adr.includes(id)) E.vu.adr.push(id); if (E.vu.adr.length >= 3) ctx.chapEtape('a:adresse3'); ctx.resto = { id, nom, cat, x: s * 2.0, z }; ctx.oublier('resto'); ctx.sfx.porte(); ctx.aller('resto', 'entree', [nom.toUpperCase(), (cat || 'LIEU').toUpperCase()]) } }) }
   let n = 0; SEED_ADR.forEach(([id, nom, cat]) => boutique(id, nom, cat, n++)); const pas_ = passants(g, 6, 2.0, -58, 3)
   ctx.donnees('lieux').then(a => { if (!a) return; const cach = new Set(a.filter(p => p && p.hideSeed).map(p => p.hideSeed)); for (const p of a) if (p && p.name && isFinite(p.lat) && n < 24) boutique(p.id, p.name, p.cat, n++) })
   return { nom: ['地図 · V02', 'NOS ADRESSES', '#00a86b', 'V'], scene: g, sol: 'bitume', ambiance: 'rue', zones, obst, choses, cam: { off: [1, 3.8, 6.4], look: [-.5, 1.4, -2.4] },
-    spawns: { debut: { x: .6, z: 2.4, a: Math.PI }, gare: { x: .6, z: 2.4, a: Math.PI } }, update: (dt, t) => pas_(dt, t),
+    spawns: { debut: { x: .6, z: 2.4, a: Math.PI }, gare: { x: .6, z: 2.4, a: Math.PI }, get resto() { const r = ctx.resto || { x: 0, z: 0 }; return { x: r.x * .8, z: r.z, a: Math.PI } } }, update: (dt, t) => pas_(dt, t),
     entrer() { if (!ctx.E().vu.adresses) { ctx.E().vu.adresses = 1; ctx.sauver(); ctx.dire(['C’est la rue de nos adresses. Chaque endroit qu’on a mis sur la carte a sa devanture ici.', 'Quand on en ajoute une sur la carte, elle apparaît dans la rue.']) } } }
 })
 
@@ -242,15 +254,17 @@ enregistrer('galerie', ctx => {
   piece(g, { x0: -5, x1: 5, z0: -4.5, z1: 4, h: 3.4, sol: std('#fff', { map: rep(bois('#c8b090', '#b09878', 12), 3, 3), roughness: .5 }), murs: '#f4f2ee' })
   const cadres = []; const pose = (x, y, z, ry) => { const c = grp(g, x, y, z, ry); box(c, 1.06, .8, .04, std('#1a1a1a'), 0, 0, 0); const p = plane(c, .96, .7, tex(128, 96, (t, W, H) => { const gr = t.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#3a3a3a'); gr.addColorStop(1, '#bbb'); t.fillStyle = gr; t.fillRect(0, 0, W, H) }), 0, 0, .025); const s = new T.SpotLight('#fff8ec', 4, 4, .5, .6); s.position.set(x + Math.sin(ry) * 1.4, 3.2, z + Math.cos(ry) * 1.4); s.target = c; g.add(s); cadres.push(p) }
   for (let i = 0; i < 4; i++) pose(-3.3 + i * 2.2, 1.7, -4.47, 0); for (let i = 0; i < 3; i++) { pose(-4.97, 1.7, -2.6 + i * 2.1, Math.PI / 2); pose(4.97, 1.7, -2.6 + i * 2.1, -Math.PI / 2) }
+  box(g, 1.2, 1.1, .5, std('#1a1a1a'), 4.4, .55, 1.6); for (let i = 0; i < 6; i++) box(g, .02, .18, .24, std(['#8ab0d8', '#d8b878', '#a8d8b8', '#d8a8d0', '#e8e4dc', '#e8e0a8'][i]), 4.12, .8 + Math.floor(i / 3) * .24, 1.3 + (i % 3) * .3)
   box(g, 2.2, .45, .6, std('#2a2a2a'), 0, .22, .4); plane(g, 1.6, .5, enseigne('写真 · V03', 'LA GALERIE', '#f4f2ee', '#111', '#00a86b', 512, 150), 0, 2.95, -4.45, 0, true)
   lum(g, '#fff8ec', 3, 10, 0, 3, 0)
   ctx.donnees('photos').then(a => { if (!a) return; const l = a.filter(p => p && !p.gone && (p.th || p.thumb)).slice(-cadres.length); l.forEach((p, i) => charger(p.th || p.thumb, t => { cadres[i].material.map = t; cadres[i].material.needsUpdate = true })) })
   return { nom: ['写真 · V03', 'LA GALERIE', '#00a86b', 'V'], scene: g, sol: 'bois', ambiance: 'int',
-    zones: [[-4.6, 4.6, -4, 3.8]], obst: [[-1.15, .05, 1.15, .75]], cam: { off: [0, 5, 6.4], look: [0, 1.2, -1.8], bornes: [-2, 2, -9, 12] },
+    zones: [[-4.6, 4.6, -4, 3.8]], obst: [[-1.15, .05, 1.15, .75], [4.15, 1.3, 4.7, 1.9]], cam: { off: [0, 5, 6.4], look: [0, 1.2, -1.8], bornes: [-2, 2, -9, 12] },
     spawns: { debut: { x: 3, z: 3, a: Math.PI }, gare: { x: 3, z: 3, a: Math.PI } },
     choses: [
       { x: 0, z: -3.4, r: 1.3, lab: 'L’EXPO', act: () => { ctx.action('expo'); ctx.dire(['Nos photos, encadrées comme dans une vraie expo. Tu veux voir tout l’album ?'], () => ctx.partir('photos.html', 'NOS PHOTOS', '写真')) } },
-      { x: 0, z: 1.2, r: 1.0, lab: 'S’ASSEOIR', act: () => ctx.dire(['Tu t’assois sur le banc. Il y a personne d’autre, juste nous sur les murs.']) },
+      { x: 0, z: 1.2, r: 1.0, lab: 'S’ASSEOIR', act: () => ctx.dire(['Tu t’assois sur le banc. Il y a personne d’autre, juste nous sur les murs.', 'Y a un petit mot posé sur le banc, de mon écriture. « Dans le présentoir, cherche celle avec le fil. »']) },
+      { x: 3.6, z: 1.6, r: 1.0, lab: 'LE PRÉSENTOIR', act: () => ctx.mystere('photo') },
       { x: 3, z: 3.6, r: 1.0, lab: 'LA GARE', act: () => ctx.aller('gare', 'quai', ['赤い糸駅', 'LA GARE']) }], noeuds: [] }
 })
 
@@ -259,16 +273,19 @@ enregistrer('belvedere', ctx => {
   const g = scene(true); box(g, 12, .2, 9, std('#6a6a72', { roughness: .8 }), 0, -.1, -1); for (const [x, z, w, d] of [[0, -5.5, 12, .1], [-6, -1, .1, 9], [6, -1, .1, 9]]) { box(g, w, 1.1, d, std('#cfe0ea', { transparent: true, opacity: .25 }), x, .55, z); box(g, w || .1, .06, d || .1, std('#888', { metalness: .8 }), x, 1.12, z) }
   const jum = (x, txt) => { const j = grp(g, x, 0, -4.6); cyl(j, .06, .1, 1.1, std('#2a6a5a'), 0, .55, 0, 10); box(j, .5, .25, .3, std('#2a6a5a', { metalness: .4 }), 0, 1.25, 0); for (const s of [-1, 1]) { const o = cyl(j, .07, .07, .2, std('#111'), s * .12, 1.27, -.22, 12); o.rotation.x = Math.PI / 2 } plane(j, .7, .2, enseigne(txt, '', '#f4f1ea', '#111', null, 256, 72), 0, .5, .11, 0, true) }
   jum(-2, 'PARIS'); jum(2, 'TOKYO')
+  const lv = grp(g, 0, 0, -2.2); cyl(lv, .08, .12, 1.2, std('#c8a050', { metalness: .8, roughness: .3 }), 0, .6, 0, 10); const tub = cyl(lv, .09, .12, .8, std('#c8a050', { metalness: .8, roughness: .3 }), 0, 1.3, 0, 12); tub.rotation.x = Math.PI / 2.2
+  const rose = put(g, new T.CircleGeometry(1.1, 48), new T.MeshStandardMaterial({ map: tex(256, 256, (x, W, H) => { x.fillStyle = '#b8a888'; x.beginPath(); x.arc(128, 128, 126, 0, 7); x.fill(); x.strokeStyle = '#3a2a1a'; x.lineWidth = 3; x.beginPath(); x.arc(128, 128, 110, 0, 7); x.stroke(); x.fillStyle = '#3a2a1a'; x.font = '900 24px serif'; x.textAlign = 'center'; [['N', 0], ['E', 90], ['S', 180], ['O', 270]].forEach(([l, a]) => { const r = a * Math.PI / 180; x.fillText(l, 128 + Math.sin(r) * 92, 136 - Math.cos(r) * 92) }); const r = 332 * Math.PI / 180; x.strokeStyle = '#c8201c'; x.lineWidth = 4; x.beginPath(); x.moveTo(128, 128); x.lineTo(128 + Math.sin(r) * 100, 128 - Math.cos(r) * 100); x.stroke(); x.fillStyle = '#c8201c'; x.font = '800 15px sans-serif'; x.fillText('PARIS 332°', 128 + Math.sin(r) * 60 - 10, 128 - Math.cos(r) * 60) }), roughness: .8 }), 0, .015, -.6); rose.rotation.x = -Math.PI / 2
   // à l'horizon, d'un côté la tour Eiffel, de l'autre la tour de Tokyo
   const silh = (x, rouge) => { const t = grp(g, x, 0, -60); const m = std(rouge ? '#e8402a' : '#2a2a3a', { emissive: rouge ? '#a02010' : '#000', emissiveIntensity: .4 }); put(t, new T.ConeGeometry(4, 18, 4), m, 0, 9, 0); put(t, new T.ConeGeometry(1.2, 8, 4), m, 0, 21, 0); for (let i = 0; i < 6; i++) sph(t, .25, em('#ffd88a', 2), 0, 5 + i * 3.5, .5) }
   silh(-18, false); silh(18, true)
   ville(g, 0, -55, 0, 160, 30); plane(g, 2, .5, enseigne('景色 · V04', 'LE BELVÉDÈRE', '#14102a', '#fff', '#00a86b', 512, 130), 0, 1.6, -5.45, 0, true)
   return { nom: ['景色 · V04', 'LE BELVÉDÈRE', '#00a86b', 'V'], scene: g, sol: 'pierre', ambiance: 'toit',
-    zones: [[-5.6, 5.6, -5, 3.2]], obst: [[-2.3, -4.9, -1.7, -4.3], [1.7, -4.9, 2.3, -4.3]], cam: { off: [0, 3.4, 6.4], look: [0, 2, -4] },
+    zones: [[-5.6, 5.6, -5, 3.2]], obst: [[-2.3, -4.9, -1.7, -4.3], [1.7, -4.9, 2.3, -4.3], [-.2, -2.4, .2, -2]], cam: { off: [0, 3.4, 6.4], look: [0, 2, -4] },
     spawns: { debut: { x: 0, z: 2.6, a: Math.PI }, gare: { x: 0, z: 2.6, a: Math.PI } },
     choses: [
       { x: -2, z: -3.8, r: 1.0, lab: 'REGARDER', act: () => { ctx.action('jumelles'); ctx.dire(['Paris. Quelque part là-dedans il y a ma fenêtre.'], () => ctx.partir('vues.html', 'LES DEUX VUES', '景色')) } },
       { x: 2, z: -3.8, r: 1.0, lab: 'REGARDER', act: () => { ctx.action('jumelles'); ctx.dire(['Tokyo. La tour est allumée en orange ce soir.'], () => ctx.partir('vues.html', 'LES DEUX VUES', '景色')) } },
+      { x: 0, z: -1.5, r: .9, lab: 'LA LONGUE-VUE', act: () => ctx.mystere('jumelles') },
       { x: 0, z: 2.9, r: 1.1, lab: 'LA GARE', act: () => ctx.aller('gare', 'quai', ['赤い糸駅', 'LA GARE']) }], noeuds: [] }
 })
 
@@ -314,6 +331,8 @@ enregistrer('sanctuaire', ctx => {
   const om = grp(g, 4.2, 0, -5); box(om, 1.2, .1, .5, std('#6b4226'), 0, 1.1, 0); for (let i = 0; i < 18; i++) box(om, .03, .12, .03, std('#f4f1ea'), -.5 + (i % 9) * .12, 1.2, -.1 + Math.floor(i / 9) * .2); for (const x of [-.55, .55]) box(om, .06, 1.1, .06, std('#6b4226'), x, .55, 0)
   const em_ = grp(g, -4.4, 0, -4.5, Math.PI / 2); box(em_, 2.4, 1.4, .1, std('#6b4226'), 0, 1.3, 0); for (let i = 0; i < 20; i++) { const p = box(em_, .2, .14, .02, std('#d8b880'), -1 + (i % 7) * .32, .8 + Math.floor(i / 7) * .35, .07); p.rotation.z = (Math.sin(i) * .2) }
   const bo = grp(g, 4.4, 0, -10, -Math.PI / 2); box(bo, 3, 2.4, 1.6, std('#c8a070'), 0, 1.2, 0); box(bo, 2.4, .8, .02, em('#ffe0b0', .6), 0, 1.3, .81); put(bo, new T.ConeGeometry(2.4, .8, 4), std('#2a3a3a'), 0, 2.8, 0).rotation.y = Math.PI / 4
+  // les clochettes à vent, sur une petite potence
+  const pot = grp(g, -4.4, 0, -1.6); box(pot, .08, 2.4, .08, std('#6b4226'), 0, 1.2, 0); box(pot, 1, .06, .06, std('#6b4226'), .4, 2.35, 0); const furins = []; for (let i = 0; i < 4; i++) { const f = sph(pot, .09, std('#e8f4ff', { transparent: true, opacity: .7 }), .1 + i * .24, 2.1, 0); box(pot, .01, .22, .05, std(['#ff6a8a', '#6ac8ff', '#ffd45a', '#7dff9a'][i]), .1 + i * .24, 1.88, 0); furins.push(f) }
   // les cerisiers : verts, roses au printemps
   const arbres = []; for (const [x, z] of [[-5, 0], [5, 1], [-5.5, -8], [5.6, -6], [-3.4, -11]]) { const a = grp(g, x, 0, z); cyl(a, .2, .3, 2.6, std('#4a3428'), 0, 1.3, 0, 8); for (let i = 0; i < 10; i++) sph(a, .7, std(S.sakura ? '#ffc0d8' : S.momiji ? '#d85a2a' : (S.neige ? '#e8f0f4' : '#3a6a3a'), { roughness: 1 }), Math.cos(i * 2.4) * .9, 2.8 + (i % 3) * .4, Math.sin(i * 2.4) * .9); arbres.push(a) }
   const sortieM = grp(g, 6.4, 0, 2.6); box(sortieM, .1, 2.4, .1, std('#55525e'), 0, 1.2, 0); plane(sortieM, 1.2, .35, enseigne('神社駅 · M02', '↓ LA GARE', '#f4f1ea', '#111', '#9b7fe0', 512, 130), 0, 2.5, .06, 0, true)
@@ -328,11 +347,12 @@ enregistrer('sanctuaire', ctx => {
       { x: 3.6, z: -5, r: 1.1, lab: 'OMIKUJI', act: () => ctx.omikuji() },
       { x: -3.8, z: -4.5, r: 1.2, lab: 'LES EMA', act: () => { const l = ctx.E().ema.slice(0, 3).map(e => '« ' + e.t + ' »'); ctx.dire(l.length ? ['Les plaques de vœux s’entrechoquent un peu. Les tiennes sont là.', ...l] : ['Le mur des vœux. Il manque le tien.'], () => ctx.ema()) } },
       { x: 3.4, z: -9.4, r: 1.2, lab: 'OMAMORI', act: () => ctx.omamori() },
+      { x: -3.8, z: -1.6, r: 1.0, lab: 'LES CLOCHETTES', act: () => ctx.mystere('cloches') },
       { x: 0, z: 3.0, r: 1.1, lab: 'LA RUE', act: () => ctx.aller('rue', 'sanctuaire', ['家', 'LA MAISON']) },
       { x: 5.8, z: 2.4, r: 1.0, lab: 'LA GARE', act: () => ctx.aller('gare', 'quai', ['赤い糸駅', 'LA GARE']) }],
     cibles: { sakura: () => arbres[1].position.clone().add(new T.Vector3(0, 2.8, 0)) }, noeuds: [],
     entrer() { if (!ctx.E().vu.sanctuaire) { ctx.E().vu.sanctuaire = 1; ctx.sauver(); ctx.dire(['Le petit sanctuaire du quartier. La cloche pour saluer, l’omikuji pour ta fortune, et le mur des vœux.', 'Les pièces de 5 yen que tu gagnes, c’est ici et au konbini qu’elles servent.']) } },
-    update(dt, t) { if (son > 0) { son -= dt; corde.rotation.z = Math.sin(t * 10) * .15 * son; suzu.position.x = Math.sin(t * 10) * .1 * son } } }
+    update(dt, t) { furins.forEach((f, i) => f.position.x = .1 + i * .24 + Math.sin(t * 1.3 + i) * .03); if (son > 0) { son -= dt; corde.rotation.z = Math.sin(t * 10) * .15 * son; suzu.position.x = Math.sin(t * 10) * .1 * son } } }
 })
 
 // ======================= LE PLANÉTARIUM, DEDANS =======================
@@ -368,6 +388,7 @@ enregistrer('planetarium-int', ctx => {
     spawns: { debut: { x: 0, z: 7.6, a: Math.PI }, entree: { x: 0, z: 7.6, a: Math.PI } },
     choses: [
       { x: 0, z: 2.4, r: 1.4, lab: 'LA SÉANCE', act: () => { if (seance > 0) return; ctx.action('seance'); seance = 1; [262, 330, 392, 523].forEach((f, i) => ctx.bip(f, i * .6, 2.4, .03, 'triangle')); ctx.dire(PAROLES, () => { seance = 0 }) } },
+      { x: 1.4, z: -1.2, r: 1.0, lab: 'LE PROJECTEUR', act: () => ctx.mystere('projecteur') },
       { x: -1.4, z: -1.2, r: 1.0, lab: 'LES CONSTELLATIONS', act: () => ctx.partir('carnet.html', 'LES CONSTELLATIONS', '星座') },
       { x: 0, z: 8.2, r: 1.1, lab: 'SORTIR', act: () => { ctx.sfx.porte(); ctx.aller('planetarium', 'sortie') } }],
     noeuds: [],

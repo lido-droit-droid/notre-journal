@@ -35,7 +35,7 @@ const ajuste = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWid
 addEventListener('resize', ajuste)
 
 // ---------- état et sauvegarde ----------
-const ETAT0 = { lieu: 'gare', spawn: 'debut', x: null, z: null, a: Math.PI, q: {}, fini: {}, n: [], e: [], ph: {}, sac: { pass: 1, gr: 1 }, vu: {}, cpt: {}, tp: {}, chap: {}, cq: {}, obj: {}, deb: {}, om: [], pieces: 0, jour: { id: '', faits: [], bonus: 0 }, serie: 0, serieMax: 0, dernier: '', succ: {}, pj: [], ema: [] }
+const ETAT0 = { lieu: 'gare', spawn: 'debut', x: null, z: null, a: Math.PI, q: {}, fini: {}, n: [], e: [], ph: {}, sac: { pass: 1, gr: 1 }, vu: {}, mys: {}, mysVu: {}, cpt: {}, tp: {}, chap: {}, cq: {}, obj: {}, deb: {}, om: [], pieces: 0, jour: { id: '', faits: [], bonus: 0 }, serie: 0, serieMax: 0, dernier: '', succ: {}, pj: [], ema: [] }
 let E = (() => { try { return { ...ETAT0, ...JSON.parse(ls.get('nj-jeu2') || '{}') } } catch (e) { return { ...ETAT0 } } })()
 const completer = () => { for (const k in ETAT0) if (E[k] === undefined) E[k] = JSON.parse(JSON.stringify(ETAT0[k])) }
 completer()
@@ -44,9 +44,9 @@ try { Object.assign(CFG.evan, JSON.parse(ls.get('nj-jeu-perso-evan') || '{}')); 
 let DB = null, tSauve = 0
 const enLigne = !/claudeusercontent|claude\.ai/.test(location.hostname) && (WHO === 'evan' || WHO === 'lina')
 async function base() { if (!enLigne) return null; if (DB) return DB; try { const { store } = await import('../lib.js?v=19'); await Promise.race([store.ready, new Promise(r => setTimeout(r, 6000))]); return DB = store.db || null } catch (e) { return null } }
-function sauver(vite) { ls.set('nj-jeu2', JSON.stringify(E)); clearTimeout(tSauve); tSauve = setTimeout(async () => { const db = await base(); if (db) db.collection('reglages').doc('jeu-' + WHO).set({ ...E, at: Date.now() }).catch(() => { }) }, vite ? 200 : 4000) }
+function sauver(vite) { E.at = Date.now(); ls.set('nj-jeu2', JSON.stringify(E)); clearTimeout(tSauve); tSauve = setTimeout(async () => { const db = await base(); if (db) db.collection('reglages').doc('jeu-' + WHO).set({ ...E, at: Date.now() }).catch(() => { }) }, vite ? 200 : 4000) }
 async function charger() { const db = await base(); if (!db) return
-  try { const d = await db.collection('reglages').doc('jeu-' + WHO).get(); if (d && d.at && (!E.at || d.at > E.at)) { const { at, ...r } = d; E = { ...ETAT0, ...r }; completer() } } catch (e) { }
+  try { const d = await db.collection('reglages').doc('jeu-' + WHO).get(); if (d && d.at && d.at > (E.at || 0) + 2000) { const { at, ...r } = d; E = { ...ETAT0, ...r }; completer() } } catch (e) { }
   for (const w of ['evan', 'lina']) try { const d = await db.collection('reglages').doc('jeu-perso-' + w).get(); if (d && d.cfg) { Object.assign(CFG[w], d.cfg); ls.set('nj-jeu-perso-' + w, JSON.stringify(CFG[w])) } } catch (e) { } }
 async function sauverPerso(w) { ls.set('nj-jeu-perso-' + w, JSON.stringify(CFG[w])); const db = await base(); if (db) db.collection('reglages').doc('jeu-perso-' + w).set({ cfg: CFG[w], at: Date.now() }).catch(() => { }) }
 
@@ -95,13 +95,16 @@ UI.innerHTML = `<div id="hud"><div id="lieu"><i>F</i><div><b></b><small></small>
 <div id="flash"></div>
 <div id="fondu"><b></b><small></small></div>`
 document.body.appendChild(UI)
+// les marges de l'écran (encoche, barre d'état), pour placer les bulles
+const sonde = document.createElement('div'); sonde.style.cssText = 'position:fixed;inset:0;pointer-events:none;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(sonde)
+const safe = () => { const c = getComputedStyle(sonde); window.__safe = { t: parseFloat(c.paddingTop) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0 } }; safe(); addEventListener('resize', safe)
 const fondu = $('#fondu')
 export const noir = (on, a = '', b = '') => new Promise(r => { fondu.querySelector('b').textContent = a; fondu.querySelector('small').textContent = b; fondu.classList.toggle('off', !on); setTimeout(r, on ? 650 : 500) })
 function setLieu([kj, nm, c, k]) { const l = $('#lieu'); l.style.setProperty('--c', c); l.querySelector('i').textContent = k; l.querySelector('b').textContent = kj; l.querySelector('small').textContent = nm }
 let bloque = true
 const ouvert = () => [...document.querySelectorAll('.ov')].some(o => o.classList.contains('on')) || photo.on || $('#dlg').classList.contains('on')
 function montre(id, on) { $(id).classList.toggle('on', on); majCommandes() }
-function majCommandes() { const o = ouvert() || !L || L.fixe; $('#joy').style.visibility = o ? 'hidden' : ''; $('#hud').classList.toggle('on', !photo.on && !$('#studio').classList.contains('on') && !!L) }
+function majCommandes() { const o = ouvert() || !L || (L.fixe && !L.conduite); $('#joy').style.visibility = o ? 'hidden' : ''; $('#hud').classList.toggle('on', !photo.on && !$('#studio').classList.contains('on') && !!L) }
 
 // dialogues
 let dQ = [], dFin = null, dTimer = 0, dQui = 'LINA', dRep = null
@@ -148,7 +151,7 @@ export function enigme(id, qui = 'LINA') { if (E.e.includes(id)) { dire(['Celle-
 // ---------- carnet ----------
 let onglet = 'jour'
 function carnet(o = onglet) { onglet = o; jourNeuf(); const C = $('#carnet .corps'), O = $('#carnet .onglets')
-  O.innerHTML = [['jour', 'AUJOURD’HUI'], ['chap', 'CHAPITRES'], ['quetes', 'QUÊTES'], ['tampons', 'TAMPONS'], ['sac', 'SAC'], ['enigmes', 'ÉNIGMES'], ['photos', 'PHOTOS'], ['succes', 'SUCCÈS']].map(([k, n]) => `<button type="button" data-o="${k}" class="${k === o ? 'on' : ''}">${n}</button>`).join('')
+  O.innerHTML = [['jour', 'AUJOURD’HUI'], ['chap', 'CHAPITRES'], ['quetes', 'QUÊTES'], ['tampons', 'TAMPONS'], ['sac', 'SAC'], ['mysteres', 'MYSTÈRES'], ['enigmes', 'ÉNIGMES'], ['photos', 'PHOTOS'], ['succes', 'SUCCÈS']].map(([k, n]) => `<button type="button" data-o="${k}" class="${k === o ? 'on' : ''}">${n}</button>`).join('')
   O.querySelectorAll('button').forEach(b => b.onclick = () => { sfx.clic(); carnet(b.dataset.o) })
   const et = (ok, n) => `<div class="et${ok ? ' ok' : ''}">${ok ? '☑' : '☐'} ${n}</div>`
   if (o === 'jour') { const q = A.quetesDuJour(), pj = A.piecesDuJour(), f = A.FETES.filter(([k]) => A.saison()[k])
@@ -157,14 +160,15 @@ function carnet(o = onglet) { onglet = o; jourNeuf(); const C = $('#carnet .corp
     <div class="q"><div class="qt"><span>連続</span><b>${E.serie || 0} jour${(E.serie || 0) > 1 ? 's' : ''} d’affilée</b><em>RECORD ${E.serieMax || 0}</em></div><small>Ta bourse · ¥${E.pieces * 5} (${E.pieces} pièces de 5 yen). La machine à capsules est au konbini, les omamori au sanctuaire.</small></div>
     ${f.map(([k, n, t]) => `<div class="q fini"><div class="qt"><span>祭</span><b>${n}</b></div><small>${t}</small></div>`).join('')}` }
   if (o === 'chap') C.innerHTML = A.CHAPITRES.map(c => { const ok = chapOk(c); if (!ok) return `<div class="q" style="opacity:.45"><div class="qt"><span>${c.kj}</span><b>· · ·</b><em>${['', 'JANV', 'FÉVR', 'MARS', 'AVRIL', 'MAI', 'JUIN', 'JUIL', 'AOÛT', 'SEPT', 'OCT', 'NOV', 'DÉC'][c.mois[1]]} ${c.mois[0]}</em></div><small>Ce chapitre s’ouvre plus tard.</small></div>`
-    return `<div class="q${E.chap[c.id] ? ' fini' : ''}"><div class="qt"><span>${c.kj}</span><b>${c.nom}</b>${E.chap[c.id] ? '<em>完了 FINI</em>' : ''}</div><small>${c.lettre.join(' ')}</small>${c.quetes.map(q => { const st = E.cq[q.id] || {}; return `<div style="margin-top:8px"><b style="font:700 12px -apple-system,sans-serif">${st.fini ? '☑' : '◇'} ${q.nom}</b>${q.et.map(([k, n]) => et(st[k], n)).join('')}</div>` }).join('')}</div>` }).join('')
+    return `<div class="q${E.chap[c.id] ? ' fini' : ''}"><div class="qt"><span>${c.kj}</span><b>${c.nom}</b>${E.chap[c.id] ? '<em>完了 FINI</em>' : ''}</div><small>${c.lettre.join(' ')}</small>${c.quetes.map(q => { const st = E.cq[q.id] || {}; const i0 = q.et.findIndex(([k]) => !st[k]); return `<div style="margin-top:8px"><b style="font:700 12px -apple-system,sans-serif">${st.fini ? '☑' : '◇'} ${q.nom}</b>${q.et.map(([k, n], i) => i0 >= 0 && i > i0 ? '' : et(st[k], n)).join('')}${i0 >= 0 && i0 < q.et.length - 1 ? '<div class="et">· · ·</div>' : ''}</div>` }).join('')}</div>` }).join('')
   if (o === 'tampons') C.innerHTML = `<div class="grille">${Object.entries(A.STATIONS).map(([k, [kj, n]]) => `<div class="it${E.tp[k] ? '' : ' vide'}" style="text-align:center"><span style="display:inline-flex;width:70px;height:70px;border-radius:50%;border:3px solid ${E.tp[k] ? '#e8283a' : '#555'};color:${E.tp[k] ? '#e8283a' : '#555'};align-items:center;justify-content:center;font:900 ${kj.length > 3 ? 14 : 20}px serif;text-align:center;line-height:1;transform:rotate(${(k.length * 7) % 20 - 10}deg)">${kj}</span><b>${n}</b><small>${E.tp[k] ? new Date(E.tp[k]).toLocaleDateString('fr-FR') : 'pas encore'}</small></div>`).join('')}</div>`
   if (o === 'quetes') C.innerHTML = QUETES.map(q => { const st = E.q[q.id] || {}, f = E.fini[q.id]; return `<div class="q${f ? ' fini' : ''}"><div class="qt"><span>${q.kj}</span><b>${q.nom}</b>${f ? '<em>完了 FINI</em>' : ''}</div>${q.compte ? `<div class="bar"><i style="width:${100 * compte(q) / q.total}%"></i></div><small>${q.etapes[0][1]} · ${compte(q)}/${q.total}</small>` : q.etapes.map(([id, n]) => et(st[id], n)).join('')}</div>` }).join('')
   if (o === 'sac') C.innerHTML = `<div class="grille">${Object.keys(OBJETS).map(k => E.sac[k] ? `<div class="it"><span>${OBJETS[k][0]}</span><b>${OBJETS[k][1]}</b><small>${OBJETS[k][2]}</small></div>` : `<div class="it vide"><span>?</span><b>· · ·</b></div>`).join('')}
     ${Object.entries(A.OBJETS_CACHES).filter(([k]) => E.obj[k]).map(([k, o]) => `<div class="it"><span>✦</span><b>${o.nom}</b><small>Trouvé le ${new Date(E.obj[k]).toLocaleDateString('fr-FR')}</small></div>`).join('')}
     <div class="it"><span>🪢</span><b>Nœuds du fil · ${E.n.length}/12</b><small>Ils brillent en rouge, quelque part dans la ville.</small></div><div class="it"><span>⛩️</span><b>Omamori · ${E.om.length}/12</b><small>${E.om.join(', ') || 'Au sanctuaire, un par mois.'}</small></div><div class="it"><span>🎐</span><b>Capsules · ${A.GACHA.filter(g => E.deb[g[0] + ':' + g[1]]).length}/${A.GACHA.length}</b><small>Ce que t’as gagné se met devant le miroir.</small></div></div>`
-  if (o === 'enigmes') C.innerHTML = Object.keys(ENIGMES).map((k, i) => E.e.includes(k) ? `<div class="en ok"><b>${i + 1}</b><span>${ENIGMES[k].q}</span><em>✓ ${ENIGMES[k].r[0]}</em></div>` : `<div class="en"><b>${i + 1}</b><span>Pas encore trouvée.</span></div>`).join('') + '<p class="aide">Elles sont cachées dans la ville, sur le panneau de la gare, sur des post-it à la maison, au kissa et sur le toit.</p>'
-  if (o === 'photos') { const ph = mesPhotos(); C.innerHTML = `<div class="mis">${Object.entries(PHOTOS).map(([k, p]) => `<div class="${E.ph[k] ? 'ok' : ''}">${E.ph[k] ? '☑' : '☐'} ${p.nom}</div>`).join('')}</div><div class="album">${ph.length ? ph.map(u => `<img src="${u}" alt="">`).join('') : '<p class="aide">Tes photos du jeu arrivent ici.</p>'}</div>` }
+  if (o === 'enigmes') C.innerHTML = `<p class="aide">${E.e.length} sur 12. Les autres sont quelque part dans la ville.</p>` + Object.keys(ENIGMES).filter(k => E.e.includes(k)).map((k, i) => `<div class="en ok"><b>✓</b><span>${ENIGMES[k].q}</span><em>${ENIGMES[k].r[0]}</em></div>`).join('')
+  if (o === 'mysteres') C.innerHTML = ctx.mysteresCarnet ? ctx.mysteresCarnet() : ''
+  if (o === 'photos') { const ph = mesPhotos(); C.innerHTML = `<div class="mis"><div>${Object.keys(E.ph).length} photos réussies sur 5. Les sujets se trouvent en se promenant.</div>${Object.entries(PHOTOS).filter(([k]) => E.ph[k]).map(([k, p]) => `<div class="ok">☑ ${p.nom}</div>`).join('')}</div><div class="album">${ph.length ? ph.map(u => `<img src="${u}" alt="">`).join('') : '<p class="aide">Tes photos du jeu arrivent ici.</p>'}</div>` }
   if (o === 'succes') { const n = Object.keys(E.succ).length; C.innerHTML = `<p class="aide">${n} sur ${A.SUCCES.length}</p>` + A.SUCCES.map(([id, nom, t]) => `<div class="en${E.succ[id] ? ' ok' : ''}"><b>${E.succ[id] ? '★' : '☆'}</b><span><b style="color:inherit;font-family:inherit">${nom}</b><br>${t}</span></div>`).join('') }
   montre('#carnet', true) }
 $('#bCarnet').onclick = () => { sfx.clic(); carnet() }
@@ -191,7 +195,7 @@ async function voyager(h, nm, kj, l, i) { const tr = LIEUX.train; tr.dest(nm, kj
   const code = `${l.k}${String(i + 1).padStart(2, '0')}`; action('train')
   if (h.startsWith('@')) { const [lieu, sp] = h.slice(1).split(':'); return aller(lieu, sp || 'gare', [kj, `${code} · ${nm}`]) }
   partir(h, nm, kj) }
-export async function partir(h, nm, kj) { bloque = true; sauver(true); ss.set('nj-jeu-retour', '1'); ls.set('nj-jeu-retour', '1'); await noir(true, kj, nm); location.href = h }
+export async function partir(h, nm, kj) { bloque = true; if (L && !L.fixe) { E.x = +pos.x.toFixed(2); E.z = +pos.z.toFixed(2); E.a = +ang.toFixed(2); E.lieu = L.id } sauver(true); const db = await Promise.race([base(), new Promise(r => setTimeout(() => r(null), 500))]); if (db) await Promise.race([db.collection('reglages').doc('jeu-' + WHO).set({ ...E }).catch(() => { }), new Promise(r => setTimeout(r, 700))]); ss.set('nj-jeu-retour', '1'); ls.set('nj-jeu-retour', '1'); await noir(true, kj, nm); location.href = h }
 
 // ---------- le personnage ----------
 let perso = null
@@ -210,14 +214,14 @@ function miroir(w = WHO) { qui = w; montre('#studio', true); avantCam = true; co
 $('#studio .x').onclick = () => { sfx.ok(); montre('#studio', false); avantCam = null; ev('perso'); action('miroir') }
 export { miroir }
 const pnjAutres = new Set()
-export function pnjAutre(parent, x, z, a = 0) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = a; parent.add(g); g.add(creer(CFG[AUTRE], false)); g.userData.autre = 1; pnjAutres.add(g); return g }
+export function pnjAutre(parent, x, z, a = 0) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = a; parent.add(g); g.add(creer(CFG[AUTRE], false)); g.userData.autre = 1; pnjAutres.add(g); ctx.pnjCaches.push(g); return g }
 function majPnj() { for (const g of pnjAutres) { g.clear(); g.add(creer(CFG[AUTRE], false)) } }
 
 // ---------- mode photo ----------
 const photo = { on: false, yaw: 0, pitch: 0 }
 function photoOn() { if (!L || L.fixe) return; photo.on = true; photo.yaw = ang + Math.PI; photo.pitch = .05; perso.visible = false; ajuste(); montre('#viseur', true); $('#viseur').classList.add('on'); majCommandes(); missionsVisibles() }
 function photoOff() { photo.on = false; perso.visible = true; $('#viseur').classList.remove('on'); ajuste(); majCommandes() }
-function missionsVisibles() { const m = Object.entries(PHOTOS).filter(([k, p]) => p.lieu === L.id); $('#viseur .mis').textContent = m.length ? m.map(([k, p]) => (E.ph[k] ? '☑ ' : '☐ ') + p.nom).join('   ') : '' }
+function missionsVisibles() { const m = Object.entries(PHOTOS).filter(([k, p]) => p.lieu === L.id && !E.ph[k]); $('#viseur .mis').textContent = m.length ? 'Il y a une belle photo à faire ici.' : '' }
 $('#bPhoto').onclick = () => { sfx.clic(); photoOn() }
 $('#bSortiePh').onclick = () => { sfx.clic(); photoOff() }
 const vis = R.domElement; let pDrag = null
@@ -249,14 +253,17 @@ $('#bA').addEventListener('pointerdown', e => { e.preventDefault(); agir() })
 // ---------- lieux ----------
 const LIEUX = {}, MODULES = {}
 export function enregistrer(id, f) { MODULES[id] = f }
+const HOOKS = []; export const chaqueImage = f => HOOKS.push(f)
+export const ALLER = []
 let L = null
 const pos = new T.Vector3(), dir = new T.Vector3(), cible = new T.Vector3()
 let ang = Math.PI, pas = 0, pasSon = 0
-export const ctx = { T, K, dire, demander, enigme, banniere, ev, action, gagner, donner, partir, aller, ouvrirPlan, miroir, pnjAutre, sfx, bip, cuisineOk, studioOk, chambreOk, heure, hTokyo, E: () => E, sauver, WHO, LIGNES, refaireCiel, A, gacha, omikuji, saisen, ema, omamori, donnees, chapEtape: c => { chapEtape(c); majObjectif(); sauver() } }
+export const ctx = { oublier: id => oublier(id), ac: () => AC, master: () => master, ang: () => ang, pnjCaches: [], entree: () => ({ x: J.x + (KEY.d || KEY.arrowright ? 1 : 0) - (KEY.q || KEY.a || KEY.arrowleft ? 1 : 0), y: J.y + (KEY.s || KEY.arrowdown ? 1 : 0) - (KEY.z || KEY.w || KEY.arrowup ? 1 : 0), bloque: bloque || ouvert() }), cam, R, montre, majCommandes, get L() { return L }, pos, cfg: CFG, creer, animer, base, dire, demander, enigme, banniere, ev, action, gagner, donner, partir, aller, ouvrirPlan, miroir, pnjAutre, sfx, bip, cuisineOk, studioOk, chambreOk, heure, hTokyo, E: () => E, sauver, WHO, LIGNES, refaireCiel, A, gacha, omikuji, saisen, ema, omamori, donnees, chapEtape: c => { chapEtape(c); majObjectif(); sauver() } }
 export function scene(ext) { const s = new T.Scene(); s.background = new T.Color('#0a0816'); s.fog = new T.Fog('#0a0816', ext ? 20 : 30, ext ? 75 : 80); const h = new T.HemisphereLight('#8a7cff', '#3a2a30', ext ? 1.3 : .9); s.add(h); s.userData.hemi = h; if (ext) { const lu = new T.DirectionalLight('#c8c0ff', .9); lu.position.set(-20, 30, 10); s.add(lu); s.userData.lune = lu; s.userData.etoiles = K.etoiles(s) } s.userData.ext = ext; return s }
 // le ciel suit l'heure de Tokyo
 function refaireCiel(s) { if (!s.userData.ext) return; const h = hTokyo(), jour = h >= 7 && h < 17, crep = (h >= 17 && h < 19) || (h >= 5 && h < 7)
   const c = jour ? '#7aa8d8' : crep ? '#c86a6a' : '#0a0816'; s.background = new T.Color(c); s.fog.color = new T.Color(c); s.userData.hemi.intensity = jour ? 2.2 : crep ? 1.6 : 1.3; s.userData.hemi.color = new T.Color(jour ? '#ffffff' : crep ? '#ffb89a' : '#8a7cff'); if (s.userData.etoiles) s.userData.etoiles.visible = !jour; if (s.userData.lune) { s.userData.lune.intensity = jour ? 2.4 : .9; s.userData.lune.color = new T.Color(jour ? '#fff4e0' : '#c8c0ff') } }
+export function oublier(id) { if (LIEUX[id]) { LIEUX[id].scene.traverse(o => { o.geometry && o.geometry.dispose() }); delete LIEUX[id] } }
 function construire(id) { if (!LIEUX[id]) { LIEUX[id] = MODULES[id](ctx); LIEUX[id].id = id } return LIEUX[id] }
 // ce qu'on ramasse : les nœuds du fil, les objets des chapitres, les pièces du jour
 const geoNoeud = new T.TorusKnotGeometry(.13, .04, 64, 8), matNoeud = new T.MeshStandardMaterial({ color: '#ff2a3a', emissive: '#ff2a3a', emissiveIntensity: 1.4, roughness: .3 })
@@ -299,7 +306,7 @@ export async function aller(id, spawn = 'debut', titre, sansFondu) { bloque = tr
   setLieu(l.nom); ambiance(l.ambiance); E.lieu = id; E.spawn = spawn; E.x = null; majCommandes()
   const h = hTokyo(); if (h >= 2 && h < 5) E.vu.nuit = 1
   if (A.STATIONS[id] && !E.tp[id]) { E.tp[id] = Date.now(); setTimeout(() => banniere('スタンプ · NOUVEAU TAMPON', A.STATIONS[id][1], 'quete'), 900) }
-  chapEtape('v:' + id); succes(); majObjectif(); sauver()
+  chapEtape('v:' + id); succes(); majObjectif(); sauver(); for (const f of ALLER) f(l)
   await noir(false); bloque = false; if (l.entrer) l.entrer()
   const fid = 'fete-' + A.jourId(), f = A.FETES.find(([k]) => A.saison()[k]); if (f && !E.vu[fid] && E.vu.intro) { E.vu[fid] = 1; setTimeout(() => dire([f[2]]), 900) }
   if (A.saison().notreDate) chapEtape('a:1406') }
@@ -356,7 +363,7 @@ function frame() { const dt = Math.min(horloge.getDelta(), .05); t += dt
       if (Math.floor(t * 2) % 8 === 0) { E.x = +pos.x.toFixed(2); E.z = +pos.z.toFixed(2); E.a = +ang.toFixed(2) }
     } else if (photo.on) { cam.position.set(pos.x, 1.55, pos.z); cam.rotation.set(0, 0, 0); cam.rotation.order = 'YXZ'; cam.rotation.y = photo.yaw; cam.rotation.x = photo.pitch; $('#act').classList.remove('on') }
     else $('#act').classList.remove('on')
-    ambianceDetails(dt)
+    ambianceDetails(dt); for (const f of HOOKS) f(dt, t)
     R.render(L.scene, cam)
   } else if (titre.scene) { const a = t * .15; titre.anim(cam, t); R.render(titre.scene, cam) }
   requestAnimationFrame(frame) }

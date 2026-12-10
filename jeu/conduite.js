@@ -1,0 +1,100 @@
+// Conduire le 4x4 : on est assis au volant, on regarde autour de soi dans la voiture,
+// et on roule sur une boucle qui traverse la ville puis longe la mer.
+import * as T from 'three'
+import { enregistrer, scene, ctx, ALLER } from './moteur.js'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js'
+
+enregistrer('route', c => {
+  const g = scene(true); g.fog.near = 40; g.fog.far = 260
+  // le tracé : la ville, un pont, la côte
+  const P = [[0, 0], [120, -10], [200, -80], [210, -200], [150, -290], [40, -320], [-80, -300], [-170, -230], [-200, -120], [-150, -30], [-70, 10]].map(([x, z]) => new T.Vector3(x, 0, z))
+  const courbe = new T.CatmullRomCurve3(P, true, 'centripetal'), N = 1600, PTS = courbe.getSpacedPoints(N), TAN = PTS.map((p, i) => PTS[(i + 1) % N].clone().sub(p).normalize()), LONG = courbe.getLength()
+  const LARG = 9
+  // la route en ruban
+  const pos = [], uv = [], idx = []
+  for (let i = 0; i <= N; i++) { const p = PTS[i % N], t = TAN[i % N], n = new T.Vector3(-t.z, 0, t.x); for (const s of [-1, 1]) { const q = p.clone().addScaledVector(n, s * LARG / 2); pos.push(q.x, .02, q.z); uv.push(s < 0 ? 0 : 1, i * LONG / N / 8) } if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) } }
+  const gr = new T.BufferGeometry(); gr.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); gr.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); gr.setIndex(idx); gr.computeVertexNormals()
+  const bitume = tex(128, 512, (x, W, H) => { x.fillStyle = '#34323a'; x.fillRect(0, 0, W, H); for (let i = 0; i < 800; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .06})`; x.fillRect(Math.random() * W, Math.random() * H, 2, 2) } x.fillStyle = '#f2f2f2'; x.fillRect(4, 0, 4, H); x.fillRect(W - 8, 0, 4, H); x.fillStyle = '#e8b923'; for (let y = 0; y < H; y += 128) x.fillRect(W / 2 - 3, y, 6, 70) }); bitume.wrapS = bitume.wrapT = T.RepeatWrapping
+  g.add(new T.Mesh(gr, new T.MeshStandardMaterial({ map: bitume, roughness: .85, side: T.DoubleSide })))
+  box(g, 900, .1, 900, std('#24222a', { roughness: 1 }), 0, -.06, -150)
+  const mer = put(g, new T.PlaneGeometry(600, 300), std('#1a3a5a', { roughness: .2, metalness: .3 }), -60, .0, -470); mer.rotation.x = -Math.PI / 2
+  // autour : immeubles, lampadaires, arbres le long de la côte
+  const geoB = new T.BoxGeometry(1, 1, 1), mB = new T.MeshStandardMaterial({ roughness: .9, vertexColors: false }), nB = 260, inst = new T.InstancedMesh(geoB, std('#8a8692', { roughness: .9 }), nB), win = new T.InstancedMesh(geoB, em('#ffd8a0', .9), nB)
+  const m4 = new T.Matrix4(), q = new T.Quaternion(), col = new T.Color(); let k = 0
+  for (let i = 0; i < N && k < nB; i += 12) { const p = PTS[i], t = TAN[i], n = new T.Vector3(-t.z, 0, t.x), cote = p.z < -270; for (const s of [-1, 1]) { if (cote && s < 0) continue; if (k >= nB) break; const d = LARG / 2 + 7 + rnd() * 6, h = 6 + rnd() * (p.z > -100 ? 40 : 14), w = 6 + rnd() * 6, c0 = p.clone().addScaledVector(n, s * (d + w / 2)); q.setFromAxisAngle(new T.Vector3(0, 1, 0), Math.atan2(t.x, t.z))
+    m4.compose(new T.Vector3(c0.x, h / 2, c0.z), q, new T.Vector3(w, h, w)); inst.setMatrixAt(k, m4); col.setHSL(.7 + rnd() * .1, .08, .3 + rnd() * .3); inst.setColorAt(k, col)
+    m4.compose(new T.Vector3(c0.x, h * .55, c0.z), q, new T.Vector3(w + .1, h * .7, w * .3)); win.setMatrixAt(k, m4); k++ } }
+  inst.count = win.count = k; g.add(inst, win)
+  const lamp = new T.InstancedMesh(new T.CylinderGeometry(.08, .1, 7, 6), std('#6a6670'), 200), tete = new T.InstancedMesh(new T.BoxGeometry(.5, .12, .25), em('#fff2dc', 1.4), 200); let nl = 0
+  for (let i = 0; i < N && nl < 200; i += 9) { const p = PTS[i], t = TAN[i], n = new T.Vector3(-t.z, 0, t.x), s = (i / 9) % 2 ? 1 : -1, a = p.clone().addScaledVector(n, s * (LARG / 2 + 1)); m4.makeTranslation(a.x, 3.5, a.z); lamp.setMatrixAt(nl, m4); m4.makeTranslation(a.x - n.x * s * .5, 7, a.z - n.z * s * .5); tete.setMatrixAt(nl, m4); nl++ } lamp.count = tete.count = nl; g.add(lamp, tete)
+  for (let i = 0; i < N; i += 50) { const p = PTS[i]; if (p.z > -270) continue; const t = TAN[i], n = new T.Vector3(-t.z, 0, t.x), a = p.clone().addScaledVector(n, -(LARG / 2 + 4)); const pin = grp(g, a.x, 0, a.z); cyl(pin, .2, .3, 4, std('#4a3428'), 0, 2, 0, 6); sph(pin, 2, std('#2a4a32'), 0, 4.6, 0).scale.set(1.4, .6, 1.4) }
+  // des panneaux bleus de direction, comme sur les routes japonaises
+  for (const [i, a, b] of [[60, '赤い糸駅 · GARE', '家 · MAISON'], [500, '海 · LA MER', '大槌 · ŌTSUCHI'], [1100, '東京 · TOKYO', 'PARIS · 9 712 km']]) { const p = PTS[i], t = TAN[i], n = new T.Vector3(-t.z, 0, t.x), s = grp(g, p.x, 0, p.z, Math.atan2(t.x, t.z) + Math.PI); for (const k2 of [-1, 1]) box(s, .2, 6.4, .2, std('#888', { metalness: .6 }), k2 * (LARG / 2 + .5), 3.2, 0); box(s, LARG + 1, .2, .2, std('#888'), 0, 6.3, 0); plane(s, 6, 1.6, tex(512, 140, (x, W, H) => { x.fillStyle = '#1a4a9a'; x.fillRect(0, 0, W, H); x.strokeStyle = '#fff'; x.lineWidth = 4; x.strokeRect(6, 6, W - 12, H - 12); x.fillStyle = '#fff'; x.font = '800 40px sans-serif'; x.fillText('← ' + a, 22, 60); x.fillText(b + ' →', 22, 118) }), 0, 5.3, -.12, Math.PI) }
+  // d'autres voitures qui roulent
+  const autos = []; for (let i = 0; i < 7; i++) { const v = grp(g); rbox(v, 1.8, .8, 4, .1, std(['#f2efe8', '#1c1b22', '#c8261e', '#2a6ad6', '#e8b923', '#8a8a92', '#3a5a3a'][i], { roughness: .4, metalness: .3 }), 0, .7, 0); rbox(v, 1.6, .6, 2, .1, std('#1a2a3a', { roughness: .1 }), 0, 1.3, .2); for (const x of [-.6, .6]) { sph(v, .1, em('#ff2a2a', 2), x, .8, 2); sph(v, .1, em('#fff6d0', 2), x, .8, -2) } v.userData = { s: i / 7 * N, v: 6 + i % 3 * 2, cote: i % 2 ? 1 : -1 }; autos.push(v) }
+
+  // ---------- le 4x4, vu de l'intérieur ----------
+  const auto = grp(g), cab = grp(auto)
+  const tissu = std('#3a3632', { roughness: 1 }), plast = std('#1c1b1e', { roughness: .7 }), carros = std('#c8b898', { roughness: .45, metalness: .3 })
+  box(cab, 1.9, .05, 3.6, std('#2a2826'), 0, .35, .4); box(cab, 1.95, .5, .9, plast, 0, .95, -1.05)
+  for (const x of [-.45, .45]) { rbox(cab, .55, .18, .55, .05, tissu, x, .55, .2); const d = rbox(cab, .55, .8, .14, .05, tissu, x, .95, .52); d.rotation.x = -.18; rbox(cab, .3, .2, .12, .04, tissu, x, 1.45, .6) }
+  rbox(cab, 1.6, .2, .6, .05, tissu, 0, .55, 1.4); rbox(cab, 1.6, .7, .14, .05, tissu, 0, .95, 1.75)
+  box(cab, .2, .3, .6, plast, 0, .6, -.2)
+  for (const s of [-1, 1]) { box(cab, .06, .5, 3.4, carros, s * .98, .7, .4); box(cab, .04, .35, 1.2, plast, s * .95, .9, .1) }
+  box(cab, 1.9, .06, 3.4, std('#d8d0c0', { roughness: 1 }), 0, 1.75, .45)
+  for (const [x, z] of [[-.95, -1.45], [.95, -1.45], [-.95, .9], [.95, .9]]) box(cab, .08, 1.0, .08, carros, x, 1.25, z)
+  const pb = new T.Mesh(new T.PlaneGeometry(1.86, .95), std('#a8c8e8', { transparent: true, opacity: .08, roughness: 0 })); pb.position.set(0, 1.25, -1.5); pb.rotation.x = -.25; cab.add(pb)
+  box(cab, 1.95, .8, .05, carros, 0, 1.0, 2.25)
+  // le capot qu'on voit devant
+  box(auto, 1.9, .1, 1.6, carros, 0, 1.0, -2.3); box(auto, .3, .03, 1.5, std('#b0a080'), 0, 1.06, -2.3)
+  // le volant
+  const vol = grp(cab, -.45, 1.12, -.68); vol.rotation.x = -1.1; put(vol, new T.TorusGeometry(.19, .025, 8, 32), plast); for (let i = 0; i < 3; i++) { const b = box(vol, .02, .17, .02, plast, 0, 0, 0); b.rotation.z = i * 2.09; b.position.set(Math.sin(i * 2.09) * .085, Math.cos(i * 2.09) * .085, 0) } cyl(vol, .05, .05, .04, std('#2a2a2a'), 0, 0, 0, 12).rotation.x = Math.PI / 2
+  // le tableau de bord : compteur, GPS, radio et son autocollant
+  const comp = tex(256, 128, () => { }), cg = comp._c.getContext('2d'); plane(cab, .36, .18, comp, -.45, 1.2, -1.0, 0, true).rotation.x = -.3
+  const gps = tex(256, 192, () => { }), gg = gps._c.getContext('2d'); plane(cab, .32, .24, gps, .1, 1.18, -1.0, 0, true).rotation.x = -.3
+  const rad = plane(cab, .22, .07, tex(256, 80, (x, W, H) => { x.fillStyle = '#0a1a0a'; x.fillRect(0, 0, W, H); x.fillStyle = '#7dff9a'; x.font = '700 40px monospace'; x.fillText('FM ---.-', 16, 56) }), .1, .98, -.96, 0, true); rad.rotation.x = -.15
+  plane(cab, .14, .05, tex(256, 90, (x, W, H) => { x.fillStyle = '#e8283a'; x.fillRect(0, 0, W, H); x.fillStyle = '#fff'; x.font = '900 34px sans-serif'; x.fillText('J-WAVE 81.3', 14, 58) }), .5, 1.13, -.86, 0, true).rotation.x = -.6
+  const ret = rbox(cab, .3, .08, .02, .02, plast, 0, 1.62, -1.35); const mir = plane(cab, .26, .06, tex(64, 16, (x, W, H) => { x.fillStyle = '#556'; x.fillRect(0, 0, W, H) }), 0, 1.62, -1.338, 0)
+  const porteBonheur = grp(cab, 0, 1.5, -1.33); box(porteBonheur, .005, .12, .005, std('#e8283a'), 0, 0, 0); box(porteBonheur, .06, .08, .015, std('#e8283a'), 0, -.09, 0)
+  lum(cab, '#ffd8a0', .4, 2, 0, 1.6, .3)
+  // l'autre, assis à la place du passager
+  const pass = c.pnjAutre(cab, .45, .5, Math.PI); pass.position.y = .12; const asseoir = () => { const a = pass.children[0]; if (!a || !a.userData.jambes) return; a.userData.jambes.forEach(j => j.rotation.x = -Math.PI / 2.2); a.userData.bras.forEach(b => b.rotation.x = -.6) }; asseoir()
+  const phares = new T.SpotLight('#fff6d0', 40, 60, .5, .5); phares.position.set(0, 1, -2.6); phares.target.position.set(0, 0, -20); auto.add(phares, phares.target)
+
+  // ---------- la conduite ----------
+  let iS = 0, lat = -LARG / 4, v = 0, cap = 0, yaw = 0, pitch = -.05, regarde = 0
+  const P0 = PTS[0]; auto.position.copy(P0); cap = Math.atan2(-TAN[0].x, -TAN[0].z)
+  const cam = c.cam
+  let tire = null; const cv = c.R.domElement
+  const pd = e => { if (c.L && c.L.id === 'route' && !e.target.closest('button')) tire = { x: e.clientX, y: e.clientY, yaw, pitch } }, pm = e => { if (!tire) return; yaw = Math.max(-2.6, Math.min(2.6, tire.yaw - (e.clientX - tire.x) * .006)); pitch = Math.max(-.7, Math.min(.5, tire.pitch - (e.clientY - tire.y) * .006)); regarde = 2.5 }, pu = () => tire = null
+  cv.addEventListener('pointerdown', pd); addEventListener('pointermove', pm); addEventListener('pointerup', pu)
+  // les boutons du conducteur
+  const D = document.createElement('div'); D.id = 'volant'; D.innerHTML = `<button type="button" data-k="klaxon">KLAXON</button><button type="button" data-k="radio">RADIO</button><button type="button" data-k="sortir">SORTIR</button>`; document.body.appendChild(D)
+  D.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; c.sfx.clic(); if (k === 'klaxon') { c.bip(392, 0, .35, .12, 'square'); c.bip(494, 0, .35, .1, 'square') } if (k === 'radio') c.mystere('radio'); if (k === 'sortir') { moteur(false); c.aller('garage', 'auto', ['車庫', 'LE GARAGE']) } }
+  ALLER.push(L => D.classList.toggle('on', L.id === 'route'))
+  let osc = null, og = null
+  function moteur(on) { const A = c.ac && c.ac(); if (!A) return; if (on && !osc) { osc = A.createOscillator(); og = A.createGain(); osc.type = 'sawtooth'; osc.frequency.value = 40; og.gain.value = .025; const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 400; osc.connect(f).connect(og).connect(c.master()); osc.start() } if (!on && osc) { try { osc.stop() } catch (e) { } osc = null } }
+  function dessineTableau(t) { cg.fillStyle = '#0a0a0c'; cg.fillRect(0, 0, 256, 128); cg.strokeStyle = '#fff3'; cg.lineWidth = 6; cg.beginPath(); cg.arc(128, 110, 86, Math.PI, 0); cg.stroke(); const kmh = Math.abs(v) * 3.6, a = Math.PI + Math.min(1, kmh / 120) * Math.PI; cg.strokeStyle = '#ff5a3a'; cg.lineWidth = 4; cg.beginPath(); cg.moveTo(128, 110); cg.lineTo(128 + Math.cos(a) * 78, 110 + Math.sin(a) * 78); cg.stroke(); cg.fillStyle = '#fff'; cg.font = '700 28px monospace'; cg.textAlign = 'center'; cg.fillText(Math.round(kmh) + ' km/h', 128, 80); comp.needsUpdate = true
+    gg.fillStyle = '#0a1420'; gg.fillRect(0, 0, 256, 192); gg.strokeStyle = '#4a8ac8'; gg.lineWidth = 5; gg.beginPath(); PTS.forEach((p, i) => { if (i % 20) return; const x = 128 + p.x * .5, y = 150 + p.z * .45; i ? gg.lineTo(x, y) : gg.moveTo(x, y) }); gg.closePath(); gg.stroke(); gg.fillStyle = '#ff2a3a'; gg.beginPath(); gg.arc(128 + auto.position.x * .5, 150 + auto.position.z * .45, 7, 0, 7); gg.fill(); gg.fillStyle = '#fff'; gg.font = '700 16px monospace'; gg.fillText('GPS · ' + (auto.position.z < -270 ? 'LA CÔTE' : 'LA VILLE'), 8, 20); gps.needsUpdate = true }
+  let tTab = 0
+  const l = { nom: ['車 · 4x4', 'AU VOLANT', '#00a86b', 'V'], scene: g, fixe: true, conduite: true, ambiance: 'rue', camFixe: { pos: [0, 1.4, 0], look: [0, 1.3, -5] },
+    entrer() { cam.fov = innerWidth < innerHeight ? 80 : 62; cam.updateProjectionMatrix(); moteur(true); D.classList.add('on'); asseoir(); if (!c.E().vu.route) { c.E().vu.route = 1; c.sauver(); c.dire(['Le rond pour conduire, vers le haut pour avancer. Fais glisser ton doigt sur l’écran pour regarder autour de toi dans la voiture.', 'La route fait le tour de la ville et longe la mer. Je suis la passagère, je mets la musique.']) } },
+    sortir() { moteur(false); D.classList.remove('on'); cam.fov = innerWidth < innerHeight ? 62 : 48; cam.updateProjectionMatrix() },
+    update(dt, t) { const ent = c.entree(), acc = ent.bloque ? 0 : -ent.y, vir = ent.bloque ? 0 : ent.x
+      v += (acc > .1 ? acc * 9 : acc < -.1 ? acc * 14 : -Math.sign(v) * 3) * dt; if (Math.abs(v) < .2 && Math.abs(acc) < .1) v = 0; v = Math.max(-6, Math.min(26, v))
+      cap -= vir * dt * Math.min(1, Math.abs(v) / 4) * 1.3 * Math.sign(v || 1)
+      const dx = -Math.sin(cap) * v * dt, dz = -Math.cos(cap) * v * dt; auto.position.x += dx; auto.position.z += dz
+      // rester sur la route
+      let best = 1e9, bi = iS; for (let k2 = -40; k2 <= 40; k2++) { const j = (iS + k2 + N) % N, d = PTS[j].distanceToSquared(auto.position); if (d < best) { best = d; bi = j } } iS = bi
+      const p = PTS[iS], tg = TAN[iS], n = new T.Vector3(-tg.z, 0, tg.x), off = auto.position.clone().sub(p).dot(n), lim = LARG / 2 - 1.1
+      if (Math.abs(off) > lim) { auto.position.addScaledVector(n, (Math.sign(off) * lim - off)); v *= .96; if (Math.abs(v) > 6 && Math.random() < .1) c.bip(90, 0, .1, .06, 'square') }
+      auto.rotation.y = cap; auto.position.y = Math.sin(t * 14) * .006 * Math.min(1, Math.abs(v) / 5)
+      vol.rotation.z = vir * 1.2
+      if (osc) { osc.frequency.value = 38 + Math.abs(v) * 4.5; og.gain.value = .02 + Math.abs(acc) * .02 }
+      if (regarde > 0 && !tire) regarde -= dt; if (regarde <= 0 && !tire) { yaw *= 1 - Math.min(1, dt * 2); pitch += (-.05 - pitch) * Math.min(1, dt * 2) }
+      const tete = new T.Vector3(-.45, 1.42, .4).applyEuler(new T.Euler(0, cap, 0)).add(auto.position); cam.position.copy(tete); cam.rotation.order = 'YXZ'; cam.rotation.set(pitch, cap + yaw, 0)
+      for (const a of autos) { const u = a.userData; u.s = (u.s + u.v * dt * N / LONG) % N; const i0 = Math.floor(u.s), pp = PTS[i0], tt = TAN[i0]; a.position.set(pp.x - tt.z * u.cote * LARG / 4, 0, pp.z + tt.x * u.cote * LARG / 4); a.rotation.y = Math.atan2(tt.x, tt.z) + (u.cote > 0 ? Math.PI : 0); if (u.cote > 0) u.s = (u.s - 2 * u.v * dt * N / LONG + N) % N }
+      tTab += dt; if (tTab > .15) { tTab = 0; dessineTableau(t) }
+      if (Math.abs(v) > 3) { c.E().cpt.km = (c.E().cpt.km || 0) + Math.abs(v) * dt / 1000 } } }
+  return l
+})
