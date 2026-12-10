@@ -2,7 +2,7 @@
 // Pour rouvrir : mettre FERME à false. Lina garde l'accès, et peut voir l'écran de fermeture avec ?apercu-ferme
 ;(function () {
   var FERME = true
-  var qui = null; try { qui = localStorage.getItem('nj-who') } catch (e) { }
+  var qui = null; try { if (location.search.indexOf('lina-5c95419743') >= 0) localStorage.setItem('nj-who', 'lina'); qui = localStorage.getItem('nj-who') } catch (e) { }
   var apercu = /apercu-ferme/.test(location.search)
   if (!FERME || window.__NJ_VERIF || (qui === 'lina' && !apercu)) return
   var css = 'html,body{background:#05040a!important;overflow:hidden!important}body>*:not(#nj-ferme){display:none!important}' +
