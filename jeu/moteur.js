@@ -1,9 +1,9 @@
 // Le moteur du jeu : rendu, personnage, caméra, commandes, lieux, dialogues, quêtes, sauvegarde, son.
 import * as T from 'three'
-import * as K from './kit.js?v=1796940698'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796940698'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796940698'
-import * as A from './annee.js?v=1796940698'
+import * as K from './kit.js?v=1796941241'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796941241'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796941241'
+import * as A from './annee.js?v=1796941241'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -480,8 +480,10 @@ export async function demarrer() {
   const retour = ss.get('nj-jeu-retour') === '1'; ss.set('nj-jeu-retour', '0')
   majCommandes(); majPieces(); await noir(false); requestAnimationFrame(frame)
   const go = async () => { audio(); try { AC.resume() } catch (e) { } T0.remove(); titre.scene = null
-    const l = E.lieu && MODULES[E.lieu] && E.lieu !== 'train' ? E.lieu : 'gare'
-    await aller(l, E.x != null ? 'sauve' : (E.spawn || 'debut'), null, true)
+    const vu = new URLSearchParams(location.search).get('lieu'), direct = vu && MODULES[vu] && vu !== 'train' ? vu : null
+    const l = direct || (E.lieu && MODULES[E.lieu] && E.lieu !== 'train' ? E.lieu : 'gare')
+    if (direct) E.x = null
+    await aller(l, direct ? 'debut' : E.x != null ? 'sauve' : (E.spawn || 'debut'), null, true)
     if (E.x != null && !L.fixe) { pos.set(E.x, 0, E.z); ang = E.a; if (!libre(pos.x, pos.z)) { const s = L.spawns.debut; pos.set(s.x, 0, s.z) } placeCam(true) }
     if (!E.vu.intro) { E.vu.intro = 1; sauver(); if (L.intro) L.intro() } }
   if (retour) { const once = () => { audio(); try { AC.resume() } catch (e) { } removeEventListener('pointerdown', once) }; addEventListener('pointerdown', once); go() }
