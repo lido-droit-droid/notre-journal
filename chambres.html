@@ -91,7 +91,7 @@ button{cursor:pointer;text-transform:inherit}
 <body data-page="chambres">
 <canvas id="c" aria-label="Nos deux chambres côte à côte"></canvas>
 <div class="load" id="load"><b>NOS CHAMBRES<span>部屋 · PARIS ⇄ TOKYO</span></b></div>
-<div class="ui head" id="head"><b>NOS CHAMBRES · 部屋</b><p>Deux chambres côte à côte, chacune à l’heure et à la météo de sa ville. Entre dans celle de l’autre : ses livres flottent dans la pièce. Attrapes-en un pour l’ouvrir.</p></div>
+<div class="ui head" id="head"><b>NOS CHAMBRES · 部屋</b><p>Deux chambres côte à côte, chacune à l’heure et à la météo de sa ville. Entre dans la mienne, mes livres flottent dans la pièce. Attrapes-en un pour l’ouvrir.</p></div>
 <div class="lab" id="labL"><b></b><span></span><em></em><button class="btn" type="button">ENTRER</button></div>
 <div class="lab" id="labR"><b></b><span></span><em></em><button class="btn" type="button">ENTRER</button></div>
 <div class="ui inbar" id="inbar"><button class="btn" id="bBack" type="button">← LES DEUX CHAMBRES</button><button class="btn" id="bOther" type="button"></button><button class="btn red" id="bAdd" type="button">+ POSER UN LIVRE</button><button class="btn" id="bLamp" type="button">LAMPE · JE LIS</button></div>
@@ -530,7 +530,7 @@ function refreshPanel() {
   const e = activeTogether()
   if (!e || e.title !== b.title) btn(row, 'LE LIRE ENSEMBLE', 'red', async () => {
     try { await add('ensemble', { title: b.title, author: b.author || '', year: b.year || '', cover: b.cover || '', by: me, at: Date.now() }) } catch (x) { return }
-    toast('Il est posé sur vos deux tables de nuit.'); notify({ title: '📖 ' + NAME[me] + ' propose de lire un livre ensemble', message: b.title, tags: ['books'], page: 'chambres.html#' + them })
+    toast('Il est posé sur nos deux tables de nuit.'); notify({ title: '📖 ' + NAME[me] + ' propose de lire un livre ensemble', message: b.title, tags: ['books'], page: 'chambres.html#' + them })
   })
   if (mine) {
     btn(row, 'LE PRÊTER À ' + NAME[them].toUpperCase(), '', () => lend(m))
@@ -550,7 +550,7 @@ function sharedPanel(e, P) {
   P.innerHTML = `<div class="k">LU ENSEMBLE · SUR VOS DEUX TABLES DE NUIT</div><h2>${esc(e.title)}</h2><div class="a">${esc([e.author, e.year].filter(Boolean).join(' · '))}</div>
   <div class="sec"><span class="k">OÙ VOUS EN ÊTES</span>${esc(NAME[me].toUpperCase())} : CHAPITRE ${mc || "—"}<br>${esc(NAME[them].toUpperCase())} : CHAPITRE ${oc || '—'}
   <div class="line" style="margin-top:10px">JE SUIS AU CHAPITRE <input type="number" min="1" id="chN" value="${mc || ''}"></div><div class="row" id="chR" style="margin-top:8px"></div></div>
-  <div class="sec"><span class="k">UN MOT SUR UN CHAPITRE</span><span style="color:var(--dim);text-transform:none;font:400 13px Archivo">Les mots de l’autre restent cachés tant que tu n’as pas atteint son chapitre.</span>
+  <div class="sec"><span class="k">UN MOT SUR UN CHAPITRE</span><span style="color:var(--dim);text-transform:none;font:400 13px Archivo">Mes mots restent cachés tant que t’as pas atteint mon chapitre.</span>
   <div class="line" style="margin:8px 0">CHAPITRE <input type="number" min="1" id="mtC" value="${mc || 1}"></div><textarea id="mtT" rows="2" maxlength="500" placeholder="Ce que tu as pensé de ce chapitre"></textarea><div class="row" id="mtR" style="margin-top:8px"></div><div id="mots"></div></div><div class="row" id="shR"></div>`
   btn($('#chR'), 'ENREGISTRER', 'vio', async () => { const c = +$('#chN').value || 0; if (!c) return; try { await add('ensemble_pos', { eid: e.id, by: me, chap: c, at: Date.now() }); toast('C’est noté.'); refreshPanel() } catch (x) { } })
   btn($('#mtR'), 'LAISSER LE MOT', 'vio', async () => { const t = $('#mtT').value.trim(), c = +$('#mtC').value || 1; if (!t) return; try { await add('ensemble_mots', { eid: e.id, by: me, chap: c, text: t.slice(0, 500), at: Date.now() }); $('#mtT').value = ''; refreshPanel(); notify({ title: '📖 ' + NAME[me] + ' a laissé un mot sur le chapitre ' + c, message: e.title, tags: ['books'], page: 'chambres.html#' + them }) } catch (x) { } })
@@ -707,6 +707,6 @@ if (startHash === 'lina' || startHash === 'evan') setTimeout(() => enter(startHa
 setTimeout(() => $('#load').classList.add('out'), 600)
 </script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script type="module" src="cosmos.js?v=65"></script>
+<script type="module" src="cosmos.js?v=66"></script>
 </body>
 </html>

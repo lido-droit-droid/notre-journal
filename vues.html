@@ -89,7 +89,7 @@ aside h2{margin:0 0 4px;font:900 22px/1 'Archivo';font-stretch:125%;color:#fff;l
   <main>
     <div class="k">景色 · LES DEUX VUES · DOUBLE EXPOSITION</div>
     <h1>Deux vues,<br>une seule pellicule.</h1>
-    <p class="lead">L’un expose une photo de sa journée. L’autre répond sur la même pellicule : une photo de chez soi, un son, un mot ou un dessin. Les deux s’impriment l’une sur l’autre.</p>
+    <p class="lead">Tu exposes une photo de ta journée et je réponds sur la même pellicule, avec une photo de chez moi, un son, un mot ou un dessin. Les deux s’impriment l’une sur l’autre, et ça marche aussi dans l’autre sens.</p>
     <div class="film">
       <div class="edge"><span>KODAK 400</span><span id="eN">▸ 1</span><span>PARIS ⇄ TOKYO</span></div>
       <div class="frame" id="frame"></div>
@@ -235,6 +235,6 @@ watch('vues', a => { EXP = a.filter(v => v && v.img && !v.day); render() })
 watch('vues_rep', a => { REP = a.filter(r => r && r.vid); render() })
 render()
 </script>
-<script type="module" src="cosmos.js?v=65"></script>
+<script type="module" src="cosmos.js?v=66"></script>
 </body>
 </html>

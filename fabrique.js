@@ -1,7 +1,7 @@
 // LA FABRIQUE · des meubles sur mesure, dessinés au centimètre : le type, les dimensions, la matière, les pieds, la couleur.
 // Partagé entre le magasin (l'établi) et la cuisine (où les meubles fabriqués sont posés). Un meuble = une « fiche » (spec) :
 // { t: 'table', L: 160, P: 80, H: 75, mat: 'bois:chene', pied: 'droits', ... } ; build() en fait un objet 3D posé sur y = 0.
-import { BOIS, COULEURS, woodCanvas } from './materiaux.js?v=1'
+import { BOIS, COULEURS, woodCanvas } from './materiaux.js?v=2'
 
 const COUL = Object.fromEntries(COULEURS.map(c => [c[0], c[3]]))
 export const MATIERES = [
@@ -31,6 +31,8 @@ export const TYPES = {
   miroir: ['Miroir', '鏡', [['forme', 'Forme', [['rond', 'Rond'], ['arche', 'Arche'], ['rect', 'Rectangle']]], ['L', 'Largeur', 30, 140, 70], ['H', 'Hauteur', 30, 200, 90], ['mat', 'Cadre', 'mat']]],
   affiche: ['Affiche', '絵', [['L', 'Largeur', 30, 120, 50], ['H', 'Hauteur', 40, 160, 70], ['comp', 'Composition', [['bauhaus', 'Bauhaus'], ['cercles', 'Cercles'], ['soleil', 'Soleil levant'], ['vagues', 'Vagues'], ['grille', 'Grille']]], ['couleur', 'Fond', 'couleur'], ['mat', 'Cadre', 'mat']]],
   plante: ['Plante en pot', '植', [['H', 'Hauteur', 25, 220, 90], ['feuillage', 'Feuillage', [['rond', 'Arbuste'], ['palmier', 'Palmes'], ['cactus', 'Cactus'], ['bonsai', 'Bonsaï']]], ['couleur', 'Pot', 'couleur']]],
+  fauteuil: ['Fauteuil', '安楽椅子', [['style', 'Style', [['tube', 'Tube d’acier et sangles (Bauhaus, 1925)'], ['croix', 'Piètement en X et coussins (1929)'], ['cintre', 'Contreplaqué cintré (années 1930)']]], ['L', 'Largeur', 60, 95, 78], ['mat', 'Structure', 'mat'], ['tissu', 'Cuir ou tissu', 'tissu']]],
+  gigognes: ['Tables gigognes', '入れ子', [['n', 'Nombre', 2, 4, 3], ['L', 'Largeur de la grande', 40, 70, 58], ['mat', 'Plateaux', 'mat'], ['matP', 'Piètement', 'mat']]],
   enceinte: ['Enceinte', '音', [['H', 'Hauteur', 30, 140, 95], ['L', 'Largeur', 18, 60, 28], ['mat', 'Caisson', 'mat'], ['paire', 'Nombre', [['1', 'Une'], ['2', 'Une paire']]]]],
 }
 export function defaut(t) { const s = { t }; for (const p of TYPES[t][2]) { if (typeof p[2] === 'number') s[p[0]] = p[4]; else if (Array.isArray(p[2])) s[p[0]] = p[2][0][0]; else s[p[0]] = p[2] === 'tissu' ? 'tissu:ai' : p[2] === 'couleur' ? 'kinari' : (p[0] === 'matP' ? 'metal:noir' : 'bois:chene') } return s }
@@ -111,6 +113,21 @@ export function build(THREE, s0) {
     if (s.motif === 'seigaiha') { g.lineWidth = 3; for (let r = 0; r < h / 24 + 2; r++) for (let x = -1; x < w / 48 + 1; x++) for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x * 48 + (r % 2) * 24, r * 24, 22 - k * 7, Math.PI, 0); g.stroke() } }
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.MeshStandardMaterial({ map: t, roughness: 1 })
     const o = s.forme === 'rond' ? new THREE.Mesh(new THREE.CylinderGeometry(L / 2, L / 2, .012, 64), m) : new THREE.Mesh(new THREE.BoxGeometry(L, .012, P), m); o.position.y = .006; o.receiveShadow = true; G.add(o) }
+  if (T === 'fauteuil') { const L = cm(s.L), P = L * 1.02, m = mat(THREE, s.mat), ts = mat(THREE, s.tissu), H = .4
+    if (s.style === 'croix') { const ch = mat(THREE, s.mat && s.mat.startsWith('metal') ? s.mat : 'metal:chrome')
+      for (const sx of [-1, 1]) { Tube([[sx * L / 2, .02, P / 2], [sx * L / 2, H * .55, P * .1], [sx * L / 2, H + .38, -P / 2]], .012, ch); Tube([[sx * L / 2, .02, -P / 2 + .04], [sx * L / 2, H * .7, P * .05], [sx * L / 2, H - .02, P / 2]], .012, ch) }
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) B(L / 3 - .01, .08, P / 4 - .01, ts, -L / 3 + j * L / 3, H + .04, -P * .375 + i * P / 4)
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const o = B(L / 3 - .01, .14, .07, ts, -L / 3 + j * L / 3, H + .15 + i * .14, -P / 2 + .08 - i * .035); o.rotation.x = -.25 } }
+    else if (s.style === 'cintre') { const w = mat(THREE, s.mat && s.mat.startsWith('bois') ? s.mat : 'bois:bouleau')
+      for (const sx of [-1, 1]) { Tube([[sx * L / 2, .02, P / 2], [sx * L / 2, .3, P / 2 + .03], [sx * L / 2, .55, P * .2], [sx * L / 2, .3, -P / 2], [sx * L / 2, .02, -P / 2 + .05], [sx * L / 2, .02, P / 2]], .03, w) }
+      const sh = Tube([[0, H + .3, -P / 2 + .02], [0, H + .02, -P / 2 + .12], [0, H - .02, 0], [0, H + .06, P / 2 - .04]], .02, w); sh.scale.x = L / .04 * .95; B(L * .92, .05, P * .7, ts, 0, H + .03, .02) }
+    else { const ch = mat(THREE, s.mat && s.mat.startsWith('metal') ? s.mat : 'metal:chrome')
+      for (const sx of [-1, 1]) { Tube([[sx * L / 2, .02, P / 2], [sx * L / 2, .02, -P / 2], [sx * L / 2, H + .4, -P / 2 + .04], [sx * L / 2, H + .22, -P / 2 + .02]], .011, ch); Tube([[sx * L / 2, H + .2, P / 2], [sx * L / 2, H + .2, -P / 2 + .06]], .011, ch); B(.06, .02, P - .1, ts, sx * L / 2, H + .21, 0) }
+      Tube([[-L / 2, .02, P / 2], [L / 2, .02, P / 2]], .011, ch); Tube([[-L / 2, .02, -P / 2], [L / 2, .02, -P / 2]], .011, ch)
+      B(L, .015, P * .8, ts, 0, H, .02); const d = B(L, .3, .015, ts, 0, H + .25, -P / 2 + .07); d.rotation.x = -.18 } }
+  if (T === 'gigognes') { const n = Math.round(s.n), mt = mat(THREE, s.mat), mp = mat(THREE, s.matP)
+    for (let k = 0; k < n; k++) { const L = cm(s.L) * (1 - k * .14), H = .5 - k * .05, P = .36 - k * .03, z = k * .07, x = k * .04
+      B(L, .015, P, mt, x, H, z); for (const sx of [-1, 1]) Tube([[x + sx * (L / 2 - .015), H - .01, z - P / 2 + .02], [x + sx * (L / 2 - .015), .02, z - P / 2 + .02], [x + sx * (L / 2 - .015), .02, z + P / 2 - .02], [x + sx * (L / 2 - .015), H - .01, z + P / 2 - .02]], .009, mp) } }
   if (T === 'cube') { const n = Math.round(s.nx), r = Math.round(s.ny), c = cm(s.c), bh = ['laque:b-rouge', 'laque:b-jaune', 'laque:b-bleu', 'laque:shironeri', 'laque:b-noir']
     for (let i = 0; i < n; i++) for (let j = 0; j < r; j++) { const m = mat(THREE, s.mix === 'bauhaus' ? bh[(i + j * 2) % bh.length] : s.mat), x = (i - (n - 1) / 2) * c, y = j * c, e = .015
       B(c, e, c, m, x, y + e / 2, 0); B(c, e, c, m, x, y + c - e / 2, 0); B(e, c, c, m, x - c / 2 + e / 2, y + c / 2, 0); B(e, c, c, m, x + c / 2 - e / 2, y + c / 2, 0); B(c, c, .006, m, x, y + c / 2, -c / 2 + .003) } }

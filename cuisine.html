@@ -100,7 +100,7 @@ body.moving #mv button{background:#fff;color:#140c2c}body.moving #joy{opacity:.3
 <div id="chips"></div>
 <div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" aria-label="Fermer">✕</button></div><div class="bd" id="pB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=65"></script>
+<script type="module" src="cosmos.js?v=66"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -482,7 +482,7 @@ const WAS = new THREE.Group(); WAS.position.set(1.62, TOP, BZ + .54); WAS.rotati
   const bou = put(new THREE.CylinderGeometry(.008, .01, .02, 14), std('#2f7a2a', { roughness: .4 }), -.06, 0, 0, tu); bou.rotation.z = Math.PI / 2 }
 function ctex2(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t }
 function ctexW() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#c9c3b5'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 900; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.5)' : 'rgba(80,70,60,.35)'; g.beginPath(); g.arc(Math.random() * 128, Math.random() * 128, .8 + Math.random() * 1.2, 0, 6.283); g.fill() } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t }
-PLAY.push({ o: WAS, fn: () => toast('Le wasabi de ta liste de courses, 山葵 : la racine fraîche sur sa râpe en peau de requin, et le tube. La racine se râpe en petits cercles juste avant de manger : le piquant part au bout d’un quart d’heure.', 6500) })
+PLAY.push({ o: WAS, fn: () => toast('Le wasabi de ta liste de courses, 山葵. Je t’ai pris les deux, la racine fraîche sur sa râpe en peau de requin et le tube.', 6500) })
 const eggs = new THREE.Group(); eggs.position.set(.5, TOP, BZ + .47); S.add(eggs)
 put(new THREE.SphereGeometry(.07, 24, 12, 0, 6.283, Math.PI / 2, Math.PI / 2), std('#e9e2d4', { roughness: .35, side: THREE.DoubleSide }), 0, .07, 0, eggs)
 function refillEggs() { eggs.children.slice(1).forEach(e => e.removeFromParent()); [[-.022, -.012], [.024, -.01], [0, .025]].forEach(([x, z], i) => { const e = put(new THREE.SphereGeometry(.024, 16, 12).scale(1, 1.28, 1), std(i === 1 ? '#efe6d6' : '#e3c9a4', { roughness: .5 }), x, .045 + (i === 2 ? .012 : 0), z, eggs); e.rotation.z = (i - 1) * .5; e.userData.egg = true }) }
@@ -574,7 +574,7 @@ for (let i = 0; i < 4; i++) { const g = new THREE.Group(); put(new THREE.Cylinde
 { const dr = opOf('tiroir-1').obj; for (let i = 0; i < 3; i++) { const g = new THREE.Group(); for (const dx of [-.006, .006]) put(new THREE.CylinderGeometry(.003, .0045, .23, 8).rotateZ(Math.PI / 2), std(['#2b1d14', '#7a1a22', '#c9a86a'][i], { roughness: .4 }), 0, .005, dx, g); item('baguettes', g, dr, -.05 + i * .05, -.075, -.05 + i * .06, 'tiroir-1') } }
 
 /* ======================= la livraison : le carton près de l'entrée ======================= */
-const COLIS = 'Ici, aucun magasin ne livre. Pour meubler la cuisine, il faut tout faire venir, et la commande part de ce carton.\n\nMoi, je pensais au Bauhaus. Coche ce que tu préfères, et je passe la commande.'
+const COLIS = 'Ici aucun magasin livre. Pour meubler la cuisine faut tout faire venir, et la commande part de ce carton.\n\nMoi je pensais au Bauhaus. Coche ce que tu préfères et je passe la commande.'
 grp('colis', () => { const kraft = tex(256, 256, (g, w, h) => { g.fillStyle = '#b98d5a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(80,50,20,${Math.random() * .08})`; g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 30, 1) } })
   const lab = tex(512, 320, (g, w, h) => { g.fillStyle = '#f2ead6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1a1520'; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#c8261e'; g.beginPath(); g.arc(70, 80, 34, 0, 6.283); g.fill(); g.fillStyle = '#1f4fa3'; g.fillRect(118, 48, 64, 64); g.fillStyle = '#e9b31c'; g.beginPath(); g.moveTo(206, 112); g.lineTo(270, 112); g.lineTo(238, 50); g.fill()
     g.fillStyle = '#1a1520'; g.font = 'bold 44px Arial'; g.fillText('À FAIRE LIVRER', 34, 180); g.font = '30px Arial'; g.fillText('→ 台所 · STATION M02', 34, 228); g.fillStyle = '#c8261e'; g.font = 'bold 26px "IBM Plex Mono",monospace'; g.fillText('COMMANDE N° 1', 34, 284) })
@@ -1033,10 +1033,10 @@ function openAdd(prev) {
   const fill = () => { const ing = ingredients($('#aC').value); if (ing.length && !$('#aI').dataset.touched) $('#aI').value = ing.join('\n'); if (!$('#aT').value.trim()) { const first = String($('#aC').value).split('\n').map(x => x.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/[\p{Extended_Pictographic}\u200d\ufe0f\u{1F1E6}-\u{1F1FF}]/gu, '').trim()).find(x => x.length > 2 && x.length < 60 && !UNITS.test(x)); if (first) $('#aT').value = first.slice(0, 60) } }
   $('#aI').oninput = () => $('#aI').dataset.touched = 1
   $('#aC').oninput = fill
-  $('#aP').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) { $('#aC').value = t; fill(); if (!$('#aI').value.trim()) toast('Je n’ai pas trouvé d’ingrédients dans ce texte : écris-les un par ligne.', 4200) } } catch (e) { toast('Appui long dans la case, puis Coller.') } }
+  $('#aP').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) { $('#aC').value = t; fill(); if (!$('#aI').value.trim()) toast('J’ai pas trouvé d’ingrédients dans ce texte, écris les un par ligne.', 4200) } } catch (e) { toast('Appui long dans la case, puis Coller.') } }
   let meta = {}
   $('#aU').oninput = async () => { const L = lien($('#aU').value); if (!L) { $('#aM').textContent = 'Ce lien n’est ni TikTok ni Instagram.'; return } meta = L; $('#aM').textContent = L.plateforme + (L.vid ? ' · la vidéo est reconnue.' : ' · lien court : je cherche la vidéo…')
-    if (L.plateforme === 'TikTok') { try { const j = await (await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(L.url))).json(); if (j) { if (j.embed_product_id) meta.vid = j.embed_product_id; if (j.thumbnail_url) meta.thumb = j.thumbnail_url; if (j.title && !$('#aC').value.trim()) { $('#aC').value = j.title; fill() } $('#aM').textContent = 'TikTok · vidéo reconnue' + (j.title ? ', légende récupérée.' : '. TikTok ne donne pas la légende : copie-la sur la vidéo, puis COLLER en dessous.') } } catch (e) { if (!L.vid) $('#aM').textContent = 'TikTok · je n’arrive pas à lire ce lien court. Ouvre-le, puis copie l’adresse complète.' } }
+    if (L.plateforme === 'TikTok') { try { const j = await (await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(L.url))).json(); if (j) { if (j.embed_product_id) meta.vid = j.embed_product_id; if (j.thumbnail_url) meta.thumb = j.thumbnail_url; if (j.title && !$('#aC').value.trim()) { $('#aC').value = j.title; fill() } $('#aM').textContent = 'TikTok · vidéo reconnue' + (j.title ? ', légende récupérée.' : '. TikTok ne donne pas la légende : copie-la sur la vidéo, puis COLLER en dessous.') } } catch (e) { if (!L.vid) $('#aM').textContent = 'Ce lien court TikTok s’ouvre pas ici. Ouvre le et copie l’adresse complète.' } }
     else $('#aM').textContent = 'Instagram · vidéo reconnue. Colle la légende en dessous.' }
   $('#aS').onclick = async () => { const ing = $('#aI').value.split('\n').map(x => x.trim()).filter(Boolean), titre = $('#aT').value.trim()
     if (!meta.plateforme && !titre) return toast('Colle au moins un lien ou un nom')
@@ -1175,7 +1175,7 @@ async function start() {
   if (store.db) store.db.collection('cuisine_cachettes').onSnapshot(sn => { CACHE = {}; sn.docs.forEach(d => { CACHE[d.id] = d.data() }); drawNotes() }, () => { })
   setTimeout(() => { $('#load').classList.add('off'); document.body.classList.remove('intro'); toast(MOBILE ? 'Le rond en bas à gauche pour marcher · glisse pour regarder · touche les objets' : 'Flèches ou ZQSD pour marcher · glisse pour regarder · clique sur les objets', 5200); setTimeout(() => motArrivee(), 1400) }, 600)
 }
-import('./atelier.js?v=8').then(m => { ATL = m.initAtelier({ THREE, S, cam, $, esc, toast, plop, note, store, me, NAME, notify, add, update, remove, watch, MOV, mov, PLACE, PLAY, put, box, std, RW, RD, RH, TT, MOBILE, panel, closePan,
+import('./atelier.js?v=9').then(m => { ATL = m.initAtelier({ THREE, S, cam, $, esc, toast, plop, note, store, me, NAME, notify, add, update, remove, watch, MOV, mov, PLACE, PLAY, put, box, std, RW, RD, RH, TT, MOBILE, panel, closePan,
   walls: MURS, cred: CRED, floorM, topM, doorM, TANSUM, lights: { pl, sl, hemi },
   horloge: () => HORLOGE, getPanel: () => PANEL, getSelk: () => SELK, clearSelk: () => { SELK = null }, setMove, savePlace,
   devant: () => { const d = new THREE.Vector3(); cam.getWorldDirection(d); d.y = 0; d.normalize(); const x = Math.max(-RW / 2 + .4, Math.min(RW / 2 - .4, me3.x + d.x * 1.1)), z = Math.max(BZ + .8, Math.min(RD / 2 - .4, me3.z + d.z * 1.1)); return [x, 0, z] } }) }).catch(e => console.error(e))

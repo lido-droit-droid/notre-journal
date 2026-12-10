@@ -39,7 +39,7 @@ a.btn{display:inline-block;text-decoration:none}
 <main id="m"></main>
 <script type="module">
 import { store, watch, who, NAME } from './lib.js?v=19'
-import { SECRETS, DEFAUT } from './secrets.js?v=19'
+import { SECRETS, DEFAUT } from './secrets.js?v=20'
 import { compress } from './photos-lib.js?v=8'
 const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const me = who(), M = $('#m')
@@ -100,6 +100,6 @@ store.ready.then(() => {
   watch('voeux', a => { V = a.filter(v => v && v.text); render() })
 })
 </script>
-<script type="module" src="cosmos.js?v=65"></script>
+<script type="module" src="cosmos.js?v=66"></script>
 </body>
 </html>

@@ -278,13 +278,13 @@ body.inroom{overflow:hidden}
 <section class="hero">
   <h1 id="heroT"><span class="w"><span>Notre</span></span><br><span class="w"><span><em>carnet</em></span></span></h1>
   <div>
-    <p>Tout ce qui ne tient pas dans une lettre : les mots glissés dans un bocal, le ciel de chaque côté, les questions du soir et les jours qui restent avant de se retrouver.</p>
+    <p>Tout ce qui tient pas dans une lettre, les mots glissés dans un bocal, le ciel de chaque côté, les questions du soir et les jours qui restent avant qu’on se retrouve.</p>
     <nav class="toc" aria-label="Rubriques" id="toc"></nav>
   </div>
 </section>
 
 <div class="chap"><b>I</b><h2>Garder</h2></div>
-<section class="rub" id="capsule"><div class="hd rv"><div class="n">01</div><h3>Capsule temporelle</h3><p>Une lettre scellée pour l’autre : elle s’ouvre à une date choisie, ou à un moment précis, un jour de doute, une nuit sans sommeil, le jour des retrouvailles.</p></div>
+<section class="rub" id="capsule"><div class="hd rv"><div class="n">01</div><h3>Capsule temporelle</h3><p>Une lettre scellée qui s’ouvre à une date qu’on choisit, ou à un moment précis, un jour de doute, une nuit où on dort pas, le jour où on se retrouve.</p></div>
   <div class="rv"><div class="card"><div class="k">Sceller une capsule pour <span class="toName"></span></div>
     <textarea class="t" id="capText" maxlength="3000" placeholder="Quand tu liras ça…"></textarea><div class="gap"></div>
     <div class="seg" id="capKind"></div><div class="gap"></div>
@@ -292,13 +292,13 @@ body.inroom{overflow:hidden}
     <button class="b red" id="capGo">Sceller la capsule</button></div>
     <div class="gap"></div><div class="caps" id="caps"></div></div></section>
 
-<section class="rub" id="bocal"><div class="hd rv"><div class="n">02</div><h3>Réserve d’étoiles</h3><p>Chacun glisse d’avance des petits mots dans la réserve de l’autre. Quand tu en as besoin, tourne la manivelle : une capsule tombe.</p></div>
+<section class="rub" id="bocal"><div class="hd rv"><div class="n">02</div><h3>Réserve d’étoiles</h3><p>On glisse d’avance des petits mots dans la réserve de l’autre. Quand t’en as besoin, tourne la manivelle et une capsule tombe.</p></div>
   <div class="rv"><div class="card jarwrap"><div><div class="jar" id="jar" role="button" tabindex="0" aria-label="Secouer le bocal"><div class="lid"></div><div class="glass" id="jarIn"></div></div><div class="gap"></div><button class="b red" id="jarShake">Secouer mon bocal</button></div>
     <div><div class="k" id="jarCount"></div><div class="gap"></div><div class="k">Un mot pour la réserve de <span class="toName"></span></div><input class="t" id="jarText" maxlength="160" placeholder="tu ris comme personne"><div class="gap"></div><button class="b" id="jarAdd">Plier et glisser</button></div></div></div></section>
 
 <section class="rub" id="ciel"><div class="hd rv"><div class="n">03</div><h3>Le même ciel</h3><p>Une photo du ciel par jour, de chaque côté. Et la lune, qui est la même pour nous deux.</p></div>
   <div class="rv"><div class="card"><div class="moon"><canvas id="moonC" width="192" height="192"></canvas><div><div class="k">Ce soir</div><div style="font:400 32px 'Yomogi',cursive" id="moonN"></div><div class="media-note" id="moonP"></div></div></div><div class="gap"></div>
-    <label class="b red" style="display:inline-block">Ajouter le ciel d’aujourd’hui<input type="file" accept="image/*" id="skyFile" hidden></label></div>
+    <label class="b red" style="display:inline-block">Ajouter le ciel d’aujourd’hui<input type="file" accept="image/*" id="skyFile" hidden></label><div class="gap"></div><div id="cielSoir"></div></div>
     <div class="gap"></div><div class="skies" id="skies"></div></div></section>
 
 <section class="rub" id="retour" hidden><div class="hd rv"><div class="n">04</div><h3>Retour sur Terre</h3><p>Les endroits où nous emmener l’un l’autre : tes adresses à Tokyo, les miennes à Paris.</p></div>
@@ -308,16 +308,16 @@ body.inroom{overflow:hidden}
     <div class="places" id="places"></div></div></div></section>
 
 <div class="chap"><b>II</b><h2>Écrire</h2></div>
-<section class="rub" id="avion"><div class="hd rv"><div class="n">04</div><h3>Étoile filante</h3><p>Pour les petites choses qui ne peuvent pas attendre 8 heures : elle traverse le ciel en quelques secondes.</p></div>
+<section class="rub" id="avion"><div class="hd rv"><div class="n">04</div><h3>Étoile filante</h3><p>Pour les petites choses qui peuvent pas attendre 8 heures, elle traverse le ciel en quelques secondes.</p></div>
   <div class="rv"><div class="card"><input class="t" id="plText" maxlength="160" placeholder="je viens de voir un chat qui te ressemble"><div class="gap"></div><button class="b red" id="plGo">Plier et lancer</button></div>
     <div class="planes" id="planes"></div></div></section>
 
-<section class="rub" id="cassette"><div class="hd rv"><div class="n">05</div><h3>Transmission</h3><p>Ta voix sur une bande, jusqu’à 90 secondes. L’autre peut la rembobiner autant de fois qu’il le souhaite.</p></div>
+<section class="rub" id="cassette"><div class="hd rv"><div class="n">05</div><h3>Transmission</h3><p>Ta voix sur une bande, 90 secondes max. Je peux la rembobiner autant que je veux, et toi les miennes.</p></div>
   <div class="rv"><div class="card"><input class="t" id="caLabel" maxlength="40" placeholder="Nom de la cassette : face A, un dimanche"><div class="gap"></div>
     <div class="row"><button class="b red" id="caRec">● Enregistrer</button><span class="rec" id="caRecI" hidden><i></i><span id="caT">0:00</span></span><span class="media-note" id="caMsg"></span></div></div>
     <div class="cassettes" id="cassettes"></div></div></section>
 
-<section class="rub" id="polaroid"><div class="hd rv"><div class="n">06</div><h3>Hologramme</h3><p>La photo arrive voilée. Secoue-la, à la souris ou au doigt, pour qu’elle apparaisse.</p></div>
+<section class="rub" id="polaroid"><div class="hd rv"><div class="n">06</div><h3>Hologramme</h3><p>La photo arrive voilée, secoue la pour qu’elle apparaisse.</p></div>
   <div class="rv"><div class="card"><input class="t" id="poCap" maxlength="40" placeholder="Légende au feutre"><div class="gap"></div><label class="b red" style="display:inline-block">Choisir la photo et l’envoyer<input type="file" accept="image/*" id="poFile" hidden></label></div>
     <div class="pols" id="pols"></div></div></section>
 
@@ -325,24 +325,24 @@ body.inroom{overflow:hidden}
   <div class="rv"><div class="albumtop"><span class="k">Timbres reçus</span><b id="stN">0</b></div><div class="album" id="album"></div></div></section>
 
 <div class="chap"><b>III</b><h2>À deux</h2></div>
-<section class="rub" id="question"><div class="hd rv"><div class="n">08</div><h3>Signal du soir</h3><p>Une question par jour. Ta réponse reste cachée tant que l’autre n’a pas répondu aussi.</p></div>
+<section class="rub" id="question"><div class="hd rv"><div class="n">08</div><h3>Signal du soir</h3><p>Une question par jour. Ta réponse reste cachée tant que j’ai pas répondu aussi.</p></div>
   <div class="rv"><div class="card"><div class="k" id="qDay"></div><div class="q" id="qText"></div>
     <div id="qMine"><textarea class="t" id="qAns" maxlength="600" placeholder="Ta réponse…"></textarea><div class="gap"></div><button class="b red" id="qGo">Répondre</button></div>
     <div class="ans" id="qAnsBox"></div></div><div class="past" id="qPast"></div></div></section>
 
-<section class="rub" id="exquis"><div class="hd rv"><div class="n">09</div><h3>Nébuleuse à quatre mains</h3><p>Une histoire à quatre mains. Chacun ajoute une phrase en ne voyant que la dernière. On déplie à la fin.</p></div>
+<section class="rub" id="exquis"><div class="hd rv"><div class="n">09</div><h3>Nébuleuse à quatre mains</h3><p>Une histoire à quatre mains. Chacun ajoute une phrase en voyant que la dernière, et on déplie à la fin.</p></div>
   <div class="rv"><div class="card" id="exBox"></div></div></section>
 
-<section class="rub" id="calendrier"><div class="hd rv"><div class="n">10</div><h3>Compte à rebours</h3><p>Une case par jour jusqu’aux retrouvailles. On cache chacun des surprises dans les cases de l’autre.</p></div>
+<section class="rub" id="calendrier"><div class="hd rv"><div class="n">10</div><h3>Compte à rebours</h3><p>Une case par jour jusqu’à ce qu’on se retrouve. On se cache des surprises dans les cases de l’autre.</p></div>
   <div class="rv"><div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="k">Encore</div><div class="big" id="calJ">—</div></div><div><div class="k">Jour des retrouvailles</div><input class="t" type="date" id="calRet" style="width:200px"></div></div>
     <div class="gap"></div><div class="seg" id="calMode"></div><div class="cal" id="cal"></div></div></div></section>
 
 <div class="chap"><b>IV</b><h2>Rituels</h2></div>
-<section class="rub" id="pense"><div class="hd rv"><div class="n">11</div><h3>Pulsar</h3><p>Un appui, et un battement de cœur arrive sur le téléphone de l’autre. Rien d’autre à dire.</p></div>
+<section class="rub" id="pense"><div class="hd rv"><div class="n">11</div><h3>Pulsar</h3><p>Un appui, et un battement de cœur arrive sur mon téléphone. Rien d’autre à dire.</p></div>
   <div class="rv"><div class="card heartbox"><button class="heart" id="heart" aria-label="Envoyer je pense à toi"><svg viewBox="0 0 100 92"><path d="M50 88 C20 66 2 50 2 28 C2 13 14 2 28 2 C38 2 46 8 50 16 C54 8 62 2 72 2 C86 2 98 13 98 28 C98 50 80 66 50 88Z" fill="#c63d2f"/><path d="M24 14 C16 16 11 22 11 30" fill="none" stroke="#fff8f0" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg></button>
     <div><div class="k">Aujourd’hui</div><div style="font:400 32px/1.2 'Yomogi',cursive" id="pnOther"></div><div class="media-note" id="pnMine"></div></div></div></div></section>
 
-<section class="rub" id="bonnenuit"><div class="hd rv"><div class="n">12</div><h3>Côté nuit</h3><p>Ton mot arrive pile à l’heure où l’autre se couche, dans son fuseau horaire.</p></div>
+<section class="rub" id="bonnenuit"><div class="hd rv"><div class="n">12</div><h3>Côté nuit</h3><p>Ton mot arrive pile à l’heure où je me couche, à mon heure.</p></div>
   <div class="rv"><div class="card"><div class="grid2"><div><div class="k">Je me couche vers</div><input class="t" type="time" id="bnMe" value="23:30"></div><div><div class="k" id="bnOtherK"></div><div style="font:400 29px 'Yomogi',cursive" id="bnOther"></div></div></div><div class="gap"></div>
     <textarea class="t" id="bnText" maxlength="300" placeholder="Dors bien, je pense à…"></textarea><div class="gap"></div><button class="b red" id="bnGo">Programmer la bonne nuit</button><span class="media-note" id="bnMsg" style="margin-left:12px"></span>
     <div class="gap"></div><div id="bnList"></div></div></div></section>
@@ -369,7 +369,7 @@ setTimeout(openSky, 300)
 </script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module" src="carnet-holo.js?v=25"></script>
-<script type="module" src="carnet.js?v=6"></script>
+<script type="module" src="carnet.js?v=7"></script>
 <script type="module">if (!/[?&]nofx/.test(location.search)) import('./fx.js?v=16')</script>
 <style>
 .or-disc{position:absolute;right:18px;top:14px;width:34px;height:34px;border-radius:50%;border:0;padding:0;cursor:pointer;background:radial-gradient(circle at 40% 35%,#fff1b8,#d9a93a 55%,#7a5512);box-shadow:0 0 14px rgba(255,210,120,.55);animation:orT 9s linear infinite,orF 3s ease-in-out infinite;z-index:3}
@@ -405,6 +405,12 @@ function draw(t = 0) { const c = $('#lunC'), d = Math.min(devicePixelRatio, 2), 
 $('#lunC').addEventListener('click', e => { let best = -1, bd = 26; PL.forEach(([x, y], i) => { if (hit.has(i)) return; const dd = Math.hypot(cx + x * k - e.clientX, cy + y * k - e.clientY); if (dd < bd) { bd = dd; best = i } }); if (best < 0) return; hit.add(best); if (hit.size === PL.length) setTimeout(() => secret('pleiades'), 1200) })
 $('#lunX').onclick = () => { $('#lun').classList.remove('on'); cancelAnimationFrame(raf) }
 </script>
-<script type="module" src="cosmos.js?v=65"></script>
+<script type="module" src="cosmos.js?v=66"></script>
+<script type="module">
+// le ciel ce soir, chargé seulement quand la rubrique s'approche (les calculs sont lourds)
+const el = document.getElementById('cielSoir')
+if (el) { let fait = false; const go = async () => { if (fait) return; fait = true; const m = await import('./ciel-soir.js?v=1'); const st = document.createElement('style'); st.textContent = m.CSS; document.head.appendChild(st); const { who } = await import('./lib.js?v=19'); m.render(el, who()).catch(() => { el.textContent = '' }) }
+  new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); go() } }, { rootMargin: '300px' }).observe(el) }
+</script>
 </body>
 </html>

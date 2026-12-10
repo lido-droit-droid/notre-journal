@@ -26,6 +26,9 @@ export const BOIS = [
   ['bouleau', 'Bouleau', '', '#eadbbd', '#c9b48c', 'En contreplaqué, Alvar Aalto le cintrait à la vapeur pour ses fauteuils. Le Bauhaus l’aimait pour ça.'],
   ['bambou', 'Bambou', '竹', '#dcc286', '#a88d4e', 'Ce n’est pas un arbre mais une herbe. Certaines espèces poussent de près d’un mètre par jour.'],
   ['wenge', 'Wengé', '', '#3b2b22', '#1d1410', 'Presque noir, d’Afrique centrale. Très dur, très lourd, veiné de fines lignes claires.'],
+  ['hetre', 'Hêtre', '', '#e2c19a', '#b8916a', 'Le bois que Thonet a appris à cintrer à la vapeur, vers 1850 : la chaise n° 14, vendue à des dizaines de millions. Fin, régulier, rosé.'],
+  ['yakisugi', 'Yakisugi', '焼杉', '#2a2624', '#121010', 'Du sugi brûlé en surface puis brossé. Le charbon protège le bois de la pluie, des insectes et du feu, sans produit chimique. Il dure des dizaines d’années.'],
+  ['douglas', 'Douglas', '', '#d9a77a', '#a86a44', 'Un résineux qui pousse en France sans traitement : charpentes, bardages, meubles robustes. Il rougit avec le temps.'],
   ['olivier', 'Olivier', '', '#d6bf8f', '#7a5a33', 'Veines tourmentées, jamais deux planches pareilles. Certains oliviers ont plus de mille ans.']]
 const BOISK = Object.fromEntries(BOIS.map(b => [b[0], b]))
 const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647

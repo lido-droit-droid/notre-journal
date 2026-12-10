@@ -63,7 +63,7 @@ $('#capGo').onclick = guard(async () => {
   const text = $('#capText').value.trim(); if (!text) return toast('Écris d’abord ta capsule.')
   let openAt = 0
   if (capKind === 'date') { const v = $('#capDate').value; if (!v) return toast('Choisis la date d’ouverture.'); const [Y, M, D] = v.split('-').map(Number); openAt = zonedToUTC(Y, M, D, 8, 0, TZ(them())) }
-  if (capKind === 'retour') { if (!retourDay) return toast('Indique d’abord le jour des retrouvailles, dans le calendrier du retour.'); const [Y, M, D] = retourDay.split('-').map(Number); openAt = zonedToUTC(Y, M, D, 0, 0, TZ(them())) }
+  if (capKind === 'retour') { if (!retourDay) return toast('Mets d’abord le jour où on se retrouve, dans le calendrier du retour.'); const [Y, M, D] = retourDay.split('-').map(Number); openAt = zonedToUTC(Y, M, D, 0, 0, TZ(them())) }
   await add('capsules', { from: me(), to: them(), text: text.slice(0, 3000), kind: capKind, openAt, at: Date.now(), opened: false })
   $('#capText').value = ''; toast('Capsule scellée.')
   notify({ title: '⏳ ' + NAME[me()] + ' a scellé une capsule pour toi', message: openAt ? 'Elle s’ouvrira le ' + fmt(openAt, TZ(them()), { day: 'numeric', month: 'long' }) + '.' : 'À ouvrir « ' + MOMENTS.find(m => m[0] === capKind)[1].toLowerCase() + ' ».', tags: ['hourglass'], page: 'carnet.html#capsule' })
@@ -274,7 +274,7 @@ $('#calRet').onchange = guard(async () => { const v = $('#calRet').value; if (!v
 function drawCal() {
   retourDay = (prefs.filter(p => p.kind === 'retour').sort(byAt).pop() || {}).value || ''; $('#calRet').value = retourDay
   const tz = TZ(calMode === 'mine' ? me() : them()), today = dayKey(Date.now(), tz), box = $('#cal'); box.textContent = ''
-  if (!retourDay) { $('#calJ').textContent = '?'; box.appendChild(el('div', 'empty', 'Choisis le jour des retrouvailles pour faire apparaître le calendrier.')); box.firstChild.style.gridColumn = '1/-1'; return }
+  if (!retourDay) { $('#calJ').textContent = '?'; box.appendChild(el('div', 'empty', 'Choisis le jour où on se retrouve pour faire apparaître le calendrier.')); box.firstChild.style.gridColumn = '1/-1'; return }
   const t0 = Date.parse(today + 'T00:00:00Z'), t1 = Date.parse(retourDay + 'T00:00:00Z'), left = Math.round((t1 - t0) / 86400e3); $('#calJ').textContent = left > 0 ? 'J-' + left : left === 0 ? 'Aujourd’hui !' : '♥'
   const owner = calMode === 'mine' ? me() : them(); let lastM = ''
   const first = new Date(t0), pad = (first.getUTCDay() + 6) % 7

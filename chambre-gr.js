@@ -565,7 +565,7 @@ export function lampe() {
   let L = 'ilford902', pre = 1
   const w = () => {
     const temps = [0, 1, 2, 4, 8, 16], seuil = pre ? .01 : .12
-    C.pan('lampe', 'La lampe inactinique', '安全光 · LE TEST DU VOILE', `<p class="d">Le papier noir et blanc multigrade est sensible au bleu et au vert, presque pas au rouge et à l’ambre. D’où cette lampe. Mais « presque pas » ne veut pas dire « pas du tout » : avec le temps, elle grise les blancs. Le film, lui, se manipule dans le noir total, sans lampe.</p>
+    C.pan('lampe', 'La lampe inactinique', '安全光 · LE TEST DU VOILE', `<p class="d">Avant de tirer pour de vrai chez toi, fais ce test une fois. Le papier noir et blanc multigrade est sensible au bleu et au vert, presque pas au rouge et à l’ambre. D’où cette lampe. Mais « presque pas » ne veut pas dire « pas du tout » : avec le temps, elle grise les blancs. Le film, lui, se manipule dans le noir total, sans lampe.</p>
 <div class="lab">TA LAMPE</div>${C.seg('lp', Object.entries(LAMPES).map(([k, l]) => [k, l.nom.toUpperCase()]), L)}
 <div class="lab">PRÉ-EXPOSER LE PAPIER</div>${C.seg('pr', [[1, 'OUI, UN GRIS TRÈS LÉGER'], [0, 'NON, PAPIER BLANC']], pre)}
 <div class="strip2">${temps.map(t => { const v = LAMPES[L].k * t, fond = (pre ? .14 : 0) + v, piece = pre ? .14 : 0, vis = fond - piece > seuil && t > 0; return `<div style="background:rgb(${[0, 0, 0].map(() => Math.round(255 * Math.max(0, 1 - fond))).join(',')})"><i style="background:rgb(${[0, 0, 0].map(() => Math.round(255 * Math.max(0, 1 - piece))).join(',')});${vis ? 'box-shadow:0 0 0 1px rgba(0,0,0,.25)' : ''}"></i><span>${t} min</span></div>` }).join('')}</div><div style="height:16px"></div>

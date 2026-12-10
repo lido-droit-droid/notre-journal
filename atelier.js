@@ -3,12 +3,12 @@
 // Ensuite : murs (peinture, papier peint, carrelage), sol (bois et poses, tatami, béton…), bois des meubles, lumière,
 // objets du magasin (placer, tourner, recolorer, agrandir, enlever) et un plan vu du dessus.
 import { catalogue, charger, chargerURL, RAYONS } from './catalogue.js?v=4'
-import { build as fabBuild } from './fabrique.js?v=1'
+import { build as fabBuild } from './fabrique.js?v=2'
 
 export const ENIGMES = ['love-supreme', 'countdown', 'epices', 'mojo', 'detroit-313', 'house', 'vitesse']
 export const TRAPPE = ['round-midnight', 'nombre-or']
 
-import { COULEURS, BOIS, woodCanvas } from './materiaux.js?v=1'
+import { COULEURS, BOIS, woodCanvas } from './materiaux.js?v=2'
 export { COULEURS, BOIS, woodCanvas }
 const COUL = Object.fromEntries(COULEURS.map(c => [c[0], c]))
 const lum = h => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) / 255 }

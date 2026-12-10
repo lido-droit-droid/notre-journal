@@ -101,7 +101,7 @@ body.intro .dest{opacity:.9}
 <div id="yt" style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;bottom:0"></div>
 <div class="cred">Modèle 3D : « Land Rover Defender 110 » par <a href="https://sketchfab.com/3d-models/land-rover-defender-110-5773ec04488b46148816b5f7a9f3f44f" target="_blank" rel="noopener">meeww</a>, CC BY 4.0</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=65"></script>
+<script type="module" src="cosmos.js?v=66"></script>
 <script type="module">
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -306,7 +306,7 @@ function drawGPS() {
   const next = VOY.filter(v => !v.hidden && v.id !== DEST.id).slice(0, 3)
   g.fillStyle = 'rgba(184,172,236,.18)'; g.fillRect(30, 488, w - 60, 2)
   next.forEach((v, i) => { g.fillStyle = v.statut === 'prevu' ? '#ffcf7a' : '#b8acec'; g.beginPath(); g.arc(52, 522 + i * 40, 8, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = F(700, 30); g.fillText(v.nom, 74, 532 + i * 40) })
-  if (!next.length) { g.fillStyle = '#b8acec'; g.font = F(400, 30); g.fillText('Touche l’écran pour ajouter vos voyages', 40, 545) }
+  if (!next.length) { g.fillStyle = '#b8acec'; g.font = F(400, 30); g.fillText('Touche l’écran pour ajouter nos voyages', 40, 545) }
   t.needsUpdate = true
 }
 let NOW = null
@@ -420,7 +420,7 @@ function openBuee() {
       notify({ title: '🔓 Evan a trouvé la cuisine', message: 'Il a résolu l’énigme de la buée.', tags: ['unlock'], page: 'cuisine.html' }) }
     try { localStorage.setItem('nj-cuisine', '1') } catch (e) { }
     if (window.__revelerCuisine) { closePan(); return window.__revelerCuisine(false, 'cuisine.html') }
-    panel('buee', '1406 · LE 14 JUIN', 'TU ES TROP FORT', `<p style="font:400 19px/1.5 Archivo;color:#fff;margin:6px 0 16px">Tu es trop fort, tu viens de débloquer un nouvel univers.</p><a href="cuisine.html" style="display:block;text-align:center;padding:14px;border-radius:14px;background:#ff2a3a;color:#fff;font:700 12px 'IBM Plex Mono';letter-spacing:.12em;text-decoration:none">ENTRER</a>`) }
+    panel('buee', '1406 · LE 14 JUIN', 'TU ES TROP FORT', `<p style="font:400 19px/1.5 Archivo;color:#fff;margin:6px 0 16px">T’es trop fort, une nouvelle station vient de s’allumer.</p><a href="cuisine.html" style="display:block;text-align:center;padding:14px;border-radius:14px;background:#ff2a3a;color:#fff;font:700 12px 'IBM Plex Mono';letter-spacing:.12em;text-decoration:none">ENTRER</a>`) }
   $('#bS').onclick = go; $('#bQ').onkeydown = e => { if (e.key === 'Enter') go() }
 }
 
@@ -689,7 +689,7 @@ function openBudget() {
     <div class="add"><select id="bP" aria-label="Qui a payé"><option value="${me}">Payé par moi</option><option value="${them}">Payé par ${NAME[them]}</option></select><select id="bF" aria-label="Pour qui"><option value="deux">Pour nous deux</option><option value="${me}">Pour moi</option><option value="${them}">Pour ${NAME[them]}</option></select><button type="button" id="bS">AJOUTER</button></div>`)
   $('#pB').querySelectorAll('.row').forEach(r => { const d = DEP.find(x => x.id === r.dataset.id); const rm = r.querySelector('[data-k=rm]'); if (rm) rm.onclick = () => remove('depenses', d.id) })
   if ($('#bR')) $('#bR').onclick = async () => { const v = Math.round(Math.abs(bal) * 100) / 100, deb = bal > 0 ? 'evan' : 'lina', cre = deb === 'evan' ? 'lina' : 'evan'
-    $('#bR').disabled = true; await add('depenses', { label: 'Remboursement', rembourse: true, montant: v, devise: 'EUR', paye: deb, pour: cre, voyage: DEST.id || '', by: me, at: Date.now() }); toast('Noté : vous êtes quittes') }
+    $('#bR').disabled = true; await add('depenses', { label: 'Remboursement', rembourse: true, montant: v, devise: 'EUR', paye: deb, pour: cre, voyage: DEST.id || '', by: me, at: Date.now() }); toast('Noté, on est quittes') }
   $('#bS').onclick = async () => { const label = $('#bL').value.trim(), montant = +String($('#bM').value).replace(',', '.'); if (!label || !(montant > 0)) return toast('Un nom et un montant')
     await add('depenses', { label: label.slice(0, 80), montant: Math.round(montant * 100) / 100, devise: $('#bC').value, paye: $('#bP').value, pour: $('#bF').value, voyage: DEST.id || '', by: me, at: Date.now() }) }
 }

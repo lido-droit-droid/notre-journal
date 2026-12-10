@@ -204,8 +204,8 @@ function renderCr() {
   const cv = $('.cv'), mine = CR[me] || { sem: [], we: [] }, set = mine[crTab] || [], tzM = mine.tz || TZ[me], tzT = (CR[them] && CR[them].tz) || TZ[them]
   const c = communs(), now = c[0] && c[0].a <= Date.now()
   let h = `<h4>Vos moments en commun</h4>`
-  if (!CR[them] || !((CR[them].sem || []).length + (CR[them].we || []).length)) h += `<p>${NAME[them]} n’a pas encore mis ses heures libres. Dès qu’${them === 'evan' ? 'il' : 'elle'} le fait, vos créneaux communs s’affichent ici.</p>`
-  else if (!set.length && !(mine.sem || []).length && !(mine.we || []).length) h += `<p>Mets tes heures libres en dessous, et vos créneaux communs s’affichent ici.</p>`
+  if (!CR[them] || !((CR[them].sem || []).length + (CR[them].we || []).length)) h += `<p>${NAME[them]} n’a pas encore mis ses heures libres. Dès qu’${them === 'evan' ? 'il' : 'elle'} le fait, nos créneaux communs s’affichent ici.</p>`
+  else if (!set.length && !(mine.sem || []).length && !(mine.we || []).length) h += `<p>Mets tes heures libres en dessous, et nos créneaux communs s’affichent ici.</p>`
   else if (!c.length) h += `<p>Aucun créneau commun cette semaine. Ajoute des heures en dessous.</p>`
   else { if (now) h += `<div class="now">Vous êtes libres tous les deux en ce moment, jusqu’à ${hh(c[0].b, tzM)}.</div>`
     h += c.slice(0, 6).map((x, i) => `<div class="sl"><div><b>${quand(x.a)} · ${hh(x.a, tzM)} – ${hh(x.b, tzM)}</b><small>${hh(x.a, tzT)} – ${hh(x.b, tzT)} chez ${lui} · ${Math.round((x.b - x.a) / 36e5)} h</small></div><button type="button" data-i="${i}">PROPOSER</button></div>`).join('') }

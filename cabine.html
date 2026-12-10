@@ -97,9 +97,9 @@ body.intro .seats,body.intro .hint,body.intro #chips,body.intro #nj-chat,body.in
 <div id="load"><div><b>LA CABINE · 風の電話</b><span>QUELQUE PART ENTRE PARIS ET TOKYO</span><em id="go">…</em></div></div>
 <div id="story" role="dialog" aria-modal="true"><div class="c">
   <div class="k">D’OÙ VIENT LA CABINE</div><h2>Le téléphone du vent</h2>
-  <p>En 2010, à Ōtsuchi, une petite ville au nord-est du Japon, Itaru Sasaki a installé une cabine blanche dans son jardin, sur une colline face au Pacifique. Dedans, un vieux téléphone noir relié à rien. Il venait de perdre son cousin et voulait continuer à lui parler. Ses mots, disait-il, seraient portés par le vent.</p>
-  <p>Après le tsunami de 2011, il a ouvert la cabine à tout le monde. Plus de 30 000 personnes sont venues y parler à quelqu’un qu’elles avaient perdu. Un carnet attend à côté du téléphone.</p>
-  <p class="h">Ici, la cabine est entre Paris et Tokyo. On décroche pour dire ce qu’on n’arrive pas à dire autrement : un secret, une confession, ce qui nous pèse, ce qui fait du bien. On peut parler ou écrire. L’autre écoute quand il veut, et n’est pas obligé de répondre.</p>
+  <p>En 2010 à Ōtsuchi, une petite ville au nord-est du Japon, Itaru Sasaki a installé une cabine blanche dans son jardin, sur une colline face au Pacifique. Dedans, un vieux téléphone noir relié à rien. Il venait de perdre son cousin et voulait continuer à lui parler, il disait que le vent porterait ses mots.</p>
+  <p>Après le tsunami de 2011 il l’a ouverte à tout le monde, et plus de 30 000 personnes sont venues y parler à quelqu’un qu’elles avaient perdu.</p>
+  <p class="h">Moi j’en ai mis une entre Paris et Tokyo, pour nous. On décroche pour dire ce qu’on arrive pas à dire autrement, un secret, ce qui pèse, ce qui fait du bien. Tu peux parler ou écrire. L’autre écoute quand il veut, et il est pas obligé de répondre.</p>
   <button type="button" id="storyGo">ENTRER</button>
 </div></div>
 <div class="dest" aria-live="polite"><b>LE TÉLÉPHONE DU VENT</b><span id="dT">風の電話</span></div>
@@ -108,7 +108,7 @@ body.intro .seats,body.intro .hint,body.intro #chips,body.intro #nj-chat,body.in
 <div id="chips"></div>
 <div id="pan" role="dialog" aria-modal="true"><div class="hd"><div><div class="k" id="pK"></div><h2 id="pH"></h2></div><button class="x" type="button" aria-label="Fermer">✕</button></div><div class="bd" id="pB"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="cosmos.js?v=65"></script>
+<script type="module" src="cosmos.js?v=66"></script>
 <script type="module">
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -369,7 +369,7 @@ function open(id) {
   if (id === 'carnet') return openCarnet()
   if (id === 'annuaire') return openAnnuaire()
   if (id === 'horloge') return openHorloge()
-  if (id === 'poste') return panel('poste', 'ポスト · LA BOÎTE AUX LETTRES', 'Les lettres partent d’ici', `<p style="text-transform:none;letter-spacing:0;font:400 15px/1.55 Archivo;margin:0 0 14px">Le téléphone porte la voix. Les lettres, elles, voyagent sur le fil rouge entre Paris et Tokyo. Chacune met 8 heures à arriver.</p><a href="journal.html" style="display:block;text-align:center;padding:14px;border-radius:12px;background:#c8201c;color:#fff;font-weight:700;text-decoration:none">ÉCRIRE UNE LETTRE</a>`)
+  if (id === 'poste') return panel('poste', 'ポスト · LA BOÎTE AUX LETTRES', 'Les lettres partent d’ici', `<p style="text-transform:none;letter-spacing:0;font:400 15px/1.55 Archivo;margin:0 0 14px">Le téléphone c’est pour la voix. Les lettres, elles, passent par le fil rouge entre Paris et Tokyo, chacune met 8 heures à arriver.</p><a href="journal.html" style="display:block;text-align:center;padding:14px;border-radius:12px;background:#c8201c;color:#fff;font-weight:700;text-decoration:none">ÉCRIRE UNE LETTRE</a>`)
 }
 
 /* ======================= les données ======================= */
@@ -445,7 +445,7 @@ async function parler(ecrit) {
   if (!CALL) return; CALL.step = 'parle'
   const voix = !ecrit && navigator.mediaDevices && window.MediaRecorder
   panel('tel', 'APRÈS LE BIP', voix ? 'PARLE' : 'ÉCRIS', voix ? `<div class="st live" id="rs">ON T’ÉCOUTE · 0:00</div><div class="bar"><u id="rb"></u></div>
-      <p class="d">Parle normalement, comme au téléphone. Quand tu as fini, raccroche : ton message part tout seul. 2 minutes au plus.</p>
+      <p class="d">Parle comme au téléphone. Quand t’as fini tu raccroches et ton message part tout seul, 2 minutes max.</p>
       <button class="big" type="button" id="tS">RACCROCHER ET ENVOYER</button><button class="big g" type="button" id="tW">ÉCRIRE PLUTÔT</button><button class="big g" type="button" id="tX">RACCROCHER SANS RIEN LAISSER</button>`
     : `<div class="st live">LA LIGNE EST OUVERTE</div><textarea class="msg" id="tT" placeholder="Écris ce que tu veux lui dire…" maxlength="6000"></textarea>
       <button class="big" type="button" id="tS">RACCROCHER ET ENVOYER</button><button class="big g" type="button" id="tX">RACCROCHER SANS RIEN LAISSER</button>`)
@@ -461,7 +461,7 @@ async function parler(ecrit) {
     CALL.rec.ondataavailable = e => e.data && e.data.size && CALL && CALL.chunks.push(e.data)
     CALL.rec.start(1000); CALL.t0 = Date.now()
     CALL.timer = setInterval(() => { if (!CALL) return; const s = (Date.now() - CALL.t0) / 1000; $('#rs') && ($('#rs').textContent = 'ON T’ÉCOUTE · ' + mmss(s)); $('#rb') && ($('#rb').style.width = Math.min(100, s / 1.2) + '%'); if (s >= 120) envoyerVoix() }, 250)
-  } catch (e) { toast('Le micro n’est pas autorisé : écris ton message.'); parler(true) }
+  } catch (e) { toast('Le micro est pas autorisé, écris ton message.'); parler(true) }
 }
 function stopRec(drop) { if (!CALL) return; clearInterval(CALL.timer); try { if (CALL.rec && CALL.rec.state !== 'inactive') CALL.rec.stop() } catch (e) { } if (CALL.stream) CALL.stream.getTracks().forEach(t => t.stop()); if (drop) { CALL.rec = null; CALL.chunks = [] } }
 function sentUI() { panel('tel', 'C’EST PARTI', 'MESSAGE LAISSÉ', `<p class="d">Ton message est parti dans le vent. ${esc(NAME[them])} le trouvera en décrochant, quand ${il} voudra.</p><button class="big g" type="button" id="tB">REVENIR AU TÉLÉPHONE</button>`); $('#tB').onclick = openTel }
@@ -549,9 +549,9 @@ function brouillon(c) { const k = 'nj-brouillon-' + c.id
 /* ---------- le carnet : tous les messages laissés ---------- */
 function openCarnet() {
   const list = [...CALLS].sort((a, b) => b.at - a.at)
-  panel('carnet', 'LE CARNET DE LA CABINE', 'TOUS NOS MESSAGES', `<p class="d">À Ōtsuchi, un carnet attend à côté du téléphone. Ici, il garde tout ce qui a été laissé dans la cabine.</p>
+  panel('carnet', 'LE CARNET DE LA CABINE', 'TOUS NOS MESSAGES', `<p class="d">À Ōtsuchi un carnet attend à côté du téléphone. Ici il garde tout ce qu’on a laissé dans la cabine.</p>
     ${list.map(c => `<div class="row" data-id="${c.id}"><div class="t"><b>${esc(NAME[c.by])} → ${esc(NAME[c.to])}${c.to === me && !c.ecoute ? ' · <span style="color:#ff8a94">PAS ÉCOUTÉ</span>' : ''}</b><small>${esc(quand(c.at))} · ${c.kind === 'voix' ? 'VOIX · ' + mmss(c.dur || 0) : 'ÉCRIT'}${c.by === me ? (c.ecoute ? ' · ÉCOUTÉ' : ' · PAS ENCORE ÉCOUTÉ') : ''}</small>${c.kind === 'texte' ? `<q>${esc(c.text)}</q>` : ''}</div>
-      ${c.soin && c.to === me ? '<button class="sm" type="button" data-k="relire">RELIRE</button><button class="sm" type="button" data-k="rep">RÉPONDRE</button>' : ''}${c.kind === 'voix' ? '<button class="sm" type="button" data-k="play">ÉCOUTER</button>' : ''}${c.by === me ? '<button class="sm" type="button" data-k="rm" aria-label="Retirer">✕</button>' : ''}</div>`).join('') || '<p class="d">Rien encore. Le premier message attend quelqu’un pour le laisser.</p>'}`)
+      ${c.soin && c.to === me ? '<button class="sm" type="button" data-k="relire">RELIRE</button><button class="sm" type="button" data-k="rep">RÉPONDRE</button>' : ''}${c.kind === 'voix' ? '<button class="sm" type="button" data-k="play">ÉCOUTER</button>' : ''}${c.by === me ? '<button class="sm" type="button" data-k="rm" aria-label="Retirer">✕</button>' : ''}</div>`).join('') || '<p class="d">Rien encore, le premier message attend quelqu’un.</p>'}`)
   $('#pB').querySelectorAll('.row').forEach(r => { const c = CALLS.find(x => x.id === r.dataset.id)
     const pb = r.querySelector('[data-k=play]'); if (pb) pb.onclick = async () => { if (PLAY && PLAY.id === c.id) { stopPlay(); pb.textContent = 'ÉCOUTER'; return } pb.textContent = '…'; try { const s = await son(c); playVoice(s, c); PLAY.id = c.id; pb.textContent = 'STOP'; PLAY.a.onended = () => pb.textContent = 'ÉCOUTER'; if (c.to === me && !c.ecoute) update('appels', c.id, { ecoute: Date.now() }).catch(() => { }) } catch (e) { pb.textContent = 'ÉCOUTER' } }
     const rl = r.querySelector('[data-k=relire]'); if (rl) rl.onclick = () => ecouter([c]); const rp = r.querySelector('[data-k=rep]'); if (rp) rp.onclick = () => brouillon(c)
@@ -584,7 +584,7 @@ function openHorloge() {
   panel('horloge', 'L’HORLOGE DE LA CABINE', 'PARIS · TOKYO', `<div class="clk"><div><b>${hm(Date.now(), 'Europe/Paris')}</b><small>Paris · ${d.format(new Date()).replace(/^./, c => c.toUpperCase())}</small></div><div><b>${hm(Date.now(), 'Asia/Tokyo')}</b><small>Tokyo · ${new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', timeZone: 'Asia/Tokyo' }).format(new Date()).replace(/^./, c => c.toUpperCase())}</small></div></div>
     <p class="d">Tokyo a ${ecart} h d’avance sur Paris en ce moment.</p>
     ${x ? `<div class="box"><b>${x.a <= Date.now() ? 'Vous êtes libres tous les deux maintenant' : 'Prochain moment pour s’appeler'}</b><br>${x.a <= Date.now() ? 'jusqu’à ' + hm(x.b, TZ[me]) : d.format(new Date(x.a)) + ' · ' + hm(x.a, TZ[me]) + ' – ' + hm(x.b, TZ[me])} chez toi<br><span style="color:var(--dim)">${hm(x.a, TZ[them])} – ${hm(x.b, TZ[them])} chez ${lui}</span></div>`
-      : `<p class="d">Pas encore de moment en commun : réglez vos heures libres dans la bulle de messages.</p>`}
+      : `<p class="d">Pas encore de moment en commun, mets tes heures libres dans la bulle de messages.</p>`}
     <button class="big g" type="button" id="hC">RÉGLER NOS HEURES LIBRES</button>`)
   $('#hC').onclick = () => { closePan(); const c = document.querySelector('#nj-chat'); if (!c) return; if (!c.classList.contains('on')) c.querySelector('.fab').click(); setTimeout(() => { if (!c.classList.contains('cren')) c.querySelector('.cr').click() }, 250) }
 }

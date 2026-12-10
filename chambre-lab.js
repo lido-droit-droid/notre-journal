@@ -174,13 +174,20 @@ function flouter(D, w, h, r) { if (r < 1) return D; const a = new Float32Array(D
 
 /* ---------- la couleur : C-41 (négatif) et RA-4 (papier) ---------- */
 // trois couches : chacune forme un colorant (cyan, magenta, jaune) à partir de la lumière rouge, verte, bleue
+// les films couleur : saturation, chaleur, grain, contraste
+export const FILMS_C = {
+  ultramax: { nom: 'Kodak UltraMax 400', iso: 400, sat: 1.18, chaud: .05, grain: 1.25, ci: 1.02 },
+  gold: { nom: 'Kodak Gold 200', iso: 200, sat: 1.12, chaud: .07, grain: .95, ci: 1 },
+  portra: { nom: 'Kodak Portra 400', iso: 400, sat: .9, chaud: .02, grain: .7, ci: .92 },
+  superia: { nom: 'Fujifilm 400', iso: 400, sat: 1.08, chaud: -.03, grain: 1.1, ci: 1 }
+}
 export const MASQUE = [.22, .58, .9] // le masque orange : densités de base R, V, B
 export function negatifCouleur(sc, p) { // p : { T, t (min, 3.25 = 3 min 15), blanchiment (s), fix (s), seed, ei }
-  const { w, h, R, G, B } = sc, r = rng(p.seed || 3), dT = p.T - 37.8, dd = Math.max(.2, p.t / 3.25 * 1.1 ** dT)
-  const ci = [.55 * dd ** .55 * (1 + dT * .05), .55 * dd ** .55 * (1 + dT * .02), .55 * dd ** .55 * (1 - dT * .04)]
+  const { w, h, R, G, B } = sc, r = rng(p.seed || 3), dT = p.T - 37.8, dd = Math.max(.2, p.t / 3.25 * 1.1 ** dT), FC = FILMS_C[p.film] || FILMS_C.ultramax
+  const ci = [.55 * dd ** .55 * (1 + dT * .05) * FC.ci, .55 * dd ** .55 * (1 + dT * .02) * FC.ci, .55 * dd ** .55 * (1 - dT * .04) * FC.ci]
   const stops = Math.log2(400 / (p.ei || 400)), argent = p.blanchiment < 120 ? (1 - p.blanchiment / 120) * .7 : 0, laiteux = p.fix < 120 ? .4 : 0
   const out = { w, h, couleur: true, DR: new Float32Array(w * h), DG: new Float32Array(w * h), DB: new Float32Array(w * h), dd, dT, argent, laiteux }
-  for (let i = 0; i < w * h; i++) { const n = (r() - .5) * .03, l = [R[i], G[i], B[i]], dn = l.map((v, c) => ci[c] * soft(Math.log10(Math.max(v, .0004)) + 2.1 - .301 * stops)), ag = argent * (dn[0] + dn[1] + dn[2]) / 3
+  for (let i = 0; i < w * h; i++) { const n = (r() - .5) * .03 * FC.grain, l = [R[i], G[i], B[i]], dn = l.map((v, c) => ci[c] * soft(Math.log10(Math.max(v, .0004)) + 2.1 - .301 * stops)), mo = (dn[0] + dn[1] + dn[2]) / 3; for (let c = 0; c < 3; c++) dn[c] = mo + (dn[c] - mo) * FC.sat; dn[0] += FC.chaud; dn[2] -= FC.chaud * .5; const ag = argent * (dn[0] + dn[1] + dn[2]) / 3
     out.DR[i] = MASQUE[0] + .08 + dn[0] + ag + n; out.DG[i] = MASQUE[1] + .08 + dn[1] + ag + n; out.DB[i] = MASQUE[2] + .08 + dn[2] + ag + n }
   const pb = []
   if (Math.abs(dT) > .3) pb.push('Le C-41 tolère ±0,15 °C au révélateur. À ' + p.T.toFixed(1) + ' °C, les trois couches ne se développent plus au même rythme : une dominante apparaît qu’aucun filtre ne corrige partout (on parle de « croisement »).')

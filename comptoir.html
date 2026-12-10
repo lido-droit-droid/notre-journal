@@ -122,7 +122,7 @@ addEventListener('DOMContentLoaded', () => { const k = new URLSearchParams(locat
 
 <div class="bar">
   <section class="zone" id="cartes" aria-label="Les cartes de demande"><span class="k">リクエスト · LES CARTES DE DEMANDE</span><h2>UN DISQUE, S’IL TE PLAÎT</h2>
-    <p class="t">Comme dans les kissa de Tokyo : écris sur une carte le morceau que tu veux entendre. L’autre la trouve sur le comptoir et la joue.</p>
+    <p class="t">Comme dans les kissa de Tokyo, écris sur une carte le morceau que tu veux entendre. Je la trouve sur le comptoir et je la joue.</p>
     <div class="row" style="margin-bottom:12px"><input class="in" id="cardT" maxlength="120" placeholder="mets-moi Naima, de Coltrane" aria-label="Ma demande"><button class="btn vio" id="cardGo" type="button">POSER LA CARTE</button></div>
     <div id="cards"></div></section>
 
@@ -139,7 +139,7 @@ addEventListener('DOMContentLoaded', () => { const k = new URLSearchParams(locat
 
 <div class="shelf"><section class="zone" id="bac" style="margin-bottom:18px"><span class="k">レコード箱 · LE BAC</span><h2>NOS MORCEAUX</h2><p class="t">Toute notre playlist et les sons qu’on ajoute. Attrape un disque et pose-le sur la platine pour l’écouter.</p>
   <div class="crate" id="crate"></div></section>
-  <section class="zone" id="etagere"><span class="k" id="etK">エヴァンの棚 · L’ÉTAGÈRE D’EVAN</span><h2 id="etH">LES DISQUES DE JAZZ D’EVAN</h2><p class="t" id="etP">Les albums qu’Evan aime, à commencer par celui qui donne son nom au kissa. Clique sur une pochette pour en écouter un extrait.</p>
+  <section class="zone" id="etagere"><span class="k" id="etK">エヴァンの棚 · L’ÉTAGÈRE D’EVAN</span><h2 id="etH">LES DISQUES DE JAZZ D’EVAN</h2><p class="t" id="etP">Les albums que t’aimes, à commencer par celui qui donne son nom au kissa. Clique sur une pochette pour en écouter un extrait.</p>
   <div class="sh" id="shelf"></div><div class="plank"></div></section></div>
 <div class="mark">LE KISSA</div>
 <div id="search" role="dialog" aria-label="Choisir un disque"><div class="box"><h2>CHOISIR LE DISQUE DU SOIR</h2>
@@ -289,6 +289,6 @@ store.ready.then(() => {
 })
 drawSoir(); drawCards(); drawRdv()
 </script>
-<script type="module" src="cosmos.js?v=65"></script>
+<script type="module" src="cosmos.js?v=66"></script>
 </body>
 </html>
