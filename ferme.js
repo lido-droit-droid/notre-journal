@@ -1,7 +1,7 @@
 // Le site est fermé pour Evan (et tout appareil qui n'est pas celui de Lina).
 // Pour rouvrir : mettre FERME à false. Lina garde l'accès, et peut voir l'écran de fermeture avec ?apercu-ferme
 ;(function () {
-  var FERME = true
+  var FERME = false
   var qui = null; try { if (location.search.indexOf('lina-5c95419743') >= 0) localStorage.setItem('nj-who', 'lina'); qui = localStorage.getItem('nj-who') } catch (e) { }
   var apercu = /apercu-ferme/.test(location.search)
   if (!FERME || window.__NJ_VERIF || (qui === 'lina' && !apercu)) return
