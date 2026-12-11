@@ -1,8 +1,8 @@
 // La maison : le rez-de-chaussée (entrée, salon, cuisine), l'étage (la chambre) et le toit (l'observatoire).
 import * as T from 'three'
-import { enregistrer, scene } from './moteur.js?v=1797023964'
-import { poutres, fenetreJa, shojiPanneau, lanterne, soleilAuSol, tapisZen, tableBasseNoire, fauteuilVintage, futon } from './kit-ja.js?v=1797023964'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, bois, tatami, carrelage, piece, canape, tableBasse, table, chaise, lit, etagere, lampe, plante, tapis, fenetre, porte, cadre, escalier, tv, platine, frigo, plan as planTravail, etoiles, ville, enseigne } from './kit.js?v=1797023964'
+import { enregistrer, scene } from './moteur.js?v=1797024382'
+import { poutres, fenetreJa, shojiPanneau, lanterne, soleilAuSol, tapisZen, tableBasseNoire, fauteuilVintage, futon } from './kit-ja.js?v=1797024382'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, bois, tatami, carrelage, piece, canape, tableBasse, table, chaise, lit, etagere, lampe, plante, tapis, fenetre, porte, cadre, escalier, tv, platine, frigo, plan as planTravail, etoiles, ville, enseigne } from './kit.js?v=1797024382'
 
 // un post-it avec une énigme
 function postit(p, x, y, z, ry, c = '#fff6a0', rx = 0) { const t = tex(64, 64, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#c8261e'; g.font = '900 40px serif'; g.textAlign = 'center'; g.fillText('?', 32, 46) }); const o = plane(p, .16, .16, t, x, y, z, ry); o.rotation.x = rx; o.rotation.z = (Math.random() - .5) * .3; return o }
@@ -72,7 +72,7 @@ enregistrer('maison', ctx => {
       { x: -4.2, z: -1.4, r: 1.0, lab: 'LIRE', act: () => ctx.constellations() },
       { x: 1.2, z: -2.7, r: .8, bar: 2, lab: 'LES ÉNIGMES DE LA CUISINE', aide: 'bouilloire, micro-ondes, carton, horloge', act: () => ctx.cuisineOk() ? ctx.enigmesCuisine() : ctx.dire(['La cuisine est pas encore prête, j’y travaille.']) },
       { x: 2.4, z: -2.9, r: 1.2, bar: 1, aide: 'nos recettes, le frigo', lab: 'CUISINER', act: () => ctx.cuisineOk() ? ctx.cuisine() : ctx.dire(['La cuisine est pas encore prête, j’y travaille.']) },
-      { x: .6, z: 1.6, r: .9, lab: 'LA TRAPPE', act: () => ctx.studioOk() ? import('./studio3d.js?v=1797023964').then(m => m.ouvrir()) : ctx.dire(['La trappe est fermée. Y a de la musique qui monte d’en dessous, mais c’est pas encore le moment.']) },
+      { x: .6, z: 1.6, r: .9, lab: 'LA TRAPPE', act: () => ctx.studioOk() ? import('./studio3d.js?v=1797024382').then(m => m.ouvrir()) : ctx.dire(['La trappe est fermée. Y a de la musique qui monte d’en dessous, mais c’est pas encore le moment.']) },
       { x: 2.2, z: 3.0, r: .9, bar: 4, aide: 'décorer, meubles', lab: 'CONSTRUIRE', act: () => ctx.carton() },
       { x: 4.4, z: .3, r: .9, bar: 3, aide: 'les leçons', lab: 'L’ÉLECTRICITÉ', act: () => ctx.electricite() },
       { x: .4, z: -3.0, r: 1.0, lab: 'LA PORTE ROUGE', act: () => ctx.chambreOk() ? (ctx.sfx.porte(), ctx.aller('cn-jeu', 'porte', ['暗室', 'LA CHAMBRE NOIRE'])) : ctx.dire(['La porte rouge est fermée à clé. Derrière il fait tout noir, sauf une petite lumière rouge.']) },

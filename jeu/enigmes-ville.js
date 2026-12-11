@@ -1,7 +1,7 @@
 // Des énigmes partout dans la ville, sur tout ce qui l'intéresse : jazz, musique, maths, astronomie, anthropologie, physique, chimie, art, cinéma, mode.
 // Chacune est un petit « ? » lumineux. Une fois trouvée, on garde l'explication dans le carnet.
 import * as T from 'three'
-import { ctx, ALLER } from './moteur.js?v=1797023964'
+import { ctx, ALLER } from './moteur.js?v=1797024382'
 
 const DOM = { jazz: ['ジャズ', 'JAZZ', '#f2c21a'], musique: ['音楽', 'MUSIQUE', '#ff7ab0'], maths: ['数学', 'MATHS', '#5ad8ff'], astro: ['天文', 'ASTRONOMIE', '#9b7fff'], anthropo: ['人類学', 'ANTHROPOLOGIE', '#e8a05a'], physique: ['物理', 'PHYSIQUE', '#6aff9a'], chimie: ['化学', 'CHIMIE', '#ff6a5a'], art: ['美術', 'ART', '#ffffff'], cinema: ['映画', 'CINÉMA', '#ffd88a'], mode: ['服飾', 'MODE', '#c8a0ff'], rap: ['ラップ', 'RAP', '#ff9a3a'] }
 // [id, lieu, x, z, domaine, question, choix (ou null pour un code), réponse, explication]
