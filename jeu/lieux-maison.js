@@ -1,8 +1,8 @@
 // La maison : le rez-de-chaussée (entrée, salon, cuisine), l'étage (la chambre) et le toit (l'observatoire).
 import * as T from 'three'
-import { enregistrer, scene } from './moteur.js?v=1796985351'
-import { poutres, fenetreJa, shojiPanneau, lanterne, soleilAuSol, tapisZen, tableBasseNoire, fauteuilVintage, futon } from './kit-ja.js?v=1796985351'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, bois, tatami, carrelage, piece, canape, tableBasse, table, chaise, lit, etagere, lampe, plante, tapis, fenetre, porte, cadre, escalier, tv, platine, frigo, plan as planTravail, etoiles, ville, enseigne } from './kit.js?v=1796985351'
+import { enregistrer, scene } from './moteur.js?v=1796985882'
+import { poutres, fenetreJa, shojiPanneau, lanterne, soleilAuSol, tapisZen, tableBasseNoire, fauteuilVintage, futon } from './kit-ja.js?v=1796985882'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, bois, tatami, carrelage, piece, canape, tableBasse, table, chaise, lit, etagere, lampe, plante, tapis, fenetre, porte, cadre, escalier, tv, platine, frigo, plan as planTravail, etoiles, ville, enseigne } from './kit.js?v=1796985882'
 
 // un post-it avec une énigme
 function postit(p, x, y, z, ry, c = '#fff6a0', rx = 0) { const t = tex(64, 64, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#c8261e'; g.font = '900 40px serif'; g.textAlign = 'center'; g.fillText('?', 32, 46) }); const o = plane(p, .16, .16, t, x, y, z, ry); o.rotation.x = rx; o.rotation.z = (Math.random() - .5) * .3; return o }
@@ -60,7 +60,7 @@ enregistrer('maison', ctx => {
   const autre = ctx.pnjAutre(g, -1.0, .9, Math.PI * .85)
   let parle = 0
   const phrases = ctx.WHO === 'lina' ? ['Evan est là, il t’attendait.'] : ['T’es rentré. Je t’ai fait une place sur le canapé.', 'La cuisine c’est par là, tu peux tout changer comme tu veux.', 'En haut c’est la chambre, et par l’échelle on monte sur le toit voir les étoiles.', 'J’ai laissé des post-it un peu partout, à toi de trouver.', 'Je reste là, reviens me voir quand tu veux.']
-  const l = { nom: ['家 · 一階', 'LE REZ-DE-CHAUSSÉE', '#9b7fe0', 'M'], scene: g, sol: 'bois', ambiance: 'int',
+  const l = { barre: true, nom: ['家 · 一階', 'LE REZ-DE-CHAUSSÉE', '#9b7fe0', 'M'], scene: g, sol: 'bois', ambiance: 'int',
     zones: [[-4.8, 4.8, -3.0, 3.6], [3.0, 4.8, 2.4, 3.8]],
     obst: [[-3.75, -.95, -1.45, .2], [-3.2, -2.15, -2.0, -1.45], [-3.5, -4, -1.7, -3.3], [-4.95, -3.8, -3.85, -3.2], [-5, -2.2, -4.6, -.6], [.8, -4, 4.8, -3.2], [1.6, -2.45, 3.6, -.8], [-4.95, .4, -3.85, 3.8], [-1.3, .6, -.7, 1.2], [-4.8, 1.1, -4.2, 1.7]],
     cam: { off: [0, 3.3, 6.2], look: [0, 1.3, -1.8], bornes: [-2.6, 2.6, -9, 12] },
@@ -70,10 +70,11 @@ enregistrer('maison', ctx => {
       { x: -2.6, z: -2.6, r: 1.2, lab: 'REGARDER', act: () => ctx.partir('salle.html', 'LE CINÉMA', '映画館') },
       { x: -4.2, z: -2.8, r: 1.1, lab: 'ÉCOUTER', act: () => ctx.partir('musique.html', 'SATURNE', '土星') },
       { x: -4.2, z: -1.4, r: 1.0, lab: 'LIRE', act: () => ctx.partir('carnet.html', 'LES CONSTELLATIONS', '星座') },
-      { x: 2.4, z: -2.9, r: 1.2, lab: 'CUISINER', act: () => ctx.cuisineOk() ? ctx.partir('cuisine.html', 'LA CUISINE', '台所') : ctx.dire(['La cuisine est pas encore prête, j’y travaille.']) },
+      { x: 1.2, z: -2.7, r: .8, bar: 2, lab: 'LES ÉNIGMES DE LA CUISINE', aide: 'bouilloire, micro-ondes, carton, horloge', act: () => ctx.cuisineOk() ? ctx.enigmesCuisine() : ctx.dire(['La cuisine est pas encore prête, j’y travaille.']) },
+      { x: 2.4, z: -2.9, r: 1.2, bar: 1, aide: 'nos recettes, le frigo', lab: 'CUISINER', act: () => ctx.cuisineOk() ? ctx.partir('cuisine.html', 'LA CUISINE', '台所') : ctx.dire(['La cuisine est pas encore prête, j’y travaille.']) },
       { x: .6, z: 1.6, r: .9, lab: 'LA TRAPPE', act: () => ctx.studioOk() ? ctx.partir('studio.html', 'LE STUDIO', '音楽室') : ctx.dire(['La trappe est fermée. Y a de la musique qui monte d’en dessous, mais c’est pas encore le moment.']) },
-      { x: 2.2, z: 3.0, r: .9, lab: 'CONSTRUIRE', act: () => ctx.carton() },
-      { x: 4.4, z: .3, r: .9, lab: 'L’ÉLECTRICITÉ', act: () => ctx.electricite() },
+      { x: 2.2, z: 3.0, r: .9, bar: 4, aide: 'décorer, meubles', lab: 'CONSTRUIRE', act: () => ctx.carton() },
+      { x: 4.4, z: .3, r: .9, bar: 3, aide: 'les leçons', lab: 'L’ÉLECTRICITÉ', act: () => ctx.electricite() },
       { x: .4, z: -3.0, r: 1.0, lab: 'LA PORTE ROUGE', act: () => ctx.chambreOk() ? (ctx.sfx.porte(), ctx.aller('cn-jeu', 'porte', ['暗室', 'LA CHAMBRE NOIRE'])) : ctx.dire(['La porte rouge est fermée à clé. Derrière il fait tout noir, sauf une petite lumière rouge.']) },
       { x: -3.5, z: 3.0, r: 1.1, lab: 'MONTER', act: () => { ctx.ev('etage'); ctx.aller('etage', 'escalier', ['家 · 二階', 'L’ÉTAGE']) } },
       { x: 3.9, z: 3.5, r: .8, lab: 'SORTIR', act: () => { ctx.sfx.porte(); ctx.aller('rue', 'maison') } },
