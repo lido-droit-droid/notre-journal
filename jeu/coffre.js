@@ -1,6 +1,6 @@
 // Le coffre, la cabine et l'écriture des lettres, dans le jeu. Mêmes données que cadeaux.html, cabine.html et lettre-holo.js.
 // Aucune notification n'est envoyée : l'autre trouve en passant dans le jeu.
-import { ctx } from './moteur.js?v=1797025521'
+import { ctx } from './moteur.js?v=1797026246'
 const NOM = { lina: 'Lina', evan: 'Evan' }, MOI = () => ctx.WHO, AUTRE = () => ctx.WHO === 'lina' ? 'evan' : 'lina', TZ = w => w === 'evan' ? 'Asia/Tokyo' : 'Europe/Paris', VILLE = w => w === 'evan' ? 'Tokyo' : 'Paris'
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const lib = () => import('../lib.js?v=19')

@@ -4,9 +4,9 @@
 // compter ses respirations (susokukan), le kintsugi, et le tour de parole.
 // Elle aide à se parler, elle ne remplace pas une thérapie.
 import * as T from 'three'
-import { enregistrer, scene, ctx } from './moteur.js?v=1797025521'
-import { std, box, cyl, sph, grp, lum, piece } from './kit.js?v=1797025521'
-import { poutres, fenetreJa, lanterne, soleilAuSol, tapisZen, tableBasseNoire } from './kit-ja.js?v=1797025521'
+import { enregistrer, scene, ctx } from './moteur.js?v=1797026246'
+import { std, box, cyl, sph, grp, lum, piece } from './kit.js?v=1797026246'
+import { poutres, fenetreJa, lanterne, soleilAuSol, tapisZen, tableBasseNoire } from './kit-ja.js?v=1797026246'
 const TZ = w => w === 'evan' ? 'Asia/Tokyo' : 'Europe/Paris', NOM = { lina: 'Lina', evan: 'Evan' }, MOI = () => ctx.WHO, AUTRE = () => ctx.WHO === 'lina' ? 'evan' : 'lina'
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const lib = () => import('../lib.js?v=19')
@@ -55,10 +55,10 @@ enregistrer('salon', c => {
 
 // ---------- les outils, tous venus du Japon ----------
 const INFO = {
-  naikan: 'Naikan (内観), « regarder à l’intérieur ». La méthode a été mise au point au Japon par Ishin Yoshimoto (1916-1988), homme d’affaires et bouddhiste de l’école Jōdo Shinshū, à partir d’une pratique plus ancienne et très dure, le mishirabe, qu’il a rendue accessible à tous. À partir des années 1950 elle a été utilisée dans des prisons japonaises, puis en thérapie, au Japon et en Europe. On pense à une personne proche, période par période, avec trois questions : ce que j’ai reçu d’elle, ce que je lui ai donné, les difficultés que je lui ai causées. On ne cherche pas qui a tort, on regarde la relation depuis l’autre côté.',
-  arugamama: 'La thérapie Morita a été mise au point vers 1919 par le psychiatre japonais Shōma Morita (1874-1938), à Tokyo. Son idée centrale s’appelle arugamama (ありのまま), « les choses telles qu’elles sont ». On ne lutte pas contre une émotion, on la laisse être là, et on fait quand même ce qui compte. L’envie de partir peut être présente sans décider à notre place.',
+  naikan: 'Naikan (内観), « regarder à l’intérieur ». La méthode a été mise au point au Japon dans les années 1940 par Ishin Yoshimoto (1916-1988), homme d’affaires et bouddhiste de l’école Jōdo Shinshū. Il est parti du mishirabe, une pratique très dure (jeûne, privation de sommeil), qu’il a rendue accessible à tous. Entre 1954 et 1964 elle a été très utilisée dans les prisons japonaises, puis en thérapie, au Japon et en Europe. On pense à une personne proche, période par période, avec trois questions : ce que j’ai reçu d’elle, ce que je lui ai donné, les difficultés que je lui ai causées. On ne cherche pas qui a tort, on regarde la relation depuis l’autre côté.',
+  arugamama: 'La thérapie Morita a été mise au point en 1919 par le psychiatre japonais Shōma Morita (1874-1938), professeur à l’université de médecine Jikei, à Tokyo. Son idée centrale s’appelle arugamama (ありのまま), « les choses telles qu’elles sont ». On ne lutte pas contre une émotion, on la laisse être là, et on fait quand même ce qui compte. L’envie de partir peut être présente sans décider à notre place.',
   susokukan: 'Susokukan (数息観), compter les respirations. C’est une des premières pratiques qu’on apprend en méditation zen. On compte chaque expiration de un à dix, puis on recommence. Si on perd le compte, on reprend à un, sans se juger.',
-  kintsugi: 'Le kintsugi (金継ぎ), « jointure d’or », répare une céramique cassée avec de la laque urushi saupoudrée d’or. La tradition fait remonter son origine au XVe siècle : le shogun Ashikaga Yoshimasa aurait renvoyé en Chine un bol à thé fêlé, revenu réparé avec de grossières agrafes de métal, et des artisans japonais auraient cherché une réparation plus belle. La cassure n’est pas cachée, elle fait partie de l’histoire de l’objet.',
+  kintsugi: 'Le kintsugi (金継ぎ), « jointure d’or », répare une céramique cassée avec de la laque urushi saupoudrée d’or. Son origine exacte est inconnue. Une histoire souvent racontée la situe à la fin du XVe siècle : le shogun Ashikaga Yoshimasa aurait renvoyé en Chine un bol à thé fêlé, revenu réparé avec de grossières agrafes de métal, et des artisans japonais auraient cherché une réparation plus belle. La cassure n’est pas cachée, elle fait partie de l’histoire de l’objet.',
   tour: 'Hanashiai (話し合い) veut dire se parler pour arriver ensemble à une entente. Le tour de parole sert à une chose simple : une seule personne parle, l’autre écoute jusqu’au bout sans préparer sa réponse.',
   regles: 'La salle s’appuie sur trois méthodes japonaises : le Naikan pour regarder la relation depuis l’autre côté, la thérapie Morita pour laisser l’émotion être là sans fuir, et le kintsugi pour garder la trace de ce qu’on a réparé.' }
 const info = k => `<button type="button" class="info-i" data-info aria-label="L’histoire de la méthode">i</button><div class="papier info-t" hidden><small>L’HISTOIRE DE LA MÉTHODE</small><p>${INFO[k]}</p></div>`
