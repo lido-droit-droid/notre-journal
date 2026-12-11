@@ -1,13 +1,13 @@
 // La salle d'arcade (ゲームセンター), au fond de la ruelle du kissa. Fermée par trois énigmes : les trois jetons perdus, le triangle, le meilleur score.
 // Dedans : les bornes, la machine à pinces, et le vrai billard.
 import * as T from 'three'
-import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1797013733'
-import { std, bas, put, box, cyl, sph, grp, tex, plane, lum } from './kit.js?v=1797013733'
-import { billard } from './billard.js?v=1797013733'
+import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1797014290'
+import { std, bas, put, box, cyl, sph, grp, tex, plane, lum } from './kit.js?v=1797014290'
+import { billard } from './billard.js?v=1797014290'
 
-const JETONS = { ruelle: [-1.8, -12.8], disquaire: [-3.8, 3.0], konbini: [-4.0, 3.0] }
+const JETONS = {} // la salle est ouverte : plus besoin des jetons
 const arc = () => { const E = ctx.E(); return E.arc = E.arc || { j: {} } }
-const ouverte = () => ctx.WHO === 'lina' || (Object.keys(arc().j).length >= 3 && arc().rack && arc().score)
+const ouverte = () => true
 const garde = () => ctx.action('arcade-indice')
 
 // ---------- les jetons, cachés dans la ville ----------
@@ -78,9 +78,9 @@ enregistrer('arcade', c => {
     cam: { off: [0, 4.2, 6.2], look: [0, 1, -1] },
     spawns: { debut: { x: 4.6, z: 3.6, a: Math.PI }, porte: { x: 4.6, z: 3.6, a: Math.PI } },
     choses: [
-      { x: 2.6, z: 2.6, r: 1.6, bar: 1, lab: 'LE BILLARD', aide: 'contre Kenji, Mika, le patron', act: () => billard(ctx) },
+      { x: 2.6, z: 2.6, r: 1.6, bar: 1, lab: 'LE BILLARD', aide: 'trente niveaux, jusqu’au patron', act: () => billard(ctx) },
       { x: -2.0, z: 2.8, r: 1.1, bar: 2, lab: 'LE COMPTOIR', aide: 'tes scores', act: () => { const s = ST(); ctx.dire([s.parties ? `Le patron a noté tes parties au tableau. ${s.parties} parties, ${s.victoires} victoires, meilleure série ${s.meilleure || 0}.` : 'Le patron essuie un verre. « La table est libre, si tu veux. »']) } },
-      { x: -1.7, z: -2.9, r: 1.4, lab: 'LES BORNES', act: () => ctx.dire(['Les bornes clignotent. Elles attendent des pièces, le patron dit qu’il les remet en route bientôt.']) },
+      { x: -1.7, z: -2.9, r: 1.4, bar: 3, lab: 'LES BORNES', aide: 'bowling, air hockey, taiko', act: () => ctx.bornes() },
       { x: -5.0, z: 2.4, r: 1.0, lab: 'LA MACHINE À PINCES', act: () => { const r = Math.random(); ctx.dire([r < .2 ? 'La pince attrape une petite peluche, elle tient, elle tient… elle tombe dans le trou. Gagné.' : 'La pince descend, frôle une peluche, remonte vide. Comme toujours.']); if (r < .2) ctx.gagner && ctx.gagner(3) } },
       { x: 4.6, z: 4.0, r: .9, lab: 'SORTIR', act: () => { ctx.sfx.porte(); ctx.aller('ruelle', 'arcade', ['路地', 'LA RUELLE']) } }],
     entrer() { if (!arc().vu) { arc().vu = Date.now(); garde(); setTimeout(() => ctx.dire(['Une salle d’arcade, ses néons, ses bornes. Au fond, un billard sous sa lampe verte. Le patron lève la tête : « T’es là pour une partie ? »']), 900) } } }

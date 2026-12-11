@@ -345,3 +345,10 @@ body.passager #volant .pedales,body.passager #volant [data-k=auto],body.passager
 #bChat{position:fixed;right:calc(26px + env(safe-area-inset-right));bottom:calc(168px + env(safe-area-inset-bottom));z-index:5;width:50px;height:50px;border-radius:50%;border:1.5px solid #ffffff55;background:#14102ae6;color:#fff;font:700 20px serif}
 #bChat i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#e8283a;color:#fff;font:700 11px -apple-system,sans-serif;font-style:normal;line-height:20px;display:none}#bChat.nouveau i{display:block}
 .ov.on~#bChat,#dlg.on~#bChat,#panneau.on~#bChat,body.au-volant #bChat{display:none}
+#billard .bm{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#jeuArc{position:fixed;inset:0;z-index:60;background:#0a0612;touch-action:none}
+#jeuArc canvas{position:absolute;inset:0;width:100%;height:100%}
+#jeuArc .jh{position:absolute;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));display:flex;gap:10px;align-items:center;color:#fff;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em}
+#jeuArc .jh button{width:40px;height:40px;border-radius:50%;border:1.5px solid #fff6;background:#14102a;color:#fff;font-size:16px}
+#jeuArc .jm{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0a0612e6;color:#fff;text-align:center;padding:24px}#jeuArc .jm.on{display:flex}
+#jeuArc .jm h3{font:800 24px -apple-system,sans-serif;margin:0}#jeuArc .jm button{min-width:220px;padding:13px;border-radius:999px;border:0;background:#e8283a;color:#fff;font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.1em}#jeuArc .jm button+button{background:#2a2440}
