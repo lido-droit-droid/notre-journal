@@ -145,7 +145,9 @@ class Flux {
     if (gagnant) { const src = gagnant.src; try { gagnant.pause(); gagnant.removeAttribute('src'); gagnant.load() } catch (e) { }
       // le son passe par le lecteur déverrouillé au premier toucher (iPhone), sinon par un nouveau
       const a = (window.__njSon && window.__njSon._ok) ? window.__njSon : new Audio(); if (a.__flux && a.__flux !== this) { try { a.__flux.a = null } catch (e) { } } a.__flux = this; a.src = src; a.muted = false; a.volume = this._vol
-      try { await a.play() } catch (e) { this.a = null; return this._youtube() } if (this._start) a.currentTime = this._start; this.a = a; a.onended = () => { this._log(); this.onended && this.onended() }; a.onplaying = () => { this.onplay && this.onplay() }; setTimeout(() => { if (this.a === a && !a.paused) this._log() }, 30000); this.onplay && this.onplay(); return }
+      try { await a.play() } catch (e) { this.a = null; return this._youtube() } if (this._start) a.currentTime = this._start; this.a = a; let coupe = 0; const reprendre = () => { if (this.a !== a || this.yt) return; const t = a.currentTime || 0; try { a.pause() } catch (e) { } this.a = null; this._start = t; this._youtube().catch(() => { }) }
+      a.onwaiting = () => { clearTimeout(coupe); coupe = setTimeout(() => { if (this.a === a && a.readyState < 3) reprendre() }, 8000) }; a.onerror = reprendre; a.onstalled = a.onwaiting
+      a.onended = () => { if (a.duration && a.currentTime < a.duration - 3) return reprendre(); this._log(); this.onended && this.onended() }; a.onplaying = () => { this.onplay && this.onplay() }; setTimeout(() => { if (this.a === a && !a.paused) this._log() }, 30000); this.onplay && this.onplay(); return }
     return this._youtube() }
   _youtube() {
     // repli : le lecteur YouTube, dont les pubs passent en silence
@@ -167,6 +169,8 @@ class Flux {
 }
 // le morceau complet, ou null s'il est introuvable
 export async function track(r) {
+  // le lecteur YouTube met quelques secondes à se préparer la première fois : on l'attend (10 s au plus) au lieu de retomber sur l'extrait
+  if (!ytp && ready) await Promise.race([ready, new Promise(r2 => setTimeout(r2, 10000))]).catch(() => { })
   if (!ytp) return null
   const ids = await findVideos(r); return ids.length ? new Flux(ids, r) : null
 }

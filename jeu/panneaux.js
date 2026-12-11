@@ -1,6 +1,6 @@
 // Les écrans du jeu qui gardent le site utile : la borne du cinéma (nos films, son Letterboxd),
 // le jukebox (notre playlist), les lettres, les écoutes, la fiche d'une adresse.
-import { ctx } from './moteur.js?v=1797020241'
+import { ctx } from './moteur.js?v=1797022119'
 
 const $ = s => document.querySelector(s)
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -48,7 +48,7 @@ export function borneCinema() { panneau('映画 · LA BORNE', [['nous', 'NOTRE L
 // ---------- le jukebox : notre musique en entier, avec les pochettes ----------
 // même lecteur que la page Saturne : le morceau complet, et l'extrait de 30 s seulement s'il est introuvable
 let L = null, liste = [], idx = -1, son = null, SONS = null, PLS = null
-async function lecteur() { if (L) return L; L = await import('../lecteur.js?v=14'); barre(); L.mount(document.querySelector('#musique .yt')); return L }
+async function lecteur() { if (L) return L; L = await import('../lecteur.js?v=15'); barre(); L.mount(document.querySelector('#musique .yt')); return L }
 function barre() { if (document.getElementById('musique')) return; const b = document.createElement('div'); b.id = 'musique'; b.innerHTML = `<div class="yt"></div><div class="cov"></div><span><b></b><small></small></span><button type="button" data-a="pp">❚❚</button><button type="button" data-a="nx">⏭</button><button type="button" data-a="x">✕</button>`; document.body.appendChild(b)
   b.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (!a) { replier(b); return } if (a === 'pp' && son) { if (son.paused) son.play().catch(() => { }); else son.pause(); setTimeout(maj, 300) } if (a === 'nx') jouer(liste, (idx + 1) % liste.length); if (a === 'x') stopMusique() } }
 let miniT = 0

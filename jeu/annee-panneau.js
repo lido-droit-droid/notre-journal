@@ -1,6 +1,6 @@
 // Notre année, dans le jeu : l'année au Japon comme un tour de la Terre autour du Soleil (du départ au retour),
 // les mois passés en rouge, les souvenirs déposés à leur date, et 間 (ma), un moment pour soi. Mêmes données que index.html.
-import { ctx } from './moteur.js?v=1797020241'
+import { ctx } from './moteur.js?v=1797022119'
 const NOM = { lina: 'Lina', evan: 'Evan' }, MOI = () => ctx.WHO, AUTRE = () => ctx.WHO === 'lina' ? 'evan' : 'lina'
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const DEPART = new Date('2026-09-23T12:00:00+02:00'), RETOUR = new Date('2027-07-31T12:00:00+02:00')
