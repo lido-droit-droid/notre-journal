@@ -1,9 +1,9 @@
 // Des énigmes partout dans la ville, sur tout ce qui l'intéresse : jazz, musique, maths, astronomie, anthropologie, physique, chimie, art, cinéma, mode.
 // Chacune est un petit « ? » lumineux. Une fois trouvée, on garde l'explication dans le carnet.
 import * as T from 'three'
-import { ctx, ALLER } from './moteur.js?v=1796991600'
+import { ctx, ALLER } from './moteur.js?v=1796999469'
 
-const DOM = { jazz: ['ジャズ', 'JAZZ', '#f2c21a'], musique: ['音楽', 'MUSIQUE', '#ff7ab0'], maths: ['数学', 'MATHS', '#5ad8ff'], astro: ['天文', 'ASTRONOMIE', '#9b7fff'], anthropo: ['人類学', 'ANTHROPOLOGIE', '#e8a05a'], physique: ['物理', 'PHYSIQUE', '#6aff9a'], chimie: ['化学', 'CHIMIE', '#ff6a5a'], art: ['美術', 'ART', '#ffffff'], cinema: ['映画', 'CINÉMA', '#ffd88a'], mode: ['服飾', 'MODE', '#c8a0ff'] }
+const DOM = { jazz: ['ジャズ', 'JAZZ', '#f2c21a'], musique: ['音楽', 'MUSIQUE', '#ff7ab0'], maths: ['数学', 'MATHS', '#5ad8ff'], astro: ['天文', 'ASTRONOMIE', '#9b7fff'], anthropo: ['人類学', 'ANTHROPOLOGIE', '#e8a05a'], physique: ['物理', 'PHYSIQUE', '#6aff9a'], chimie: ['化学', 'CHIMIE', '#ff6a5a'], art: ['美術', 'ART', '#ffffff'], cinema: ['映画', 'CINÉMA', '#ffd88a'], mode: ['服飾', 'MODE', '#c8a0ff'], rap: ['ラップ', 'RAP', '#ff9a3a'] }
 // [id, lieu, x, z, domaine, question, choix (ou null pour un code), réponse, explication]
 const E = [
   ['j1', 'bar', 1.6, 2.4, 'jazz', 'Quel saxophoniste a enregistré « Giant Steps » en 1959 ?', ['John Coltrane', 'Charlie Parker', 'Sonny Rollins', 'Stan Getz'], 0, 'John Coltrane. Le morceau est célèbre pour ses changements d’accords très rapides, qu’on appelle depuis les « Coltrane changes ».'],
@@ -52,7 +52,15 @@ const E = [
   ['f4', 'salle-cine', 0, -1.8, 'cinema', 'perso', null, null, ''],
   ['o1', 'rue', 1.5, -26, 'mode', 'Qui a fondé Comme des Garçons ?', ['Rei Kawakubo', 'Yohji Yamamoto', 'Issey Miyake', 'Junya Watanabe'], 0, 'Rei Kawakubo, à Tokyo, en 1969. Junya Watanabe a été son élève.'],
   ['o2', 'galerie', 0, -3.4, 'mode', 'La petite robe noire a été popularisée en 1926 par…', ['Coco Chanel', 'Christian Dior', 'Yves Saint Laurent', 'Elsa Schiaparelli'], 0, 'Coco Chanel. Le magazine Vogue l’a comparée à la Ford T, simple et pour tout le monde.'],
-  ['o3', 'ruelle', 0, -13, 'mode', 'Issey Miyake est connu pour ses vêtements…', ['Plissés', 'En cuir', 'En jean', 'Brodés de perles'], 0, 'Plissés. Sa ligne « Pleats Please » (1993) plisse le tissu après la coupe, il ne se froisse pas.']]
+  ['o3', 'ruelle', 0, -13, 'mode', 'Issey Miyake est connu pour ses vêtements…', ['Plissés', 'En cuir', 'En jean', 'Brodés de perles'], 0, 'Plissés. Sa ligne « Pleats Please » (1993) plisse le tissu après la coupe, il ne se froisse pas.'],
+  ['h1', 'disquaire', 2.6, -.4, 'rap', 'Future, de son vrai nom Nayvadius Wilburn, vient de quelle ville ?', ['Atlanta', 'Houston', 'Memphis', 'Chicago'], 0, 'Atlanta, en Géorgie. C’est aussi la ville de Zukenee, et la capitale de la trap.'],
+  ['h2', 'ruelle', -1.4, -9.6, 'rap', 'Dans « Mask Off » (2017) de Future, la flûte vient d’un sample de…', ['« Prison Song », de Carlton Williams', '« Take Five », de Dave Brubeck', '« Footprints », de Wayne Shorter', '« So What », de Miles Davis'], 0, '« Prison Song » de Carlton Williams, un morceau de 1976 tiré de la comédie musicale « Selma ». Le producteur, Metro Boomin, l’a ralenti et mis en boucle.'],
+  ['h3', 'arcade', 3.0, 3.6, 'rap', 'La boîte à rythmes derrière presque tous les morceaux de trap s’appelle…', ['La Roland TR-808', 'La Linn LM-1', 'La MPC 60', 'La Yamaha DX7'], 0, 'La Roland TR-808, sortie en 1980. Sa grosse caisse grave, réglée pour durer longtemps, est devenue la basse de la trap.'],
+  ['h4', 'gare', 1.6, -20, 'rap', 'Le hip-hop est né en 1973 dans un quartier de New York. Lequel ?', ['Le Bronx', 'Harlem', 'Brooklyn', 'Le Queens'], 0, 'Le Bronx, au 1520 Sedgwick Avenue, à une fête où DJ Kool Herc rallongeait les passages instrumentaux des disques.'],
+  ['h5', 'bar', -1.2, 2.6, 'rap', 'Sur « The Low End Theory » (1991) d’A Tribe Called Quest, quel grand contrebassiste de jazz joue ?', ['Ron Carter', 'Charles Mingus', 'Ray Brown', 'Paul Chambers'], 0, 'Ron Carter, le contrebassiste du second quintette de Miles Davis, sur « Verses from the Abstract ». Le jazz et le rap se sont toujours parlé.'],
+  ['h6', 'rue', -1.6, -8, 'rap', '« To Pimp a Butterfly » de Kendrick Lamar (2015) est plein de jazz. Quel saxophoniste y joue ?', ['Kamasi Washington', 'Kenny G', 'Branford Marsalis', 'Joshua Redman'], 0, 'Kamasi Washington, qui a sorti la même année son triple album « The Epic ».'],
+  ['h7', 'disquaire', -2.6, -.4, 'rap', 'Future et Metro Boomin ont sorti deux albums ensemble en 2024. Le premier s’appelle…', ['We Don’t Trust You', 'DS2', 'Hndrxx', 'Pluto'], 0, '« We Don’t Trust You », en mars 2024, suivi trois semaines plus tard de « We Still Don’t Trust You ». DS2, « Dirty Sprite 2 », c’est 2015.'],
+  ['h8', 'salle-cine', -2, -1.8, 'rap', 'Zukenee, de la scène rap underground d’Atlanta, a sorti un projet aux morceaux très courts intitulé…', ['BLUNTS & BLADES', 'DS2', 'Mask Off', 'The Epic'], 0, '« BLUNTS & BLADES », plein de morceaux qui durent souvent moins de deux minutes.']]
 const enig = () => { const e = ctx.E(); return e.en2 = e.en2 || {} }
 // la question sur ses propres films : un film qu'il a aimé, au milieu de films de sa liste à voir
 async function perso() { try { const { SEEN_FILMS, WATCHLIST } = await import('../evan-films.js'); const aime = SEEN_FILMS.filter(f => f.liked); const f = aime[Math.floor(Math.random() * aime.length)]; const autres = WATCHLIST.filter(w => !SEEN_FILMS.some(s => s.title === w.title)).sort(() => Math.random() - .5).slice(0, 3); const ch = [f, ...autres].sort(() => Math.random() - .5)

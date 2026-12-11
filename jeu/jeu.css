@@ -312,3 +312,12 @@ select.lv-q{appearance:none;-webkit-appearance:none}
 #saxo .sx-touches button.appuye{filter:brightness(1.35);transform:scale(.96)}#saxo .sx-touches button.cible{box-shadow:0 0 0 3px #fff,0 0 24px #ffd88a}
 @media (orientation:landscape){#saxo .sx-touches{grid-template-columns:repeat(8,1fr);min-height:150px}}
 #panneau .sons button[data-c]{display:block;width:100%;text-align:left;padding:13px 14px;margin:6px 0;border-radius:12px;background:#ffffff10;border:1px solid #ffffff30;color:#fff}
+
+#studio808{position:fixed;inset:0;z-index:42;background:radial-gradient(ellipse at 50% 20%,#2a1030 0%,#08040c 70%);opacity:0;transition:opacity .3s;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));overflow-y:auto}
+#studio808.on{opacity:1}#studio808 .sx-tete{display:flex;gap:12px;align-items:center;color:#fff}#studio808 .sx-tete button{width:42px;height:42px;border-radius:50%;background:#ffffff18;border:1px solid #ffffff40;color:#fff;flex:none}#studio808 .sx-tete small{display:block;font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#ff9a3a}#studio808 .sx-tete b{font:700 19px -apple-system,sans-serif}
+#studio808 .sx-aide{color:#ddd;font:400 14px -apple-system,sans-serif;margin:10px 0}
+#studio808 .st-grille{display:flex;flex-direction:column;gap:6px}#studio808 .st-ligne{display:grid;grid-template-columns:64px repeat(16,1fr);gap:3px;align-items:center}
+#studio808 .st-ligne span{color:#fff;display:flex;flex-direction:column}#studio808 .st-ligne span b{font:700 11px 'IBM Plex Mono',monospace}#studio808 .st-ligne span small{font:400 9px -apple-system,sans-serif;color:#aaa}
+#studio808 .st-ligne button{aspect-ratio:1/1.6;border-radius:4px;background:#ffffff14;border:1px solid #ffffff22;padding:0;min-width:0}#studio808 .st-ligne button.temps{background:#ffffff22}#studio808 .st-ligne button.on{background:#ff9a3a;border-color:#ffd0a0}#studio808 .st-ligne button.lu{outline:2px solid #fff}
+#studio808 .st-bas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}#studio808 .st-bas .gros{flex:1}
+@media (orientation:landscape){#studio808 .st-ligne button{aspect-ratio:auto;height:26px}#studio808 .sx-aide{display:none}}

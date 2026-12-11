@@ -1,8 +1,8 @@
 // Le jazz dans le jeu : un saxophone ténor au kissa (jouer, jammer avec le trio du jeudi, apprendre), la radio du métro qui passe sa musique,
 // ses films en affiches dans la ruelle, ses disques au mur du disquaire, et les histoires de jazz du patron.
 import * as T from 'three'
-import { ctx, ALLER } from './moteur.js?v=1796991600'
-import { std, put, box, cyl, grp, tex, plane } from './kit.js?v=1796991600'
+import { ctx, ALLER } from './moteur.js?v=1796999469'
+import { std, put, box, cyl, grp, tex, plane } from './kit.js?v=1796999469'
 
 // ---------- le son du saxophone (synthèse : souffle, anche, vibrato) ----------
 const AC = () => ctx.ac && ctx.ac(), OUT = () => (ctx.master && ctx.master()) || AC().destination
@@ -75,6 +75,7 @@ async function affiches() { try { const { SEEN_FILMS } = await import('../evan-f
   for (const f of l) { try { const r = await search(f.title); const b = (f.year ? r.find(x => Math.abs(+x.year - f.year) <= 1) : null) || r[0]; if (b && b.poster) out.push(IMG(b.poster, 'w342')) } catch (e) { } if (out.length >= 5) break } return out } catch (e) { return [] } }
 async function sesSons() { const l = []; try { const e = await ctx.donnees('ecoutes'); for (const x of e || []) if (x && x.title && !x.gone && /evan/i.test(x.byWho || x.by || '')) l.push({ id: x.trackId || 0, title: x.title, artist: x.artist || '', art: x.art || '' }) } catch (e) { }
   try { const p = await ctx.donnees('playlists'); for (const pl of p || []) for (const t of (pl && pl.tracks) || []) if (t && t.t) l.push({ id: t.d || 0, title: t.t, artist: t.a || '', art: t.art || '' }) } catch (e) { }
+  try { l.push(...(ctx.sonsRap ? ctx.sonsRap() : []), ...(ctx.sonsRap ? ctx.sonsRap() : [])) } catch (e) { }
   if (l.length < 6) { try { l.push(...((await ctx.nosSons()) || [])) } catch (e) { } } return l }
 async function pochettes() { const l = (await sesSons()).filter(t => t.art); const vu = new Set(); return l.filter(t => !vu.has(t.art) && vu.add(t.art)).sort(() => Math.random() - .5).map(t => String(t.art).replace(/\/\d+x\d+bb\./, '/600x600bb.')) }
 
