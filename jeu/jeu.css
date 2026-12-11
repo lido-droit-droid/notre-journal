@@ -278,3 +278,4 @@ body.au-volant #joy{display:none}
 .np-ecrire{display:flex;flex-direction:column;gap:8px;margin-top:10px}.np-ecrire textarea{width:100%;box-sizing:border-box;background:#0c0a18;color:#fff;border:1.5px solid #ffffff30;border-radius:10px;padding:10px;font:400 16px -apple-system,sans-serif}
 select.lv-q{appearance:none;-webkit-appearance:none}
 #bCarnet.pastille{position:relative}#bCarnet.pastille::after{content:'';position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#e8283a;box-shadow:0 0 0 2px #0a0614}
+.choix{display:flex;flex-wrap:wrap;gap:6px}.choix .mot.bon{background:#2fd07a;color:#0b1a10}.choix .mot.faux{background:#e8283a55;text-decoration:line-through}

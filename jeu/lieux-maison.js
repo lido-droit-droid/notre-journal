@@ -1,7 +1,7 @@
 // La maison : le rez-de-chaussée (entrée, salon, cuisine), l'étage (la chambre) et le toit (l'observatoire).
 import * as T from 'three'
-import { enregistrer, scene } from './moteur.js?v=1796984083'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, bois, tatami, carrelage, piece, canape, tableBasse, table, chaise, lit, etagere, lampe, plante, tapis, fenetre, porte, cadre, escalier, tv, platine, frigo, plan as planTravail, etoiles, ville, enseigne } from './kit.js?v=1796984083'
+import { enregistrer, scene } from './moteur.js?v=1796984844'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, bois, tatami, carrelage, piece, canape, tableBasse, table, chaise, lit, etagere, lampe, plante, tapis, fenetre, porte, cadre, escalier, tv, platine, frigo, plan as planTravail, etoiles, ville, enseigne } from './kit.js?v=1796984844'
 
 // un post-it avec une énigme
 function postit(p, x, y, z, ry, c = '#fff6a0', rx = 0) { const t = tex(64, 64, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#c8261e'; g.font = '900 40px serif'; g.textAlign = 'center'; g.fillText('?', 32, 46) }); const o = plane(p, .16, .16, t, x, y, z, ry); o.rotation.x = rx; o.rotation.z = (Math.random() - .5) * .3; return o }
@@ -158,13 +158,15 @@ enregistrer('toit', ctx => {
   majArbre()
   // les feux d'artifice (l'été le samedi, et au nouvel an)
   const feux = []; let fT = 1; const feu = () => { const n = 80, gg = new T.BufferGeometry(), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = Math.random() * 6.28, v = Math.acos(2 * Math.random() - 1); a[i * 3] = Math.sin(v) * Math.cos(u); a[i * 3 + 1] = Math.cos(v); a[i * 3 + 2] = Math.sin(v) * Math.sin(u) } gg.setAttribute('position', new T.BufferAttribute(a, 3)); const f = feux.find(x => x.material.opacity <= 0) || new T.Points(gg, new T.PointsMaterial({ size: .6, transparent: true, depthWrite: false })); f.material.color = new T.Color(['#ff4a6a', '#ffd45a', '#6ac8ff', '#9b7fe0', '#7dff9a'][(Math.random() * 5) | 0]); f.position.set(-20 + Math.random() * 40, 18 + Math.random() * 8, -40 - Math.random() * 15); f.userData.v = 0; f.material.opacity = 1; if (!feux.includes(f)) { feux.push(f); g.add(f) } ctx.bip(80, .4, .6, .08, 'triangle') }
+  // la porte de la serre
+  box(g, .9, 2.1, .08, new T.MeshPhysicalMaterial({ color: '#cfe8dc', transparent: true, opacity: .35, roughness: .05 }), -5.25, 1.05, -1.2); box(g, .06, 2.2, 1, std('#2a2a2a'), -5.3, 1.1, -1.2); plane(g, .8, .22, tex(256, 70, (x, w, h) => { x.fillStyle = '#1e3a24'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8f4e0'; x.font = 'bold 34px sans-serif'; x.textAlign = 'center'; x.fillText('庭 LE JARDIN', w / 2, 47) }), -5.2, 2.35, -1.2, Math.PI / 2, true)
   // l'écoutille pour redescendre
   box(g, .9, .1, .9, std('#2a2420'), 3.8, .05, 3.8); box(g, .9, .3, .05, std('#5a5862'), 3.8, .2, 3.35)
   ville(g, 0, -50, 0, 150, 34); ville(g, 0, 50, Math.PI, 150, 34); ville(g, -50, 0, Math.PI / 2, 150, 34); ville(g, 50, 0, -Math.PI / 2, 150, 34)
   const l = { nom: ['屋上', 'LE TOIT', '#9b7fe0', 'M'], scene: g, sol: 'pierre', ambiance: 'toit',
     zones: [[-5, 5, -5, 5]], obst: [[-2.5, -5.5, 2.5, -.7], [3.45, -1.35, 4.55, -.25], [-3.55, 1.1, -2.45, 1.9], [-4, 1.25, -3.45, 1.75], [-2.55, 1.25, -2, 1.75], [2.5, .5, 3.1, 1.1], [1.55, 2.95, 2.05, 3.45]],
     cam: { off: [0, 4.2, 6.8], look: [0, 1.6, -2.6] },
-    spawns: { debut: { x: 3.2, z: 3.0, a: Math.PI }, echelle: { x: 3.2, z: 3.0, a: Math.PI } },
+    spawns: { debut: { x: 3.2, z: 3.0, a: Math.PI }, echelle: { x: 3.2, z: 3.0, a: Math.PI }, jardin: { x: -4.0, z: -.6, a: Math.PI / 2 } },
     choses: [
       { x: 0, z: -.2, r: 1.1, lab: 'L’OBSERVATOIRE', act: () => ctx.partir('carnet.html', 'LES CONSTELLATIONS', '星座') },
       { x: 2.8, z: 1.5, r: 1.0, lab: 'REGARDER', act: () => { ctx.dire(['Là-haut, le petit amas tout serré, tu le vois ?'], () => ctx.enigme('e11')) } },
@@ -173,6 +175,7 @@ enregistrer('toit', ctx => {
       { x: -.6, z: 3.0, r: 1.1, lab: 'S’ALLONGER', act: () => { ctx.dire([['On voit la même lune, toi à Tokyo et moi à Paris. Juste pas à la même heure.', 'Si tu vois une étoile filante, fais un vœu pour nous deux.', 'Le ciel de Tokyo est trop éclairé, mais d’ici on en voit quand même.'][(ctx.E().cpt.allonge || 0) % 3]]); ctx.action('allonge') } },
       { x: 4.0, z: -.8, r: 1.0, lab: 'NOTRE ARBRE', act: () => { const e = ctx.E(); if (!e.vu.plante) { if (!e.obj.graine) return ctx.dire(['Un grand pot vide. Il attend une graine.']); e.vu.plante = Date.now(); ctx.chapEtape('a:planter'); majArbre(); return ctx.dire(['Tu as planté la graine de cerisier. Il faudra l’arroser.']) } ctx.action('arroser'); e.vu.arrose = (e.vu.arrose || 0) + 1; majArbre(); ctx.dire(['Tu l’arroses. ' + (e.vu.arrose < 10 ? 'Il pousse doucement.' : e.vu.arrose < 40 ? 'Il a pris des branches.' : 'C’est un vrai petit arbre maintenant.')]) } },
       { x: 2.6, z: 4.4, r: .8, lab: 'CONSTRUIRE', act: () => ctx.carton() },
+      { x: -4.6, z: -1.2, r: 1.0, lab: 'LE JARDIN', act: () => ctx.aller('jardin', 'toit', ['庭', 'LE JARDIN']) },
       { x: 3.8, z: 3.7, r: .9, lab: 'DESCENDRE', act: () => ctx.aller('etage', 'toit', ['家 · 二階', 'LA CHAMBRE']) }
     ],
     noeuds: [{ id: 'n-toit', x: -4.6, z: -4.6, y: 1.1 }],
