@@ -5,10 +5,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import * as K from './kit.js?v=1796972161'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796972161'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796972161'
-import * as A from './annee.js?v=1796972161'
+import * as K from './kit.js?v=1796983455'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796983455'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796983455'
+import * as A from './annee.js?v=1796983455'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -105,7 +105,7 @@ UI.innerHTML = `<div id="hud"><div id="lieu"><i>F</i><div><b></b><small></small>
 <div id="dlg"><span class="qui">LINA</span><div id="dTxt"></div><div id="dRep"><input id="dIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse"><button type="button" id="dOk">OK</button></div><span class="suite">▼</span></div>
 <div id="banniere"><small></small><b></b></div>
 <div id="carnet" class="ov"><div class="tete"><b>帳 · LE CARNET</b><button type="button" class="x">✕</button></div><div class="onglets"></div><div class="corps"></div></div>
-<div id="pause" class="ov"><div class="milieu"><h2>Ⅱ PAUSE</h2><button type="button" data-p="reprendre">REPRENDRE</button><button type="button" data-p="gare">RETOUR À LA GARE</button><button type="button" data-p="perso">MON PERSONNAGE</button><button type="button" data-p="son"></button><button type="button" data-p="plan">LE PLAN DES LIGNES</button><button type="button" data-p="carte">NOTRE CARTE</button><button type="button" data-p="batir">CONSTRUIRE ICI</button><button type="button" data-p="outils">LE SITE (LABO, MAGASIN…)</button><button type="button" data-p="site">QUITTER LE JEU</button></div></div>
+<div id="pause" class="ov"><div class="milieu"><h2>Ⅱ PAUSE</h2><button type="button" data-p="reprendre">REPRENDRE</button><button type="button" data-p="gare">RETOUR À LA GARE</button><button type="button" data-p="perso">MON PERSONNAGE</button><button type="button" data-p="son"></button><button type="button" data-p="joy"></button><button type="button" data-p="plan">LE PLAN DES LIGNES</button><button type="button" data-p="carte">NOTRE CARTE</button><button type="button" data-p="batir">CONSTRUIRE ICI</button><button type="button" data-p="outils">LE SITE (LABO, MAGASIN…)</button><button type="button" data-p="site">QUITTER LE JEU</button></div></div>
 <div id="plan" class="ov"><div class="tete"><b>路線図 · OÙ ON VA</b><button type="button" class="x">✕</button></div><p class="sous"></p><div class="corps"></div></div>
 <div id="studio" class="ov"><div class="tete"><b>鏡 · LE MIROIR</b><button type="button" class="x">✓ FINI</button></div><div class="qui"></div><div class="corps"></div></div>
 <div id="viseur"><div class="cadre"><i></i><i></i><i></i><i></i></div><div class="info">GR II · 28 mm · f/2.8 · ISO 400</div><div class="mis"></div><button type="button" id="bDecl" aria-label="Déclencher"></button><button type="button" id="bSortiePh" class="bt">✕ SORTIR</button></div>
@@ -231,6 +231,7 @@ $('#bPause').onclick = () => { sfx.clic(); montre('#pause', true) }
 $('#pause').addEventListener('click', e => { const p = e.target.dataset && e.target.dataset.p; if (!p) { if (e.target.id === 'pause') montre('#pause', false); return } sfx.clic()
   if (p === 'reprendre') montre('#pause', false)
   if (p === 'gare') { montre('#pause', false); aller('gare', 'quai', ['赤い糸駅', 'LA GARE']) }
+  if (p === 'joy') { ls.set('nj-jeu-joy', ls.get('nj-jeu-joy') === 'non' ? 'oui' : 'non'); return majJoy() }
   if (p === 'son') { sonOn = !sonOn; ls.set('nj-jeu-son', sonOn ? '1' : '0'); if (master) master.gain.value = sonOn ? 1 : 0; majSon() }
   if (p === 'perso') { montre('#pause', false); miroir() }
   if (p === 'plan') { montre('#pause', false); ouvrirPlan(false) }
@@ -334,6 +335,16 @@ joy.addEventListener('pointerdown', e => { J.id = e.pointerId; joy.setPointerCap
 joy.addEventListener('pointermove', e => e.pointerId === J.id && bouge(e))
 const lache = e => { if (e.pointerId !== J.id) return; J.id = null; J.x = J.y = 0; knob.style.transform = '' }
 joy.addEventListener('pointerup', lache); joy.addEventListener('pointercancel', lache)
+// glisser le doigt n'importe où sur la scène : un joystick apparaît sous le doigt
+const flot = document.createElement('div'); flot.id = 'flot'; flot.innerHTML = '<b></b>'; document.body.appendChild(flot); let G = null
+vis.addEventListener('pointerdown', e => { if (photo.on || !L || L.fixe || L.id === 'route' || ouvert() || J.id != null || e.pointerType === 'mouse' && e.button) return; G = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false } })
+addEventListener('pointermove', e => { if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x, dy = e.clientY - G.y, d = Math.hypot(dx, dy)
+  if (!G.on && d > 14) { G.on = true; flot.style.left = G.x + 'px'; flot.style.top = G.y + 'px'; flot.classList.add('on'); auto = null }
+  if (!G.on) return; const k = Math.min(1, d / 60), a = Math.atan2(dy, dx); J.x = Math.cos(a) * k; J.y = Math.sin(a) * k; flot.querySelector('b').style.transform = `translate(${J.x * 40}px,${J.y * 40}px)` })
+const finG = e => { if (!G || e.pointerId !== G.id) return; if (G.on) { J.x = J.y = 0; flot.classList.remove('on') } G = null }
+addEventListener('pointerup', finG); addEventListener('pointercancel', finG)
+setTimeout(() => majJoy());
+const majJoy = () => { const cache = ls.get('nj-jeu-joy') === 'non'; document.body.classList.toggle('sans-joy', cache); const b = $('[data-p="joy"]'); if (b) b.textContent = 'JOYSTICK : ' + (cache ? 'CACHÉ' : 'AFFICHÉ') }
 function bouge(e) { const r = joy.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), m = r.width / 2 - 14, d = Math.min(1, Math.hypot(dx, dy) / m), a = Math.atan2(dy, dx); J.x = Math.cos(a) * d; J.y = Math.sin(a) * d; knob.style.transform = `translate(${J.x * m}px,${J.y * m}px)` }
 const KEY = {}
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; KEY[e.key.toLowerCase()] = 1; if (e.key === ' ' || e.key === 'Enter') { if ($('#dlg').classList.contains('on')) $('#dlg').dispatchEvent(new PointerEvent('pointerdown')); else if (proche && !ouvert()) agir() } })

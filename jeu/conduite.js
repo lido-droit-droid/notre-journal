@@ -1,9 +1,9 @@
 // Conduire le 4x4 : on est assis au volant, on regarde autour de soi dans la voiture,
 // et on roule sur une boucle qui traverse la ville puis longe la mer.
 import * as T from 'three'
-import { defender } from './defender.js?v=1796972161'
-import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1796972161'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1796972161'
+import { defender } from './defender.js?v=1796983455'
+import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1796983455'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1796983455'
 
 enregistrer('route', c => {
   const g = scene(true); g.fog.near = 40; g.fog.far = 260
@@ -71,12 +71,21 @@ enregistrer('route', c => {
   const P0 = PTS[0]; auto.position.copy(P0); cap = Math.atan2(-TAN[0].x, -TAN[0].z)
   const cam = c.cam
   let tire = null; const cv = c.R.domElement
-  const pd = e => { if (c.L && c.L.id === 'route' && !e.target.closest('button')) tire = { x: e.clientX, y: e.clientY, yaw, pitch } }, pm = e => { if (!tire) return; yaw = Math.max(-2.6, Math.min(2.6, tire.yaw - (e.clientX - tire.x) * .006)); pitch = Math.max(-.7, Math.min(.5, tire.pitch - (e.clientY - tire.y) * .006)); regarde = 2.5 }, pu = () => tire = null
+  // conduire au doigt : la moitié gauche de l'écran est le volant (glisser à gauche ou à droite), la droite sert à regarder
+  let gaz = 0, frein = 0, volX = 0, pilote = false, tient = null
+  const pd = e => { if (!(c.L && c.L.id === 'route') || e.target.closest('button')) return; if (e.clientX < innerWidth / 2) { tient = { id: e.pointerId, x: e.clientX }; pilote = false; majP(); return } tire = { x: e.clientX, y: e.clientY, yaw, pitch } }
+  addEventListener('pointermove', e => { if (tient && e.pointerId === tient.id) volX = Math.max(-1, Math.min(1, (e.clientX - tient.x) / 80)) })
+  addEventListener('pointerup', e => { if (tient && e.pointerId === tient.id) { tient = null; volX = 0 } })
+  const pm = e => { if (!tire) return; yaw = Math.max(-2.6, Math.min(2.6, tire.yaw - (e.clientX - tire.x) * .006)); pitch = Math.max(-.7, Math.min(.5, tire.pitch - (e.clientY - tire.y) * .006)); regarde = 2.5 }, pu = () => tire = null
   cv.addEventListener('pointerdown', pd); addEventListener('pointermove', pm); addEventListener('pointerup', pu)
   // les boutons du conducteur
-  const D = document.createElement('div'); D.id = 'volant'; D.innerHTML = `<button type="button" data-k="klaxon">KLAXON</button><button type="button" data-k="radio">RADIO</button><button type="button" data-k="vue">VUE</button><button type="button" data-k="sortir">SORTIR</button>`; document.body.appendChild(D)
-  D.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; c.sfx.clic(); if (k === 'klaxon') { c.bip(392, 0, .35, .12, 'square'); c.bip(494, 0, .35, .1, 'square') } if (k === 'radio') c.mystere('radio'); if (k === 'vue') dehors = !dehors; if (k === 'sortir') { moteur(false); c.aller('garage', 'auto', ['車庫', 'LE GARAGE']) } }
-  ALLER.push(L => D.classList.toggle('on', L.id === 'route'))
+  const D = document.createElement('div'); D.id = 'volant'; D.innerHTML = `<div class="pedales"><button type="button" class="ped" data-p="frein">FREIN</button><button type="button" class="ped gaz" data-p="gaz">GAZ</button></div><button type="button" data-k="auto">PILOTE AUTO</button><button type="button" data-k="klaxon">KLAXON</button><button type="button" data-k="radio">RADIO</button><button type="button" data-k="vue">VUE</button><button type="button" data-k="sortir">SORTIR</button>`; document.body.appendChild(D)
+  D.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; c.sfx.clic(); if (k === 'klaxon') { c.bip(392, 0, .35, .12, 'square'); c.bip(494, 0, .35, .1, 'square') } if (k === 'radio') c.mystere('radio'); if (k === 'vue') dehors = !dehors; if (k === 'auto') { pilote = !pilote; majP() } if (k === 'sortir') { moteur(false); c.aller('garage', 'auto', ['車庫', 'LE GARAGE']) } }
+  c.etatRoute = () => { const p0 = PTS[iS], n0 = new T.Vector3(-TAN[iS].z, 0, TAN[iS].x); return { v: +v.toFixed(1), iS, off: +auto.position.clone().sub(p0).dot(n0).toFixed(2), lat } }
+  const majP = () => { const b = D.querySelector('[data-k=auto]'); b.textContent = pilote ? 'PILOTE AUTO · ON' : 'PILOTE AUTO'; b.classList.toggle('actif', pilote) }
+  D.querySelectorAll('.ped').forEach(b => { const on = e => { e.preventDefault(); if (b.dataset.p === 'gaz') gaz = 1; else { frein = 1; pilote = false; majP() } b.classList.add('appuye') }, off = () => { if (b.dataset.p === 'gaz') gaz = 0; else frein = 0; b.classList.remove('appuye') }
+    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off) })
+  ALLER.push(L => { D.classList.toggle('on', L.id === 'route'); document.body.classList.toggle('au-volant', L.id === 'route') })
   let osc = null, og = null
   function moteur(on) { const A = c.ac && c.ac(); if (!A) return; if (on && !osc) { osc = A.createOscillator(); og = A.createGain(); osc.type = 'sawtooth'; osc.frequency.value = 40; og.gain.value = .025; const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 400; osc.connect(f).connect(og).connect(c.master()); osc.start() } if (!on && osc) { try { osc.stop() } catch (e) { } osc = null } }
   function dessineTableau(t) { cg.fillStyle = '#0a0a0c'; cg.fillRect(0, 0, 256, 128); cg.strokeStyle = '#fff3'; cg.lineWidth = 6; cg.beginPath(); cg.arc(128, 110, 86, Math.PI, 0); cg.stroke(); const kmh = Math.abs(v) * 3.6, a = Math.PI + Math.min(1, kmh / 120) * Math.PI; cg.strokeStyle = '#ff5a3a'; cg.lineWidth = 4; cg.beginPath(); cg.moveTo(128, 110); cg.lineTo(128 + Math.cos(a) * 78, 110 + Math.sin(a) * 78); cg.stroke(); cg.fillStyle = '#fff'; cg.font = '700 28px monospace'; cg.textAlign = 'center'; cg.fillText(Math.round(kmh) + ' km/h', 128, 80); comp.needsUpdate = true
@@ -85,7 +94,9 @@ enregistrer('route', c => {
   const l = { nom: ['車 · 4x4', 'AU VOLANT', '#00a86b', 'V'], scene: g, fixe: true, conduite: true, ambiance: 'rue', camFixe: { pos: [0, 1.4, 0], look: [0, 1.3, -5] },
     entrer() { cam.fov = innerWidth < innerHeight ? 80 : 62; cam.updateProjectionMatrix(); moteur(true); D.classList.add('on'); asseoir(); if (!c.E().vu.route) { c.E().vu.route = 1; c.sauver(); c.dire(['Le rond pour conduire, vers le haut pour avancer. Fais glisser ton doigt sur l’écran pour regarder autour de toi dans la voiture.', 'La route fait le tour de la ville et longe la mer. Je suis la passagère, je mets la musique.']) } },
     sortir() { moteur(false); D.classList.remove('on'); cam.fov = innerWidth < innerHeight ? 62 : 48; cam.updateProjectionMatrix() },
-    update(dt, t) { const ent = c.entree(), acc = ent.bloque ? 0 : -ent.y, vir = ent.bloque ? 0 : ent.x
+    update(dt, t) { const ent = c.entree(); let acc = ent.bloque ? 0 : Math.max(-1, Math.min(1, -ent.y + gaz - frein)), vir = ent.bloque ? 0 : Math.max(-1, Math.min(1, ent.x + volX))
+      if (pilote && !ent.bloque) { const j = (iS + 8) % N, tg = TAN[j], voulu = Math.atan2(-tg.x, -tg.z); let e = cap - voulu; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI
+        const p0 = PTS[iS], n0 = new T.Vector3(-TAN[iS].z, 0, TAN[iS].x), off = auto.position.clone().sub(p0).dot(n0); vir = Math.max(-1, Math.min(1, e * 2.2 - (off - lat) * .25 * Math.sign(Math.cos(cap - voulu)))); if (!frein) acc = v < 13 ? .6 : 0 }
       v += (acc > .1 ? acc * 9 : acc < -.1 ? acc * 14 : -Math.sign(v) * 3) * dt; if (Math.abs(v) < .2 && Math.abs(acc) < .1) v = 0; v = Math.max(-6, Math.min(26, v))
       cap -= vir * dt * Math.min(1, Math.abs(v) / 4) * 1.3 * Math.sign(v || 1)
       const dx = -Math.sin(cap) * v * dt, dz = -Math.cos(cap) * v * dt; auto.position.x += dx; auto.position.z += dz
