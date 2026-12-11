@@ -352,3 +352,12 @@ body.passager #volant .pedales,body.passager #volant [data-k=auto],body.passager
 #jeuArc .jh button{width:40px;height:40px;border-radius:50%;border:1.5px solid #fff6;background:#14102a;color:#fff;font-size:16px}
 #jeuArc .jm{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0a0612e6;color:#fff;text-align:center;padding:24px}#jeuArc .jm.on{display:flex}
 #jeuArc .jm h3{font:800 24px -apple-system,sans-serif;margin:0}#jeuArc .jm button{min-width:220px;padding:13px;border-radius:999px;border:0;background:#e8283a;color:#fff;font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.1em}#jeuArc .jm button+button{background:#2a2440}
+/* paysage (iPhone couché) : le tableau de bord en deux colonnes, pour ne pas monter jusqu'aux boutons du haut */
+@media (orientation:landscape) and (max-height:500px){
+#volant{display:none;flex-direction:row;flex-wrap:wrap-reverse;justify-content:flex-end;align-content:flex-start;width:250px;gap:6px;bottom:calc(14px + env(safe-area-inset-bottom))}
+#volant.on{display:flex}
+#volant button{padding:7px 10px;font-size:10px}
+#volant .pedales{order:-1;width:100%;justify-content:flex-end;margin:0}
+#volant button.ped{width:64px;height:70px}
+#bChat{bottom:calc(120px + env(safe-area-inset-bottom));width:44px;height:44px}
+}

@@ -3,6 +3,7 @@
 <head>
 <script>if(!/[?&]u=/.test(location.search)){location.replace(location.pathname+"?u="+Date.now()+(location.search?"&"+location.search.slice(1):""))}</script>
 <script src="ferme.js?v=3"></script>
+<script>/* hors connexion : le téléphone garde une copie du jeu (sw.js) */ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }))</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -12,44 +13,44 @@
 <title>赤い糸 · la ville</title>
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="jeu/jeu.css?v=1797014290">
+<link rel="stylesheet" href="jeu/jeu.css?v=1797016985">
 </head>
 <body>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-import { demarrer } from './jeu/moteur.js?v=1797014290'
-import './jeu/lieux-ville.js?v=1797014290'
-import './jeu/lieux-maison.js?v=1797014290'
-import './jeu/lieux-stations.js?v=1797014290'
-import './jeu/interieurs.js?v=1797014290'
-import './jeu/conduite.js?v=1797014290'
-import './jeu/panneaux.js?v=1797014290'
-import './jeu/mysteres.js?v=1797014290'
-import './jeu/ensemble.js?v=1797014290'
-import './jeu/lieux-chambres.js?v=1797014290'
-import './jeu/batir.js?v=1797014290'
-import './jeu/jardin.js?v=1797014290'
-import './jeu/cuisine-enigmes.js?v=1797014290'
-import './jeu/arcade.js?v=1797014290'
-import './jeu/lieu.js?v=1797014290'
-import './jeu/rap.js?v=1797014290'
-import './jeu/saxo.js?v=1797014290'
-import './jeu/enigmes-ville.js?v=1797014290'
-import './jeu/habitants.js?v=1797014290'
-import './jeu/kissa.js?v=1797014290'
-import './jeu/constellations.js?v=1797014290'
-import './jeu/coffre.js?v=1797014290'
-import './jeu/cuisine.js?v=1797014290'
-import './jeu/voyages.js?v=1797014290'
-import './jeu/annee-panneau.js?v=1797014290'
-import './jeu/recompenses.js?v=1797014290'
-import './jeu/ambiances.js?v=1797014290'
-import './jeu/weekend.js?v=1797014290'
-import './jeu/kanji.js?v=1797014290'
-import './jeu/jeux.js?v=1797014290'
-import './jeu/rdv.js?v=1797014290'
-import './jeu/electricite.js?v=1797014290'
+import { demarrer } from './jeu/moteur.js?v=1797016985'
+import './jeu/lieux-ville.js?v=1797016985'
+import './jeu/lieux-maison.js?v=1797016985'
+import './jeu/lieux-stations.js?v=1797016985'
+import './jeu/interieurs.js?v=1797016985'
+import './jeu/conduite.js?v=1797016985'
+import './jeu/panneaux.js?v=1797016985'
+import './jeu/mysteres.js?v=1797016985'
+import './jeu/ensemble.js?v=1797016985'
+import './jeu/lieux-chambres.js?v=1797016985'
+import './jeu/batir.js?v=1797016985'
+import './jeu/jardin.js?v=1797016985'
+import './jeu/cuisine-enigmes.js?v=1797016985'
+import './jeu/arcade.js?v=1797016985'
+import './jeu/lieu.js?v=1797016985'
+import './jeu/rap.js?v=1797016985'
+import './jeu/saxo.js?v=1797016985'
+import './jeu/enigmes-ville.js?v=1797016985'
+import './jeu/habitants.js?v=1797016985'
+import './jeu/kissa.js?v=1797016985'
+import './jeu/constellations.js?v=1797016985'
+import './jeu/coffre.js?v=1797016985'
+import './jeu/cuisine.js?v=1797016985'
+import './jeu/voyages.js?v=1797016985'
+import './jeu/annee-panneau.js?v=1797016985'
+import './jeu/recompenses.js?v=1797016985'
+import './jeu/ambiances.js?v=1797016985'
+import './jeu/weekend.js?v=1797016985'
+import './jeu/kanji.js?v=1797016985'
+import './jeu/jeux.js?v=1797016985'
+import './jeu/rdv.js?v=1797016985'
+import './jeu/electricite.js?v=1797016985'
 demarrer()
 </script>
 </body>

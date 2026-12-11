@@ -1,6 +1,6 @@
 // Les deux vues (double exposition) et le GPS du 4x4 (nos voyages, étapes, valise, à faire, réservations, dépenses, la route en musique),
 // dans le jeu. Mêmes collections que vues.html et voiture.html. Pas de notification.
-import { ctx } from './moteur.js?v=1797014290'
+import { ctx } from './moteur.js?v=1797016985'
 const NOM = { lina: 'Lina', evan: 'Evan' }, VILLE = { lina: 'Paris', evan: 'Tokyo' }, MOI = () => ctx.WHO, AUTRE = () => ctx.WHO === 'lina' ? 'evan' : 'lina'
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const lib = () => import('../lib.js?v=19')
