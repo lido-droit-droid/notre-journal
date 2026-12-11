@@ -1,7 +1,7 @@
 // Les mystères : des choses à manipuler dans la ville, comme dans la cuisine.
 // Les indices sont dans les lieux eux-mêmes, rien n'est écrit dans le carnet avant d'avoir trouvé.
-import { ctx } from './moteur.js?v=1797000894'
-import { panneau, fermer } from './panneaux.js?v=1797000894'
+import { ctx } from './moteur.js?v=1797001392'
+import { panneau, fermer } from './panneaux.js?v=1797001392'
 
 export const MYSTERES = {
   casier: { lieu: 'poste-int', nom: 'Le casier postal', kj: '私書箱', type: 'code', n: 4, sol: '2511', aide: 'Un petit casier fermé par un cadenas à quatre chiffres.', fin: 'Dedans il y avait une carte postale de moi. Je t’écris même quand t’es pas là.' },
@@ -15,6 +15,7 @@ export const MYSTERES = {
   telephone: { lieu: 'falaise', nom: 'Le cadran du téléphone', kj: 'ダイヤル', type: 'code', n: 4, sol: '9712', aide: 'Le vieux téléphone a un cadran. Quel numéro composer ?', fin: 'Ça sonne dans le vide, et puis le vent. Je crois que j’ai entendu.' },
   photo: { lieu: 'galerie', nom: 'La photo cachée', kj: '写真', type: 'choix', n: 6, sol: 4, aide: 'Une de ces photos n’est pas comme les autres.', fin: 'Celle avec le fil. C’était pour toi depuis le début.' }
 }
+const INDICES = { casier: ['Une date, le jour puis le mois.', 'Le 25 novembre, l’anniversaire de Lina : 2511.'], radio: ['Regarde l’autocollant sur le tableau de bord.', 'J-WAVE, la radio de Tokyo, sur 81.3.'], projecteur: ['Écoute la séance du planétarium, la voix présente les constellations dans un ordre.', 'Orion d’abord, puis les Pléiades, Cassiopée et le Cygne.'], jukebox: ['L’année de Kind of Blue, de Miles Davis.', '1959.'], cloches: ['Écoute le vent jusqu’au bout, puis rejoue les clochettes dans le même ordre.', 'Tu peux réécouter autant que tu veux, il n’y a pas de limite.'], rythme: ['Le rythme de la house, avec une grosse caisse qui tape régulièrement.', 'Grosse caisse sur les cases 1, 4 et 5, caisse claire sur 3 et 7, charley sur 1, 3, 5 et 7.'], bobines: ['Une journée, du début à la fin.', 'L’aube, midi, le couchant, puis la nuit.'], jumelles: ['Paris, vu de Tokyo, c’est vers le nord-nord-ouest.', 'Vers 332°.'], telephone: ['Un nombre qu’on t’a donné au belvédère, en regardant au loin.', 'La distance jusqu’à Paris : 9712.'], photo: ['Cherche un fil rouge.', 'La cinquième photo.'] }
 const E = () => ctx.E()
 export const resolu = id => E().mys && E().mys[id]
 function gagne(id) { const m = MYSTERES[id], e = E(); e.mys = e.mys || {}; if (e.mys[id]) return; e.mys[id] = Date.now(); ctx.gagner(20); ctx.sfx.quete(); fermer(); ctx.banniere('謎解き · MYSTÈRE RÉSOLU', m.nom, 'quete'); setTimeout(() => ctx.dire([m.fin]), 1200)
@@ -23,7 +24,8 @@ function gagne(id) { const m = MYSTERES[id], e = E(); e.mys = e.mys || {}; if (e
 export function mystere(id) { const m = MYSTERES[id], e = E(); e.mysVu = e.mysVu || {}; if (!e.mysVu[id]) { e.mysVu[id] = Date.now(); ctx.sauver() }
   if (resolu(id)) return ctx.dire(['Celui-là tu l’as déjà résolu. ' + m.fin])
   panneau(m.kj + ' · ' + m.nom.toUpperCase(), [['m', '']], (k, C) => {
-    C.innerHTML = `<p class="aide">${m.aide}</p><div class="myst"></div>`; const Z = C.querySelector('.myst')
+    C.innerHTML = `<p class="aide">${m.aide}</p><div class="myst"></div><button type="button" class="gros sec" data-ind>UN INDICE</button><p class="aide" id="indT"></p>`; const Z = C.querySelector('.myst')
+    { let n = 0; C.querySelector('[data-ind]').onclick = () => { const l = INDICES[id] || []; if (!l.length) return; C.querySelector('#indT').textContent = l[Math.min(n, l.length - 1)]; n++; if (n >= l.length) C.querySelector('[data-ind]').textContent = 'C’EST LE DERNIER INDICE'; else C.querySelector('[data-ind]').textContent = 'UN AUTRE INDICE' } }
     if (m.type === 'code') { const v = Array(m.n).fill(0); Z.innerHTML = `<div class="roues">${v.map((_, i) => `<div class="roue"><button type="button" data-i="${i}" data-d="1">▲</button><b>0</b><button type="button" data-i="${i}" data-d="-1">▼</button></div>`).join('')}</div><button type="button" class="gros" data-ok>ESSAYER</button>`
       Z.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const i = +b.dataset.i; v[i] = (v[i] + +b.dataset.d + 10) % 10; Z.querySelectorAll('.roue b')[i].textContent = v[i]; ctx.bip(1400 + v[i] * 40, 0, .04, .03, 'square') })
       Z.querySelector('[data-ok]').onclick = () => v.join('') === m.sol ? gagne(id) : (ctx.sfx.non(), Z.querySelector('.roues').classList.remove('non'), void Z.offsetWidth, Z.querySelector('.roues').classList.add('non')) }

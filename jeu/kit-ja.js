@@ -1,6 +1,6 @@
 // La maison japonaise : poutres sombres, grandes fenêtres quadrillées en bois, shoji en papier, lanternes en papier, lumière de fin d'après-midi au sol.
 import * as T from 'three'
-import { std, box, put, grp, tex, rep, bois } from './kit.js?v=1797000894'
+import { std, box, put, grp, tex, rep, bois } from './kit.js?v=1797001392'
 
 export const BOIS_SOMBRE = '#4a2a18', BOIS_CHAUD = '#7a4526'
 const boisS = () => std('#fff', { map: rep(bois('#5a3420', '#3e2214', 8), 1, 2), roughness: .6 })

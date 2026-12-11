@@ -1,7 +1,7 @@
 // Des énigmes partout dans la ville, sur tout ce qui l'intéresse : jazz, musique, maths, astronomie, anthropologie, physique, chimie, art, cinéma, mode.
 // Chacune est un petit « ? » lumineux. Une fois trouvée, on garde l'explication dans le carnet.
 import * as T from 'three'
-import { ctx, ALLER } from './moteur.js?v=1797000894'
+import { ctx, ALLER } from './moteur.js?v=1797001392'
 
 const DOM = { jazz: ['ジャズ', 'JAZZ', '#f2c21a'], musique: ['音楽', 'MUSIQUE', '#ff7ab0'], maths: ['数学', 'MATHS', '#5ad8ff'], astro: ['天文', 'ASTRONOMIE', '#9b7fff'], anthropo: ['人類学', 'ANTHROPOLOGIE', '#e8a05a'], physique: ['物理', 'PHYSIQUE', '#6aff9a'], chimie: ['化学', 'CHIMIE', '#ff6a5a'], art: ['美術', 'ART', '#ffffff'], cinema: ['映画', 'CINÉMA', '#ffd88a'], mode: ['服飾', 'MODE', '#c8a0ff'], rap: ['ラップ', 'RAP', '#ff9a3a'] }
 // [id, lieu, x, z, domaine, question, choix (ou null pour un code), réponse, explication]
@@ -68,10 +68,11 @@ async function perso() { try { const { SEEN_FILMS, WATCHLIST } = await import('.
 
 function ouvrir(e) { const [id, , , , d] = e, D = DOM[d]
   const montre = (q, choix0, rep0, ex) => { let choix = choix0, rep = rep0; if (choix0) { const o = choix0.map((c, i) => [c, i]).sort(() => Math.random() - .5); choix = o.map(x => x[0]); rep = o.findIndex(x => x[1] === rep0) } ctx.panneau(D[0] + ' · ÉNIGME · ' + D[1], [], (k, C) => { const fait = enig()[id]
-    C.innerHTML = `<div class="papier"><p style="font:600 17px -apple-system,sans-serif">${q}</p></div>` + (fait ? `<div class="lv-sec"><b>✓ TROUVÉE</b><small style="color:#ddd">${ex}</small></div>` : choix ? `<div class="sons">${choix.map((c, i) => `<button type="button" data-c="${i}"><b>${c}</b></button>`).join('')}</div><p class="aide" id="eqM"></p>` : `<div class="lv-ligne">RÉPONSE <input id="eqR" class="lv-q" style="width:140px" inputmode="decimal"></div><button type="button" class="gros" id="eqOk">VALIDER</button><p class="aide" id="eqM"></p>`)
+    C.innerHTML = `<div class="papier"><p style="font:600 17px -apple-system,sans-serif">${q}</p></div>` + (fait ? `<div class="lv-sec"><b>✓ TROUVÉE</b><small style="color:#ddd">${ex}</small></div>` : choix ? `<div class="sons">${choix.map((c, i) => `<button type="button" data-c="${i}"><b>${c}</b></button>`).join('')}</div><p class="aide" id="eqM"></p>` : `<div class="lv-ligne">RÉPONSE <input id="eqR" class="lv-q" style="width:140px" inputmode="decimal"></div><button type="button" class="gros" id="eqOk">VALIDER</button><p class="aide" id="eqM"></p>` + (fait ? '' : '<button type="button" class="gros sec" id="eqI">UN INDICE</button><p class="aide" id="eqIT"></p>'))
     const bon = () => { enig()[id] = Date.now(); ctx.action('enigme-ville'); ctx.gagner && ctx.gagner(8); ctx.banniere(D[0] + ' · ' + D[1], 'Énigme trouvée · ' + Object.keys(enig()).length + ' / ' + E.length, 'quete'); montre(q, choix0, rep0, ex) }
     const faux = () => { const m = C.querySelector('#eqM'); if (m) m.textContent = ['Pas ça. Réfléchis encore.', 'Non, essaie autre chose.', 'Presque… ou pas.'][Math.floor(Math.random() * 3)] }
     C.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ctx.sfx.clic(); +b.dataset.c === rep ? bon() : faux() })
+    const ind = C.querySelector('#eqI'); if (ind) ind.onclick = () => { ind.remove(); if (choix) { const faux2 = C.querySelectorAll('[data-c]'); let k = 0; faux2.forEach(b => { if (+b.dataset.c !== rep && k < 2) { b.style.opacity = '.25'; b.disabled = true; k++ } }); C.querySelector('#eqIT').textContent = 'Il ne reste que deux réponses possibles.' } else { const r = String(rep), nb = r.replace(/\D/g, '').length; C.querySelector('#eqIT').textContent = nb < 2 ? 'La réponse est un seul chiffre.' : `La réponse a ${nb} chiffres et commence par ${r[0]}.` } }
     const ok = C.querySelector('#eqOk'); if (ok) ok.onclick = () => { const v = C.querySelector('#eqR').value.trim().replace(',', '.').replace(/\s/g, ''); const r = String(rep); (v === r || (id === 'p1' && Math.abs(+v - 340) <= 10) || (+v && +v === +r)) ? bon() : faux() } }) }
   if (e[5] === 'perso') { perso().then(p => p ? montre(p.q, p.choix, p.rep, p.ex) : null); return }
   montre(e[5], e[6], e[6] ? e[7] : e[7], e[8]) }

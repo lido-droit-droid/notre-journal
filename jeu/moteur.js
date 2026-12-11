@@ -5,10 +5,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import * as K from './kit.js?v=1797000894'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1797000894'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1797000894'
-import * as A from './annee.js?v=1797000894'
+import * as K from './kit.js?v=1797001392'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1797001392'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1797001392'
+import * as A from './annee.js?v=1797001392'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -105,7 +105,7 @@ UI.innerHTML = `<div id="hud"><div id="lieu"><i>F</i><div><b></b><small></small>
 <div id="dlg"><span class="qui">LINA</span><div id="dTxt"></div><div id="dRep"><input id="dIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse"><button type="button" id="dOk">OK</button></div><span class="suite">▼</span></div>
 <div id="banniere"><small></small><b></b></div>
 <div id="carnet" class="ov"><div class="tete"><b>帳 · LE CARNET</b><button type="button" class="x">✕</button></div><div class="onglets"></div><div class="corps"></div></div>
-<div id="pause" class="ov"><div class="milieu"><h2>Ⅱ PAUSE</h2><button type="button" data-p="reprendre">REPRENDRE</button><button type="button" data-p="gare">RETOUR À LA GARE</button><button type="button" data-p="perso">MON PERSONNAGE</button><button type="button" data-p="son"></button><button type="button" data-p="joy"></button><button type="button" data-p="plan">LE PLAN DES LIGNES</button><button type="button" data-p="carte">NOTRE CARTE</button><button type="button" data-p="batir">CONSTRUIRE ICI</button><button type="button" data-p="essentiel">L’ESSENTIEL (RESTOS, LIVRES, FILMS, PLAYLISTS)</button><button type="button" data-p="nous">NOUS DEUX (PARLER, RENDEZ-VOUS)</button><button type="button" data-p="outils">LE SITE (LABO, MAGASIN…)</button><button type="button" data-p="site">QUITTER LE JEU</button></div></div>
+<div id="pause" class="ov"><div class="milieu"><h2>Ⅱ PAUSE</h2><button type="button" data-p="reprendre">REPRENDRE</button><button type="button" data-p="gare">RETOUR À LA GARE</button><button type="button" data-p="perso">MON PERSONNAGE</button><button type="button" data-p="son"></button><button type="button" data-p="joy"></button><button type="button" data-p="plan">LE PLAN DES LIGNES</button><button type="button" data-p="carte">NOTRE CARTE</button><button type="button" data-p="batir">CONSTRUIRE ICI</button><button type="button" data-p="aide">AIDE · UN PROBLÈME ?</button><button type="button" data-p="essentiel">L’ESSENTIEL (RESTOS, LIVRES, FILMS, PLAYLISTS)</button><button type="button" data-p="nous">NOUS DEUX (PARLER, RENDEZ-VOUS)</button><button type="button" data-p="outils">LE SITE (LABO, MAGASIN…)</button><button type="button" data-p="site">QUITTER LE JEU</button></div></div>
 <div id="plan" class="ov"><div class="tete"><b>路線図 · OÙ ON VA</b><button type="button" class="x">✕</button></div><p class="sous"></p><div class="corps"></div></div>
 <div id="studio" class="ov"><div class="tete"><b>鏡 · LE MIROIR</b><button type="button" class="x">✓ FINI</button></div><div class="qui"></div><div class="corps"></div></div>
 <div id="viseur"><div class="cadre"><i></i><i></i><i></i><i></i></div><div class="info">GR II · 28 mm · f/2.8 · ISO 400</div><div class="mis"></div><button type="button" id="bDecl" aria-label="Déclencher"></button><button type="button" id="bSortiePh" class="bt">✕ SORTIR</button></div>
@@ -195,7 +195,7 @@ const OUTILS = [
   ['cabine.html', '電話', 'LA CABINE', 'La cabine pour s’appeler.'],
   ['cadeaux.html', '宝箱', 'LE COFFRE', 'Ce qu’on a trouvé et gardé.'],
   ['voiture.html', '地球', 'LA TERRE', 'La voiture et la route.'],
-  ['index.html', '年', 'NOTRE ANNÉE', 'L’accueil du site, comme avant.']]
+  ['index.html?site', '年', 'NOTRE ANNÉE', 'L’accueil du site, comme avant.']]
 function outils(C) { C.innerHTML = `<p class="aide">Toutes les pages du site, comme avant, avec leurs boutons et leurs explications. Elles s’ouvrent par-dessus le jeu, la croix en haut ramène ici.</p><div class="sons">${OUTILS.map(([h, kj, n, d, ok, pas], i) => { const o = !ok || ok(); return `<div class="ligne" style="display:flex;align-items:center;gap:8px"><span style="flex:1"><b>${kj} · ${n}</b><br><small style="opacity:.8">${o ? d : (pas || 'Pas encore ouvert.')}</small></span>${o ? `<button type="button" class="mot" data-h="${i}">OUVRIR</button>` : '<small>🔒</small>'}</div>` }).join('')}</div>`
   C.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { sfx.clic(); const [h, kj, n] = OUTILS[+b.dataset.h]; montre('#carnet', false); partir(h, n, kj) }) }
 const ESSENTIEL = [['carte', '地図', 'NOS RESTOS ET PHOTOS'], ['livres', '本', 'NOS LIVRES'], ['films', '映画', 'NOS FILMS · LETTERBOXD'], ['musique', '音', 'NOS PLAYLISTS'], ['ecoutes', '聴', 'NOS ÉCOUTES'], ['lettres', '糸', 'NOS LETTRES']]
@@ -241,10 +241,16 @@ $('#pause').addEventListener('click', e => { const p = e.target.dataset && e.tar
   if (p === 'plan') { montre('#pause', false); ouvrirPlan(false) }
   if (p === 'carte') { montre('#pause', false); ctx.carte() }
   if (p === 'batir') { montre('#pause', false); ctx.carton() }
+  if (p === 'aide') { montre('#pause', false); return ctx.panneau('助 · AIDE', [], (k, C) => { C.innerHTML = `<div class="lv-sec"><b>SE DÉPLACER</b><small>Le joystick, ou glisse le doigt n’importe où sur l’écran, ou touche le sol pour y aller. En voiture : les pédales à droite, la moitié gauche de l’écran est le volant, et le pilote auto.</small></div>
+      <div class="lv-sec"><b>RETROUVER LES CHOSES</b><small>Le nom du lieu en haut à gauche liste tout ce qu’on peut faire ici. ↩ revient au lieu d’avant, 🚇 ouvre le plan du métro, 📒 le carnet avec l’essentiel (restos, livres, films, playlists).</small></div>
+      <div class="lv-sec"><b>BLOQUÉ SUR UNE ÉNIGME ?</b><small>Chaque énigme et chaque mystère a un bouton « un indice ». Les habitants en donnent aussi, demande-leur.</small></div>
+      <button type="button" class="gros" data-sg>SIGNALER UN PROBLÈME</button><button type="button" class="gros sec" data-rl>RECHARGER LE JEU</button><p class="aide">Si quelque chose bug ou s’affiche mal, signale-le avec une capture d’écran, tout le contexte technique est joint.</p>`
+      C.querySelector('[data-sg]').onclick = () => { ctx.fermerPanneau(); import('../signaler.js').then(m => m.ouvrir('Le jeu · ' + (L ? L.nom[0] + ' ' + L.nom[1] : ''))).catch(() => { }) }
+      C.querySelector('[data-rl]').onclick = () => { sauver(true); location.replace('jeu.html?u=' + Date.now() + (/lina-[0-9a-f]+/.test(location.search) ? '&' + location.search.match(/lina-[0-9a-f]+/)[0] : '')) } }) }
   if (p === 'essentiel') { montre('#pause', false); return carnet() }
   if (p === 'nous') { montre('#pause', false); return ctx.nous && ctx.nous('parler') }
   if (p === 'outils') { montre('#pause', false); return carnet('site') }
-  if (p === 'site') { sauver(true); location.href = 'index.html' } })
+  if (p === 'site') { sauver(true); location.href = 'index.html?site' } })
 
 // ---------- plan des lignes ----------
 // le plan de métro dessiné : toutes les lignes passent par la gare, on fait glisser, on zoome, on touche sa station
