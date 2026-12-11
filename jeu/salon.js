@@ -4,9 +4,9 @@
 // écouter et reformuler avant de répondre, le bâton de parole, la pause quand ça monte trop, respirer, ce qui va bien.
 // Elle aide à se parler, elle ne remplace pas une thérapie.
 import * as T from 'three'
-import { enregistrer, scene, ctx } from './moteur.js?v=1797024382'
-import { std, box, cyl, sph, grp, lum, piece } from './kit.js?v=1797024382'
-import { poutres, fenetreJa, lanterne, soleilAuSol, tapisZen, tableBasseNoire } from './kit-ja.js?v=1797024382'
+import { enregistrer, scene, ctx } from './moteur.js?v=1797024792'
+import { std, box, cyl, sph, grp, lum, piece } from './kit.js?v=1797024792'
+import { poutres, fenetreJa, lanterne, soleilAuSol, tapisZen, tableBasseNoire } from './kit-ja.js?v=1797024792'
 const TZ = w => w === 'evan' ? 'Asia/Tokyo' : 'Europe/Paris', NOM = { lina: 'Lina', evan: 'Evan' }, MOI = () => ctx.WHO, AUTRE = () => ctx.WHO === 'lina' ? 'evan' : 'lina'
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const lib = () => import('../lib.js?v=19')
