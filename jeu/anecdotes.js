@@ -1,6 +1,6 @@
 // Vrai ou faux ? Des anecdotes rares sur le jazz, Coltrane et les autres. Le patron du kissa et Kenta, le disquaire, les racontent.
 // Chaque réponse donne l'histoire vraie, même quand la phrase était fausse.
-import { ctx, ALLER } from './moteur.js?v=1797027751'
+import { ctx, ALLER } from './moteur.js?v=1797028810'
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 // [phrase, vrai ?, l'histoire]
 const A = [

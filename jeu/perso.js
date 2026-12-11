@@ -1,6 +1,6 @@
 // Les personnages : un modèle qu'on habille selon des réglages, et toutes les options.
 import * as T from 'three'
-import { std, em, put, box, rbox, cyl, sph, grp } from './kit.js?v=1797027751'
+import { std, em, put, box, rbox, cyl, sph, grp } from './kit.js?v=1797028810'
 
 export const OPTIONS = {
   peau: { nom: 'PEAU', v: ['#f6dcc4', '#eac4a2', '#d9a77e', '#b97f56', '#8d5a3a', '#5e3a24'] },

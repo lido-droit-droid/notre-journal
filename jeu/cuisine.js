@@ -1,6 +1,6 @@
 // La cuisine, dans le jeu : nos recettes au fil rouge, le frigo (la liste de courses partagée) et la porte du frigo (nos plats en photo).
 // Mêmes collections que cuisine.html : recettes, courses, plats, plats_img. Pas de notification.
-import { ctx } from './moteur.js?v=1797027751'
+import { ctx } from './moteur.js?v=1797028810'
 const NOM = { lina: 'Lina', evan: 'Evan' }, MOI = () => ctx.WHO
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const lib = () => import('../lib.js?v=19')
