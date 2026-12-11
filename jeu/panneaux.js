@@ -1,6 +1,6 @@
 // Les écrans du jeu qui gardent le site utile : la borne du cinéma (nos films, son Letterboxd),
 // le jukebox (notre playlist), les lettres, les écoutes, la fiche d'une adresse.
-import { ctx } from './moteur.js?v=1796999947'
+import { ctx } from './moteur.js?v=1797000435'
 
 const $ = s => document.querySelector(s)
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])

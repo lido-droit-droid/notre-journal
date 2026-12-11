@@ -1,8 +1,8 @@
 // L'électricité de la maison : dix leçons qui s'ouvrent l'une après l'autre.
 // Chaque leçon : un cours, deux petites questions, puis tu câbles pour de vrai sur le schéma, et on met sous tension.
 // Le circuit est vraiment calculé (loi d'Ohm, nœuds), aux normes du Japon : 100 V, phase noire, neutre blanc, terre verte.
-import { ctx } from './moteur.js?v=1796999947'
-import { panneau, fermer } from './panneaux.js?v=1796999947'
+import { ctx } from './moteur.js?v=1797000435'
+import { panneau, fermer } from './panneaux.js?v=1797000435'
 
 const U = 100
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])

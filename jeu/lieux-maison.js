@@ -1,8 +1,8 @@
 // La maison : le rez-de-chaussée (entrée, salon, cuisine), l'étage (la chambre) et le toit (l'observatoire).
 import * as T from 'three'
-import { enregistrer, scene } from './moteur.js?v=1796999947'
-import { poutres, fenetreJa, shojiPanneau, lanterne, soleilAuSol, tapisZen, tableBasseNoire, fauteuilVintage, futon } from './kit-ja.js?v=1796999947'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, bois, tatami, carrelage, piece, canape, tableBasse, table, chaise, lit, etagere, lampe, plante, tapis, fenetre, porte, cadre, escalier, tv, platine, frigo, plan as planTravail, etoiles, ville, enseigne } from './kit.js?v=1796999947'
+import { enregistrer, scene } from './moteur.js?v=1797000435'
+import { poutres, fenetreJa, shojiPanneau, lanterne, soleilAuSol, tapisZen, tableBasseNoire, fauteuilVintage, futon } from './kit-ja.js?v=1797000435'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, bois, tatami, carrelage, piece, canape, tableBasse, table, chaise, lit, etagere, lampe, plante, tapis, fenetre, porte, cadre, escalier, tv, platine, frigo, plan as planTravail, etoiles, ville, enseigne } from './kit.js?v=1797000435'
 
 // un post-it avec une énigme
 function postit(p, x, y, z, ry, c = '#fff6a0', rx = 0) { const t = tex(64, 64, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#c8261e'; g.font = '900 40px serif'; g.textAlign = 'center'; g.fillText('?', 32, 46) }); const o = plane(p, .16, .16, t, x, y, z, ry); o.rotation.x = rx; o.rotation.z = (Math.random() - .5) * .3; return o }

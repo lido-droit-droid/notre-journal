@@ -1,7 +1,7 @@
 // Des énigmes partout dans la ville, sur tout ce qui l'intéresse : jazz, musique, maths, astronomie, anthropologie, physique, chimie, art, cinéma, mode.
 // Chacune est un petit « ? » lumineux. Une fois trouvée, on garde l'explication dans le carnet.
 import * as T from 'three'
-import { ctx, ALLER } from './moteur.js?v=1796999947'
+import { ctx, ALLER } from './moteur.js?v=1797000435'
 
 const DOM = { jazz: ['ジャズ', 'JAZZ', '#f2c21a'], musique: ['音楽', 'MUSIQUE', '#ff7ab0'], maths: ['数学', 'MATHS', '#5ad8ff'], astro: ['天文', 'ASTRONOMIE', '#9b7fff'], anthropo: ['人類学', 'ANTHROPOLOGIE', '#e8a05a'], physique: ['物理', 'PHYSIQUE', '#6aff9a'], chimie: ['化学', 'CHIMIE', '#ff6a5a'], art: ['美術', 'ART', '#ffffff'], cinema: ['映画', 'CINÉMA', '#ffd88a'], mode: ['服飾', 'MODE', '#c8a0ff'], rap: ['ラップ', 'RAP', '#ff9a3a'] }
 // [id, lieu, x, z, domaine, question, choix (ou null pour un code), réponse, explication]
@@ -88,4 +88,6 @@ ALLER.push(L => { if (faites.has(L.scene)) return; faites.add(L.scene); const l 
 // le carnet des énigmes, par thème
 export function carnetEnigmes(C) { const f = enig(); const nom = { bar: 'au kissa', disquaire: 'chez le disquaire', ruelle: 'dans la ruelle', rue: 'dans notre rue', 'salle-cine': 'dans la salle de cinéma', arcade: 'à l’arcade', belvedere: 'au belvédère', gare: 'à la gare', sanctuaire: 'au sanctuaire', cinema: 'devant le cinéma', 'poste-int': 'à la poste', galerie: 'à la galerie', annee: 'au hall de l’année', chambres: 'dans nos chambres', planetarium: 'au planétarium', 'planetarium-int': 'sous la coupole', toit: 'sur le toit', falaise: 'à la falaise', konbini: 'au konbini', poste: 'devant la poste', garage: 'au garage', jardin: 'au jardin', maison: 'à la maison', serre: 'dans la grande serre' }
   C.innerHTML = `<p class="aide">${Object.keys(f).length} énigmes trouvées sur ${E.length}. Elles flottent en « ? » dans toute la ville.</p>` + Object.entries(DOM).map(([d, [kj, n, col]]) => { const l = E.filter(e => e[4] === d); return `<div class="lv-sec"><b style="color:${col}">${kj} · ${n} · ${l.filter(e => f[e[0]]).length} / ${l.length}</b>${l.map(e => f[e[0]] ? `<small style="color:#ddd">✓ ${e[5] === 'perso' ? 'Tes films' : e[8]}</small>` : `<small>? ${nom[e[1]] || ''}</small>`).join('')}</div>` }).join('') }
-Object.assign(ctx, { carnetEnigmes })
+const NOMS_L = { bar: 'au kissa', disquaire: 'chez le disquaire', ruelle: 'dans la ruelle', rue: 'dans votre rue', 'salle-cine': 'dans la salle de cinéma', arcade: 'à l’arcade', belvedere: 'au belvédère', gare: 'à la gare', sanctuaire: 'au sanctuaire', cinema: 'devant le cinéma', 'poste-int': 'à la poste', galerie: 'à la galerie', annee: 'dans le hall de l’année', chambres: 'dans vos chambres', planetarium: 'au planétarium', 'planetarium-int': 'sous la coupole', toit: 'sur le toit', falaise: 'à la falaise', konbini: 'au konbini', poste: 'devant la poste', garage: 'au garage', jardin: 'au jardin', maison: 'à la maison', serre: 'dans la grande serre' }
+const prochaineEnigme = () => { const f = enig(), l = E.filter(e => !f[e[0]]); if (!l.length) return ''; const e = l[Math.floor(Math.random() * l.length)]; return (NOMS_L[e[1]] || '') + ', sur ' + DOM[e[4]][1].toLowerCase() }
+Object.assign(ctx, { carnetEnigmes, prochaineEnigme })
