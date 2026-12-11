@@ -1,8 +1,8 @@
 // Le jazz dans le jeu : un saxophone ténor au kissa (jouer, jammer avec le trio du jeudi, apprendre), la radio du métro qui passe sa musique,
 // ses films en affiches dans la ruelle, ses disques au mur du disquaire, et les histoires de jazz du patron.
 import * as T from 'three'
-import { ctx, ALLER } from './moteur.js?v=1797027219'
-import { std, put, box, cyl, grp, tex, plane } from './kit.js?v=1797027219'
+import { ctx, ALLER } from './moteur.js?v=1797027751'
+import { std, put, box, cyl, grp, tex, plane } from './kit.js?v=1797027751'
 
 // ---------- le son du saxophone (synthèse : souffle, anche, vibrato) ----------
 const AC = () => ctx.ac && ctx.ac(), OUT = () => (ctx.master && ctx.master()) || AC().destination

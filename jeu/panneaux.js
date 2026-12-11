@@ -1,6 +1,6 @@
 // Les écrans du jeu qui gardent le site utile : la borne du cinéma (nos films, son Letterboxd),
 // le jukebox (notre playlist), les lettres, les écoutes, la fiche d'une adresse.
-import { ctx } from './moteur.js?v=1797027219'
+import { ctx } from './moteur.js?v=1797027751'
 
 const $ = s => document.querySelector(s)
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -64,7 +64,7 @@ async function jouer(l, i) { liste = l; idx = i; const t = l[i]; await lecteur()
   if (!url) { b.querySelector('small').textContent = 'introuvable, essaie un autre'; return } const a = (window.__njSon && window.__njSon._ok) ? window.__njSon : new Audio(); if (a.__flux) a.__flux.a = null; a.__flux = null; a.src = url; a.onended = () => { dispatchEvent(new CustomEvent('nj-fin-morceau', { detail: t })); jouer(liste, (idx + 1) % liste.length) }; son = a; b.classList.remove('vid'); a.play().then(maj).catch(() => { }); b.querySelector('small').textContent = (t.artist || '') + ' · extrait' }
 const grilleSons = (C, l, aide) => { C.innerHTML = `<p class="aide">${aide}</p><div class="pochettes">${l.map((t, i) => `<button type="button" data-i="${i}"><span style="background-image:url('${esc(t.art || '')}')"></span><b>${esc(t.title)}</b><small>${esc(t.artist || '')}</small></button>`).join('')}</div>`; C.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { ctx.sfx.clic(); jouer(l, +b.dataset.i) }) }
 export async function nosSons() { if (SONS) return SONS; let base = []; try { const { NANA } = await import('../nana.js'); base = NANA.map(n => ({ id: n.id, title: n.title, artist: n.artist, album: n.album, year: n.year, art: n.art })) } catch (e) { }
-  const a = await ctx.donnees('songs'); SONS = base.concat((a || []).filter(x => x && x.title && !x.hidden).map(x => ({ id: x.trackId || 0, title: x.title, artist: x.artist || '', album: x.album || '', art: x.art || '', preview: x.preview || x.previewUrl || '', note: x.note }))); return SONS }
+  const a = await ctx.donnees('songs'); SONS = base.concat((a || []).filter(x => x && x.title && !x.hidden).map(x => ({ id: x.trackId || (x.d ? 'dz' + x.d : 0), d: x.d, doc: x.id, by: x.by || x.byWho, title: x.title, artist: x.artist || '', album: x.album || '', art: x.art || '', preview: x.preview || x.previewUrl || '', note: x.note }))); return SONS }
 // Saturne, dans le jeu : ajouter un son, importer une playlist Deezer
 const ajoute = async (c, d) => (await import('../lib.js?v=19')).add(c, d)
 function dz(path) { return new Promise((res, rej) => { const cb = 'dzj' + Math.random().toString(36).slice(2), el = document.createElement('script'); const done = () => { delete window[cb]; el.remove() }
@@ -73,7 +73,7 @@ function jsonp(url) { return new Promise((res, rej) => { const cb = 'jp' + Math.
   window[cb] = j => { done(); res(j) }; el.onerror = () => { done(); rej(new Error('jsonp')) }; el.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb; document.head.appendChild(el); setTimeout(() => { done(); rej(new Error('timeout')) }, 10000) }) }
 // recherche de morceaux : Deezer d'abord (morceaux entiers), iTunes si Deezer ne répond pas
 async function chercherSons(q, n = 10) {
-  try { const j = await dz('/search/track?limit=' + n + '&q=' + encodeURIComponent(q)); const l = (j.data || []).filter(t => t.readable !== false).map(t => ({ id: 'dz' + t.id, d: t.id, title: t.title_short || t.title, artist: t.artist && t.artist.name || '', album: t.album && t.album.title || '', year: '', art: t.album && (t.album.cover_big || t.album.cover_medium) || '', preview: t.preview || '', link: t.link || 'https://www.deezer.com/track/' + t.id })); if (l.length) return l } catch (x) { }
+  try { const j = await dz('/search/track?limit=' + n + '&q=' + encodeURIComponent(q)); const l = (j.data || []).filter(t => t.readable !== false).map(t => ({ d: t.id, title: t.title_short || t.title, artist: t.artist && t.artist.name || '', album: t.album && t.album.title || '', year: '', art: t.album && (t.album.cover_big || t.album.cover_medium) || '', preview: t.preview || '', link: t.link || 'https://www.deezer.com/track/' + t.id })); if (l.length) return l } catch (x) { }
   const j = await jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=' + n + '&country=FR&term=' + encodeURIComponent(q))
   return (j.results || []).map(r => ({ trackId: r.trackId, title: r.trackName, artist: r.artistName, album: r.collectionName || '', year: +String(r.releaseDate || '').slice(0, 4) || '', art: (r.artworkUrl100 || '').replace('100x100bb', '600x600bb'), preview: r.previewUrl || '' })) }
 function ajouterSon(C) { let choisi = null, tq = 0

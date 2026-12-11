@@ -387,3 +387,5 @@ body.passager #volant .pedales,body.passager #volant [data-k=auto],body.passager
 #tiroirMus .tm-imp{display:flex;flex-direction:column;gap:6px}#tiroirMus .tm-imp .aide{font:400 12px -apple-system,sans-serif;color:#ccc;margin:0}
 #tiroirMus .tm-imp input{width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1.5px solid #ffffff40;background:#0a0814;color:#fff;font:400 16px -apple-system,sans-serif}
 #tiroirMus .tm-imp .pochettes{display:flex;flex-direction:column;gap:4px}
+#tiroirMus .tm-ligne{display:flex;align-items:center;gap:4px}#tiroirMus .tm-ligne>button[data-i]{flex:1;min-width:0}
+#tiroirMus .tm-l button.tm-sup{display:block;flex:none;width:auto;min-width:34px;padding:8px;color:#aaa;font:600 12px -apple-system,sans-serif}#tiroirMus .tm-l button.tm-sup.sur{color:#fff;background:#e8263a;font-size:10px}

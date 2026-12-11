@@ -1,7 +1,7 @@
 // Les habitants : des gens du quartier qui parlent, se souviennent de toi, changent de conversation chaque jour,
 // donnent des indices, demandent un service, recommandent un film ou un morceau, et te disent si l'autre est passé.
-import { ctx, ALLER } from './moteur.js?v=1797027219'
-import { creer, animer } from './perso.js?v=1797027219'
+import { ctx, ALLER } from './moteur.js?v=1797027751'
+import { creer, animer } from './perso.js?v=1797027751'
 
 const NOM = { lina: 'Lina', evan: 'Evan' }, MOI = () => ctx.WHO, AUTRE = () => ctx.WHO === 'lina' ? 'evan' : 'lina'
 const jourN = () => Math.floor((Date.now() + 9 * 36e5) / 864e5)
