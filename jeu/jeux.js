@@ -1,7 +1,7 @@
 // Les autres jeux de la salle d'arcade, chacun avec ses niveaux du plus facile au plus dur.
 // Ils s'ouvrent en réussissant des choses : le bowling après le niveau 3 du billard, le air hockey après 5 niveaux de bowling,
 // le taiko après trois jams du jeudi au kissa.
-import { ctx } from './moteur.js?v=1797016985'
+import { ctx } from './moteur.js?v=1797019340'
 const ls = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } }
 const prog = () => ls.get('nj-arcade-jeux', { bowling: 0, hockey: 0, taiko: 0, records: {} })
 const garde = p => ls.set('nj-arcade-jeux', p)

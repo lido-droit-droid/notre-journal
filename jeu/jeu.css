@@ -361,3 +361,4 @@ body.passager #volant .pedales,body.passager #volant [data-k=auto],body.passager
 #volant button.ped{width:64px;height:70px}
 #bChat{bottom:calc(120px + env(safe-area-inset-bottom));width:44px;height:44px}
 }
+#pause .quijoue{margin:-4px 0 10px;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#ffffffb0;text-align:center}#pause .quijoue b{color:#ff5a68}

@@ -1,7 +1,7 @@
 // Le kissa de Saturne, dans le jeu : le mur de disques et la platine, la radio de Saturne (le même morceau pour nous deux à la même heure),
 // le disque du soir, les anneaux de Saturne (un par morceau écouté jusqu'au bout), les cartes de demande, et le dessin aux douze notes.
 // Mêmes données que la page du kissa : kissa_platine, kissa_soir, anneaux, kissa_cartes.
-import { ctx } from './moteur.js?v=1797016985'
+import { ctx } from './moteur.js?v=1797019340'
 
 const NOM = { lina: 'Lina', evan: 'Evan' }, MOI = () => ctx.WHO, AUTRE = () => ctx.WHO === 'lina' ? 'evan' : 'lina'
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
