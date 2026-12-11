@@ -1,8 +1,8 @@
 // La ville : la gare, le train, la rue de la maison, la ruelle du kissa et le kissa.
 import * as T from 'three'
-import { enregistrer, scene } from './moteur.js?v=1797001392'
-import { creer, animer } from './perso.js?v=1797001392'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, platine, chat, neon, lampe, plante, table, chaise, rnd } from './kit.js?v=1797001392'
+import { enregistrer, scene } from './moteur.js?v=1797002354'
+import { creer, animer } from './perso.js?v=1797002354'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, platine, chat, neon, lampe, plante, table, chaise, rnd } from './kit.js?v=1797002354'
 
 // ======================= LA GARE =======================
 enregistrer('gare', ctx => {
@@ -67,7 +67,7 @@ enregistrer('gare', ctx => {
       { x: 2.2, z: -13, r: 1.4, lab: 'LES ÉNIGMES', act: () => { const r = ['e1', 'e2', 'e10'].find(e => !ctx.E().e.includes(e)); r ? ctx.enigme(r) : ctx.dire(['T’as résolu les trois énigmes de la gare.']) } },
       { x: 1.8, z: -1.6, r: 1.2, lab: 'ACHETER', act: () => { ctx.bip(300, 0, .3, .08, 'triangle'); ctx.dire([['Un café en canette, c’est moi qui t’invite, 130 yen.', 'Un thé au lait chaud, pour te réchauffer les mains.', 'Un Pocari, t’as l’air d’avoir soif.', 'Un café noir sans sucre, comme toi.'][(ctx.E().cpt.cafe || 0) % 4]]); ctx.action('cafe') } },
       { x: -1.4, z: 8, r: 1.2, lab: 'LE BAMBOU', si: () => ctx.A.saison().tanabata || ctx.WHO === 'lina' || ctx.A.chapitreOuvert(ctx.A.CHAPITRES[7]), act: () => ctx.demander('Écris ton vœu sur un tanzaku, je l’accroche au bambou.', () => true, () => { document.querySelector('#dlg').classList.remove('on'); ctx.action('bambou'); ctx.banniere('七夕 · TON VŒU EST ACCROCHÉ', 'Le bambou de la gare') }) },
-      { x: 2.0, z: -31, r: 1.6, lab: 'OUVRIR', act: () => ctx.partir('cadeaux.html', 'LE COFFRE', '宝') },
+      { x: 2.0, z: -31, r: 1.6, lab: 'OUVRIR', act: () => ctx.coffre() },
       { x: 0, z: -20, r: 1.4, lab: 'L’HEURE', act: () => ctx.dire([`À Paris il est ${H('Europe/Paris')}, chez toi ${H('Asia/Tokyo')}.`]) },
       { x: .8, z: 15.6, r: 1.3, lab: 'SORTIR', act: () => ctx.aller('rue', 'gare', ['家', 'M01 · LA MAISON']) }
     ],
@@ -153,7 +153,7 @@ enregistrer('rue', ctx => {
     choses: [
       { x: -3.0, z: -3.8, r: 1.2, lab: 'ENTRER', act: () => { ctx.sfx.porte(); ctx.ev('entrer'); ctx.aller('maison', 'entree') } },
       { x: -3.0, z: -13.5, r: 1.6, lab: 'ENTRER', act: () => ctx.partir('magasin.html', 'LE MAGASIN', '家具') },
-      { x: -2.4, z: -1.6, r: .9, lab: 'ÉCRIRE', act: () => ctx.partir('cabine.html', 'LA CABINE', '風の電話') },
+      { x: -2.4, z: -1.6, r: .9, lab: 'ÉCRIRE', act: () => ctx.cabine() },
       { x: 3.0, z: -24, r: 1.6, lab: 'ENTRER', act: () => { [659, 523, 659, 784].forEach((f, i) => ctx.bip(f, i * .18, .25, .05)); ctx.aller('konbini', 'entree') } },
       { x: -99, z: -99, r: 0, lab: 'X', act: () => { ctx.sfx.piece(); [523, 659, 784, 659].forEach((f, i) => ctx.bip(f, i * .15, .2, .05)); ctx.dire([['Le konbini est ouvert toute la nuit, comme ceux en bas de chez toi.', 'Un onigiri au saumon et un thé au lait, comme d’hab.'], ['Un nikuman tout chaud. Fais attention c’est brûlant.'], ['Des mochi pour le nouvel an, et un magazine de photo.'], ['Une glace, même en hiver.']][(ctx.E().cpt.konbini || 0) % 4]); ctx.action('konbini') } },
       { x: 3.0, z: -20.6, r: 1.0, lab: 'LES CAPSULES', act: () => ctx.gacha() },
@@ -254,8 +254,9 @@ enregistrer('bar', ctx => {
     spawns: { debut: { x: 3.2, z: 2.6, a: Math.PI }, porte: { x: 3.2, z: 2.6, a: Math.PI } },
     choses: [
       { x: -.8, z: -1.3, r: 1.2, lab: 'PARLER', act: () => { ctx.ev('patron'); const e = ctx.E(); if (!e.vu.patron) { e.vu.patron = 1; ctx.sauver(); ctx.dire(['Le patron te fait un petit signe de tête. Il parle pas beaucoup, mais il m’a dit qu’il te garderait toujours la place au bout du comptoir.', 'Il te tend un disque. Il dit que tu sauras quoi en faire.'], () => ctx.donner('disque')) } else ctx.enigme('e9') } },
-      { x: 1.6, z: -1.3, r: 1.1, lab: 'LA PLATINE', act: () => { if (!ctx.E().sac.disque) return ctx.dire(['La platine attend un disque. Demande au patron.']); tourne = true; ctx.ev('disque'); ctx.action('disque'); ctx.dire(['Le disque tourne. Le patron ferme les yeux.', 'Si tu veux écouter pour de vrai, le kissa d’en haut t’attend.'], () => ctx.partir('interstellar.html', 'LE KISSA', '喫茶')) } },
+      { x: 1.6, z: -1.3, r: 1.1, lab: 'LA PLATINE', act: () => { if (!ctx.E().sac.disque) return ctx.kissa ? ctx.kissa('mur') : ctx.dire(['La platine attend un disque. Demande au patron.']); setTimeout(() => ctx.kissa && ctx.kissa('mur'), 2500); tourne = true; ctx.ev('disque'); ctx.action('disque'); ctx.dire(['Le disque tourne. Le patron ferme les yeux.', 'Si tu veux écouter pour de vrai, le kissa d’en haut t’attend.'], () => ctx.kissa()) } },
       { x: 3.6, z: .6, r: 1.3, lab: 'LE JUKEBOX', act: () => ctx.jukebox() },
+      { x: .6, z: 1.0, r: 1.0, bar: 1, lab: 'LE KISSA DE SATURNE', aide: 'disques, radio, disque du soir, anneaux', act: () => ctx.kissa() },
       { x: 3.4, z: 2.2, r: .8, lab: 'LE CLAVIER', act: () => ctx.mystere('jukebox') },
       { x: -2.0, z: -1.3, r: .9, lab: 'L’ARDOISE', act: () => ctx.dire(['À la craie, de la main du patron. « Ce soir · Kind of Blue · 1959 ».']) },
       { x: -3.0, z: .2, r: 1.2, lab: 'JOUER', act: () => { const M = [[261, 330, 392, 494, 587, 523, 392, 330], [349, 440, 523, 659, 587, 523, 440], [293, 349, 440, 523, 494, 440, 392]][(ctx.E().cpt.piano || 0) % 3]; M.forEach((f, i) => ctx.bip(f, i * .22, .8, .06, 'triangle')); ctx.dire(['Le piano est un peu faux, mais ça lui va bien.']); ctx.action('piano') } },

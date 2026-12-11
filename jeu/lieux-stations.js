@@ -1,9 +1,9 @@
 // Les stations de la ville : chaque univers du site devient un vrai lieu.
 import * as T from 'three'
-import { defender } from './defender.js?v=1797001392'
-import { enregistrer, scene } from './moteur.js?v=1797001392'
-import { creer, animer } from './perso.js?v=1797001392'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1797001392'
+import { defender } from './defender.js?v=1797002354'
+import { enregistrer, scene } from './moteur.js?v=1797002354'
+import { creer, animer } from './perso.js?v=1797002354'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1797002354'
 
 // ---------- morceaux communs ----------
 const NOMS_BOUTIQUES = ['ラーメン', '本屋', '喫茶', '花屋', '古着', '銭湯', '居酒屋', 'パン屋', '写真館', '薬局', '八百屋', '豆腐']
@@ -45,7 +45,7 @@ enregistrer('poste', ctx => {
     spawns: { debut: { x: .6, z: 2.4, a: Math.PI }, gare: { x: .6, z: 2.4, a: Math.PI }, sortie: { x: -1.8, z: -1, a: Math.PI / 2 } },
     choses: [
       { x: -2.3, z: -1, r: 1.2, lab: 'ENTRER', act: () => { ctx.sfx.porte(); ctx.aller('poste-int', 'entree') } },
-      { x: -2.2, z: -.2, r: 1.0, lab: 'POSTER', act: () => ctx.partir('journal.html', 'LE FIL ROUGE', '赤い糸') },
+      { x: -2.2, z: -.2, r: 1.0, lab: 'POSTER', act: () => ctx.lettres() },
       versGare(ctx, 1.4, 3.2)],
     noeuds: [], update(dt, t) { pas_(dt, t); po.userData.bras[0].rotation.x = -1 + Math.sin(t * 3) * .3; animer(po, 0, 0, t) } }
 })
@@ -72,7 +72,7 @@ enregistrer('falaise', ctx => {
     zones: [[-5.5, 5.5, -9.4, 3.4], [5, 6, 1, 2]], obst: [[-.65, -4.65, .65, -3.35], [1.8, -2.25, 3.4, -1.75], [-3.45, -3.25, -2.95, -2.75], [4.95, 1.8, 7.45, 3.4]], cam: { off: [0, 3.6, 6.4], look: [0, 1.2, -2.4] },
     spawns: { debut: { x: 3.2, z: 1.2, a: Math.PI }, gare: { x: 3.2, z: 1.2, a: Math.PI } },
     choses: [
-      { x: 0, z: -3.2, r: 1.1, lab: 'LE TÉLÉPHONE', act: () => { ctx.action('vent'); [880, 1320, 1760].forEach((f, i) => ctx.bip(f, i * .3, 1.4, .03)); ctx.dire(['Le téléphone n’est relié à rien. On parle, et le vent emporte.', 'Dis-moi ce que tu veux, ça arrive toujours quelque part.'], () => ctx.partir('cabine.html', 'LA CABINE', '風の電話')) } },
+      { x: 0, z: -3.2, r: 1.1, lab: 'LE TÉLÉPHONE', act: () => { ctx.action('vent'); [880, 1320, 1760].forEach((f, i) => ctx.bip(f, i * .3, 1.4, .03)); ctx.dire(['Le téléphone n’est relié à rien. On parle, et le vent emporte.', 'Dis-moi ce que tu veux, ça arrive toujours quelque part.'], () => ctx.cabine()) } },
       { x: 2.6, z: -1.4, r: 1.0, lab: 'S’ASSEOIR', act: () => ctx.dire(['La mer est calme. Au loin il y a un bateau de pêcheur.', 'Sur le dossier du banc il y a une petite plaque gravée. « D’ici, Paris est à 9 712 km. »']) },
       { x: -.6, z: -3.2, r: .8, lab: 'LE CADRAN', act: () => ctx.mystere('telephone') },
       { x: -2.4, z: -2.4, r: 1.0, lab: 'LE CARILLON', act: () => { [1568, 2093, 1760].forEach((f, i) => ctx.bip(f, i * .2, 1.5, .03)); ctx.dire(['Le fūrin tinte avec le vent. C’est le son de l’été au Japon.']) } },
@@ -402,7 +402,7 @@ enregistrer('planetarium-int', ctx => {
     choses: [
       { x: 0, z: 2.4, r: 1.4, lab: 'LA SÉANCE', act: () => { if (seance > 0) return; ctx.action('seance'); seance = 1; [262, 330, 392, 523].forEach((f, i) => ctx.bip(f, i * .6, 2.4, .03, 'triangle')); ctx.dire(PAROLES, () => { seance = 0 }) } },
       { x: 1.4, z: -1.2, r: 1.0, lab: 'LE PROJECTEUR', act: () => ctx.mystere('projecteur') },
-      { x: -1.4, z: -1.2, r: 1.0, lab: 'LES CONSTELLATIONS', act: () => ctx.partir('carnet.html', 'LES CONSTELLATIONS', '星座') },
+      { x: -1.4, z: -1.2, r: 1.0, lab: 'LES CONSTELLATIONS', act: () => ctx.constellations() },
       { x: 0, z: 8.2, r: 1.1, lab: 'SORTIR', act: () => { ctx.sfx.porte(); ctx.aller('planetarium', 'sortie') } }],
     noeuds: [],
     update(dt, t) { const c = seance ? 1 : 0; vitesse += ((seance ? .06 : .008) - vitesse) * dt; ciel.rotation.y += vitesse * dt; veil.intensity += ((seance ? .08 : .6) - veil.intensity) * dt * 2; sol_.intensity += ((seance ? .2 : 1.2) - sol_.intensity) * dt * 2; for (const l of lignes) l.material.opacity += ((seance ? .7 : .12) - l.material.opacity) * dt; pr.rotation.y += dt * (seance ? .3 : .05) } }

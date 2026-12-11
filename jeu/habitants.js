@@ -1,7 +1,7 @@
 // Les habitants : des gens du quartier qui parlent, se souviennent de toi, changent de conversation chaque jour,
 // donnent des indices, demandent un service, recommandent un film ou un morceau, et te disent si l'autre est passé.
-import { ctx, ALLER } from './moteur.js?v=1797001392'
-import { creer, animer } from './perso.js?v=1797001392'
+import { ctx, ALLER } from './moteur.js?v=1797002354'
+import { creer, animer } from './perso.js?v=1797002354'
 
 const NOM = { lina: 'Lina', evan: 'Evan' }, MOI = () => ctx.WHO, AUTRE = () => ctx.WHO === 'lina' ? 'evan' : 'lina'
 const jourN = () => Math.floor((Date.now() + 9 * 36e5) / 864e5)
@@ -21,7 +21,7 @@ const GENS = {
   kenta: { nom: 'Kenta', role: 'le disquaire', lieu: 'disquaire', x: -3.6, z: .4, a: Math.PI / 2, cfg: { peau: '#d9a77e', coiffure: 'bouclés', cheveux: '#2a1a10', haut: 't-shirt', hautC: '#c8261e', basC: '#1c1b22', tete: 'bonnet', teteC: '#e8b923' },
     bonjour: ['Yo. J’ai reçu des pressages japonais de Blue Note, avec l’obi encore dessus.', 'Tu veux écouter quelque chose ? Mets le casque, je te prépare un truc.', 'Les gens achètent des vinyles qu’ils n’écoutent pas. Moi je les écoute tous avant de les vendre.', 'Si tu passes jeudi, il y a la jam au kissa. Le trio cherche un sax.'],
     sujets: [['L’obi', 'La petite bande de papier autour des disques japonais. Les collectionneurs la gardent précieusement, sans elle un disque perd la moitié de sa valeur.'], ['Atlanta', 'Future, Zukenee, OutKast avant eux. Atlanta, c’est la ville de la trap. Les producteurs y ont inventé un son, les charlestons en roulements et la 808 très grave.'], ['Le jazz au Japon', 'Le Japon est un des plus grands pays du jazz. Il y a des jazz kissa dans toutes les villes, et des pressages faits ici qui sont meilleurs que les originaux.']], reco: 'son' },
-  mori: { nom: 'M. Mori', role: 'le patron du kissa', lieu: 'bar', x: -.4, z: -1.0, a: 0, cfg: { peau: '#f0d0b0', coiffure: 'rasés', cheveux: '#e8e8e8', haut: 'chemise', hautC: '#f2efe8', basC: '#1c1b22', lunettes: 'rondes' },
+  mori: { nom: 'M. Mori', role: 'le patron du kissa', lieu: 'bar', x: .2, z: -1.2, a: 0, sansCorps: true, cfg: { peau: '#f0d0b0', coiffure: 'rasés', cheveux: '#e8e8e8', haut: 'chemise', hautC: '#f2efe8', basC: '#1c1b22', lunettes: 'rondes' },
     bonjour: ['Un café ? Je le fais au siphon, ça prend le temps qu’il faut.', 'Ce disque-là, je l’ai acheté en 1978. Il saute toujours au même endroit, je ne le changerais pour rien.', 'Ici on écoute. On parle doucement.', 'Le sax est accordé. Tu peux le prendre si tu veux.'],
     sujets: [['Le kissa', 'Kissaten, ça veut dire salon de thé. Les jazz kissa sont nés pour écouter des disques trop chers pour les acheter, sur de grosses enceintes. Certains existent depuis les années trente.'], ['Le café au siphon', 'L’eau monte dans le ballon du haut, se mélange au café, puis redescend quand on retire la flamme. C’est de la physique, la pression de la vapeur.'], ['Coltrane au Japon', 'Coltrane est venu jouer au Japon en 1966, un an avant sa mort. À l’aéroport, on lui a demandé ce qu’il voulait devenir. Il a répondu : un saint.']] },
   aoki: { nom: 'Mme Aoki', role: 'la gardienne du sanctuaire', lieu: 'sanctuaire', x: -2.2, z: -2.0, a: Math.PI / 2, cfg: { peau: '#f0d0b0', coiffure: 'chignon', cheveux: '#1a1a1a', haut: 'manteau', hautC: '#f2efe8', bas: 'jupe', basC: '#c8261e' },
@@ -65,6 +65,6 @@ async function recommander(G, etape, menu) {
 // ---------- les placer dans les lieux ----------
 const faits = new WeakSet()
 ALLER.push(L => { if (faits.has(L.scene)) return; faits.add(L.scene); const l = Object.entries(GENS).filter(([, G]) => G.lieu === L.id); if (!l.length) return; L.choses = L.choses || []
-  for (const [id, G] of l) { const p = creer(G.cfg, false); p.position.set(G.x, 0, G.z); p.rotation.y = G.a; L.scene.add(p); const t0 = Math.random() * 9
+  for (const [id, G] of l) { if (G.sansCorps) { L.choses.push({ x: G.x, z: G.z, r: 1.0, lab: 'PARLER À ' + G.nom.toUpperCase(), act: () => parler(id) }); continue } const p = creer(G.cfg, false); p.position.set(G.x, 0, G.z); p.rotation.y = G.a; L.scene.add(p); const t0 = Math.random() * 9
     const vit = () => { if (!p.parent) return; try { animer(p, performance.now() / 1000 + t0, 0, performance.now() / 1000 + t0) } catch (e) { } p.rotation.y = G.a + Math.sin(performance.now() / 3000 + t0) * .25; requestAnimationFrame(vit) }; vit()
     L.choses.push({ x: G.x + Math.sin(G.a) * .9, z: G.z + Math.cos(G.a) * .9, r: 1.1, lab: 'PARLER À ' + G.nom.toUpperCase(), act: () => parler(id) }) } })

@@ -1,6 +1,6 @@
 // Les écrans du jeu qui gardent le site utile : la borne du cinéma (nos films, son Letterboxd),
 // le jukebox (notre playlist), les lettres, les écoutes, la fiche d'une adresse.
-import { ctx } from './moteur.js?v=1797001392'
+import { ctx } from './moteur.js?v=1797002354'
 
 const $ = s => document.querySelector(s)
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -12,7 +12,7 @@ P.innerHTML = `<div class="tete"><b></b><button type="button" class="x">✕</but
 document.body.appendChild(P)
 let auRevoir = null
 export function panneau(titre, onglets, rendu, fin) { P.classList.remove('plein'); P.querySelector('.tete b').textContent = titre; auRevoir = fin || null; const O = P.querySelector('.onglets'), C = P.querySelector('.corps')
-  const va = k => { O.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); C.innerHTML = '<p class="aide">…</p>'; rendu(k, C) }
+  const va = k => { O.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); C.innerHTML = '<p class="aide">…</p>'; C.dataset.h = ''; rendu(k, C) }
   O.innerHTML = (onglets || []).map(([k, n]) => `<button type="button" data-k="${k}">${n}</button>`).join(''); O.style.display = onglets && onglets.length > 1 ? '' : 'none'
   O.querySelectorAll('button').forEach(b => b.onclick = () => { ctx.sfx.clic(); va(b.dataset.k) }); ctx.montre('#panneau', true); va(onglets && onglets.length ? onglets[0][0] : '') ; return { C, va } }
 export const fermer = () => { ctx.montre('#panneau', false); const f = auRevoir; auRevoir = null; f && f() }
@@ -55,10 +55,11 @@ function maj() { const b = document.getElementById('musique'); if (!b) return; c
 export function stopMusique() { try { son && (son.stop ? son.stop() : son.pause()) } catch (e) { } son = null; const b = document.getElementById('musique'); if (b) b.classList.remove('on', 'vid') }
 async function jouer(l, i) { liste = l; idx = i; const t = l[i]; await lecteur(); try { son && (son.stop ? son.stop() : son.pause()) } catch (e) { } son = null; maj(); const b = document.getElementById('musique'); b.querySelector('small').textContent = 'je cherche le morceau…'
   let tr = await L.track({ trackId: t.id, title: t.title, artist: t.artist, art: t.art }).catch(() => null)
-  if (tr) { son = tr; tr.volume = .8; tr.onended = () => jouer(liste, (idx + 1) % liste.length); tr.onplay = maj; tr.onblocked = () => { b.classList.add('vid'); b.querySelector('small').textContent = 'touche la petite vidéo pour lancer' }; b.classList.add('vid'); tr.play().then(maj).catch(() => { }); ctx.action('disque'); return }
+  dispatchEvent(new CustomEvent('nj-morceau', { detail: t }))
+  if (tr) { son = tr; tr.volume = .8; tr.onended = () => { dispatchEvent(new CustomEvent('nj-fin-morceau', { detail: t })); jouer(liste, (idx + 1) % liste.length) }; tr.onplay = maj; tr.onblocked = () => { b.classList.add('vid'); b.querySelector('small').textContent = 'touche la petite vidéo pour lancer' }; b.classList.add('vid'); tr.play().then(maj).catch(() => { }); ctx.action('disque'); return }
   // sinon l'extrait
   let url = t.preview || ''; try { if (!url && t.id && /^\d+$/.test(String(t.id))) { const { preview } = await import('../nana.js'); url = await preview(t.id) } } catch (e) { }
-  if (!url) { b.querySelector('small').textContent = 'introuvable, essaie un autre'; return } const a = new Audio(url); a.onended = () => jouer(liste, (idx + 1) % liste.length); son = a; b.classList.remove('vid'); a.play().then(maj).catch(() => { }); b.querySelector('small').textContent = (t.artist || '') + ' · extrait' }
+  if (!url) { b.querySelector('small').textContent = 'introuvable, essaie un autre'; return } const a = new Audio(url); a.onended = () => { dispatchEvent(new CustomEvent('nj-fin-morceau', { detail: t })); jouer(liste, (idx + 1) % liste.length) }; son = a; b.classList.remove('vid'); a.play().then(maj).catch(() => { }); b.querySelector('small').textContent = (t.artist || '') + ' · extrait' }
 const grilleSons = (C, l, aide) => { C.innerHTML = `<p class="aide">${aide}</p><div class="pochettes">${l.map((t, i) => `<button type="button" data-i="${i}"><span style="background-image:url('${esc(t.art || '')}')"></span><b>${esc(t.title)}</b><small>${esc(t.artist || '')}</small></button>`).join('')}</div>`; C.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { ctx.sfx.clic(); jouer(l, +b.dataset.i) }) }
 export async function nosSons() { if (SONS) return SONS; let base = []; try { const { NANA } = await import('../nana.js'); base = NANA.map(n => ({ id: n.id, title: n.title, artist: n.artist, album: n.album, year: n.year, art: n.art })) } catch (e) { }
   const a = await ctx.donnees('songs'); SONS = base.concat((a || []).filter(x => x && x.title && !x.hidden).map(x => ({ id: x.trackId || 0, title: x.title, artist: x.artist || '', album: x.album || '', art: x.art || '', preview: x.preview || x.previewUrl || '', note: x.note }))); return SONS }
@@ -92,7 +93,7 @@ export function jukebox() { panneau('土星 · SATURNE', [['nous', 'NOTRE MUSIQU
 export function lettres() { panneau('手紙 · NOS LETTRES', [['l', 'LES LETTRES']], async (k, C) => {
   const a = (await ctx.donnees('letters') || []).filter(l => l && l.text && !l.hidden).sort((x, y) => (y.sentAt || 0) - (x.sentAt || 0)), moi = ctx.WHO === 'lina' ? 'Paris' : 'Tokyo'
   C.innerHTML = `<button type="button" class="gros" data-ecrire>ÉCRIRE UNE LETTRE</button>` + (a.length ? `<div class="sons">${a.map((l, i) => { const route = l.arriveAt > Date.now(); return `<button type="button" data-i="${i}" ${route ? 'disabled' : ''}><b>${route ? '✈ En route · arrive le ' + new Date(l.arriveAt).toLocaleDateString('fr-FR') : 'De ' + esc(l.fromCity || '') + ' · ' + new Date(l.sentAt || 0).toLocaleDateString('fr-FR')}</b><small>${route ? 'Patience.' : esc(l.text.slice(0, 70)) + '…'}${!route && !l.opened && l.toCity === moi ? ' · <span style="color:#ff5a68">PAS ENCORE LUE</span>' : ''}</small></button>` }).join('')}</div>` : '<p class="aide">Pas encore de lettre.</p>')
-  C.querySelector('[data-ecrire]').onclick = () => ctx.partir('journal.html', 'LE FIL ROUGE', '赤い糸')
+  C.querySelector('[data-ecrire]').onclick = () => ctx.ecrireLettre()
   C.querySelectorAll('[data-i]').forEach(b => b.onclick = async () => { const l = a[+b.dataset.i]; ctx.sfx.clic(); C.innerHTML = `<div class="papier"><small>${esc(l.fromCity || '')} → ${esc(l.toCity || '')} · ${new Date(l.sentAt || 0).toLocaleDateString('fr-FR')}</small><p>${esc(l.text).replace(/\n/g, '<br>')}</p></div><button type="button" class="gros sec" data-r>← TOUTES LES LETTRES</button>`; C.querySelector('[data-r]').onclick = () => lettres()
     if (!l.opened && l.toCity === moi) { const db = await ctx.base(); if (db) db.collection('letters').doc(l.id).update({ opened: true }).catch(() => { }) } }) }) }
 
