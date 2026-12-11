@@ -1,10 +1,10 @@
 // Ensemble dans la ville : on voit où est l'autre, on peut le rejoindre, et se parler en bulles.
 import * as T from 'three'
-import { ctx, chaqueImage, ALLER } from './moteur.js?v=1796986739'
+import { ctx, chaqueImage, ALLER } from './moteur.js?v=1796987706'
 
 const $ = s => document.querySelector(s)
 const MOI = ctx.WHO, LUI = MOI === 'lina' ? 'evan' : 'lina', NOM = { lina: 'LINA', evan: 'EVAN' }
-const NOMS_LIEUX = { gare: 'à la gare', train: 'dans le train', rue: 'dans notre rue', maison: 'à la maison', etage: 'dans la chambre', toit: 'sur le toit', jardin: 'au jardin', arcade: 'à la salle d’arcade', chambres: 'dans nos chambres', ruelle: 'dans la ruelle du kissa', bar: 'au kissa', poste: 'à la poste', 'poste-int': 'à la poste', falaise: 'à la cabine du vent', planetarium: 'au planétarium', 'planetarium-int': 'au planétarium', disquaire: 'chez le disquaire', cinema: 'au cinéma', 'salle-cine': 'au cinéma', garage: 'au garage', route: 'en 4x4', adresses: 'dans la rue de nos adresses', resto: 'dans une de nos adresses', galerie: 'à la galerie', belvedere: 'au belvédère', annee: 'au hall de l’année', sanctuaire: 'au sanctuaire', konbini: 'au konbini' }
+const NOMS_LIEUX = { gare: 'à la gare', train: 'dans le train', rue: 'dans notre rue', maison: 'à la maison', etage: 'dans la chambre', toit: 'sur le toit', jardin: 'au jardin', arcade: 'à la salle d’arcade', lieu: 'au lieu d’Evan', chambres: 'dans nos chambres', ruelle: 'dans la ruelle du kissa', bar: 'au kissa', poste: 'à la poste', 'poste-int': 'à la poste', falaise: 'à la cabine du vent', planetarium: 'au planétarium', 'planetarium-int': 'au planétarium', disquaire: 'chez le disquaire', cinema: 'au cinéma', 'salle-cine': 'au cinéma', garage: 'au garage', route: 'en 4x4', adresses: 'dans la rue de nos adresses', resto: 'dans une de nos adresses', galerie: 'à la galerie', belvedere: 'au belvédère', annee: 'au hall de l’année', sanctuaire: 'au sanctuaire', konbini: 'au konbini' }
 let autre = null, sonAvatar = null, cible = new T.Vector3(), angCible = 0, mesMsgs = [], vu = {}, tEcrit = 0, dernierEcrit = ''
 
 // l'interface : un bandeau quand l'autre est là, et le bouton pour parler

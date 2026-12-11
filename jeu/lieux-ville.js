@@ -1,8 +1,8 @@
 // La ville : la gare, le train, la rue de la maison, la ruelle du kissa et le kissa.
 import * as T from 'three'
-import { enregistrer, scene } from './moteur.js?v=1796986739'
-import { creer, animer } from './perso.js?v=1796986739'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, platine, chat, neon, lampe, plante, table, chaise, rnd } from './kit.js?v=1796986739'
+import { enregistrer, scene } from './moteur.js?v=1796987706'
+import { creer, animer } from './perso.js?v=1796987706'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, platine, chat, neon, lampe, plante, table, chaise, rnd } from './kit.js?v=1796987706'
 
 // ======================= LA GARE =======================
 enregistrer('gare', ctx => {
@@ -149,7 +149,7 @@ enregistrer('rue', ctx => {
     nom: ['家 · M01', 'LA MAISON', '#9b7fe0', 'M'], scene: g, sol: 'bitume', ambiance: 'rue',
     zones: [[-3.1, 3.3, -30, 5], [-1.5, 1.5, -31, -29]], obst: [[-3.4, -10.9, -2.6, -8.6], [-3.25, -1.95, -2.55, -1.25], [3.0, -.2, 3.4, 4.6]],
     cam: { off: [1.2, 3.6, 6.4], look: [-.6, 1.1, -2.2] },
-    spawns: { debut: { x: 2.4, z: 2.2, a: Math.PI }, gare: { x: 2.4, z: 2.2, a: Math.PI }, konbini: { x: 2.4, z: -24, a: -Math.PI / 2 }, sanctuaire: { x: 0, z: -28.4, a: 0 }, maison: { x: -2.3, z: -3.8, a: Math.PI / 2 }, magasin: { x: -2.3, z: -13.5, a: Math.PI / 2 } },
+    spawns: { lieu: { x: 2.2, z: -12, a: -Math.PI / 2 }, debut: { x: 2.4, z: 2.2, a: Math.PI }, gare: { x: 2.4, z: 2.2, a: Math.PI }, konbini: { x: 2.4, z: -24, a: -Math.PI / 2 }, sanctuaire: { x: 0, z: -28.4, a: 0 }, maison: { x: -2.3, z: -3.8, a: Math.PI / 2 }, magasin: { x: -2.3, z: -13.5, a: Math.PI / 2 } },
     choses: [
       { x: -3.0, z: -3.8, r: 1.2, lab: 'ENTRER', act: () => { ctx.sfx.porte(); ctx.ev('entrer'); ctx.aller('maison', 'entree') } },
       { x: -3.0, z: -13.5, r: 1.6, lab: 'ENTRER', act: () => ctx.partir('magasin.html', 'LE MAGASIN', '家具') },
