@@ -1,9 +1,9 @@
 // Les stations de la ville : chaque univers du site devient un vrai lieu.
 import * as T from 'three'
-import { defender } from './defender.js?v=1797003610'
-import { enregistrer, scene } from './moteur.js?v=1797003610'
-import { creer, animer } from './perso.js?v=1797003610'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1797003610'
+import { defender } from './defender.js?v=1797007839'
+import { enregistrer, scene } from './moteur.js?v=1797007839'
+import { creer, animer } from './perso.js?v=1797007839'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1797007839'
 
 // ---------- morceaux communs ----------
 const NOMS_BOUTIQUES = ['ラーメン', '本屋', '喫茶', '花屋', '古着', '銭湯', '居酒屋', 'パン屋', '写真館', '薬局', '八百屋', '豆腐']
@@ -319,7 +319,7 @@ enregistrer('annee', ctx => {
     zones: [[-5.8, 5.8, -4.3, 3.8]], obst: [[-5.05, -.35, -2.95, .35], [2.95, -.35, 5.05, .35]], cam: { off: [0, 4.6, 7.4], look: [0, 2, -3] },
     spawns: { debut: { x: 0, z: 3, a: Math.PI }, gare: { x: 0, z: 3, a: Math.PI } },
     choses: [
-      { x: 0, z: -4, r: 1.6, lab: 'LE TABLEAU', act: () => ctx.dire(['Chaque case rouge c’est un mois de passé. On y est presque.'], () => ctx.partir('index.html', 'NOTRE ANNÉE', '年')) },
+      { x: 0, z: -4, r: 1.6, lab: 'LE TABLEAU', act: () => ctx.dire(['Chaque case rouge c’est un mois de passé. On y est presque.'], () => ctx.notreAnnee()) },
       { x: 0, z: 3.6, r: 1.1, lab: 'LA GARE', act: () => ctx.aller('gare', 'quai', ['赤い糸駅', 'LA GARE']) }],
     noeuds: [], minute() { redraw(tab) } }
 })

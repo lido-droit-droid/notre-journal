@@ -5,10 +5,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import * as K from './kit.js?v=1797003610'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1797003610'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1797003610'
-import * as A from './annee.js?v=1797003610'
+import * as K from './kit.js?v=1797007839'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1797007839'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1797007839'
+import * as A from './annee.js?v=1797007839'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -195,9 +195,10 @@ const OUTILS = [
   ['cabine.html', '電話', 'LA CABINE', 'La cabine pour s’appeler.'],
   ['cadeaux.html', '宝箱', 'LE COFFRE', 'Ce qu’on a trouvé et gardé.'],
   ['voiture.html', '地球', 'LA TERRE', 'La voiture et la route.'],
-  ['index.html?site', '年', 'NOTRE ANNÉE', 'L’accueil du site, comme avant.']]
+  ['annee', '年', 'NOTRE ANNÉE', 'L’année au Japon, les mois passés et nos souvenirs.'],
+  ['index.html?site', '站', 'LE SITE D’AVANT', 'L’accueil du site, comme avant.']]
 function outils(C) { C.innerHTML = `<p class="aide">Toutes les pages du site, comme avant, avec leurs boutons et leurs explications. Elles s’ouvrent par-dessus le jeu, la croix en haut ramène ici.</p><div class="sons">${OUTILS.map(([h, kj, n, d, ok, pas], i) => { const o = !ok || ok(); return `<div class="ligne" style="display:flex;align-items:center;gap:8px"><span style="flex:1"><b>${kj} · ${n}</b><br><small style="opacity:.8">${o ? d : (pas || 'Pas encore ouvert.')}</small></span>${o ? `<button type="button" class="mot" data-h="${i}">OUVRIR</button>` : '<small>🔒</small>'}</div>` }).join('')}</div>`
-  C.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { sfx.clic(); const [h, kj, n] = OUTILS[+b.dataset.h]; montre('#carnet', false); const nat = { 'musique.html': 'jukebox', 'interstellar.html': 'kissa', 'journal.html': 'lettres', 'carnet.html': 'constellations', 'cabine.html': 'cabine', 'cadeaux.html': 'coffre', 'chambres.html': 'mesLivres', 'cuisine.html': 'cuisine', 'vues.html': 'deuxVues', 'voiture.html': 'gps', 'salle.html': 'borneCinema', 'titan.html': 'ecoutes' }[h]; if (nat && ctx[nat]) { montre('#pause', false); ctx[nat]() } else partir(h, n, kj) }) }
+  C.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { sfx.clic(); const [h, kj, n] = OUTILS[+b.dataset.h]; montre('#carnet', false); const nat = { 'musique.html': 'jukebox', 'interstellar.html': 'kissa', 'journal.html': 'lettres', 'carnet.html': 'constellations', 'cabine.html': 'cabine', 'cadeaux.html': 'coffre', 'chambres.html': 'mesLivres', 'cuisine.html': 'cuisine', 'vues.html': 'deuxVues', 'voiture.html': 'gps', 'salle.html': 'borneCinema', 'titan.html': 'ecoutes', 'annee': 'notreAnnee' }[h]; if (nat && ctx[nat]) { montre('#pause', false); ctx[nat]() } else if (h === 'studio.html' || h === 'magasin.html') { montre('#pause', false); import(h === 'studio.html' ? './studio3d.js?v=1797007839' : './magasin3d.js?v=1797007839').then(m => m.ouvrir()) } else if (h === 'chambre-noire.html') { montre('#pause', false); aller('cn-jeu', 'debut') } else partir(h, n, kj) }) }
 const ESSENTIEL = [['carte', '地図', 'NOS RESTOS ET PHOTOS'], ['livres', '本', 'NOS LIVRES'], ['films', '映画', 'NOS FILMS · LETTERBOXD'], ['musique', '音', 'NOS PLAYLISTS'], ['ecoutes', '聴', 'NOS ÉCOUTES'], ['lettres', '糸', 'NOS LETTRES']]
 function essentiel(k) { montre('#carnet', false); montre('#pause', false); ({ carte: () => ctx.carte(), livres: () => ctx.mesLivres ? ctx.mesLivres() : ctx.aller('chambres', 'debut'), films: () => ctx.borneCinema(), musique: () => ctx.jukebox(), ecoutes: () => ctx.ecoutes(), lettres: () => ctx.lettres() })[k]() }
 const TUILES = [['nous', '話', 'NOUS DEUX', () => 'se parler, rendez-vous'], ['quiz', '謎', 'LES ÉNIGMES DE LA VILLE', () => 'jazz, maths, astronomie…'], ['site', '道具', 'LE SITE', () => 'labo, magasin, carte…'], ['jour', '今日', 'AUJOURD’HUI', () => `${E.jour.faits.length}/3 quêtes du jour`], ['chap', '章', 'CHAPITRES', () => `${A.CHAPITRES.filter(c => E.chap[c.id]).length} finis`], ['mysteres', '謎', 'MYSTÈRES', () => `${Object.keys(E.mys || {}).length}/10`], ['quetes', '旅', 'QUÊTES', () => `${QUETES.filter(q => E.fini[q.id]).length}/${QUETES.length}`], ['tampons', '印', 'TAMPONS', () => `${Object.keys(E.tp).length}/${Object.keys(A.STATIONS).length}`], ['sac', '鞄', 'MON SAC', () => `¥${E.pieces * 5}`], ['enigmes', '問', 'ÉNIGMES', () => `${E.e.length}/12`], ['photos', '写', 'PHOTOS', () => `${Object.keys(E.ph).length}/5`], ['succes', '★', 'SUCCÈS', () => `${Object.keys(E.succ).length}/${A.SUCCES.length}`]]
@@ -478,7 +479,9 @@ function libre(x, z) { const l = L; let dans = false; for (const [a, b, c, d] of
 
 // ---------- boucle ----------
 const horloge = new T.Clock(); let t = 0, min = -1
-function frame() { const dt = Math.min(horloge.getDelta(), .05); t += dt
+let enPause = false
+window.__jeuPause = v => { enPause = !!v; if (!v) horloge.getDelta() }
+function frame() { if (enPause) { requestAnimationFrame(frame); return } const dt = Math.min(horloge.getDelta(), .05); t += dt
   if (L) {
     if (L.update) L.update(dt, t)
     if (Math.floor(Date.now() / 60000) !== min) { min = Math.floor(Date.now() / 60000); for (const k in LIEUX) { LIEUX[k].minute && LIEUX[k].minute(); refaireCiel(LIEUX[k].scene) } }

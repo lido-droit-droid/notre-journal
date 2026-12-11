@@ -21,3 +21,6 @@ Tout ce qu'on crée doit respecter la zone sûre :
 
 ## Jeu (jeu.html, jeu/)
 Avant chaque mise en ligne du jeu : `python3 outils/version-jeu.py` (numéro de version sur tous ses fichiers).
+Fichiers fabriqués (ne pas modifier à la main) : `jeu/labo.js` (depuis chambre-noire.html, `python3 outils/gen-labo.py`),
+`jeu/studio3d.js` et `jeu/magasin3d.js` (depuis studio.html et magasin.html, `python3 outils/gen-module.py studio.html studio3d`
+et `python3 outils/gen-module.py magasin.html magasin3d`). Les relancer après tout changement de ces pages.
