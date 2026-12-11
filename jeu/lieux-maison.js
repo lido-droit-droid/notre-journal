@@ -1,8 +1,8 @@
 // La maison : le rez-de-chaussée (entrée, salon, cuisine), l'étage (la chambre) et le toit (l'observatoire).
 import * as T from 'three'
-import { enregistrer, scene } from './moteur.js?v=1797002354'
-import { poutres, fenetreJa, shojiPanneau, lanterne, soleilAuSol, tapisZen, tableBasseNoire, fauteuilVintage, futon } from './kit-ja.js?v=1797002354'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, bois, tatami, carrelage, piece, canape, tableBasse, table, chaise, lit, etagere, lampe, plante, tapis, fenetre, porte, cadre, escalier, tv, platine, frigo, plan as planTravail, etoiles, ville, enseigne } from './kit.js?v=1797002354'
+import { enregistrer, scene } from './moteur.js?v=1797003610'
+import { poutres, fenetreJa, shojiPanneau, lanterne, soleilAuSol, tapisZen, tableBasseNoire, fauteuilVintage, futon } from './kit-ja.js?v=1797003610'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, bois, tatami, carrelage, piece, canape, tableBasse, table, chaise, lit, etagere, lampe, plante, tapis, fenetre, porte, cadre, escalier, tv, platine, frigo, plan as planTravail, etoiles, ville, enseigne } from './kit.js?v=1797003610'
 
 // un post-it avec une énigme
 function postit(p, x, y, z, ry, c = '#fff6a0', rx = 0) { const t = tex(64, 64, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#c8261e'; g.font = '900 40px serif'; g.textAlign = 'center'; g.fillText('?', 32, 46) }); const o = plane(p, .16, .16, t, x, y, z, ry); o.rotation.x = rx; o.rotation.z = (Math.random() - .5) * .3; return o }
@@ -67,11 +67,11 @@ enregistrer('maison', ctx => {
     spawns: { debut: { x: 3.9, z: 3.0, a: Math.PI }, entree: { x: 3.9, z: 3.0, a: Math.PI }, etage: { x: -3.4, z: 3.2, a: Math.PI / 2 }, 'porte-rouge': { x: .4, z: -2.5, a: 0 } },
     choses: [
       { x: -1.0, z: 1.5, r: 1.2, lab: 'PARLER', act: () => { ctx.dire([phrases[parle % phrases.length]]); parle++; ctx.action('parler'); if (!ctx.E().sac.ticket && parle >= 3) ctx.donner('ticket') } },
-      { x: -2.6, z: -2.6, r: 1.2, lab: 'REGARDER', act: () => ctx.partir('salle.html', 'LE CINÉMA', '映画館') },
+      { x: -2.6, z: -2.6, r: 1.2, lab: 'REGARDER', act: () => ctx.borneCinema() },
       { x: -4.2, z: -2.8, r: 1.1, lab: 'ÉCOUTER', act: () => ctx.jukebox() },
       { x: -4.2, z: -1.4, r: 1.0, lab: 'LIRE', act: () => ctx.constellations() },
       { x: 1.2, z: -2.7, r: .8, bar: 2, lab: 'LES ÉNIGMES DE LA CUISINE', aide: 'bouilloire, micro-ondes, carton, horloge', act: () => ctx.cuisineOk() ? ctx.enigmesCuisine() : ctx.dire(['La cuisine est pas encore prête, j’y travaille.']) },
-      { x: 2.4, z: -2.9, r: 1.2, bar: 1, aide: 'nos recettes, le frigo', lab: 'CUISINER', act: () => ctx.cuisineOk() ? ctx.partir('cuisine.html', 'LA CUISINE', '台所') : ctx.dire(['La cuisine est pas encore prête, j’y travaille.']) },
+      { x: 2.4, z: -2.9, r: 1.2, bar: 1, aide: 'nos recettes, le frigo', lab: 'CUISINER', act: () => ctx.cuisineOk() ? ctx.cuisine() : ctx.dire(['La cuisine est pas encore prête, j’y travaille.']) },
       { x: .6, z: 1.6, r: .9, lab: 'LA TRAPPE', act: () => ctx.studioOk() ? ctx.partir('studio.html', 'LE STUDIO', '音楽室') : ctx.dire(['La trappe est fermée. Y a de la musique qui monte d’en dessous, mais c’est pas encore le moment.']) },
       { x: 2.2, z: 3.0, r: .9, bar: 4, aide: 'décorer, meubles', lab: 'CONSTRUIRE', act: () => ctx.carton() },
       { x: 4.4, z: .3, r: .9, bar: 3, aide: 'les leçons', lab: 'L’ÉLECTRICITÉ', act: () => ctx.electricite() },
@@ -128,7 +128,7 @@ enregistrer('etage', ctx => {
       { x: 1.2, z: 2.6, r: .9, lab: 'CONSTRUIRE', act: () => ctx.carton() },
       { x: 2.7, z: -1.6, r: 1.0, lab: 'LES LETTRES', act: () => ctx.lettres() },
       { x: 3.0, z: 1.6, r: 1.1, lab: 'LE MIROIR', act: () => ctx.miroir() },
-      { x: .6, z: -2.7, r: 1.1, lab: 'LA FENÊTRE', act: () => ctx.partir('vues.html', 'LES DEUX VUES', '景色') },
+      { x: .6, z: -2.7, r: 1.1, lab: 'LA FENÊTRE', act: () => ctx.deuxVues() },
       { x: 2.3, z: -2.7, r: .8, lab: 'LES PHOTOS', act: () => ctx.album() },
       { x: 3.0, z: -2.6, r: .8, lab: 'MONTER', act: () => { if (!ctx.E().sac.ticket) return ctx.dire(['L’échelle est fermée par une petite trappe. Je t’ai donné le ticket du toit, il est en bas avec moi.']); ctx.ev('toit'); ctx.aller('toit', 'echelle', ['屋上', 'LE TOIT']) } },
       { x: -2.6, z: 2.8, r: 1.0, lab: 'DESCENDRE', act: () => ctx.aller('maison', 'etage', ['家 · 一階', 'LE REZ-DE-CHAUSSÉE']) },

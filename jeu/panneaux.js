@@ -1,6 +1,6 @@
 // Les écrans du jeu qui gardent le site utile : la borne du cinéma (nos films, son Letterboxd),
 // le jukebox (notre playlist), les lettres, les écoutes, la fiche d'une adresse.
-import { ctx } from './moteur.js?v=1797002354'
+import { ctx } from './moteur.js?v=1797003610'
 
 const $ = s => document.querySelector(s)
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -38,7 +38,7 @@ function fiche(f) { const { C } = panneau('映画 · ' + f.title.toUpperCase().s
     if (a === 'ba') { b.textContent = 'JE CHERCHE…'; const k = await bandeAnnonce(f); if (!k) { b.textContent = 'PAS DE BANDE-ANNONCE TROUVÉE'; return } b.textContent = '▶ LA BANDE-ANNONCE'; ctx.filmChoisi = { title: f.title, url: IMG(f.poster, 'w780') }; fermer(); return salleNoire(f, k) }
     if (a === 'ecran') { ctx.filmChoisi = { title: f.title, url: IMG(f.poster, 'w780') }; ctx.action('salle'); fermer(); ctx.dire([`« ${f.title} ». Les lumières s’éteignent, je pose ma tête sur ton épaule.`]) }
     if (a === 'liste') { try { const db = await ctx.base(); if (db) await db.collection('films').doc().set({ title: f.title.slice(0, 80), year: f.year ? String(f.year) : '', poster: f.poster || '', tmdbId: 0, status: 'avoir', note: '', trailer: '', ratings: {}, wants: { [ctx.WHO]: true }, by: 'jeu', byWho: ctx.WHO, at: Date.now() }); b.textContent = '✓ DANS NOTRE LISTE'; b.disabled = true; FILMS = null } catch (e) { b.textContent = 'ÇA N’A PAS MARCHÉ' } }
-    if (a === 'site') ctx.partir('salle.html', 'LE CINÉMA', '映画館') }) }) }
+    if (a === 'site') ctx.borneCinema() }) }) }
 export function borneCinema() { panneau('映画 · LA BORNE', [['nous', 'NOTRE LISTE'], ['vus', 'SES FILMS VUS'], ['envie', 'SA WATCHLIST'], ['cherche', 'CHERCHER']], async (k, C) => {
   if (k === 'nous') { if (!FILMS) { const a = await ctx.donnees('films'); FILMS = (a || []).filter(f => f && f.title).map(f => ({ title: f.title, year: +f.year || null, poster: f.poster || '', status: f.status, src: 'ours' })) } grilleFilms(C, FILMS.filter(f => f.status === 'avoir').concat(FILMS.filter(f => f.status !== 'avoir')), 'Notre liste est vide pour l’instant.') }
   if (k === 'vus' || k === 'envie') { if (!VUS) { try { const m = await import('../evan-films.js'); VUS = m.SEEN_FILMS.map(f => ({ ...f, src: 'lb' })).reverse(); WATCH = m.WATCHLIST.map(f => ({ ...f, src: 'lb' })) } catch (e) { VUS = []; WATCH = [] } } grilleFilms(C, k === 'vus' ? VUS : WATCH, 'Rien ici.') }
@@ -98,10 +98,24 @@ export function lettres() { panneau('手紙 · NOS LETTRES', [['l', 'LES LETTRES
     if (!l.opened && l.toCity === moi) { const db = await ctx.base(); if (db) db.collection('letters').doc(l.id).update({ opened: true }).catch(() => { }) } }) }) }
 
 // ---------- les écoutes (Titan) ----------
-export function ecoutes() { panneau('聴 · NOS ÉCOUTES', [['e', 'LE CARNET D’ÉCOUTES']], async (k, C) => {
-  const a = (await ctx.donnees('ecoutes') || []).filter(l => l && l.title && !l.gone).sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, 40)
-  C.innerHTML = `<button type="button" class="gros" data-n>NOTER UNE ÉCOUTE</button>` + (a.length ? `<div class="sons">${a.map(l => `<div class="ligne"><b>${esc(l.title)}</b><small>${esc(l.artist || '')}${l.by || l.byWho ? ' · ' + esc(l.byWho || l.by) : ''}${l.note ? ' · ' + '★'.repeat(Math.round(+l.note || 0)) : ''}</small></div>`).join('')}</div>` : '<p class="aide">Le carnet est vide.</p>')
-  C.querySelector('[data-n]').onclick = () => ctx.partir('titan.html', 'LES ÉCOUTES', '聴') }) }
+export function ecoutes() { const { va } = panneau('聴 · NOS ÉCOUTES', [['e', 'LE CARNET D’ÉCOUTES'], ['n', '+ NOTER UNE ÉCOUTE']], async (k, C) => {
+  const NOM = { lina: 'Lina', evan: 'Evan' }, etoiles = r => r ? '★'.repeat(Math.floor(r / 2)) + (r % 2 ? '½' : '') : ''
+  if (k === 'e') { const a = (await ctx.donnees('ecoutes') || []).filter(l => l && l.title && !l.gone).sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, 60)
+    C.innerHTML = a.length ? `<div class="pochettes">${a.map(l => `<button type="button"><span style="background-image:url('${esc(l.art || '')}')"></span><b>${esc(l.title)}</b><small>${esc(l.artist || '')} · ${NOM[l.by] || esc(l.by || '')}${l.rating ? ' · ' + etoiles(l.rating) : ''}${l.liked ? ' · ♥' : ''}</small>${l.review ? `<small style="opacity:.8">${esc(l.review.slice(0, 90))}</small>` : ''}</button>`).join('')}</div>` : '<p class="aide">Le carnet est vide.</p>'; return }
+  C.innerHTML = `<div style="display:flex;gap:8px"><input class="lv-q" id="tQ" placeholder="Un album, un morceau"><button type="button" class="gros" id="tS" style="width:auto;margin:0;padding:0 14px">CHERCHER</button></div><div class="sons" id="tR"></div>`
+  const cherche = async () => { const q = C.querySelector('#tQ').value.trim(); if (!q) return; const R = C.querySelector('#tR'); R.innerHTML = '<p class="aide">…</p>'; let l = []
+    try { const [al, so] = await Promise.all(['album', 'song'].map(async e => (await (await fetch('https://itunes.apple.com/search?media=music&country=fr&limit=6&entity=' + e + '&term=' + encodeURIComponent(q))).json()).results || [])); l = [...al.map(d => ({ kind: 'album', cid: 'a' + d.collectionId, title: d.collectionName, artist: d.artistName, art: (d.artworkUrl100 || '').replace('100x100bb', '600x600bb'), year: (d.releaseDate || '').slice(0, 4) })), ...so.map(d => ({ kind: 'titre', cid: 't' + d.trackId, trackId: d.trackId, title: d.trackName, artist: d.artistName, art: (d.artworkUrl100 || '').replace('100x100bb', '600x600bb'), year: (d.releaseDate || '').slice(0, 4) }))] } catch (e) { }
+    R.innerHTML = l.map((r, i) => `<button type="button" data-i="${i}" style="display:flex;gap:10px;align-items:center;text-align:left"><span style="width:44px;height:44px;flex:none;border-radius:4px;background:url('${esc(r.art)}') center/cover"></span><span><b>${esc(r.title)}</b><small>${r.kind === 'album' ? 'album' : 'morceau'} · ${esc(r.artist)}${r.year ? ' · ' + r.year : ''}</small></span></button>`).join('') || '<p class="aide">Rien trouvé.</p>'
+    R.querySelectorAll('[data-i]').forEach(b => b.onclick = () => noter(l[+b.dataset.i])) }
+  C.querySelector('#tS').onclick = cherche; C.querySelector('#tQ').onkeydown = e => e.key === 'Enter' && cherche()
+  function noter(r) { let note = 0, aime = false; const auj = new Intl.DateTimeFormat('fr-CA', { timeZone: ctx.WHO === 'evan' ? 'Asia/Tokyo' : 'Europe/Paris' }).format(new Date())
+    const des = () => { C.innerHTML = `<div style="display:flex;gap:12px;align-items:center"><span style="width:90px;height:90px;flex:none;border-radius:6px;background:url('${esc(r.art)}') center/cover"></span><div><b>${esc(r.title)}</b><br><small>${esc(r.artist)}${r.year ? ' · ' + r.year : ''}</small></div></div>
+      <div class="lv-sec"><b>LA NOTE · ${note ? (note / 2).toString().replace('.', ',') + ' / 5' : 'PAS DE NOTE'}</b><div class="puces">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => `<button type="button" data-n="${v}" class="${v === note ? 'on' : ''}">${(v / 2).toString().replace('.', ',')}</button>`).join('')}</div><div class="puces"><button type="button" id="tL" class="${aime ? 'on' : ''}">♥ J’AIME</button></div><b>LE JOUR</b><input type="date" class="lv-q" id="tD" value="${auj}"><b>CE QUE J’EN PENSE</b><textarea id="tV" rows="4" maxlength="2000"></textarea><button type="button" class="gros" id="tOk">GARDER DANS LE CARNET</button></div><button type="button" class="gros sec" data-r>← CHERCHER AUTRE CHOSE</button>`
+      C.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const v = C.querySelector('#tV').value; note = note === +b.dataset.n ? 0 : +b.dataset.n; des(); C.querySelector('#tV').value = v })
+      C.querySelector('#tL').onclick = () => { const v = C.querySelector('#tV').value; aime = !aime; des(); C.querySelector('#tV').value = v }
+      C.querySelector('[data-r]').onclick = () => va('n')
+      C.querySelector('#tOk').onclick = async e => { e.target.disabled = true; try { const { add } = await import('../lib.js?v=19'); await add('ecoutes', { by: ctx.WHO, kind: r.kind, cid: r.cid, trackId: r.trackId || 0, title: r.title, artist: r.artist, art: r.art, year: r.year || '', rating: note, liked: aime, relisten: false, review: C.querySelector('#tV').value.trim().slice(0, 2000), date: C.querySelector('#tD').value || auj, at: Date.now() }); ctx.banniere('聴', 'C’est dans le carnet.', 'ok'); va('e') } catch (x) { e.target.disabled = false } } }
+    des() } }) }
 
 // ---------- la fiche d'une adresse ----------
 export function ficheAdresse(id, nom, cat) { panneau('地図 · ' + nom.toUpperCase().slice(0, 28), [['f', 'LA FICHE']], async (k, C) => {

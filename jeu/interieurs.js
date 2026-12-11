@@ -1,8 +1,8 @@
 // Les intérieurs : la poste, le konbini, et chacune de nos adresses.
 import * as T from 'three'
-import { enregistrer, scene, ctx as C0 } from './moteur.js?v=1797002354'
-import { creer, animer } from './perso.js?v=1797002354'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, plane, lum, rep, bois, carrelage, piece, table, chaise, tabouret, plante, etagere, lampe, enseigne, cadre, tapis } from './kit.js?v=1797002354'
+import { enregistrer, scene, ctx as C0 } from './moteur.js?v=1797003610'
+import { creer, animer } from './perso.js?v=1797003610'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, plane, lum, rep, bois, carrelage, piece, table, chaise, tabouret, plante, etagere, lampe, enseigne, cadre, tapis } from './kit.js?v=1797003610'
 
 // ======================= LA POSTE, DEDANS =======================
 enregistrer('poste-int', ctx => {

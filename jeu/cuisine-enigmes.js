@@ -1,6 +1,6 @@
 // Les énigmes de la cuisine, dans le jeu : les mêmes que sur le site, et on repart de là où on en était.
 // Elles s'enregistrent comme sur le site (trouvailles { by, sid, at }), donc ce qui est trouvé ici l'est partout.
-import { ctx } from './moteur.js?v=1797002354'
+import { ctx } from './moteur.js?v=1797003610'
 
 const SIDS = ['love-supreme', 'countdown', 'epices', 'mojo', 'detroit-313', 'house', 'vitesse', 'round-midnight']
 const SEPT = SIDS.slice(0, 7)
@@ -28,7 +28,7 @@ let KSEQ = [], MW = { left: 0, set: 0, run: false, iv: 0 }, RPM = 33, DISC = nul
 const vues = {
   liste(C) { C.innerHTML = `<p class="aide">Les huit énigmes de la cuisine, les mêmes que sur le site. Ce que tu as déjà trouvé est gardé, tu reprends là où tu en étais.</p><div class="sons">${SIDS.map(s => `<div class="ligne" style="padding:10px 4px;border-bottom:1px solid #ffffff14"><b>${FOUND.has(s) ? '✓ ' + NOMS[s][0] : '✦ ???'}</b><br><small style="opacity:.8">${NOMS[s][1]}</small></div>`).join('')}</div>
     <p class="aide">Les épices, la radio et la boîte à rythmes sont dans la cuisine complète.</p><button type="button" class="gros sec" data-c>OUVRIR LA CUISINE COMPLÈTE</button>`
-    C.querySelector('[data-c]').onclick = () => { ctx.fermerPanneau(); ctx.partir('cuisine.html', 'LA CUISINE', '台所') } },
+    C.querySelector('[data-c]').onclick = () => { ctx.fermerPanneau(); ctx.cuisine() } },
   feu(C) { C.innerHTML = `${ok('love-supreme')}<p class="aide">La bouilloire chauffe sur le feu. Le feu a quatre boutons, chacun a sa note.</p><button type="button" class="gros sec" data-b>ÉCOUTER LA BOUILLOIRE</button><div class="choix" style="justify-content:center;margin-top:14px">${KN.map((f, i) => `<button type="button" class="ped" data-k="${i}" style="width:64px;height:64px;border-radius:50%;background:#1a1a1a;border:2px solid #555;color:#fff;font:700 18px 'IBM Plex Mono'">${i + 1}</button>`).join('')}</div>`
     C.querySelector('[data-b]').onclick = () => [0, 1, 0, 2].forEach((i, j) => setTimeout(() => note(KN[i] * 2, .5, .12, 'sine'), j * 450))
     C.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const i = +b.dataset.k, now = Date.now(); note(KN[i]); KSEQ = KSEQ.filter(k => now - k.t < 6000).concat({ i, t: now }).slice(-4); if (KSEQ.map(k => k.i).join('') === '0102') { KSEQ = []; setTimeout(() => trouve('love-supreme').then(() => vues.feu(C)), 700) } }) },

@@ -1,8 +1,8 @@
 // La ville : la gare, le train, la rue de la maison, la ruelle du kissa et le kissa.
 import * as T from 'three'
-import { enregistrer, scene } from './moteur.js?v=1797002354'
-import { creer, animer } from './perso.js?v=1797002354'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, platine, chat, neon, lampe, plante, table, chaise, rnd } from './kit.js?v=1797002354'
+import { enregistrer, scene } from './moteur.js?v=1797003610'
+import { creer, animer } from './perso.js?v=1797003610'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, platine, chat, neon, lampe, plante, table, chaise, rnd } from './kit.js?v=1797003610'
 
 // ======================= LA GARE =======================
 enregistrer('gare', ctx => {
