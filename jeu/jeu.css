@@ -329,3 +329,15 @@ select.lv-q{appearance:none;-webkit-appearance:none}
 @media (orientation:landscape){#carnet .essentiel>div{grid-template-columns:repeat(6,1fr)}}
 .puces{display:flex;flex-wrap:wrap;gap:6px}.puces button{padding:8px 11px;border-radius:999px;border:1.5px solid #ffffff40;background:transparent;color:#fff;font:500 13px -apple-system,sans-serif}.puces button.on{background:#fff;color:#111}
 .papier-l{width:100%;box-sizing:border-box;background:#0c0a18;color:#fff;border:1.5px solid #ffffff30;border-radius:10px;padding:12px;font:400 16px/1.5 -apple-system,sans-serif;min-height:40vh}
+#carteRoute{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom));z-index:6;width:132px;display:none;flex-direction:column;gap:2px;pointer-events:none}
+#carteRoute.on{display:flex}#carteRoute canvas{position:static;inset:auto;width:132px;height:132px;border-radius:12px;border:1.5px solid #ffffff40}
+#carteRoute b{font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#fff;text-shadow:0 1px 3px #000}#carteRoute small{font:500 10px -apple-system,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
+.ov.on~#carteRoute,#dlg.on~#carteRoute{display:none}
+@media (orientation:landscape) and (max-height:500px){#carteRoute{width:96px}#carteRoute canvas{position:static;width:96px;height:96px}}
+/* la musique, plus discrète : petite, et elle se replie toute seule en une pastille */
+#musique{max-width:300px;margin:0;padding:5px 6px;gap:6px;border-radius:14px;background:#14102acc}
+#musique .cov{width:34px;height:34px}#musique.vid .yt{width:60px;height:34px}
+#musique span b{font-size:11px}#musique span small{font-size:10px}
+#musique button{width:26px;height:26px;font-size:10px}
+#musique.mini{right:auto;padding:3px;gap:0;border-radius:10px}#musique.mini span,#musique.mini button{display:none}
+#dlg.on~#musique{display:none}

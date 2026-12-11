@@ -1,15 +1,16 @@
 // Le kissa de Saturne, dans le jeu : le mur de disques et la platine, la radio de Saturne (le même morceau pour nous deux à la même heure),
 // le disque du soir, les anneaux de Saturne (un par morceau écouté jusqu'au bout), les cartes de demande, et le dessin aux douze notes.
 // Mêmes données que la page du kissa : kissa_platine, kissa_soir, anneaux, kissa_cartes.
-import { ctx } from './moteur.js?v=1797011124'
+import { ctx } from './moteur.js?v=1797012004'
 
 const NOM = { lina: 'Lina', evan: 'Evan' }, MOI = () => ctx.WHO, AUTRE = () => ctx.WHO === 'lina' ? 'evan' : 'lina'
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const ajoute = async (c, d) => (await import('../lib.js?v=19')).add(c, d)
 const jour = () => new Intl.DateTimeFormat('fr-CA', { timeZone: MOI() === 'evan' ? 'Asia/Tokyo' : 'Europe/Paris' }).format(new Date())
 let enCours = null
-addEventListener('nj-morceau', e => { enCours = e.detail })
-addEventListener('nj-fin-morceau', async e => { const t = e.detail; if (!t || !t.title) return; try { await ajoute('anneaux', { title: t.title, artist: t.artist || '', color: couleur(t.title), byWho: MOI(), at: Date.now() }) } catch (x) { } ctx.banniere('土星 · UN ANNEAU DE PLUS', 'Écouté jusqu’au bout · ' + t.title, 'ok') })
+let debut = 0
+addEventListener('nj-morceau', e => { enCours = e.detail; debut = Date.now() })
+addEventListener('nj-fin-morceau', async e => { const t = e.detail; if (!t || !t.title || Date.now() - debut < 30000) return; try { await ajoute('anneaux', { title: t.title, artist: t.artist || '', color: couleur(t.title), byWho: MOI(), at: Date.now() }) } catch (x) { } ctx.banniere('土星 · UN ANNEAU DE PLUS', 'Écouté jusqu’au bout · ' + t.title, 'ok') })
 const couleur = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h},55%,62%)` }
 
 export async function kissa(onglet = 'mur') { const { va } = ctx.panneau('喫茶 · LE KISSA DE SATURNE', [['mur', 'LE MUR DE DISQUES'], ['radio', 'LA RADIO'], ['soir', 'LE DISQUE DU SOIR'], ['anneaux', 'LES ANNEAUX'], ['cartes', 'LES CARTES'], ['douze', 'DOUZE NOTES']], async (k, C) => {

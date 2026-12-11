@@ -1,9 +1,9 @@
 // Les stations de la ville : chaque univers du site devient un vrai lieu.
 import * as T from 'three'
-import { defender } from './defender.js?v=1797011124'
-import { enregistrer, scene } from './moteur.js?v=1797011124'
-import { creer, animer } from './perso.js?v=1797011124'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1797011124'
+import { defender } from './defender.js?v=1797012004'
+import { enregistrer, scene } from './moteur.js?v=1797012004'
+import { creer, animer } from './perso.js?v=1797012004'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1797012004'
 
 // ---------- morceaux communs ----------
 const NOMS_BOUTIQUES = ['ラーメン', '本屋', '喫茶', '花屋', '古着', '銭湯', '居酒屋', 'パン屋', '写真館', '薬局', '八百屋', '豆腐']
@@ -223,7 +223,7 @@ enregistrer('garage', ctx => {
     cam: { off: [0, 5, 6.6], look: [0, .8, -1.6], bornes: [-2, 2, -9, 12] },
     spawns: { debut: { x: 3, z: 3, a: Math.PI }, gare: { x: 3, z: 3, a: Math.PI }, auto: { x: 2.2, z: .6, a: -Math.PI / 2 } },
     choses: [
-      { x: 1.6, z: .4, r: 1.2, lab: 'CONDUIRE', act: () => { ctx.action('moteur'); vrombit = 2.5; for (let i = 0; i < 10; i++) ctx.bip(55 + i * 4, i * .12, .25, .08, 'sawtooth'); ctx.aller('route', 'debut', ['車 · 4x4', 'EN ROUTE']) } },
+      { x: 1.6, z: .4, r: 1.2, lab: 'CONDUIRE', act: () => { ctx.action('moteur'); vrombit = 2.5; for (let i = 0; i < 10; i++) ctx.bip(55 + i * 4, i * .12, .25, .08, 'sawtooth'); ctx.menu4x4() } },
       { x: -1.4, z: -2.6, r: 1.0, lab: 'LE GPS', act: () => ctx.gps() },
       { x: -3.2, z: -3.0, r: 1.1, lab: 'L’ÉTABLI', act: () => ctx.dire(['Des cartes routières, une boussole, et la liste de nos prochains voyages.']) },
       { x: 3, z: 3.6, r: 1.0, lab: 'LA GARE', act: () => ctx.aller('gare', 'quai', ['赤い糸駅', 'LA GARE']) }],
@@ -274,6 +274,7 @@ enregistrer('galerie', ctx => {
     zones: [[-4.6, 4.6, -4, 3.8]], obst: [[-1.65, 1.6, .45, 2.2], [1.65, 2.05, 3.55, 3.15], [-4.05, 2.65, -1.95, 3.35], [4.15, -.5, 4.7, .1]], cam: { off: [0, 3.4, 5], look: [0, 1.9, -2], bornes: [-2, 2, -9, 12] },
     spawns: { debut: { x: 3, z: 1.2, a: Math.PI }, gare: { x: 3, z: 1.2, a: Math.PI } },
     choses: [...choses,
+      { x: 2.6, z: 1.8, r: 1.1, lab: 'NOS PHOTOS SUR LA CARTE', act: () => ctx.cartePhotos() },
       { x: -.6, z: 2.6, r: 1.0, lab: 'S’ASSEOIR', act: () => ctx.dire(['Tu t’assois sur le banc. Il y a personne d’autre, juste nous sur les fils.', 'Y a un petit mot posé sur le banc, de mon écriture. « Dans le présentoir, cherche celle avec le fil. »']) },
       { x: 3.8, z: -.2, r: 1.0, lab: 'LE PRÉSENTOIR', act: () => ctx.mystere('photo') },
       { x: 3, z: 3.6, r: 1.0, lab: 'LA GARE', act: () => ctx.aller('gare', 'quai', ['赤い糸駅', 'LA GARE']) }], noeuds: [],

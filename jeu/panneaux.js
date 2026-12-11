@@ -1,6 +1,6 @@
 // Les écrans du jeu qui gardent le site utile : la borne du cinéma (nos films, son Letterboxd),
 // le jukebox (notre playlist), les lettres, les écoutes, la fiche d'une adresse.
-import { ctx } from './moteur.js?v=1797011124'
+import { ctx } from './moteur.js?v=1797012004'
 
 const $ = s => document.querySelector(s)
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -50,8 +50,10 @@ export function borneCinema() { panneau('映画 · LA BORNE', [['nous', 'NOTRE L
 let L = null, liste = [], idx = -1, son = null, SONS = null, PLS = null
 async function lecteur() { if (L) return L; L = await import('../lecteur.js?v=13'); barre(); L.mount(document.querySelector('#musique .yt')); return L }
 function barre() { if (document.getElementById('musique')) return; const b = document.createElement('div'); b.id = 'musique'; b.innerHTML = `<div class="yt"></div><div class="cov"></div><span><b></b><small></small></span><button type="button" data-a="pp">❚❚</button><button type="button" data-a="nx">⏭</button><button type="button" data-a="x">✕</button>`; document.body.appendChild(b)
-  b.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (a === 'pp' && son) { if (son.paused) son.play().catch(() => { }); else son.pause(); setTimeout(maj, 300) } if (a === 'nx') jouer(liste, (idx + 1) % liste.length); if (a === 'x') stopMusique() } }
-function maj() { const b = document.getElementById('musique'); if (!b) return; const t = liste[idx] || {}; b.classList.add('on'); b.querySelector('.cov').style.backgroundImage = t.art ? `url('${t.art}')` : ''; b.querySelector('b').textContent = t.title || ''; b.querySelector('small').textContent = (t.artist || '') + (t.album ? ' · ' + t.album : ''); b.querySelector('[data-a=pp]').textContent = son && !son.paused ? '❚❚' : '▶' }
+  b.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (!a) { replier(b); return } if (a === 'pp' && son) { if (son.paused) son.play().catch(() => { }); else son.pause(); setTimeout(maj, 300) } if (a === 'nx') jouer(liste, (idx + 1) % liste.length); if (a === 'x') stopMusique() } }
+let miniT = 0
+function replier(b) { clearTimeout(miniT); b.classList.remove('mini'); miniT = setTimeout(() => b.classList.add('mini'), 5000) }
+function maj() { const b = document.getElementById('musique'); if (!b) return; replier(b); const t = liste[idx] || {}; b.classList.add('on'); b.querySelector('.cov').style.backgroundImage = t.art ? `url('${t.art}')` : ''; b.querySelector('b').textContent = t.title || ''; b.querySelector('small').textContent = (t.artist || '') + (t.album ? ' · ' + t.album : ''); b.querySelector('[data-a=pp]').textContent = son && !son.paused ? '❚❚' : '▶' }
 export function stopMusique() { try { son && (son.stop ? son.stop() : son.pause()) } catch (e) { } son = null; const b = document.getElementById('musique'); if (b) b.classList.remove('on', 'vid') }
 async function jouer(l, i) { liste = l; idx = i; const t = l[i]; await lecteur(); try { son && (son.stop ? son.stop() : son.pause()) } catch (e) { } son = null; maj(); const b = document.getElementById('musique'); b.querySelector('small').textContent = 'je cherche le morceau…'
   let tr = await L.track({ trackId: t.id, title: t.title, artist: t.artist, art: t.art }).catch(() => null)
@@ -129,6 +131,7 @@ export function ficheAdresse(id, nom, cat) { panneau('地図 · ' + nom.toUpperC
 
 // ---------- la carte de nos adresses et de nos photos, en entier ----------
 export function carte(lieu) { const { C } = panneau('地図 · NOTRE CARTE', [['c', '']], (k, C) => { C.innerHTML = `<iframe class="carte" src="carte.html?jeu=1${lieu ? '&lieu=' + encodeURIComponent(lieu) : ''}" title="Notre carte"></iframe>` }); P.classList.add('plein') }
+export function cartePhotos() { panneau('写真 · NOS PHOTOS SUR LA CARTE', [['c', '']], (k, C) => { C.innerHTML = `<iframe class="carte" src="photos.html?jeu=1" title="Nos photos sur la carte"></iframe>` }); P.classList.add('plein') }
 const P0 = P.querySelector('.x').onclick; P.querySelector('.x').onclick = () => { P.classList.remove('plein'); P0() }
 
 // ---------- l'album de nos photos ----------
@@ -136,7 +139,7 @@ let PHOTOS = null
 export async function lesPhotos() { if (PHOTOS) return PHOTOS; const a = await ctx.donnees('photos'); PHOTOS = (a || []).filter(p => p && !p.gone && (p.img || p.thumb || p.th)).sort((x, y) => (y.taken || y.at || 0) - (x.taken || x.at || 0)); return PHOTOS }
 export async function imageEntiere(p, hd = true) { if (hd && p.hd && p.hdn) { try { const db = await ctx.base(), H = await import('../hd.js?v=1'), u = await H.hdGet(db, p); if (u) return u } catch (e) { } } if (p.img) return p.img; try { const db = await ctx.base(); const d = db && await db.collection('photos_img').doc(p.id).get(); if (d && d.img) return p.img = d.img } catch (e) { } return p.thumb || p.th }
 export function album(depart) { panneau('写真 · NOS PHOTOS', [['a', '']], async (k, C) => { const L = await lesPhotos()
-  if (!L.length) { C.innerHTML = '<p class="aide">Pas encore de photo. On en pose sur la carte, et elles arrivent ici.</p><button type="button" class="gros" data-c>LA CARTE</button>'; C.querySelector('[data-c]').onclick = () => carte(); return }
+  if (!L.length) { C.innerHTML = '<p class="aide">Pas encore de photo. On en pose sur la carte, et elles arrivent ici.</p><button type="button" class="gros" data-c>NOS PHOTOS SUR LA CARTE</button>'; C.querySelector('[data-c]').onclick = () => cartePhotos(); return }
   const vue = async i => { const p = L[i]; C.innerHTML = `<div class="photo-g"><img alt=""><div class="leg"><b>${esc(p.cap || '')}</b><small>${esc([p.place, p.city].filter(Boolean).join(' · '))}${p.taken || p.at ? ' · ' + new Date(p.taken || p.at).toLocaleDateString('fr-FR') : ''}</small></div><div class="nav"><button type="button" data-p>←</button><button type="button" data-g>TOUTES</button><button type="button" data-c>SUR LA CARTE</button><button type="button" data-n>→</button></div></div>`
     C.querySelector('img').src = p.thumb || p.th || ''; imageEntiere(p).then(u => { const im = C.querySelector('img'); if (im && u) im.src = u })
     C.querySelector('[data-p]').onclick = () => vue((i - 1 + L.length) % L.length); C.querySelector('[data-n]').onclick = () => vue((i + 1) % L.length); C.querySelector('[data-g]').onclick = grille; C.querySelector('[data-c]').onclick = () => carte(p.lieu || '') }
@@ -145,4 +148,4 @@ export function album(depart) { panneau('写真 · NOS PHOTOS', [['a', '']], asy
 
 // une page du site, ouverte par-dessus le jeu : la croix ramène exactement où on était
 export function pageJeu(h, nm, kj) { const [h0, ha] = h.split('#'), url = h0 + (h0.includes('?') ? '&' : '?') + 'jeu=1' + (ha ? '#' + ha : ''); panneau(`${kj || ''} · ${nm || ''}`.trim(), [['p', '']], (k, C) => { C.innerHTML = `<iframe class="carte" src="${esc(url)}" title="${esc(nm || '')}" allow="autoplay; encrypted-media; fullscreen"></iframe>` }); P.classList.add('plein') }
-Object.assign(ctx, { sonActuel: () => son, jouerListe: jouer, pageJeu, nosSons, carte, album, lesPhotos, imageEntiere, borneCinema, jukebox, lettres, ecoutes, ficheAdresse, panneau, fermerPanneau: fermer, stopMusique })
+Object.assign(ctx, { cartePhotos, sonActuel: () => son, jouerListe: jouer, pageJeu, nosSons, carte, album, lesPhotos, imageEntiere, borneCinema, jukebox, lettres, ecoutes, ficheAdresse, panneau, fermerPanneau: fermer, stopMusique })

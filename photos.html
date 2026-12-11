@@ -142,7 +142,9 @@ body.placing .form{display:block}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script type="module">
-import { store, watch, who, NAME, notify, add, update } from './lib.js?v=19'
+import { store, watch, who, NAME, notify as notify0, add, update } from './lib.js?v=19'
+// dans le jeu, pas de notification
+const notify = o => /[?&]jeu=1/.test(location.search) ? null : notify0(o)
 import { compress, exif, placeName, geocode, save, fullImage, hide } from './photos-lib.js?v=9'
 const $ = s => document.querySelector(s)
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600) }

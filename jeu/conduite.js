@@ -1,22 +1,28 @@
 // Conduire le 4x4 : on est assis au volant, on regarde autour de soi dans la voiture,
 // et on roule sur une boucle qui traverse la ville puis longe la mer.
 import * as T from 'three'
-import { defender } from './defender.js?v=1797011124'
-import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1797011124'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1797011124'
+import { defender } from './defender.js?v=1797012004'
+import { DESTINATIONS, trace, decor, biomeA, CIEL, NOM_BIOME } from './paysages.js?v=1797012004'
+import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1797012004'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1797012004'
 
-enregistrer('route', c => {
+let TRAJET = null, TRAVAIL = false
+enregistrer('route', c => { const VOY = TRAJET ? DESTINATIONS[TRAJET] : null
   const g = scene(true); g.fog.near = 40; g.fog.far = 260
   // le tracé : la ville, un pont, la côte
   const P = [[0, 0], [120, -10], [200, -80], [210, -200], [150, -290], [40, -320], [-80, -300], [-170, -230], [-200, -120], [-150, -30], [-70, 10]].map(([x, z]) => new T.Vector3(x, 0, z))
-  const courbe = new T.CatmullRomCurve3(P, true, 'centripetal'), N = 1600, PTS = courbe.getSpacedPoints(N), TAN = PTS.map((p, i) => PTS[(i + 1) % N].clone().sub(p).normalize()), LONG = courbe.getLength()
+  let N, PTS, TAN, LONG
+  if (VOY) { PTS = trace(VOY); N = PTS.length; TAN = PTS.map((p, i) => (i < N - 1 ? PTS[i + 1].clone().sub(p) : p.clone().sub(PTS[i - 1])).normalize()); LONG = VOY.long }
+  else { const courbe = new T.CatmullRomCurve3(P, true, 'centripetal'); N = 1600; PTS = courbe.getSpacedPoints(N); TAN = PTS.map((p, i) => PTS[(i + 1) % N].clone().sub(p).normalize()); LONG = courbe.getLength() }
   const LARG = 9
   // la route en ruban
   const pos = [], uv = [], idx = []
-  for (let i = 0; i <= N; i++) { const p = PTS[i % N], t = TAN[i % N], n = new T.Vector3(-t.z, 0, t.x); for (const s of [-1, 1]) { const q = p.clone().addScaledVector(n, s * LARG / 2); pos.push(q.x, .02, q.z); uv.push(s < 0 ? 0 : 1, i * LONG / N / 8) } if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) } }
+  for (let i = 0; i <= (VOY ? N - 1 : N); i++) { const p = PTS[i % N], t = TAN[i % N], n = new T.Vector3(-t.z, 0, t.x); for (const s of [-1, 1]) { const q = p.clone().addScaledVector(n, s * LARG / 2); pos.push(q.x, .02, q.z); uv.push(s < 0 ? 0 : 1, i * LONG / N / 8) } if (i < (VOY ? N - 1 : N)) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) } }
   const gr = new T.BufferGeometry(); gr.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); gr.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); gr.setIndex(idx); gr.computeVertexNormals()
   const bitume = tex(128, 512, (x, W, H) => { x.fillStyle = '#34323a'; x.fillRect(0, 0, W, H); for (let i = 0; i < 800; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .06})`; x.fillRect(Math.random() * W, Math.random() * H, 2, 2) } x.fillStyle = '#f2f2f2'; x.fillRect(4, 0, 4, H); x.fillRect(W - 8, 0, 4, H); x.fillStyle = '#e8b923'; for (let y = 0; y < H; y += 128) x.fillRect(W / 2 - 3, y, 6, 70) }); bitume.wrapS = bitume.wrapT = T.RepeatWrapping
   g.add(new T.Mesh(gr, new T.MeshStandardMaterial({ map: bitume, roughness: .85, side: T.DoubleSide })))
+  if (VOY) decor(g, PTS, TAN, VOY, LARG)
+  else {
   box(g, 900, .1, 900, std('#24222a', { roughness: 1 }), 0, -.06, -150)
   const mer = put(g, new T.PlaneGeometry(600, 300), std('#1a3a5a', { roughness: .2, metalness: .3 }), -60, .0, -470); mer.rotation.x = -Math.PI / 2
   // autour : immeubles, lampadaires, arbres le long de la côte
@@ -31,6 +37,7 @@ enregistrer('route', c => {
   for (let i = 0; i < N; i += 50) { const p = PTS[i]; if (p.z > -270) continue; const t = TAN[i], n = new T.Vector3(-t.z, 0, t.x), a = p.clone().addScaledVector(n, -(LARG / 2 + 4)); const pin = grp(g, a.x, 0, a.z); cyl(pin, .2, .3, 4, std('#4a3428'), 0, 2, 0, 6); sph(pin, 2, std('#2a4a32'), 0, 4.6, 0).scale.set(1.4, .6, 1.4) }
   // des panneaux bleus de direction, comme sur les routes japonaises
   for (const [i, a, b] of [[60, '赤い糸駅 · GARE', '家 · MAISON'], [500, '海 · LA MER', '大槌 · ŌTSUCHI'], [1100, '東京 · TOKYO', 'PARIS · 9 712 km']]) { const p = PTS[i], t = TAN[i], n = new T.Vector3(-t.z, 0, t.x), s = grp(g, p.x, 0, p.z, Math.atan2(t.x, t.z) + Math.PI); for (const k2 of [-1, 1]) box(s, .2, 6.4, .2, std('#888', { metalness: .6 }), k2 * (LARG / 2 + .5), 3.2, 0); box(s, LARG + 1, .2, .2, std('#888'), 0, 6.3, 0); plane(s, 6, 1.6, tex(512, 140, (x, W, H) => { x.fillStyle = '#1a4a9a'; x.fillRect(0, 0, W, H); x.strokeStyle = '#fff'; x.lineWidth = 4; x.strokeRect(6, 6, W - 12, H - 12); x.fillStyle = '#fff'; x.font = '800 40px sans-serif'; x.fillText('← ' + a, 22, 60); x.fillText(b + ' →', 22, 118) }), 0, 5.3, -.12, Math.PI) }
+  }
   // d'autres voitures qui roulent
   const autos = []; for (let i = 0; i < 7; i++) { const v = grp(g); rbox(v, 1.8, .8, 4, .1, std(['#f2efe8', '#1c1b22', '#c8261e', '#2a6ad6', '#e8b923', '#8a8a92', '#3a5a3a'][i], { roughness: .4, metalness: .3 }), 0, .7, 0); rbox(v, 1.6, .6, 2, .1, std('#1a2a3a', { roughness: .1 }), 0, 1.3, .2); for (const x of [-.6, .6]) { sph(v, .1, em('#ff2a2a', 2), x, .8, 2); sph(v, .1, em('#fff6d0', 2), x, .8, -2) } v.userData = { s: i / 7 * N, v: 6 + i % 3 * 2, cote: i % 2 ? 1 : -1 }; autos.push(v) }
 
@@ -79,13 +86,27 @@ enregistrer('route', c => {
   const pm = e => { if (!tire) return; yaw = Math.max(-2.6, Math.min(2.6, tire.yaw - (e.clientX - tire.x) * .006)); pitch = Math.max(-.7, Math.min(.5, tire.pitch - (e.clientY - tire.y) * .006)); regarde = 2.5 }, pu = () => tire = null
   cv.addEventListener('pointerdown', pd); addEventListener('pointermove', pm); addEventListener('pointerup', pu)
   // les boutons du conducteur
+  document.getElementById('volant')?.remove(); document.getElementById('carteRoute')?.remove()
   const D = document.createElement('div'); D.id = 'volant'; D.innerHTML = `<div class="pedales"><button type="button" class="ped" data-p="frein">FREIN</button><button type="button" class="ped gaz" data-p="gaz">GAZ</button></div><button type="button" data-k="auto">PILOTE AUTO</button><button type="button" data-k="klaxon">KLAXON</button><button type="button" data-k="radio">RADIO</button><button type="button" data-k="vue">VUE</button><button type="button" data-k="sortir">SORTIR</button>`; document.body.appendChild(D)
-  D.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; c.sfx.clic(); if (k === 'klaxon') { c.bip(392, 0, .35, .12, 'square'); c.bip(494, 0, .35, .1, 'square') } if (k === 'radio') c.mystere('radio'); if (k === 'vue') dehors = !dehors; if (k === 'auto') { pilote = !pilote; majP() } if (k === 'sortir') { moteur(false); c.aller('garage', 'auto', ['車庫', 'LE GARAGE']) } }
+  D.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; c.sfx.clic(); if (k === 'klaxon') { c.bip(392, 0, .35, .12, 'square'); c.bip(494, 0, .35, .1, 'square') } if (k === 'radio') c.mystere('radio'); if (k === 'vue') dehors = !dehors; if (k === 'auto') { pilote = !pilote; majP() } if (k === 'sortir') { moteur(false); TRAVAIL = false; c.aller('garage', 'auto', ['車庫', 'LE GARAGE']) } }
+  c.sautRoute = f => { iS = Math.max(0, Math.min(N - 1, Math.floor(f * (N - 1)))); auto.position.copy(PTS[iS]); cap = Math.atan2(-TAN[iS].x, -TAN[iS].z) }
   c.etatRoute = () => { const p0 = PTS[iS], n0 = new T.Vector3(-TAN[iS].z, 0, TAN[iS].x); return { v: +v.toFixed(1), iS, off: +auto.position.clone().sub(p0).dot(n0).toFixed(2), lat } }
   const majP = () => { const b = D.querySelector('[data-k=auto]'); b.textContent = pilote ? 'PILOTE AUTO · ON' : 'PILOTE AUTO'; b.classList.toggle('actif', pilote) }
   D.querySelectorAll('.ped').forEach(b => { const on = e => { e.preventDefault(); if (b.dataset.p === 'gaz') gaz = 1; else { frein = 1; pilote = false; majP() } b.classList.add('appuye') }, off = () => { if (b.dataset.p === 'gaz') gaz = 0; else frein = 0; b.classList.remove('appuye') }
     b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off) })
-  ALLER.push(L => { D.classList.toggle('on', L.id === 'route'); document.body.classList.toggle('au-volant', L.id === 'route') })
+  ALLER.push(L => { D.classList.toggle('on', L.id === 'route'); CR.classList.toggle('on', L.id === 'route'); document.body.classList.toggle('au-volant', L.id === 'route') })
+  const CR = document.createElement('div'); CR.id = 'carteRoute'; CR.innerHTML = '<canvas width="264" height="264"></canvas><b></b><small></small>'; document.body.appendChild(CR); const crg = CR.querySelector('canvas').getContext('2d')
+  let bx0 = 1e9, bx1 = -1e9, bz0 = 1e9, bz1 = -1e9; for (const p of PTS) { bx0 = Math.min(bx0, p.x); bx1 = Math.max(bx1, p.x); bz0 = Math.min(bz0, p.z); bz1 = Math.max(bz1, p.z) }
+  const ech = 236 / Math.max(bx1 - bx0, bz1 - bz0, 1), px = p => [14 + (p.x - bx0) * ech + (236 - (bx1 - bx0) * ech) / 2, 14 + (p.z - bz0) * ech + (236 - (bz1 - bz0) * ech) / 2]
+  let livrees = 0, distLiv = 0
+  function dessineCarte() { const x = crg; x.clearRect(0, 0, 264, 264); x.fillStyle = 'rgba(10,12,24,.82)'; x.fillRect(0, 0, 264, 264); x.lineCap = 'round'; x.lineJoin = 'round'
+    const pas = Math.max(1, Math.floor(N / 220)); for (let i = 0; i < N - pas; i += pas) { const f = i / (N - 1); x.strokeStyle = VOY ? { ville: '#9aa0b8', autoroute: '#e8e4dc', campagne: '#8fc85a', montagne: '#4aa85a', mer: '#4ab0f0', kyoto: '#ff5a46' }[biomeA(VOY, f)] : '#7ab0e8'; x.lineWidth = 6; x.beginPath(); x.moveTo(...px(PTS[i])); x.lineTo(...px(PTS[Math.min(N - 1, i + pas)])); x.stroke() }
+    if (VOY) { const [ax, ay] = px(PTS[N - 1]); x.fillStyle = '#fff'; x.beginPath(); x.arc(ax, ay, 9, 0, 7); x.fill(); x.fillStyle = '#e8283a'; x.font = '700 22px sans-serif'; x.textAlign = 'center'; x.fillText(VOY.kj[0], ax, ay + 8) }
+    const [cx, cy] = px(auto.position); x.save(); x.translate(cx, cy); x.rotate(-cap); x.fillStyle = '#ff2a3a'; x.beginPath(); x.moveTo(0, -11); x.lineTo(8, 8); x.lineTo(-8, 8); x.closePath(); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke(); x.restore()
+    const f = iS / (N - 1); CR.querySelector('b').textContent = VOY ? VOY.kj + ' · ' + VOY.nom : TRAVAIL ? '配達 · LES LIVRAISONS' : '東京 · LA BOUCLE'
+    CR.querySelector('small').textContent = VOY ? NOM_BIOME[biomeA(VOY, f)] + ' · ENCORE ' + Math.max(0, Math.round(VOY.km * (1 - f))) + ' KM' : TRAVAIL ? livrees + ' livrée' + (livrees > 1 ? 's' : '') + ' · la suivante dans ' + Math.max(0, Math.round(500 - distLiv)) + ' m' : 'la ville, le pont, la côte' }
+  let arrive = false
+  function arriver() { arrive = true; pilote = false; majP(); c.banniere(VOY.kj + ' · ON EST ARRIVÉS', VOY.nom, 'quete'); c.action('weekend-' + TRAJET); setTimeout(() => c.weekend && c.weekend(TRAJET), 1800) }
   let osc = null, og = null
   function moteur(on) { const A = c.ac && c.ac(); if (!A) return; if (on && !osc) { osc = A.createOscillator(); og = A.createGain(); osc.type = 'sawtooth'; osc.frequency.value = 40; og.gain.value = .025; const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 400; osc.connect(f).connect(og).connect(c.master()); osc.start() } if (!on && osc) { try { osc.stop() } catch (e) { } osc = null } }
   function dessineTableau(t) { cg.fillStyle = '#0a0a0c'; cg.fillRect(0, 0, 256, 128); cg.strokeStyle = '#fff3'; cg.lineWidth = 6; cg.beginPath(); cg.arc(128, 110, 86, Math.PI, 0); cg.stroke(); const kmh = Math.abs(v) * 3.6, a = Math.PI + Math.min(1, kmh / 120) * Math.PI; cg.strokeStyle = '#ff5a3a'; cg.lineWidth = 4; cg.beginPath(); cg.moveTo(128, 110); cg.lineTo(128 + Math.cos(a) * 78, 110 + Math.sin(a) * 78); cg.stroke(); cg.fillStyle = '#fff'; cg.font = '700 28px monospace'; cg.textAlign = 'center'; cg.fillText(Math.round(kmh) + ' km/h', 128, 80); comp.needsUpdate = true
@@ -110,7 +131,12 @@ enregistrer('route', c => {
       if (regarde > 0 && !tire) regarde -= dt; if (regarde <= 0 && !tire) { yaw *= 1 - Math.min(1, dt * 2); pitch += (-.05 - pitch) * Math.min(1, dt * 2) }
       if (dehors) { const o = new T.Vector3(0, 2.6, 7.5).applyEuler(new T.Euler(0, cap + yaw, 0)).add(auto.position); cam.position.lerp(o, Math.min(1, dt * 5)); cam.rotation.order = 'YXZ'; cam.rotation.set(-.2 + pitch * .5, cap + yaw, 0) } else { const tete = TETE.clone().applyEuler(new T.Euler(0, cap, 0)).add(auto.position); cam.position.copy(tete); cam.rotation.order = 'YXZ'; cam.rotation.set(pitch, cap + yaw, 0) }
       for (const a of autos) { const u = a.userData; u.s = (u.s + u.v * dt * N / LONG) % N; const i0 = Math.floor(u.s), pp = PTS[i0], tt = TAN[i0]; a.position.set(pp.x - tt.z * u.cote * LARG / 4, 0, pp.z + tt.x * u.cote * LARG / 4); a.rotation.y = Math.atan2(tt.x, tt.z) + (u.cote > 0 ? Math.PI : 0); if (u.cote > 0) u.s = (u.s - 2 * u.v * dt * N / LONG + N) % N }
-      tTab += dt; if (tTab > .15) { tTab = 0; dessineTableau(t) }
+      tTab += dt; if (tTab > .15) { tTab = 0; dessineTableau(t); dessineCarte() }
+      if (VOY) { const b = biomeA(VOY, iS / (N - 1)); if (g.fog) g.fog.color.lerp(new T.Color(CIEL[b]), Math.min(1, dt * .5)); if (!arrive && iS >= N - 25) arriver(); if (iS >= N - 6 && v > 0) v *= .9 }
+      else if (TRAVAIL && Math.abs(v) > 2) { distLiv += Math.abs(v) * dt; if (distLiv >= 500) { distLiv = 0; const E = c.E(), j = 'liv-' + new Date().toISOString().slice(0, 10); E.cpt[j] = (E.cpt[j] || 0) + 1; livrees++; if (E.cpt[j] <= 20) { c.gagner(3); c.banniere('配達 · LIVRAISON FAITE', '+¥15 · ' + E.cpt[j] + ' aujourd’hui', 'quete') } else c.banniere('配達 · LIVRAISON', 'Vingt pour aujourd’hui, le konbini ne paie plus. Reviens demain.') } }
       if (Math.abs(v) > 3) { c.E().cpt.km = (c.E().cpt.km || 0) + Math.abs(v) * dt / 1000 } } }
   return l
 })
+export function lancer(id, travail) { TRAJET = id || null; TRAVAIL = !!travail; ctx.oublier('route'); const d = id && DESTINATIONS[id]; ctx.aller('route', 'debut', d ? [d.kj, 'EN ROUTE POUR ' + d.nom] : ['車 · 4x4', travail ? 'LES LIVRAISONS' : 'EN ROUTE']) }
+export const trajetEnCours = () => TRAJET
+Object.assign(ctx, { lancer4x4: lancer, trajetEnCours })

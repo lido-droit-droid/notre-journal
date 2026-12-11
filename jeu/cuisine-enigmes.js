@@ -1,6 +1,6 @@
 // Les énigmes de la cuisine, dans le jeu : les mêmes que sur le site, et on repart de là où on en était.
 // Elles s'enregistrent comme sur le site (trouvailles { by, sid, at }), donc ce qui est trouvé ici l'est partout.
-import { ctx } from './moteur.js?v=1797011124'
+import { ctx } from './moteur.js?v=1797012004'
 
 const SIDS = ['love-supreme', 'countdown', 'epices', 'mojo', 'detroit-313', 'house', 'vitesse', 'round-midnight']
 const SEPT = SIDS.slice(0, 7)
