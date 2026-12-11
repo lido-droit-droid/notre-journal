@@ -362,3 +362,20 @@ body.passager #volant .pedales,body.passager #volant [data-k=auto],body.passager
 #bChat{bottom:calc(120px + env(safe-area-inset-bottom));width:44px;height:44px}
 }
 #pause .quijoue{margin:-4px 0 10px;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#ffffffb0;text-align:center}#pause .quijoue b{color:#ff5a68}
+/* la musique, toujours à côté */
+#ongletMus{position:fixed;right:0;top:calc(150px + env(safe-area-inset-top));z-index:7;width:34px;height:46px;border-radius:12px 0 0 12px;border:1.5px solid #ffffff55;border-right:0;background:#14102ae6;color:#fff;font:700 18px sans-serif;padding-right:env(safe-area-inset-right);box-sizing:content-box}
+#ongletMus.ouvert{background:#e8283a;border-color:#e8283a}
+#tiroirMus{position:fixed;right:0;top:calc(110px + env(safe-area-inset-top));bottom:calc(150px + env(safe-area-inset-bottom));width:min(240px,62vw);z-index:7;display:none;flex-direction:column;gap:6px;padding:8px calc(8px + env(safe-area-inset-right)) 8px 8px;background:#0e0a1cee;border:1.5px solid #ffffff30;border-right:0;border-radius:14px 0 0 14px;color:#fff}
+#tiroirMus.on{display:flex}#tiroirMus.on~#ongletMus{display:none}
+#tiroirMus .tm-h{display:flex;justify-content:space-between;align-items:center}#tiroirMus .tm-h b{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.1em}
+#tiroirMus button{background:none;border:0;color:#fff}
+#tiroirMus .tm-h button{width:30px;height:30px;border-radius:50%;border:1px solid #fff5}
+#tiroirMus .tm-t b,#tiroirMus .tm-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tiroirMus .tm-t b{font:700 13px -apple-system,sans-serif}#tiroirMus .tm-t small{font:400 11px -apple-system,sans-serif;color:#bbb}
+#tiroirMus .tm-b{display:flex;gap:8px;margin-top:6px}#tiroirMus .tm-b button{width:38px;height:38px;border-radius:50%;background:#e8283a;font-size:14px}#tiroirMus .tm-b button[data-a=x]{background:#2a2440}
+#tiroirMus .tm-tout{width:100%;padding:10px;border-radius:10px;background:#e8283a!important;font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.06em}
+#tiroirMus .tm-o{display:flex;gap:4px}#tiroirMus .tm-o button{flex:1;padding:6px 0;border-radius:999px;border:1px solid #fff4;font:700 9px 'IBM Plex Mono',monospace}#tiroirMus .tm-o button.on{background:#fff;color:#111}
+#tiroirMus .tm-l{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:4px}
+#tiroirMus .tm-l button{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;column-gap:8px;text-align:left;padding:4px;border-radius:8px}#tiroirMus .tm-l button:active{background:#ffffff18}
+#tiroirMus .tm-l span{grid-row:1/3;width:36px;height:36px;border-radius:5px;background:#2a2440 center/cover}#tiroirMus .tm-l b{font:600 12px -apple-system,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tiroirMus .tm-l small{font:400 10px -apple-system,sans-serif;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov.on~#ongletMus,#dlg.on~#ongletMus,#panneau.on~#ongletMus,.ov.on~#tiroirMus,#panneau.on~#tiroirMus,#jeuArc~#ongletMus{display:none}
+@media (orientation:landscape) and (max-height:500px){#ongletMus{top:calc(104px + env(safe-area-inset-top))}#tiroirMus{top:calc(60px + env(safe-area-inset-top));bottom:calc(150px + env(safe-area-inset-bottom))}}
