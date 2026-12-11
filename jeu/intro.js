@@ -1,10 +1,10 @@
 // Ouverture : le fil rouge noué entre deux petits doigts.
 // Aperçu avec ?intro=1 dans l'adresse. Pour Evan, seulement quand POUR_EVAN = true (une seule fois).
-const POUR_EVAN = false
+const POUR_EVAN = true
 const qui = (() => { try { return localStorage.getItem('nj-who') || '' } catch (e) { return '' } })()
 const vu = (() => { try { return localStorage.getItem('nj-intro-vu') === '1' } catch (e) { return false } })()
 const apercu = /[?&]intro=1\b/.test(location.search)
-if (!window.__NJ_VERIF && (apercu || (POUR_EVAN && qui === 'evan' && !vu))) lancer()
+if (!window.__NJ_VERIF && (apercu || (POUR_EVAN && qui !== 'lina' && !vu))) lancer()
 
 function lancer() {
   const O = document.createElement('div')
