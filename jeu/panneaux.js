@@ -1,6 +1,6 @@
 // Les écrans du jeu qui gardent le site utile : la borne du cinéma (nos films, son Letterboxd),
 // le jukebox (notre playlist), les lettres, les écoutes, la fiche d'une adresse.
-import { ctx } from './moteur.js?v=1797019340'
+import { ctx } from './moteur.js?v=1797020241'
 
 const $ = s => document.querySelector(s)
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -48,7 +48,7 @@ export function borneCinema() { panneau('映画 · LA BORNE', [['nous', 'NOTRE L
 // ---------- le jukebox : notre musique en entier, avec les pochettes ----------
 // même lecteur que la page Saturne : le morceau complet, et l'extrait de 30 s seulement s'il est introuvable
 let L = null, liste = [], idx = -1, son = null, SONS = null, PLS = null
-async function lecteur() { if (L) return L; L = await import('../lecteur.js?v=13'); barre(); L.mount(document.querySelector('#musique .yt')); return L }
+async function lecteur() { if (L) return L; L = await import('../lecteur.js?v=14'); barre(); L.mount(document.querySelector('#musique .yt')); return L }
 function barre() { if (document.getElementById('musique')) return; const b = document.createElement('div'); b.id = 'musique'; b.innerHTML = `<div class="yt"></div><div class="cov"></div><span><b></b><small></small></span><button type="button" data-a="pp">❚❚</button><button type="button" data-a="nx">⏭</button><button type="button" data-a="x">✕</button>`; document.body.appendChild(b)
   b.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (!a) { replier(b); return } if (a === 'pp' && son) { if (son.paused) son.play().catch(() => { }); else son.pause(); setTimeout(maj, 300) } if (a === 'nx') jouer(liste, (idx + 1) % liste.length); if (a === 'x') stopMusique() } }
 let miniT = 0
@@ -61,7 +61,7 @@ async function jouer(l, i) { liste = l; idx = i; const t = l[i]; await lecteur()
   if (tr) { son = tr; tr.volume = .8; tr.onended = () => { dispatchEvent(new CustomEvent('nj-fin-morceau', { detail: t })); jouer(liste, (idx + 1) % liste.length) }; tr.onplay = maj; tr.onblocked = () => { b.classList.add('vid'); b.querySelector('small').textContent = 'touche la petite vidéo pour lancer' }; tr.play().then(() => { b.classList.toggle('vid', !!tr.video); maj() }).catch(() => { if (tr.video) b.classList.add('vid') }); ctx.action('disque'); return }
   // sinon l'extrait
   let url = t.preview || ''; try { if (!url && t.id && /^\d+$/.test(String(t.id))) { const { preview } = await import('../nana.js'); url = await preview(t.id) } } catch (e) { }
-  if (!url) { b.querySelector('small').textContent = 'introuvable, essaie un autre'; return } const a = new Audio(url); a.onended = () => { dispatchEvent(new CustomEvent('nj-fin-morceau', { detail: t })); jouer(liste, (idx + 1) % liste.length) }; son = a; b.classList.remove('vid'); a.play().then(maj).catch(() => { }); b.querySelector('small').textContent = (t.artist || '') + ' · extrait' }
+  if (!url) { b.querySelector('small').textContent = 'introuvable, essaie un autre'; return } const a = (window.__njSon && window.__njSon._ok) ? window.__njSon : new Audio(); if (a.__flux) a.__flux.a = null; a.__flux = null; a.src = url; a.onended = () => { dispatchEvent(new CustomEvent('nj-fin-morceau', { detail: t })); jouer(liste, (idx + 1) % liste.length) }; son = a; b.classList.remove('vid'); a.play().then(maj).catch(() => { }); b.querySelector('small').textContent = (t.artist || '') + ' · extrait' }
 const grilleSons = (C, l, aide) => { C.innerHTML = `<p class="aide">${aide}</p><div class="pochettes">${l.map((t, i) => `<button type="button" data-i="${i}"><span style="background-image:url('${esc(t.art || '')}')"></span><b>${esc(t.title)}</b><small>${esc(t.artist || '')}</small></button>`).join('')}</div>`; C.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { ctx.sfx.clic(); jouer(l, +b.dataset.i) }) }
 export async function nosSons() { if (SONS) return SONS; let base = []; try { const { NANA } = await import('../nana.js'); base = NANA.map(n => ({ id: n.id, title: n.title, artist: n.artist, album: n.album, year: n.year, art: n.art })) } catch (e) { }
   const a = await ctx.donnees('songs'); SONS = base.concat((a || []).filter(x => x && x.title && !x.hidden).map(x => ({ id: x.trackId || 0, title: x.title, artist: x.artist || '', album: x.album || '', art: x.art || '', preview: x.preview || x.previewUrl || '', note: x.note }))); return SONS }

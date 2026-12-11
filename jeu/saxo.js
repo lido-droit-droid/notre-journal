@@ -1,8 +1,8 @@
 // Le jazz dans le jeu : un saxophone ténor au kissa (jouer, jammer avec le trio du jeudi, apprendre), la radio du métro qui passe sa musique,
 // ses films en affiches dans la ruelle, ses disques au mur du disquaire, et les histoires de jazz du patron.
 import * as T from 'three'
-import { ctx, ALLER } from './moteur.js?v=1797019340'
-import { std, put, box, cyl, grp, tex, plane } from './kit.js?v=1797019340'
+import { ctx, ALLER } from './moteur.js?v=1797020241'
+import { std, put, box, cyl, grp, tex, plane } from './kit.js?v=1797020241'
 
 // ---------- le son du saxophone (synthèse : souffle, anche, vibrato) ----------
 const AC = () => ctx.ac && ctx.ac(), OUT = () => (ctx.master && ctx.master()) || AC().destination
@@ -68,7 +68,7 @@ ALLER.push(L => { if (faits.has(L.scene)) return
   if (L.id === 'ruelle') { faits.add(L.scene); affiches().then(l => l.slice(0, 5).forEach((u, i) => { const t = new T.TextureLoader(); t.setCrossOrigin('anonymous'); t.load(u, tx => { tx.colorSpace = T.SRGBColorSpace; const m = new T.Mesh(new T.PlaneGeometry(.7, 1.0), new T.MeshBasicMaterial({ map: tx, toneMapped: false })); const z = [-2.2, -4.4, -9.4, -11.4, -13.2][i]; m.position.set(-2.43, 1.7, z); m.rotation.y = Math.PI / 2; L.scene.add(m); box(L.scene, .02, 1.08, .78, std('#111'), -2.445, 1.7, z) }) })) }
   if (L.id === 'disquaire') { faits.add(L.scene); pochettes().then(l => l.slice(0, 8).forEach((u, i) => { const t = new T.TextureLoader(); t.setCrossOrigin('anonymous'); t.load(u, tx => { tx.colorSpace = T.SRGBColorSpace; const m = new T.Mesh(new T.PlaneGeometry(.5, .5), new T.MeshBasicMaterial({ map: tx, toneMapped: false })); m.position.set(-3.2 + i * .9, 2.45, -3.86); L.scene.add(m) }) })) }
   if (L.id === 'train' && !(ctx.ambianceDe && ctx.ambianceDe('train'))) radioMetro(true)
-  else if (radioOn) radioMetro(false) })
+  else if (radioOn) radioOn = false }) // la musique continue après le métro, on l'arrête avec la croix
 
 // ---------- ses films, ses disques ----------
 async function affiches() { try { const { SEEN_FILMS } = await import('../evan-films.js'); const { IMG, search } = await import('../tmdb.js'); const l = SEEN_FILMS.filter(f => f.liked || f.rating >= 8).sort(() => Math.random() - .5).slice(0, 8), out = []
@@ -81,6 +81,8 @@ async function pochettes() { const l = (await sesSons()).filter(t => t.art); con
 
 // ---------- la radio du métro ----------
 let radioOn = false
+// dans le métro : notre musique et nos playlists
+async function radioSons() { const l = []; try { l.push(...((await ctx.nosSons()) || [])) } catch (e) { } try { const p = await ctx.donnees('playlists'); for (const pl of p || []) for (const t of (pl && pl.tracks) || []) if (t && t.t) l.push({ id: t.d || 0, title: t.t, artist: t.a || '', art: t.art || '' }) } catch (e) { } return l }
 async function radioMetro(on) { if (!on) { radioOn = false; try { ctx.stopMusique && ctx.stopMusique() } catch (e) { } return }
-  if (radioOn || document.querySelector('#musique.on')) return; const l = (await sesSons()).sort(() => Math.random() - .5).slice(0, 20); if (!l.length) return; radioOn = true
+  if (radioOn || document.querySelector('#musique.on')) return; const l = (await radioSons()).sort(() => Math.random() - .5).slice(0, 25); if (!l.length) return; radioOn = true
   ctx.banniere('車内放送 · DANS LE MÉTRO', l[0].title + (l[0].artist ? ' · ' + l[0].artist : ''), 'ok'); try { ctx.jouerListe && ctx.jouerListe(l, 0) } catch (e) { } }

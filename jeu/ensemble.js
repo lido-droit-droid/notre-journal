@@ -1,6 +1,6 @@
 // Ensemble dans la ville : on voit où est l'autre, on peut le rejoindre, et se parler en bulles.
 import * as T from 'three'
-import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797019340'
+import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797020241'
 
 const $ = s => document.querySelector(s)
 const MOI = ctx.WHO, LUI = MOI === 'lina' ? 'evan' : 'lina', NOM = { lina: 'LINA', evan: 'EVAN' }
