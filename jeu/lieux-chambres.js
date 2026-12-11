@@ -1,8 +1,8 @@
 // Nos chambres (Paris et Tokyo, côte à côte, avec nos livres) et la chambre noire, en vraies pièces du jeu.
 import * as T from 'three'
-import { systemeLivres, papierPhrase } from './livres.js?v=1796985882'
-import { enregistrer, scene } from './moteur.js?v=1796985882'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, plane, lum, rep, bois, tatami, piece, lit, etagere, lampe, plante, tapis, chaise, table, cadre, enseigne, tabouret } from './kit.js?v=1796985882'
+import { systemeLivres, papierPhrase } from './livres.js?v=1796986739'
+import { enregistrer, scene } from './moteur.js?v=1796986739'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, plane, lum, rep, bois, tatami, piece, lit, etagere, lampe, plante, tapis, chaise, table, cadre, enseigne, tabouret } from './kit.js?v=1796986739'
 
 const SEED_LIVRES = [{"id": "s-coltrane", "by": "evan", "title": "Une prière pour John Coltrane", "author": "Jérôme Schmidt", "year": "2026", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/56/27/38/5627389d-4bb3-6952-7d87-67c1c7a14be2/9782889832293.jpg/600x600bb.jpg"}, {"id": "s-jazzlife", "by": "evan", "title": "Jazzlife", "author": "William Claxton, Joachim E. Berendt", "year": "1961", "cover": "https://covers.openlibrary.org/b/id/7873882-L.jpg"}, {"id": "s-joints", "by": "evan", "title": "Tokyo Jazz Joints", "author": "Philip Arneill, James Catchpole", "year": "2022", "cover": "https://wsrv.nl/?url=i.pinimg.com/736x/5a/db/d9/5adbd9f3e6f7f73b5b37642f4a151712.jpg&w=600"}]
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])

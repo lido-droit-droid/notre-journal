@@ -279,3 +279,17 @@ body.au-volant #joy{display:none}
 select.lv-q{appearance:none;-webkit-appearance:none}
 #bCarnet.pastille{position:relative}#bCarnet.pastille::after{content:'';position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#e8283a;box-shadow:0 0 0 2px #0a0614}
 .choix{display:flex;flex-wrap:wrap;gap:6px}.choix .mot.bon{background:#2fd07a;color:#0b1a10}.choix .mot.faux{background:#e8283a55;text-decoration:line-through}
+#billard{position:fixed;inset:0;z-index:40;background:#0a0610;opacity:0;transition:opacity .3s;touch-action:none}#billard.on{opacity:1}
+#billard canvas{position:absolute;inset:0;touch-action:none}
+#billard .bh{position:absolute;top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));display:flex;gap:10px;align-items:flex-start;pointer-events:none}
+#billard .bh button{pointer-events:auto;width:40px;height:40px;border-radius:50%;background:#ffffff18;border:1px solid #ffffff40;color:#fff;font-size:16px;flex:none}
+#billard .bi{display:flex;flex-direction:column;gap:2px;color:#fff;padding-top:2px}#billard .bi b{font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.12em}#billard .bi small{font:400 13px -apple-system,sans-serif;color:#e8d8b8}
+#billard .bp{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom));width:44px;height:180px;display:flex;flex-direction:column;align-items:center;gap:4px;touch-action:none}
+#billard .bpj{flex:1;width:22px;border-radius:12px;background:#ffffff14;border:1px solid #ffffff40;position:relative;overflow:hidden}#billard .bpj i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#e8283a,#f2c21a,#2fd07a)}
+#billard .bp small{color:#bbb;font:700 9px 'IBM Plex Mono',monospace}
+#billard .btir{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));padding:14px 20px;border-radius:999px;background:#e8283a;border:0;color:#fff;font:700 13px 'IBM Plex Mono',monospace;letter-spacing:.12em}
+#billard.cpu .btir,#billard.cpu .bp{opacity:.35;pointer-events:none}
+#billard .bm{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:calc(70px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));background:#0a0610d8;overflow-y:auto}
+#billard .bm.on{display:flex}#billard .bm h3{color:#fff;font:700 20px 'IBM Plex Mono',monospace;letter-spacing:.12em;margin:0}#billard .bm p{color:#e8d8b8;font:400 15px -apple-system,sans-serif;text-align:center;max-width:420px;margin:0}
+#billard .bm button{width:100%;max-width:380px;text-align:left;background:#ffffff10;border:1px solid #ffffff30;border-radius:14px;color:#fff;padding:12px 16px;display:flex;flex-direction:column;gap:2px}#billard .bm button b{font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.1em}#billard .bm button small{color:#bbb;font:400 12px -apple-system,sans-serif}
+#billard .bm .bs{font-size:12px;color:#999}

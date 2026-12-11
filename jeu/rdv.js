@@ -1,9 +1,9 @@
 // Nous deux : se parler (les mots restent écrits) et se donner rendez-vous dans la ville.
 // Données : jeu_paroles { by, t, lieu, at }, jeu_rdv { by, lieu, quand, mot, at, rep, repAt, annule }
-import { ctx, chaqueImage, ALLER } from './moteur.js?v=1796985882'
+import { ctx, chaqueImage, ALLER } from './moteur.js?v=1796986739'
 
 const MOI = ctx.WHO, LUI = MOI === 'lina' ? 'evan' : 'lina', NOM = { lina: 'Lina', evan: 'Evan' }
-const LIEUX = [['maison', 'à la maison'], ['toit', 'sur le toit'], ['jardin', 'au jardin'], ['chambres', 'dans nos chambres'], ['rue', 'dans notre rue'], ['gare', 'à la gare'], ['bar', 'au kissa'], ['cinema', 'au cinéma'], ['salle-cine', 'dans la salle de cinéma'], ['disquaire', 'chez le disquaire'], ['planetarium-int', 'au planétarium'], ['belvedere', 'au belvédère'], ['sanctuaire', 'au sanctuaire'], ['galerie', 'à la galerie'], ['poste-int', 'à la poste'], ['konbini', 'au konbini'], ['garage', 'au garage'], ['falaise', 'à la cabine du vent'], ['cn-jeu', 'dans la chambre noire']]
+const LIEUX = [['maison', 'à la maison'], ['toit', 'sur le toit'], ['jardin', 'au jardin'], ['arcade', 'à la salle d’arcade'], ['chambres', 'dans nos chambres'], ['rue', 'dans notre rue'], ['gare', 'à la gare'], ['bar', 'au kissa'], ['cinema', 'au cinéma'], ['salle-cine', 'dans la salle de cinéma'], ['disquaire', 'chez le disquaire'], ['planetarium-int', 'au planétarium'], ['belvedere', 'au belvédère'], ['sanctuaire', 'au sanctuaire'], ['galerie', 'à la galerie'], ['poste-int', 'à la poste'], ['konbini', 'au konbini'], ['garage', 'au garage'], ['falaise', 'à la cabine du vent'], ['cn-jeu', 'dans la chambre noire']]
 const OU = Object.fromEntries(LIEUX)
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 let LIB = null; const lib = async () => LIB || (LIB = await import('../lib.js?v=19'))

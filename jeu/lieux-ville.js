@@ -1,8 +1,8 @@
 // La ville : la gare, le train, la rue de la maison, la ruelle du kissa et le kissa.
 import * as T from 'three'
-import { enregistrer, scene } from './moteur.js?v=1796985882'
-import { creer, animer } from './perso.js?v=1796985882'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, platine, chat, neon, lampe, plante, table, chaise, rnd } from './kit.js?v=1796985882'
+import { enregistrer, scene } from './moteur.js?v=1796986739'
+import { creer, animer } from './perso.js?v=1796986739'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, platine, chat, neon, lampe, plante, table, chaise, rnd } from './kit.js?v=1796986739'
 
 // ======================= LA GARE =======================
 enregistrer('gare', ctx => {
@@ -198,7 +198,7 @@ enregistrer('ruelle', ctx => {
   ville(g, 0, -40, 0, 60, 30)
   const l = { nom: ['喫茶 · S01', 'LA RUELLE DU KISSA', '#f39700', 'S'], scene: g, sol: 'pierre', ambiance: 'rue',
     zones: [[-2.1, 2.1, -14, 2.6]], obst: [[1.6, -2.6, 2.6, -1.4], [1.6, -13.5, 2.4, -12.5], [1.35, -.5, 2.6, 2.3]], cam: { off: [.6, 3.4, 5.6], look: [-.3, 1.2, -2.2] },
-    spawns: { debut: { x: .3, z: 1.2, a: Math.PI }, gare: { x: .3, z: 1.2, a: Math.PI }, bar: { x: -1.4, z: -7.4, a: Math.PI / 2 } },
+    spawns: { debut: { x: .3, z: 1.2, a: Math.PI }, gare: { x: .3, z: 1.2, a: Math.PI }, bar: { x: -1.4, z: -7.4, a: Math.PI / 2 }, arcade: { x: 1.2, z: -10.2, a: -Math.PI / 2 } },
     choses: [
       { x: -1.9, z: -7.4, r: 1.2, lab: 'ENTRER', act: () => { ctx.sfx.porte(); ctx.ev('bar'); ctx.aller('bar', 'porte') } },
       { x: 1.8, z: -10, r: 1.3, lab: 'REGARDER', act: () => ctx.dire(['Ça sent le yakitori. Un soir on ira, toi et moi.']) },
