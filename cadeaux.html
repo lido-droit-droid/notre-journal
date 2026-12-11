@@ -41,7 +41,7 @@ a.btn{display:inline-block;text-decoration:none}
 <script type="module">
 import { store, watch, who, NAME } from './lib.js?v=19'
 import { SECRETS, DEFAUT } from './secrets.js?v=20'
-import { compress } from './photos-lib.js?v=8'
+import { compress } from './photos-lib.js?v=9'
 const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const me = who(), M = $('#m')
 let F = [], G = {}, V = [], T = [], CUI = { pret: false, ouvert: false }

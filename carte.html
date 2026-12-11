@@ -172,7 +172,9 @@ body.nophotos .ph{display:none}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script type="module">
-import { store, watch, add, update, who, NAME, notify } from './lib.js?v=19'
+import { store, watch, add, update, who, NAME, notify as notify0 } from './lib.js?v=19'
+// dans le jeu, la carte n'envoie aucune notification
+const notify = o => /[?&]jeu=1/.test(location.search) ? null : notify0(o)
 const $ = s => document.querySelector(s)
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600) }
@@ -421,7 +423,7 @@ function drawPhotos() {
 }
 let lbCur = null
 function openPhoto(p) {
-  lbCur = p; $('#lbI').src = p.img || p.th; if (!p.img && store.db) store.db.collection('photos_img').doc(p.id).get().then(d => { if (lbCur === p && d && d.img) $('#lbI').src = d.img }).catch(() => { }); $('#lbP').textContent = p.place || 'Sans nom'
+  lbCur = p; $('#lbI').src = p.img || p.th; if (p.hd && store.db) import('./hd.js?v=1').then(H => H.hdGet(store.db, p)).then(u => { if (lbCur === p && u) $('#lbI').src = u }).catch(() => { }); if (!p.img && store.db) store.db.collection('photos_img').doc(p.id).get().then(d => { if (lbCur === p && d && d.img) $('#lbI').src = d.img }).catch(() => { }); $('#lbP').textContent = p.place || 'Sans nom'
   const d = new Date(p.taken || (p.date ? p.date + 'T12:00:00' : p.at))
   $('#lbM').textContent = [NAME[p.by] ? NAME[p.by].toUpperCase() : '', d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase(), p.lat.toFixed(5) + ', ' + p.lng.toFixed(5)].filter(Boolean).join(' · ')
   $('#lbC').textContent = p.cap || ''; $('#lbDel').hidden = p.by !== me
@@ -475,11 +477,12 @@ const place = async (lat, lng) => {
   try { const j = await (await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}`)).json(); const p = (j.features[0] || {}).properties || {}; phPos.place = p.name || [p.housenumber, p.street].filter(Boolean).join(' ') || p.city || ''; phPos.city = p.city || '' } catch (e) { }
   $('#phWhere').textContent = 'POSITION : ' + (phPos.place ? phPos.place + (phPos.city && phPos.city !== phPos.place ? ', ' + phPos.city : '') + ' · ' : '') + lat.toFixed(5) + ', ' + lng.toFixed(5)
 }
-const resetPh = () => { phData = null; phPos = null; $('#phF').value = ''; $('#phPrev').hidden = true; $('#phLoc').hidden = true; $('#phCap').hidden = true; $('#phCap').value = ''; $('#phOk').disabled = true; $('#phPickT').textContent = 'CHOISIR UNE PHOTO'; $('#phRes').innerHTML = ''; $('#phQ').value = '' }
+let phFile = null
+const resetPh = () => { phData = null; phFile = null; phPos = null; $('#phF').value = ''; $('#phPrev').hidden = true; $('#phLoc').hidden = true; $('#phCap').hidden = true; $('#phCap').value = ''; $('#phOk').disabled = true; $('#phPickT').textContent = 'CHOISIR UNE PHOTO'; $('#phRes').innerHTML = ''; $('#phQ').value = '' }
 $('#addP').onclick = () => { resetPh(); phPreset = null; $('#mPh').classList.add('on') }
 $('#phX').onclick = () => $('#mPh').classList.remove('on')
 $('#phF').onchange = async () => {
-  const f = $('#phF').files[0]; if (!f) return
+  const f = $('#phF').files[0]; if (!f) return; phFile = f
   $('#phPickT').textContent = 'PRÉPARATION…'
   try {
     const head = await f.slice(0, 256 * 1024).arrayBuffer(), ex = exifGPS(head) || {}
@@ -508,7 +511,8 @@ $('#plOk').onclick = () => { const c = map.getCenter(); $('#placer').classList.r
 $('#phOk').onclick = async () => {
   if (!phData || !phPos) return; $('#phOk').disabled = true; $('#phOk').textContent = 'ENVOI…'
   try {
-    await add('photos', { by: me, img: phData.img, thumb: phData.thumb, lat: phPos.lat, lng: phPos.lng, place: (phPos.place || '').slice(0, 120), city: (phPos.city || '').slice(0, 60), cap: $('#phCap').value.trim().slice(0, 300), taken: phData.taken, lieu: phPreset ? phPreset.id : '', at: Date.now() })
+    let hd = {}; try { if (phFile && store.db) { $('#phOk').textContent = 'ENVOI EN PLEINE QUALITÉ…'; const H = await import('./hd.js?v=1'); hd = await H.hdSave(store.db, await H.hdEncode(phFile)) } } catch (e) { hd = {} }
+    await add('photos', { ...hd, by: me, img: phData.img, thumb: phData.thumb, lat: phPos.lat, lng: phPos.lng, place: (phPos.place || '').slice(0, 120), city: (phPos.city || '').slice(0, 60), cap: $('#phCap').value.trim().slice(0, 300), taken: phData.taken, lieu: phPreset ? phPreset.id : '', at: Date.now() })
     $('#mPh').classList.remove('on'); toast('PHOTO POSÉE SUR LA CARTE')
     if (map) map.flyTo({ center: [phPos.lng, phPos.lat], zoom: 17.5, duration: 2000 })
     notify({ title: '📷 ' + NAME[me] + ' a posé une photo sur la carte', message: phPos.place || 'Un nouvel endroit', tags: ['camera'], page: 'carte.html' })

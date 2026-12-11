@@ -2,9 +2,9 @@
 // et où il programme lui-même des événements : conférences, débats, soirées, expos, défilés. Le public vient, pose des questions, la presse en parle.
 // Données : reglages/jeu-lieu { nom, bat, esp, rep, at } et la collection lieu_evts
 import * as T from 'three'
-import { enregistrer, scene, ctx, ALLER, chaqueImage } from './moteur.js?v=1797009034'
-import { std, bas, put, box, cyl, sph, grp, tex, plane, lum, rep, bois } from './kit.js?v=1797009034'
-import { creer, animer } from './perso.js?v=1797009034'
+import { enregistrer, scene, ctx, ALLER, chaqueImage } from './moteur.js?v=1797010546'
+import { std, bas, put, box, cyl, sph, grp, tex, plane, lum, rep, bois } from './kit.js?v=1797010546'
+import { creer, animer } from './perso.js?v=1797010546'
 
 const PROPRIO = 'evan'
 const BATS = { magasin: ['Un ancien grand magasin', 'Cinq étages, de grandes vitrines, des colonnes en fonte, une verrière tout en haut. Abandonné depuis la fermeture.'], entrepot: ['Un entrepôt en briques au bord du canal', 'Des murs de briques, de hautes fenêtres en arc, des poutres d’acier. Les péniches passent devant.'], halle: ['Une ancienne halle de gare', 'Une grande verrière en arc, des rails encore dans le sol, des quais en pierre.'] }

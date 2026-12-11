@@ -1,8 +1,8 @@
 // Bâtir la maison du jeu : on pose ses meubles (fabriqués au magasin ou dans le jeu) dans le salon,
 // la chambre, nos chambres et sur le toit. La maison est la même pour nous deux.
 import * as T from 'three'
-import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797009034'
-import { panneau, fermer } from './panneaux.js?v=1797009034'
+import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797010546'
+import { panneau, fermer } from './panneaux.js?v=1797010546'
 
 const PIECES = ['maison', 'etage', 'toit', 'chambres', 'cn-jeu']
 const $ = s => document.querySelector(s)
@@ -17,7 +17,7 @@ async function fab() { if (!FAB) FAB = await import('../fabrique.js?v=2'); retur
 // une affiche, une pochette, une photo : un cadre au mur avec l'image
 const TL = new T.TextureLoader(); TL.setCrossOrigin('anonymous')
 async function affiche(src) { const g = new T.Group(); let url = src.img
-  if (!url && src.photo) { const P = await ctx.lesPhotos(); const p = P.find(x => x.id === src.photo); if (p) url = await ctx.imageEntiere(p) }
+  if (!url && src.photo) { const P = await ctx.lesPhotos(); const p = P.find(x => x.id === src.photo); if (p) url = await ctx.imageEntiere(p, false) }
   const tx = await new Promise(r => TL.load(url, r, undefined, () => r(null))); if (!tx) return g; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8
   const w = src.w || .7, h = w * (tx.image.height / tx.image.width), cadre = src.cadre !== false
   if (cadre) { const f = new T.Mesh(new T.BoxGeometry(w + .06, h + .06, .03), new T.MeshStandardMaterial({ color: src.couleur || '#1a1a1a', roughness: .5 })); f.position.z = .015; g.add(f) }

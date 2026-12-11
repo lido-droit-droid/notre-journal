@@ -72,8 +72,9 @@ const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 export async function save(p) {
   if (!store.db) throw new Error('hors ligne')
   const id = rid()
+  let hd = {}; if (p.file) { try { const H = await import('./hd.js?v=1'); hd = await H.hdSave(store.db, await H.hdEncode(p.file)) } catch (e) { hd = {} } }
   await store.db.collection('photos_img').doc(id).set({ img: p.img, by: who(), at: Date.now() })
-  await store.db.collection('photos').doc(id).set({ by: who(), lat: +p.lat.toFixed(7), lng: +p.lng.toFixed(7), th: p.th, cap: (p.cap || '').slice(0, 300), place: (p.place || '').slice(0, 160), date: p.date || '', ts: p.ts || Date.now(), lieu: p.lieu || '', w: p.w || 0, h: p.h || 0, at: Date.now() })
+  await store.db.collection('photos').doc(id).set({ by: who(), lat: +p.lat.toFixed(7), lng: +p.lng.toFixed(7), th: p.th, cap: (p.cap || '').slice(0, 300), place: (p.place || '').slice(0, 160), date: p.date || '', ts: p.ts || Date.now(), lieu: p.lieu || '', w: p.w || 0, h: p.h || 0, ...hd, at: Date.now() })
   return id
 }
 const full = {}

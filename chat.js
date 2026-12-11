@@ -145,7 +145,7 @@ $('.pf').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return
   const text = TA.value.trim().slice(0, 2000); TA.value = ''; TA.style.height = '42px'
   try {
-    const { compress } = await import('./photos-lib.js?v=8'); const { img } = await compress(f), ph = await shrink(img, 520, .72)
+    const { compress } = await import('./photos-lib.js?v=9'); const { img } = await compress(f), ph = await shrink(img, 520, .72)
     const m = { by: me, text, ph, at: Date.now() }
     MSG.push({ ...m, id: 'tmp' }); render(); MS.scrollTop = MS.scrollHeight
     if (store.db) { const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await store.db.collection('chat_img').doc(id).set({ img, by: me, at: Date.now() }); m.img = id }
@@ -178,7 +178,7 @@ box.addEventListener('click', e => { if (!e.target.closest('.mn,.bg')) $('.mn').
 function setBg(img) { MS.style.backgroundImage = img ? `linear-gradient(rgba(13,8,32,.45),rgba(13,8,32,.6)),url("${img}")` : ''; MS.classList.toggle('ph', !!img) }
 $('.mn input').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; $('.mn').classList.remove('on'); if (!f) return
-  try { const { compress } = await import('./photos-lib.js?v=8'); const { img } = await compress(f); setBg(img)
+  try { const { compress } = await import('./photos-lib.js?v=9'); const { img } = await compress(f); setBg(img)
     if (store.db) await store.db.collection('chat_fond').doc('fond').set({ img, by: me, at: Date.now() }); else ls('nj-chat-fond', img) } catch (err) { }
 }
 $('.mn [data-k=rm]').onclick = async () => { $('.mn').classList.remove('on'); setBg(''); try { if (store.db) await store.db.collection('chat_fond').doc('fond').set({ img: '', by: me, at: Date.now() }); else ls('nj-chat-fond', '') } catch (e) { } }

@@ -1,7 +1,7 @@
 // LA CHAMBRE NOIRE · le coin du GR II et les nouveaux postes du labo
 // Le GR II (tes photos, l'atelier, le simulateur, le manuel), les défis, le mur des photographes,
 // la cellule, la lampe inactinique (test du voile) et l'évier (lavage).
-import { compress } from './photos-lib.js?v=8'
+import { compress } from './photos-lib.js?v=9'
 
 let C = null // le contexte donné par la chambre noire : pan, B, BA, seg, segs, range, esc, toast, col, store, me, NAME, notify, bip, declic, TIMERS, LAB
 export function init(c) { C = c; style() }

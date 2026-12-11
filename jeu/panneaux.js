@@ -1,6 +1,6 @@
 // Les écrans du jeu qui gardent le site utile : la borne du cinéma (nos films, son Letterboxd),
 // le jukebox (notre playlist), les lettres, les écoutes, la fiche d'une adresse.
-import { ctx } from './moteur.js?v=1797009034'
+import { ctx } from './moteur.js?v=1797010546'
 
 const $ = s => document.querySelector(s)
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -133,7 +133,7 @@ const P0 = P.querySelector('.x').onclick; P.querySelector('.x').onclick = () => 
 // ---------- l'album de nos photos ----------
 let PHOTOS = null
 export async function lesPhotos() { if (PHOTOS) return PHOTOS; const a = await ctx.donnees('photos'); PHOTOS = (a || []).filter(p => p && !p.gone && (p.img || p.thumb || p.th)).sort((x, y) => (y.taken || y.at || 0) - (x.taken || x.at || 0)); return PHOTOS }
-export async function imageEntiere(p) { if (p.img) return p.img; try { const db = await ctx.base(); const d = db && await db.collection('photos_img').doc(p.id).get(); if (d && d.img) return p.img = d.img } catch (e) { } return p.thumb || p.th }
+export async function imageEntiere(p, hd = true) { if (hd && p.hd && p.hdn) { try { const db = await ctx.base(), H = await import('../hd.js?v=1'), u = await H.hdGet(db, p); if (u) return u } catch (e) { } } if (p.img) return p.img; try { const db = await ctx.base(); const d = db && await db.collection('photos_img').doc(p.id).get(); if (d && d.img) return p.img = d.img } catch (e) { } return p.thumb || p.th }
 export function album(depart) { panneau('写真 · NOS PHOTOS', [['a', '']], async (k, C) => { const L = await lesPhotos()
   if (!L.length) { C.innerHTML = '<p class="aide">Pas encore de photo. On en pose sur la carte, et elles arrivent ici.</p><button type="button" class="gros" data-c>LA CARTE</button>'; C.querySelector('[data-c]').onclick = () => carte(); return }
   const vue = async i => { const p = L[i]; C.innerHTML = `<div class="photo-g"><img alt=""><div class="leg"><b>${esc(p.cap || '')}</b><small>${esc([p.place, p.city].filter(Boolean).join(' · '))}${p.taken || p.at ? ' · ' + new Date(p.taken || p.at).toLocaleDateString('fr-FR') : ''}</small></div><div class="nav"><button type="button" data-p>←</button><button type="button" data-g>TOUTES</button><button type="button" data-c>SUR LA CARTE</button><button type="button" data-n>→</button></div></div>`

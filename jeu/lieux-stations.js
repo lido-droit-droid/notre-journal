@@ -1,9 +1,9 @@
 // Les stations de la ville : chaque univers du site devient un vrai lieu.
 import * as T from 'three'
-import { defender } from './defender.js?v=1797009034'
-import { enregistrer, scene } from './moteur.js?v=1797009034'
-import { creer, animer } from './perso.js?v=1797009034'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1797009034'
+import { defender } from './defender.js?v=1797010546'
+import { enregistrer, scene } from './moteur.js?v=1797010546'
+import { creer, animer } from './perso.js?v=1797010546'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1797010546'
 
 // ---------- morceaux communs ----------
 const NOMS_BOUTIQUES = ['ラーメン', '本屋', '喫茶', '花屋', '古着', '銭湯', '居酒屋', 'パン屋', '写真館', '薬局', '八百屋', '豆腐']
@@ -268,13 +268,12 @@ enregistrer('galerie', ctx => {
   box(g, 2, .45, .55, std('#2a2a2a'), -.6, .22, 1.9)
   plane(g, 1.6, .5, enseigne('写真 · V03', 'LA GALERIE', '#2a2422', '#f4f1ea', '#e8283a', 512, 150), 0, 3.0, -4.45, 0, true)
   // les tirages : nos vraies photos, en bonne qualité
-  ctx.lesPhotos().then(L => L.slice(0, tirages.length).forEach((p, i) => { const t = tirages[i]; t.p = p; const charge = u => charger(u, tx => { tx.anisotropy = 8; t.ph.material.toneMapped = false; t.ph.material.map = tx; t.ph.material.needsUpdate = true; const a = tx.image.width / tx.image.height || 1.4; const w = a >= 1 ? .6 : .42 * a, h = a >= 1 ? .6 / a : .42; t.ph.scale.set(w / .6, h / .42, 1); t.cad.children[0].scale.set((w + .06) / .66, (h + .08) / .5, 1) }); charge(p.thumb || p.th); ctx.imageEntiere(p).then(u => u && u !== (p.thumb || p.th) && charge(u)) }))
+  ctx.lesPhotos().then(L => L.slice(0, tirages.length).forEach((p, i) => { const t = tirages[i]; t.p = p; const charge = u => charger(u, tx => { tx.anisotropy = 8; t.ph.material.toneMapped = false; t.ph.material.map = tx; t.ph.material.needsUpdate = true; const a = tx.image.width / tx.image.height || 1.4; const w = a >= 1 ? .6 : .42 * a, h = a >= 1 ? .6 / a : .42; t.ph.scale.set(w / .6, h / .42, 1); t.cad.children[0].scale.set((w + .06) / .66, (h + .08) / .5, 1) }); charge(p.thumb || p.th); ctx.imageEntiere(p, false).then(u => u && u !== (p.thumb || p.th) && charge(u)) }))
   const choses = FILS.map((z, i) => ({ x: 0, z: z + .7, r: 2.2, lab: 'REGARDER', act: () => { ctx.action('expo'); ctx.album(i * 6) } }))
   return { nom: ['写真 · V03', 'LA GALERIE', '#00a86b', 'V'], scene: g, sol: 'bois', ambiance: 'int',
     zones: [[-4.6, 4.6, -4, 3.8]], obst: [[-1.65, 1.6, .45, 2.2], [1.65, 2.05, 3.55, 3.15], [-4.05, 2.65, -1.95, 3.35], [4.15, -.5, 4.7, .1]], cam: { off: [0, 3.4, 5], look: [0, 1.9, -2], bornes: [-2, 2, -9, 12] },
     spawns: { debut: { x: 3, z: 1.2, a: Math.PI }, gare: { x: 3, z: 1.2, a: Math.PI } },
     choses: [...choses,
-      { x: 2.6, z: 1.8, r: 1.1, lab: 'LA CARTE', act: () => ctx.carte() },
       { x: -.6, z: 2.6, r: 1.0, lab: 'S’ASSEOIR', act: () => ctx.dire(['Tu t’assois sur le banc. Il y a personne d’autre, juste nous sur les fils.', 'Y a un petit mot posé sur le banc, de mon écriture. « Dans le présentoir, cherche celle avec le fil. »']) },
       { x: 3.8, z: -.2, r: 1.0, lab: 'LE PRÉSENTOIR', act: () => ctx.mystere('photo') },
       { x: 3, z: 3.6, r: 1.0, lab: 'LA GARE', act: () => ctx.aller('gare', 'quai', ['赤い糸駅', 'LA GARE']) }], noeuds: [],

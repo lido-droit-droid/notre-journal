@@ -2,7 +2,7 @@
 // (la page, l'appareil, la taille de l'écran, la version du site, la connexion, les dernières erreurs). Lina est prévenue ;
 // quand c'est corrigé, celui qui l'a signalé le voit dans sa liste.
 import { store, add, update, watch, who, NAME, notify } from './lib.js?v=19'
-import { compress } from './photos-lib.js?v=8'
+import { compress } from './photos-lib.js?v=9'
 
 const me = who(), $ = s => document.querySelector(s)
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
