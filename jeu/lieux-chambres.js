@@ -1,8 +1,8 @@
 // Nos chambres (Paris et Tokyo, côte à côte, avec nos livres) et la chambre noire, en vraies pièces du jeu.
 import * as T from 'three'
-import { systemeLivres, papierPhrase } from './livres.js?v=1796958468'
-import { enregistrer, scene } from './moteur.js?v=1796958468'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, plane, lum, rep, bois, tatami, piece, lit, etagere, lampe, plante, tapis, chaise, table, cadre, enseigne, tabouret } from './kit.js?v=1796958468'
+import { systemeLivres, papierPhrase } from './livres.js?v=1796972161'
+import { enregistrer, scene } from './moteur.js?v=1796972161'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, plane, lum, rep, bois, tatami, piece, lit, etagere, lampe, plante, tapis, chaise, table, cadre, enseigne, tabouret } from './kit.js?v=1796972161'
 
 const SEED_LIVRES = [{"id": "s-coltrane", "by": "evan", "title": "Une prière pour John Coltrane", "author": "Jérôme Schmidt", "year": "2026", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/56/27/38/5627389d-4bb3-6952-7d87-67c1c7a14be2/9782889832293.jpg/600x600bb.jpg"}, {"id": "s-jazzlife", "by": "evan", "title": "Jazzlife", "author": "William Claxton, Joachim E. Berendt", "year": "1961", "cover": "https://covers.openlibrary.org/b/id/7873882-L.jpg"}, {"id": "s-joints", "by": "evan", "title": "Tokyo Jazz Joints", "author": "Philip Arneill, James Catchpole", "year": "2022", "cover": "https://wsrv.nl/?url=i.pinimg.com/736x/5a/db/d9/5adbd9f3e6f7f73b5b37642f4a151712.jpg&w=600"}]
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -17,12 +17,28 @@ function fenetreVille(p, x, y, z, ry, tz, nuitCouleur) { const g = grp(p, x, y, 
 // un livre avec sa couverture
 function livre(p, b, x, y, z, ry = 0) { const g = grp(p, x, y, z, ry); const c = box(g, .2, .28, .04, std(['#c8261e', '#2a4a7a', '#e8b923', '#2a6a4a', '#5a3a6a'][(b.title || '').length % 5]), 0, 0, 0); box(g, .19, .27, .035, std('#f4f1ea'), .006, 0, 0); const f = plane(g, .2, .28, tex(8, 8, (x2, W, H) => { x2.fillStyle = '#333'; x2.fillRect(0, 0, W, H) }), 0, 0, .021); charger(b.cover, t => { f.material.map = t; f.material.needsUpdate = true }); g.userData.livre = b; return g }
 
+// un grand livre, comme sur l'ancien site : la couverture en grand, et le titre écrit dessous
+function couverture(b) { const c = document.createElement('canvas'); c.width = 512; c.height = 716; const x = c.getContext('2d'); const col = ['#c8261e', '#2a4a7a', '#c99a14', '#2a6a4a', '#5a3a6a'][(b.title || '').length % 5]
+  x.fillStyle = col; x.fillRect(0, 0, 512, 716); x.fillStyle = '#f4f1ea'; x.textAlign = 'center'
+  const ecrire = (t, f, y0, lh, max) => { x.font = f; let l = '', y = y0, n = 0; for (const m of String(t || '').split(/\s+/)) { const e = l ? l + ' ' + m : m; if (x.measureText(e).width > 440 && l) { x.fillText(l, 256, y); y += lh; l = m; if (++n >= max) return y } else l = e } x.fillText(l, 256, y); return y + lh }
+  const y = ecrire(b.title, 'bold 54px Georgia, serif', 200, 64, 5); ecrire(b.author, 'italic 34px Georgia, serif', y + 40, 42, 2)
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t }
+function etiquette(b) { const c = document.createElement('canvas'); c.width = 768; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#f4f1eaf0'; x.fillRect(0, 0, 768, 128); x.fillStyle = '#111'; x.textAlign = 'center'; x.font = 'bold 44px Georgia, serif'
+  let t = b.title || ''; while (x.measureText(t).width > 730 && t.length > 4) t = t.slice(0, -2); if (t !== (b.title || '')) t += '…'; x.fillText(t, 384, 56); x.font = 'italic 32px Georgia, serif'; x.fillStyle = '#555'; x.fillText((b.author || '').slice(0, 40), 384, 104)
+  const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; return tx }
+function grandLivre(p, b, x, y, z) { const g = grp(p, x, y, z); const W = 1.0, H = 1.4
+  box(g, W, H, .1, std('#2a2420'), 0, 0, -.05); box(g, W - .03, H - .03, .09, std('#f4f1ea'), .012, 0, -.045)
+  const f = new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshBasicMaterial({ map: couverture(b), toneMapped: false })); f.position.z = .002; g.add(f)
+  if (b.cover) charger(b.cover, t => { t.anisotropy = 8; f.material.map = t; f.material.needsUpdate = true })
+  const e = new T.Mesh(new T.PlaneGeometry(W * 1.25, W * 1.25 / 6), new T.MeshBasicMaterial({ map: etiquette(b), toneMapped: false, transparent: true })); e.position.set(0, -H / 2 - .16, .01); g.add(e)
+  g.userData.livre = b; return g }
+
 // ======================= NOS CHAMBRES =======================
 enregistrer('chambres', ctx => {
   const g = scene(false); g.background = new T.Color('#0c0a12')
   // deux chambres côte à côte, la mienne à gauche (Paris), la tienne à droite (Tokyo)
-  piece(g, { x0: -8, x1: -.1, z0: -3.6, z1: 3.4, h: 2.8, sol: std('#fff', { map: rep(bois('#b08a5e', '#987048', 10), 3, 3), roughness: .6 }), murs: '#efe6dc', droite: false })
-  piece(g, { x0: .1, x1: 8, z0: -3.6, z1: 3.4, h: 2.8, sol: std('#fff', { map: rep(tatami(), 3, 2), roughness: .9 }), murs: '#e2e6e4', gauche: false })
+  piece(g, { x0: -8, x1: -.1, z0: -3.6, z1: 3.4, h: 3.8, sol: std('#fff', { map: rep(bois('#b08a5e', '#987048', 10), 3, 3), roughness: .6 }), murs: '#efe6dc', droite: false })
+  piece(g, { x0: .1, x1: 8, z0: -3.6, z1: 3.4, h: 3.8, sol: std('#fff', { map: rep(tatami(), 3, 2), roughness: .9 }), murs: '#e2e6e4', gauche: false })
   box(g, .2, 2.8, 4.6, std('#d8d0c4'), 0, 1.4, -1.3); box(g, .2, .7, 1.2, std('#d8d0c4'), 0, 2.45, 1.6); box(g, .2, 2.8, .8, std('#d8d0c4'), 0, 1.4, 3.0)
   // chez Lina : lit, bureau, affiches, et les livres qui flottent
   lit(g, -6, -2.3, 0, '#f2efe8', '#e8a8a0'); tapis(g, -4.6, .4, 2.4, 1.6, '#e8b923', '#f2efe8'); lampe(g, -7.4, -3.1, .6)
@@ -46,7 +62,7 @@ enregistrer('chambres', ctx => {
   function dessiner() {
     for (const m of [...flottants, ...phr]) m.parent && m.parent.remove(m); flottants.length = phr.length = 0; touchables.length = 0
     for (const [w, x0, sens] of [['lina', -6.8, 1], ['evan', 2.6, -1]]) {
-      S.livresDe(w).slice(0, 15).forEach((b, i) => { const m = livre(g, b, x0 + (i % 5) * 1.05, 1.5 + Math.floor(i / 5) * .6, -1.2 + (i % 3) * 1.0, i * sens); m.scale.setScalar(2); m.userData.f = i + (w === 'evan' ? 7 : 0); m.userData.y0 = 1.5 + Math.floor(i / 5) * .6; m.userData.tap = () => S.fiche(b); flottants.push(m); touchables.push(m) })
+      S.livresDe(w).slice(-5).forEach((b, i) => { const P = [[-2.5, 1.85, -3.0], [0, 1.85, -3.0], [2.5, 1.85, -3.0], [-1.25, 1.35, -1.2], [1.25, 1.35, -1.2]][i], m = grandLivre(g, b, (w === 'lina' ? -4.0 : 4.0) + P[0], P[1], P[2]); m.userData.f = i + (w === 'evan' ? 7 : 0); m.userData.y0 = m.position.y; m.userData.tap = () => S.fiche(b); flottants.push(m); touchables.push(m) })
       S.phrases(w).forEach((p, i) => { const m = papierPhrase(p); m.position.set((w === 'lina' ? -5.6 : 2.4) + (i % 4) * 1.1, 2.3 + (i % 2) * .2, -2.2 + Math.floor(i / 4) * 1.4); m.userData.f = i * 1.7; m.userData.y0 = m.position.y; m.userData.tap = () => S.phrase(p); g.add(m); phr.push(m); touchables.push(m) }) }
     partage.clear(); const e = S.ensemble()
     if (e) for (const [x, z] of [[-7.2, -1.2], [7.1, -1.2]]) { const m = livre(partage, e, x, .55, z, 0); m.rotation.x = -Math.PI / 2; m.userData.tap = () => S.lusEnsemble(); touchables.push(m)
@@ -60,11 +76,11 @@ enregistrer('chambres', ctx => {
 
   return { barre: true, nom: ['部屋', 'NOS CHAMBRES', '#9b7fe0', 'M'], scene: g, sol: 'bois', ambiance: 'int',
     zones: [[-7.7, -.35, -2.9, 3.1], [.35, 7.7, -2.9, 3.1], [-.4, .4, 1.05, 2.15]], obst: [[-6.8, -3.4, -5.2, -1.2], [-2.1, -3.4, -.7, -2.2], [5.2, -3.5, 6.8, -1.3], [.7, -3.4, 2.1, -2.1], [7.1, .3, 7.7, 1.3], [3.6, -3.6, 5.2, -3], [-7, 2.6, -5.4, 3.2]],
-    cam: { off: [0, 5.2, 6], look: [0, 1, -1.4], bornes: [-5, 5, -9, 12] },
-    spawns: { debut: { x: 0, z: 2.6, a: Math.PI }, etage: { x: -.2, z: 2.6, a: Math.PI } },
+    cam: { off: [0, 3.3, 5.6], look: [0, 1.6, -2.4], bornes: [-5, 5, -9, 12] },
+    spawns: { debut: { x: -1.4, z: 2.4, a: Math.PI }, etage: { x: -1.4, z: 2.4, a: Math.PI } },
     choses: [
       { x: -4.6, z: -.4, r: 1.6, bar: 1, lab: 'LES LIVRES DE LINA', aide: 'marque-page, souligner, prêter', act: () => S.liste('lina') },
-      { x: -1.2, z: 1.4, r: .9, bar: 3, lab: 'POSER UN LIVRE', aide: 'il flottera dans ta chambre', act: () => S.poser() },
+      { x: -2.4, z: 1.2, r: .9, bar: 3, lab: 'POSER UN LIVRE', aide: 'il flottera dans ta chambre', act: () => S.poser() },
       { x: -7.2, z: -.6, r: .9, bar: 4, lab: 'LU ENSEMBLE', aide: 'sur nos deux tables de nuit', act: () => S.lusEnsemble() },
       { x: 4.4, z: -.4, r: 1.6, bar: 2, lab: 'LES LIVRES D’EVAN', aide: 'marque-page, souligner, prêter', act: () => S.liste('evan') },
       { x: -3.6, z: -2.8, r: 1.1, lab: 'LA FENÊTRE', act: () => ctx.dire([`Paris, il est ${ctx.heure('Europe/Paris')}. C’est ma fenêtre.`]) },
@@ -72,9 +88,9 @@ enregistrer('chambres', ctx => {
       { x: -6, z: -.9, r: 1.1, lab: 'LE LIT', act: () => ctx.dire(['Mon lit. Ça sent encore un peu ton parfum, je fais exprès de pas laver la taie.']) },
       { x: 6.9, z: 1.6, r: 1.0, bar: 5, aide: 'notre musique', lab: 'LA PLATINE', act: () => ctx.jukebox() },
       { x: 1.4, z: -1.9, r: 1.0, lab: 'LE BUREAU', act: () => ctx.partir('chambre-noire.html?station=gr', 'LE GR II', 'リコー') },
-      { x: -2.8, z: 2.6, r: 1.0, bar: 6, aide: 'poser des meubles', lab: 'CONSTRUIRE', act: () => ctx.carton() },
-      { x: 0, z: 3.0, r: .8, lab: 'L’ÉTAGE', act: () => ctx.aller('etage', 'chambres', ['家 · 二階', 'LA CHAMBRE']) }],
-    touchables, noeuds: [], update(dt, t) { for (const m of flottants) if (m.userData.f != null) { const i = m.userData.f; m.position.y = m.userData.y0 + Math.sin(t * .6 + i) * .12; m.rotation.y += dt * .2; m.rotation.x = Math.sin(t * .4 + i) * .3 }
+      { x: -2.8, z: 2.6, r: 1.0, bar: 6, aide: 'affiches, photos, objets, meubles', lab: 'DÉCORER', act: () => ctx.carton() },
+      { x: -1.4, z: 3.0, r: .8, lab: 'L’ÉTAGE', act: () => ctx.aller('etage', 'chambres', ['家 · 二階', 'LA CHAMBRE']) }],
+    touchables, noeuds: [], update(dt, t) { for (const m of flottants) if (m.userData.f != null) { const i = m.userData.f; m.position.y = m.userData.y0 + Math.sin(t * .6 + i) * .08; m.rotation.y = Math.sin(t * .3 + i) * .22; m.rotation.x = -.12 + Math.sin(t * .4 + i) * .04 }
       for (const m of phr) { m.position.y = m.userData.y0 + Math.sin(t * .5 + m.userData.f) * .06; m.rotation.y = Math.sin(t * .3 + m.userData.f) * .5 }
       if (vol) { vol.t += dt / 3; const u = vol.sens > 0 ? vol.t : 1 - vol.t; vol.m.position.copy(fil.getPointAt(Math.min(1, Math.max(0, u)))); vol.m.rotation.y += dt * 4; if (vol.t >= 1) { g.remove(vol.m); vol = null; dessiner() } } } }
 })

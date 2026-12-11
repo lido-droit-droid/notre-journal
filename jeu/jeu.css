@@ -259,3 +259,5 @@ html,body{background:var(--bg);color:var(--moon)}
 .lv-ligne{font:600 11px 'IBM Plex Mono',monospace;display:flex;align-items:center;gap:6px}.lv-ligne input{width:70px;background:#0c0a18;color:#fff;border:1.5px solid #ffffff30;border-radius:8px;padding:6px;font:400 16px -apple-system,sans-serif}
 .lv-prog{height:5px;background:#ffffff22;border-radius:3px;overflow:hidden}.lv-prog i{display:block;height:100%;background:#e8283a}
 .film.on{outline:2px solid #e8283a}
+
+#batir .mur{display:none}#batir.au-mur .mur{display:block}#batir.au-mur .sol{display:none}
