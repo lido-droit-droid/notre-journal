@@ -252,3 +252,10 @@ html,body{background:var(--bg);color:var(--moon)}
 @keyframes pulseC{70%{box-shadow:0 0 0 8px rgba(255,207,122,0)}100%{box-shadow:0 0 0 0 rgba(255,207,122,0)}}
 .btns{gap:4px}.bt.rond{width:32px;height:32px;font-size:13px}
 #lieu b{font-size:12px}
+
+.lv-sec{margin-top:14px;padding:12px;border:1px solid #ffffff22;border-radius:12px;display:flex;flex-direction:column;gap:6px;max-width:420px}
+.lv-sec b{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.12em}.lv-sec small{color:#bbb;font:400 12px -apple-system,sans-serif}
+.lv-sec textarea,.lv-q{width:100%;box-sizing:border-box;background:#0c0a18;color:#fff;border:1.5px solid #ffffff30;border-radius:10px;padding:10px;font:400 16px -apple-system,sans-serif}
+.lv-ligne{font:600 11px 'IBM Plex Mono',monospace;display:flex;align-items:center;gap:6px}.lv-ligne input{width:70px;background:#0c0a18;color:#fff;border:1.5px solid #ffffff30;border-radius:8px;padding:6px;font:400 16px -apple-system,sans-serif}
+.lv-prog{height:5px;background:#ffffff22;border-radius:3px;overflow:hidden}.lv-prog i{display:block;height:100%;background:#e8283a}
+.film.on{outline:2px solid #e8283a}

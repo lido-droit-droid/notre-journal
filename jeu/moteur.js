@@ -5,10 +5,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import * as K from './kit.js?v=1796941954'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796941954'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796941954'
-import * as A from './annee.js?v=1796941954'
+import * as K from './kit.js?v=1796958468'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796958468'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796958468'
+import * as A from './annee.js?v=1796958468'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -314,6 +314,7 @@ const rc = new T.Raycaster(), solP = new T.Plane(new T.Vector3(0, 1, 0), 0); let
 vis.addEventListener('pointerdown', e => { if (!photo.on) tap = { x: e.clientX, y: e.clientY, t: Date.now() } })
 vis.addEventListener('pointerup', e => { if (!tap || photo.on || !L || L.fixe || ouvert() || bloque) return; const ok = Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10 && Date.now() - tap.t < 400; tap = null; if (!ok) return
   const v = new T.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); rc.setFromCamera(v, cam)
+  if (L.touchables && L.touchables.length) { const h = rc.intersectObjects(L.touchables, true)[0]; if (h) { let o = h.object; while (o && !o.userData.tap) o = o.parent; if (o) { sfx.clic(); o.userData.tap(); return } } }
   const m = rc.intersectObjects(marques, false)[0]; if (m) { const c = m.object.userData.c; allerVers(c.x, c.z); return }
   const p = new T.Vector3(); if (rc.ray.intersectPlane(solP, p)) { allerVers(p.x, p.z); pointeur(p) } })
 vis.addEventListener('pointerdown', e => { if (photo.on) pDrag = { x: e.clientX, y: e.clientY, yaw: photo.yaw, pitch: photo.pitch } })

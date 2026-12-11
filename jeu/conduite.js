@@ -1,9 +1,9 @@
 // Conduire le 4x4 : on est assis au volant, on regarde autour de soi dans la voiture,
 // et on roule sur une boucle qui traverse la ville puis longe la mer.
 import * as T from 'three'
-import { defender } from './defender.js?v=1796941954'
-import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1796941954'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1796941954'
+import { defender } from './defender.js?v=1796958468'
+import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1796958468'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1796958468'
 
 enregistrer('route', c => {
   const g = scene(true); g.fog.near = 40; g.fog.far = 260
