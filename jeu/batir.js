@@ -1,8 +1,8 @@
 // Bâtir la maison du jeu : on pose ses meubles (fabriqués au magasin ou dans le jeu) dans le salon,
 // la chambre, nos chambres et sur le toit. La maison est la même pour nous deux.
 import * as T from 'three'
-import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797008335'
-import { panneau, fermer } from './panneaux.js?v=1797008335'
+import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797009034'
+import { panneau, fermer } from './panneaux.js?v=1797009034'
 
 const PIECES = ['maison', 'etage', 'toit', 'chambres', 'cn-jeu']
 const $ = s => document.querySelector(s)
@@ -35,7 +35,8 @@ const DECO = {
 }
 async function modele(o) { if (o.src.img || o.src.photo) return affiche(o.src); if (o.src.deco && DECO[o.src.deco]) return DECO[o.src.deco][2]()
   if (o.src.fab) { const F = await fab(); return F.build(T, o.src.fab) }
-  if (!CAT) CAT = await import('../catalogue.js'); if (o.src.ph) return CAT.charger(T, o.src.ph, { mobile: true }); if (o.src.url) return CAT.chargerURL(T, o.src.url, { mobile: true }); return new T.Group() }
+  if (!CAT) CAT = await import('../catalogue.js'); const x = o.src.ph ? await CAT.charger(T, o.src.ph, { mobile: true }) : o.src.url ? await CAT.chargerURL(T, o.src.url, { mobile: true }) : new T.Group(); if (o.src.col) teinte(x, o.src.col); return x }
+function teinte(o, col) { o.traverse(m => { if (!m.isMesh || !m.material) return; const f = x => { const n = x.clone(); n.map = null; n.color = new T.Color(col); n.roughness = col === '#c9a86a' ? .3 : .5; if (col === '#c9a86a') n.metalness = .85; return n }; m.material = Array.isArray(m.material) ? m.material.map(f) : f(m.material) }) }
 
 // dessiner les meubles du lieu où on est, et les compter comme obstacles
 async function dessiner() { const L = ctx.L; if (!L || !PIECES.includes(L.id)) return; if (!L._obst0) L._obst0 = [...(L.obst || [])]
@@ -63,8 +64,8 @@ chaqueImage(() => { if (!porte) return; const m = rendus.get(porte.id); if (!m) 
     return } m.position.set(p.x + Math.sin(a) * 2.4, 0, p.z + Math.cos(a) * 2.4); m.rotation.y = a + Math.PI + (porte.ry || 0) })
 
 // le carton : nos achats du magasin, l'établi, et ce qui est déjà posé
-export function carton() { const L = ctx.L; if (!L || !PIECES.includes(L.id)) return ctx.dire(['On ne construit que dans la maison.'])
-  panneau('建 · CONSTRUIRE ICI', [['deco', 'DÉCORER'], ['achats', 'NOS ACHATS'], ['etabli', 'FABRIQUER'], ['piece', 'DANS LA PIÈCE']], async (k, C) => {
+export function carton(onglet) { const L = ctx.L; if (!L || !PIECES.includes(L.id)) return ctx.dire(['On ne construit que dans la maison.'])
+  const P0 = panneau('建 · CONSTRUIRE ICI', [['deco', 'DÉCORER'], ['achats', 'NOS ACHATS'], ['etabli', 'FABRIQUER'], ['piece', 'DANS LA PIÈCE']], async (k, C) => {
     if (k === 'deco') { const nouveau = (nom, src, mur) => { fermer(); porter({ id: 'o' + Date.now().toString(36), nom, src, ry: 0, y: mur ? 1.5 : 0, mur: !!mur, by: ctx.WHO }) }
       const vue = async (q) => { if (!q) { C.innerHTML = `<p class="aide">Des affiches et des pochettes au mur, nos photos encadrées, et des objets. Tout se déplace ou se range ensuite dans « dans la pièce ».</p><div class="tuiles">${[['films', '映画', 'NOS AFFICHES DE FILMS'], ['musique', '音楽', 'NOS POCHETTES'], ['photos', '写真', 'NOS PHOTOS'], ['objets', '物', 'DES OBJETS']].map(([t, kj, n]) => `<button type="button" data-q="${t}"><small>${kj}</small>${n}</button>`).join('')}</div>`; return C.querySelectorAll('[data-q]').forEach(b => b.onclick = () => vue(b.dataset.q)) }
         const retour = '<button type="button" class="gros sec" data-r>← DÉCORER</button>'; C.innerHTML = '<p class="aide">Je cherche…</p>'; let l = []
@@ -77,7 +78,7 @@ export function carton() { const L = ctx.L; if (!L || !PIECES.includes(L.id)) re
       vue() }
     if (k === 'achats') { const a = (await ctx.donnees('cuisine_objets') || []).filter(d => d && !d.hidden && (d.fab || d.ph || d.url))
       C.innerHTML = a.length ? `<p class="aide">Tout ce qu’on a acheté ou fabriqué au magasin. On peut en poser autant qu’on veut, dans toutes les pièces.</p><div class="sons">${a.map((d, i) => `<button type="button" data-i="${i}"><b>${esc(d.nom || 'Un meuble')}</b><small>${d.fab ? 'fabriqué à l’établi' : 'du magasin'}</small></button>`).join('')}</div>` : '<p class="aide">Rien acheté pour l’instant. Le magasin est à côté de la maison, ou fabrique directement dans l’onglet d’à côté.</p>'
-      C.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const d = a[+b.dataset.i]; fermer(); porter({ id: 'o' + Date.now().toString(36), nom: d.nom || 'Un meuble', src: d.fab ? { fab: d.fab } : d.ph ? { ph: d.ph } : { url: d.url }, ry: 0, by: ctx.WHO }) }) }
+      C.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const d = a[+b.dataset.i]; fermer(); porter({ id: 'o' + Date.now().toString(36), nom: d.nom || 'Un meuble', src: { ...(d.fab ? { fab: d.fab } : d.ph ? { ph: d.ph } : { url: d.url }), ...(d.col ? { col: d.col } : {}) }, ry: 0, by: ctx.WHO }) }) }
     if (k === 'etabli') { const F = await fab(); let s = null
       const types = () => { C.innerHTML = `<p class="aide">Choisis ce que tu veux fabriquer, règle-le au centimètre, et pose-le.</p><div class="tuiles">${Object.entries(F.TYPES).map(([t, [n, kj]]) => `<button type="button" data-t="${t}"><small>${kj}</small>${n}</button>`).join('')}</div>`
         C.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { s = F.defaut(b.dataset.t); regle() }) }
@@ -88,5 +89,5 @@ export function carton() { const L = ctx.L; if (!L || !PIECES.includes(L.id)) re
       C.innerHTML = ici.length ? `<div class="sons">${ici.map((o, i) => `<div class="ligne" style="display:flex;gap:6px;align-items:center"><span style="flex:1"><b>${esc(o.nom)}</b><small>posé par ${o.by === 'lina' ? 'Lina' : 'Evan'}</small></span><button type="button" class="mot" data-d="${i}">DÉPLACER</button><button type="button" class="mot" data-x="${i}">RANGER</button></div>`).join('')}</div>` : '<p class="aide">Rien de posé ici pour l’instant.</p>'
       C.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { fermer(); porter(ici[+b.dataset.d]) })
       C.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const o = ici[+b.dataset.x]; OBJ = OBJ.filter(x => x !== o); ecrire(); dessiner(); carton() }) }
-  }) }
+  }); if (onglet && P0 && P0.va) P0.va(onglet) }
 Object.assign(ctx, { carton, PIECES_BATIR: PIECES })

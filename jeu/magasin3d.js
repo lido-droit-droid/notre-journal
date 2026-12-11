@@ -127,7 +127,7 @@ function panel(id, k, h, html) { PANEL = id; $('#pK').textContent = k; $('#pH').
 function closePan() { $('#pan').classList.remove('on'); PANEL = null; stopPv() }
 $('#pX').onclick = closePan
 const cm = m => Math.round(m * 100)
-// la fiche d'un objet : l'objet en 3D, ses dimensions, et « dans la cuisine »
+// la fiche d'un objet : l'objet en 3D, ses dimensions, et « dans la maison »
 let PV = null
 function stopPv() { if (PV) { cancelAnimationFrame(PV.raf); PV.r.dispose(); PV = null } }
 const FINI = [['', 'D’origine', ''], ['#f3f3f2', 'Blanc', ''], ['#151515', 'Noir', ''], ['#c8261e', 'Rouge Bauhaus', ''], ['#f2c12e', 'Jaune Bauhaus', ''], ['#1f4e9c', 'Bleu Bauhaus', ''], ['#165e83', 'Indigo', '藍'], ['#9caf88', 'Sauge', ''], ['#f6dcdc', 'Cerisier', '桜'], ['#c66b3d', 'Terre cuite', ''], ['#b6b56a', 'Matcha', '抹茶'], ['#3d3b3a', 'Encre', '墨'], ['#c9a86a', 'Laiton', '']]
@@ -138,7 +138,7 @@ async function fiche(it) { stopPv(); FCOL = ''; const r = RAYONS.find(x => x[0] 
   panel('fiche', r[1].toUpperCase() + ' · ' + r[2], it.nom, `<canvas id="pv"></canvas><p class="d" style="margin:8px 0 0">${esc(it.src === 'si' ? 'Collections du Smithsonian, Washington. Objet numérisé en 3D.' : it.en)}</p>
     ${d.length === 3 ? `<div class="dims"><div>LARGEUR<b>${cm(d[0])} cm</b></div><div>HAUTEUR<b>${cm(d[1])} cm</b></div><div>PROFONDEUR<b>${cm(d[2])} cm</b></div></div>` : ''}
     <div class="k" style="color:#b49bff;font-size:11px;margin-top:14px">LA FINITION <b id="fN" style="color:#fff;text-transform:none;letter-spacing:0;font:600 13px Archivo;margin-left:6px">D’origine</b></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">${FINI.map(([c, n]) => `<button type="button" data-f="${c}" title="${esc(n)}" style="width:32px;height:32px;border-radius:50%;padding:0;border:${c ? '2px solid rgba(255,255,255,.2)' : '3px solid #ffd45a'};background:${c || 'conic-gradient(#c8261e,#f2c12e,#1f4e9c,#c8261e)'}"></button>`).join('')}</div>
-    <button class="big" type="button" id="fA">ENVOYER DANS LA CUISINE</button><p class="d" style="font-size:12px;margin-top:8px">${it.src === 'si' ? 'Smithsonian Open Access (CC0).' : 'Modèle 3D libre (CC0) de Poly Haven.'}</p>`)
+    <button class="big" type="button" id="fA">ACHETER POUR LA MAISON</button><p class="d" style="font-size:12px;margin-top:8px">${it.src === 'si' ? 'Smithsonian Open Access (CC0).' : 'Modèle 3D libre (CC0) de Poly Haven.'}</p>`)
   $('#fA').onclick = () => envoyer(it, FCOL)
   $('#pB').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FCOL = b.dataset.f; $('#pB').querySelectorAll('[data-f]').forEach(x => x.style.border = x === b ? '3px solid #ffd45a' : '2px solid rgba(255,255,255,.2)'); $('#fN').textContent = (FINI.find(f => f[0] === FCOL) || [])[1] || ''; if (PV && PV.o) finir(PV.o, FCOL) })
   const c = $('#pv'), w = c.clientWidth, h = c.clientHeight, r2 = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true }); r2.setPixelRatio(Math.min(devicePixelRatio, 2)); r2.setSize(w, h, false); r2.toneMapping = THREE.ACESFilmicToneMapping; r2.outputColorSpace = THREE.SRGBColorSpace
@@ -154,8 +154,8 @@ let NOTI = 0
 async function envoyer(it, col = '') { const p0 = [-1.5, 0, -.3 + (Math.random() - .5) * .6]
   const doc = it.fab ? { fab: it.fab, nom: it.nom } : it.src === 'si' ? { src: 'si', url: it.url, nom: it.nom } : { ph: it.id, nom: it.nom }
   if (it.fab && (it.fab.t === 'table' || it.fab.t === 'bureau') && it.fab.forme !== 'ronde' && Math.abs(it.fab.L / it.fab.P - 1.618) < .012) setTimeout(() => dispatchEvent(new CustomEvent('nj-secret', { detail: { sid: 'nombre-or' } })), 1400)
-  try { await add('cuisine_objets', { ...doc, s: 1, col, p0, by: me, at: Date.now() }); ding(1046.5); setTimeout(() => ding(1318.5), 120); toast(it.nom + ' : livré dans la cuisine, près de la porte.', 3800)
-    if (Date.now() - NOTI > 6e5) { NOTI = Date.now(); void ({ title: '🏬 ' + NAME[me] + ' a fait des achats', message: it.nom + ' est arrivé dans la cuisine.', tags: ['shopping'], page: 'cuisine.html' }) } } catch (e) { toast('Ça n’a pas marché, réessaie.') } }
+  try { await add('cuisine_objets', { ...doc, s: 1, col, p0, by: me, at: Date.now() }); ding(1046.5); setTimeout(() => ding(1318.5), 120); toast(it.nom + ' : dans le carton de la maison. Tu le poses où tu veux avec CONSTRUIRE.', 3800)
+    if (Date.now() - NOTI > 6e5) { NOTI = Date.now(); void ({ title: '🏬 ' + NAME[me] + ' a fait des achats', message: it.nom + ' est arrivé dans la maison.', tags: ['shopping'], page: 'cuisine.html' }) } } catch (e) { toast('Ça n’a pas marché, réessaie.') } }
 // le catalogue : chercher dans tout le magasin
 let Q = '', CR = 'assises'
 async function openCat() { panel('cat', 'LE MAGASIN', 'LE CATALOGUE', `<input class="q" id="cQ" placeholder="${CR === 'musee' ? 'Au musée, en anglais : vase, mask, guitar…' : 'Chercher : chaise, lampe, vase…'}" value="${esc(Q)}"><div class="tabs" style="margin-top:10px">${RAYONS.map(([k, l, kj]) => `<button class="sm${k === CR && !Q ? ' on' : ''}" type="button" data-r="${k}">${kj} ${l.toUpperCase()}</button>`).join('')}</div><div class="grid" id="cG"><p class="d">Le catalogue arrive…</p></div>`)
@@ -173,7 +173,7 @@ $('#bC').onclick = openCat
 // la fabrique : des meubles sur mesure
 let FT = 'table', FS = null
 function openFab(t) { stopPv(); if (t) { FT = t; FS = defaut(t) } if (!FS) FS = defaut(FT)
-  panel('fab', 'LE MAGASIN · L’ÉTABLI', 'FABRIQUER', `<div class="tabs">${Object.entries(TYPES).map(([k, [n, kj]]) => `<button class="sm${k === FT ? ' on' : ''}" type="button" data-t="${k}">${kj} ${n.toUpperCase()}</button>`).join('')}</div><canvas id="pv"></canvas><p class="d" id="fNom" style="margin:8px 0 0">${esc(nomFab(FS))}</p><div id="fR"></div><button class="big" type="button" id="fGo">FABRIQUER ET ENVOYER DANS LA CUISINE</button>`)
+  panel('fab', 'LE MAGASIN · L’ÉTABLI', 'FABRIQUER', `<div class="tabs">${Object.entries(TYPES).map(([k, [n, kj]]) => `<button class="sm${k === FT ? ' on' : ''}" type="button" data-t="${k}">${kj} ${n.toUpperCase()}</button>`).join('')}</div><canvas id="pv"></canvas><p class="d" id="fNom" style="margin:8px 0 0">${esc(nomFab(FS))}</p><div id="fR"></div><button class="big" type="button" id="fGo">FABRIQUER ET ACHETER POUR LA MAISON</button>`)
   $('#pB').querySelectorAll('[data-t]').forEach(b => b.onclick = () => openFab(b.dataset.t))
   const c = $('#pv'), w = c.clientWidth, h = c.clientHeight, r2 = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true }); r2.setPixelRatio(Math.min(devicePixelRatio, 2)); r2.setSize(w, h, false); r2.toneMapping = THREE.ACESFilmicToneMapping; r2.outputColorSpace = THREE.SRGBColorSpace; r2.shadowMap.enabled = true
   const s2 = new THREE.Scene(); s2.environment = S.environment; s2.add(new THREE.HemisphereLight('#fff', '#888', 1)); const dl2 = new THREE.DirectionalLight('#fff', 1.2); dl2.position.set(2, 4, 3); dl2.castShadow = true; s2.add(dl2)
@@ -185,13 +185,14 @@ function openFab(t) { stopPv(); if (t) { FT = t; FS = defaut(t) } if (!FS) FS = 
   refaire(); tick(); let rt = 0; reglages(FS, () => { clearTimeout(rt); rt = setTimeout(refaire, 60) }, $('#fR'))
   $('#fGo').onclick = () => envoyer({ fab: { ...FS }, nom: nomFab(FS) }) }
 $('#bF').onclick = () => openFab()
-// ce qui est déjà dans la cuisine
+// ce qui est déjà dans la maison
 let OBJS = []
 watch('cuisine_objets', a => { OBJS = a.filter(d => d && !d.hidden && (d.ph || d.fab || d.url)).sort((x, y) => (y.at || 0) - (x.at || 0)); $("#bK").textContent = `ACHATS${OBJS.length ? " · " + OBJS.length : ""}`; if (PANEL === 'cuisine') openCuisine() })
 async function openCuisine() { const all = await catalogue().catch(() => []), th = id => (all.find(x => x.id === id) || {}).thumb || 'favicon.png'
-  panel('cuisine', 'LE MAGASIN', 'DANS LA CUISINE', OBJS.length ? `<ul class="l">${OBJS.map(d => `<li><img src="${esc(th(d.ph))}" alt=""><span style="flex:1">${esc(d.nom || d.ph)}<br><small style="opacity:.55">${esc(NAME[d.by] || '')}</small></span><button class="sm" type="button" data-x="${esc(d.id)}">✕</button></li>`).join('')}</ul><a class="big" href="cuisine.html">ALLER LES PLACER</a>` : '<p class="d">Rien pour l’instant. Touche un objet sur un rayon, puis « envoyer dans la cuisine ».</p>')
+  panel('cuisine', 'LE MAGASIN', 'NOS ACHATS', OBJS.length ? `<ul class="l">${OBJS.map(d => `<li><img src="${esc(th(d.ph))}" alt=""><span style="flex:1">${esc(d.nom || d.ph)}<br><small style="opacity:.55">${esc(NAME[d.by] || '')}</small></span><button class="sm" type="button" data-x="${esc(d.id)}">✕</button></li>`).join('')}</ul><button class="big" type="button" id="mPlacer">LES POSER DANS LA MAISON</button>` : '<p class="d">Rien pour l’instant. Touche un objet sur un rayon, puis « acheter pour la maison ».</p>')
   $('#pB').querySelectorAll('[data-x]').forEach(b => b.onclick = () => remove('cuisine_objets', b.dataset.x).catch(() => { })) }
 $('#bK').onclick = openCuisine
+RACINE.addEventListener('click', e => { if (!e.target.closest('#mPlacer')) return; fermer(); const J = window.__jeu; if (!J) return; const ici = J.ctx.PIECES_BATIR && J.L && J.ctx.PIECES_BATIR.includes(J.L.id); const go = () => J.ctx.carton && J.ctx.carton('achats'); if (ici) go(); else { J.aller('maison', 'debut'); setTimeout(go, 1600) } })
 
 /* ---------- la boucle ---------- */
 const clock = new THREE.Clock()

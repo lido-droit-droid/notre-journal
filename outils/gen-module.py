@@ -49,6 +49,12 @@ code = '\n'.join(l for l in js.split('\n') if not l.startswith('import '))
 code = code.replace("const $ = s => document.querySelector(s)", "const $ = s => RACINE.querySelector(s)")
 code = code.replace("location.href = 'chambre-noire.html'", "(fermer(), window.__jeu && window.__jeu.aller('cn-jeu', 'debut'))")
 code = re.sub(r'\bnotify\(\{', 'void ({', code)
+if nom == 'magasin3d':
+    R = [('ENVOYER DANS LA CUISINE', 'ACHETER POUR LA MAISON'), ('livré dans la cuisine, près de la porte.', 'dans le carton de la maison. Tu le poses où tu veux avec CONSTRUIRE.'),
+         ("'LE MAGASIN', 'DANS LA CUISINE'", "'LE MAGASIN', 'NOS ACHATS'"), ('<a class="big" href="cuisine.html">ALLER LES PLACER</a>', '<button class="big" type="button" id="mPlacer">LES POSER DANS LA MAISON</button>'),
+         ('envoyer dans la cuisine', 'acheter pour la maison'), ('« et la cuisine »', '« la maison »'), ('dans la cuisine', 'dans la maison')]
+    for a, b in R: code = code.replace(a, b); corps = corps.replace(a, b)
+    code = code.replace("$('#bK').onclick = openCuisine", "$('#bK').onclick = openCuisine\nRACINE.addEventListener('click', e => { if (!e.target.closest('#mPlacer')) return; fermer(); const J = window.__jeu; if (!J) return; const ici = J.ctx.PIECES_BATIR && J.L && J.ctx.PIECES_BATIR.includes(J.L.id); const go = () => J.ctx.carton && J.ctx.carton('achats'); if (ici) go(); else { J.aller('maison', 'debut'); setTimeout(go, 1600) } })")
 out = f'''// FICHIER FABRIQUÉ par outils/gen-module.py à partir de {page} : ne pas modifier à la main.
 // L'ancienne page tourne dans le jeu, par-dessus la partie, sans changer de page.
 {imports}
