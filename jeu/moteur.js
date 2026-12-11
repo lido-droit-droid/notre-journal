@@ -5,10 +5,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import * as K from './kit.js?v=1796984844'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796984844'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796984844'
-import * as A from './annee.js?v=1796984844'
+import * as K from './kit.js?v=1796985351'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796985351'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796985351'
+import * as A from './annee.js?v=1796985351'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -42,7 +42,7 @@ const rendre = (sc, c) => { if (!COMPO) return R.render(sc, c); COMPO.passes[0].
 function reel(l) { if (!REEL || l.scene.userData.reel) return; const sc = l.scene; sc.userData.reel = 1; sc.environment = ENV
   if (sc.userData.hemi) sc.userData.hemi.intensity *= .55
   const so = new T.DirectionalLight(l.soleil || '#fff1e0', l.soleilI ?? (sc.userData.ext ? 1.1 : .7)); so.position.set(6, 14, 8); so.castShadow = true; so.shadow.mapSize.set(1024, 1024); so.shadow.bias = -.0004; so.shadow.normalBias = .02; const cs = so.shadow.camera; cs.left = cs.bottom = -18; cs.right = cs.top = 18; cs.near = 1; cs.far = 60; sc.add(so); sc.userData.soleil = so
-  sc.traverse(o => { if (!o.isMesh) return; const m = o.material; if (m && m.isMeshBasicMaterial) return; const g = o.geometry; if (g && g.type === 'PlaneGeometry') { o.receiveShadow = true; return } o.castShadow = o.receiveShadow = true; if (m && m.isMeshStandardMaterial && m.envMapIntensity === 1) m.envMapIntensity = l.env ?? .35 }) }
+  sc.traverse(o => { if (!o.isMesh) return; const m = o.material; if (m && m.isMeshBasicMaterial) return; const g = o.geometry; if (g && g.type === 'PlaneGeometry') { o.receiveShadow = true; return } o.castShadow = !o.userData.sansOmbre; o.receiveShadow = true; if (m && m.isMeshStandardMaterial && m.envMapIntensity === 1) m.envMapIntensity = l.env ?? .35 }) }
 
 R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = REEL ? 1.05 : 1.5; R.outputColorSpace = T.SRGBColorSpace
 document.body.prepend(R.domElement)

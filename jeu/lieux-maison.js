@@ -1,7 +1,8 @@
 // La maison : le rez-de-chaussée (entrée, salon, cuisine), l'étage (la chambre) et le toit (l'observatoire).
 import * as T from 'three'
-import { enregistrer, scene } from './moteur.js?v=1796984844'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, bois, tatami, carrelage, piece, canape, tableBasse, table, chaise, lit, etagere, lampe, plante, tapis, fenetre, porte, cadre, escalier, tv, platine, frigo, plan as planTravail, etoiles, ville, enseigne } from './kit.js?v=1796984844'
+import { enregistrer, scene } from './moteur.js?v=1796985351'
+import { poutres, fenetreJa, shojiPanneau, lanterne, soleilAuSol, tapisZen, tableBasseNoire, fauteuilVintage, futon } from './kit-ja.js?v=1796985351'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, bois, tatami, carrelage, piece, canape, tableBasse, table, chaise, lit, etagere, lampe, plante, tapis, fenetre, porte, cadre, escalier, tv, platine, frigo, plan as planTravail, etoiles, ville, enseigne } from './kit.js?v=1796985351'
 
 // un post-it avec une énigme
 function postit(p, x, y, z, ry, c = '#fff6a0', rx = 0) { const t = tex(64, 64, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#c8261e'; g.font = '900 40px serif'; g.textAlign = 'center'; g.fillText('?', 32, 46) }); const o = plane(p, .16, .16, t, x, y, z, ry); o.rotation.x = rx; o.rotation.z = (Math.random() - .5) * .3; return o }
@@ -9,23 +10,28 @@ function postit(p, x, y, z, ry, c = '#fff6a0', rx = 0) { const t = tex(64, 64, (
 // ======================= LE REZ-DE-CHAUSSÉE =======================
 enregistrer('maison', ctx => {
   const g = scene(false); g.background = new T.Color('#120e14'); g.fog = new T.Fog('#120e14', 14, 34)
-  const sol = std('#fff', { map: rep(bois('#a87a4e', '#8a6038', 10), 3, 3), roughness: .55 })
-  piece(g, { x0: -5, x1: 5, z0: -4, z1: 4, h: 2.9, sol, murs: '#ece4d4' })
+  const sol = std('#fff', { map: rep(bois('#6a3c20', '#4e2a16', 12), 3, 3), roughness: .45 })
+  piece(g, { x0: -5, x1: 5, z0: -4, z1: 4, h: 3.8, sol, murs: '#efe6d6', plinthe: '#3e2214' })
+  poutres(g, -5, 5, -4, 4, 3.8, 6)
+  // les grandes fenêtres quadrillées, la lumière d'après-midi au sol, les lanternes en papier
+  fenetreJa(g, -2.6, 3.05, -3.93, 0, 4.4, 1.3, 8, 2); fenetreJa(g, 2.7, 3.05, -3.93, 0, 3.6, 1.3, 6, 2)
+  fenetreJa(g, -4.93, 1.85, -3.0, Math.PI / 2, 1.0, 2.9, 2, 7, { shoji: 1 })
+  soleilAuSol(g, -2.6, -.4, 4.2, 2.2, 8, 3, 0, .3); soleilAuSol(g, -3.7, -2.7, 1.6, 1.1, 2, 5, Math.PI / 2, .5); soleilAuSol(g, 2.6, -.2, 3.2, 1.6, 6, 3, 0, .3)
+  lanterne(g, -2.6, 2.55, -1.3, .36, 'boule', 3.8, 1.8); lanterne(g, 2.6, 2.8, -1.6, .34, 'ovale', 3.8, 1.6); lanterne(g, -.6, 3.0, 1.6, .26, 'boule', 3.8, 1.1)
   // l'entrée (genkan) : un sol plus bas en pierre, des chaussures
   box(g, 2, .12, 1.6, std('#7a7670', { roughness: .9 }), 4, .0, 3.2); box(g, 2, .14, .06, std('#5a4a3a'), 4, .07, 2.4)
   for (const [x, c] of [[3.5, '#f2efe8'], [3.8, '#1c1b22'], [4.4, '#c8261e']]) { rbox(g, .13, .08, .3, .03, std(c), x, .1, 3.2); rbox(g, .13, .08, .3, .03, std(c), x + .16, .1, 3.25) }
   porte(g, 4.0, 4.0, Math.PI, '#7a5236')
   const ge = grp(g, 4.95, 0, 1.4, -Math.PI / 2); box(ge, 1, 1, .35, std('#8a6038'), 0, .5, 0)
   // le salon (à gauche)
-  tapis(g, -2.6, -1.4, 3.2, 2.4, '#c8261e', '#f2efe8')
-  canape(g, -2.6, -.4, Math.PI, '#5a6a7a')
+  tapisZen(g, -2.6, -1.4, 3.2, 2.4)
+  canape(g, -2.6, -.4, Math.PI, '#4a2e24')
   tableBasse(g, -2.6, -1.8, 1.1, .6)
   const ecran = tex(256, 144, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#1a2a4a'); gr.addColorStop(1, '#4a1a2a'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = '700 18px monospace'; c.fillText('映画館 · LE CINÉMA', 16, 30); c.font = '900 26px serif'; c.fillText('ce soir, un film', 16, 90) })
   tv(g, -2.6, -3.65, 0, ecran)
   const mp = grp(g, -4.4, 0, -3.5); box(mp, 1, .7, .45, std('#6b4226'), 0, .35, 0); const pl = platine(g, -4.4, .72, -3.5, 0)
   etagere(g, -4.8, -1.4, Math.PI / 2, 1.4, 2.2)
   lampe(g, -.9, -3.4, 1.5); plante(g, -4.5, 1.4, 1.2)
-  fenetre(g, -.9, 1.7, -3.93, 0, 1.1, 1.1); fenetre(g, -4.93, 1.7, -3.0, Math.PI / 2, .7, 1.0)
   cadre(g, -3.6, 2.0, -3.93, 0, .5, .4, (c, w, h) => { c.fillStyle = '#111'; c.fillRect(0, 0, w, h); c.fillStyle = '#e8283a'; c.beginPath(); c.arc(w / 2, h / 2, h / 4, 0, 7); c.fill() })
   // la cuisine (à droite, au fond)
   const carr = std('#fff', { map: rep(carrelage('#f2efe8', '#e0d8c8'), 4, 2), roughness: .4 }); box(g, 4.4, 1.2, .02, carr, 2.7, 1.5, -3.92)
@@ -33,8 +39,7 @@ enregistrer('maison', ctx => {
   box(g, .6, .02, .45, std('#222', { roughness: .3 }), 1.4, .91, -3.6); for (const x of [1.25, 1.55]) put(g, new T.TorusGeometry(.08, .012, 6, 16), std('#555'), x, .93, -3.6).rotation.x = Math.PI / 2
   const bouil = cyl(g, .1, .12, .2, std('#e8283a', { roughness: .3 }), 1.25, 1.03, -3.6, 16)
   box(g, 1.4, .5, .32, std('#e8e2d8'), 2.6, 2.3, -3.8)
-  table(g, 2.6, -1.6, 1.2, .75, '#8a6038'); chaise(g, 2.0, -1.6, Math.PI / 2); chaise(g, 3.2, -1.6, -Math.PI / 2)
-  sph(g, .12, std('#e8b923'), 2.5, .86, -1.6); sph(g, .1, std('#c8261e'), 2.7, .84, -1.5)
+  tableBasseNoire(g, 2.6, -1.6, 0)
   lum(g, '#ffe0b0', 4, 7, 2.6, 2.5, -2.2)
   // la trappe vers le studio, la porte rouge vers la chambre noire
   box(g, 1, .02, 1, std('#6b4226', { roughness: .5 }), .6, .012, 1.6); box(g, .3, .02, .05, std('#d4b060', { metalness: .8 }), .6, .025, 1.25)
@@ -48,7 +53,7 @@ enregistrer('maison', ctx => {
   const guirlande = grp(g, 0, 0, 0); { const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push(new T.Vector3(-4.9 + t * 9.8, 2.75 - Math.sin(t * Math.PI * 3) * .12, -3.88)) } guirlande.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, .006, 4), bas('#222'))); for (let i = 1; i < 24; i += 1) sph(guirlande, .035, em(['#ffd88a', '#ff8a6a', '#8ad8ff'][i % 3], 1.8), pts[i].x, pts[i].y - .04, pts[i].z + .02) }
   const majLum = () => { const e = ctx.E(), n = Object.keys(e.elec || {}).length; guirlande.visible = n >= 9 }; majLum(); ctx.majLumieres = majLum
   // lumière générale
-  lum(g, '#ffe0b0', 5, 9, -2.4, 2.6, -1); lum(g, '#ffe0b0', 3, 6, 3.6, 2.4, 2.4)
+  lum(g, '#ffe0b0', 3, 9, -2.4, 3.2, -1); lum(g, '#ffe0b0', 2, 6, 3.6, 3.0, 2.4)
   // les post-it
   postit(g, 4.35, 1.3, -3.26, 0, '#fff6a0'); postit(g, -2.25, 1.15, -3.6, 0, '#ffd0d8'); postit(g, -4.15, .55, -3.27, 0, '#d0f0ff'); postit(g, -3.86, .8, 3.25, Math.PI / 2, '#d8ffd0')
   // Lina (ou Evan, si c'est Lina qui joue) est là
@@ -57,8 +62,8 @@ enregistrer('maison', ctx => {
   const phrases = ctx.WHO === 'lina' ? ['Evan est là, il t’attendait.'] : ['T’es rentré. Je t’ai fait une place sur le canapé.', 'La cuisine c’est par là, tu peux tout changer comme tu veux.', 'En haut c’est la chambre, et par l’échelle on monte sur le toit voir les étoiles.', 'J’ai laissé des post-it un peu partout, à toi de trouver.', 'Je reste là, reviens me voir quand tu veux.']
   const l = { nom: ['家 · 一階', 'LE REZ-DE-CHAUSSÉE', '#9b7fe0', 'M'], scene: g, sol: 'bois', ambiance: 'int',
     zones: [[-4.8, 4.8, -3.0, 3.6], [3.0, 4.8, 2.4, 3.8]],
-    obst: [[-3.75, -.95, -1.45, .2], [-3.2, -2.15, -2.0, -1.45], [-3.5, -4, -1.7, -3.3], [-4.95, -3.8, -3.85, -3.2], [-5, -2.2, -4.6, -.6], [.8, -4, 4.8, -3.2], [1.7, -2.05, 3.5, -1.15], [-4.95, .4, -3.85, 3.8], [-1.3, .6, -.7, 1.2], [-4.8, 1.1, -4.2, 1.7]],
-    cam: { off: [0, 5.6, 6.6], look: [0, .8, -1.4], bornes: [-2.6, 2.6, -9, 12] },
+    obst: [[-3.75, -.95, -1.45, .2], [-3.2, -2.15, -2.0, -1.45], [-3.5, -4, -1.7, -3.3], [-4.95, -3.8, -3.85, -3.2], [-5, -2.2, -4.6, -.6], [.8, -4, 4.8, -3.2], [1.6, -2.45, 3.6, -.8], [-4.95, .4, -3.85, 3.8], [-1.3, .6, -.7, 1.2], [-4.8, 1.1, -4.2, 1.7]],
+    cam: { off: [0, 3.3, 6.2], look: [0, 1.3, -1.8], bornes: [-2.6, 2.6, -9, 12] },
     spawns: { debut: { x: 3.9, z: 3.0, a: Math.PI }, entree: { x: 3.9, z: 3.0, a: Math.PI }, etage: { x: -3.4, z: 3.2, a: Math.PI / 2 }, 'porte-rouge': { x: .4, z: -2.5, a: 0 } },
     choses: [
       { x: -1.0, z: 1.5, r: 1.2, lab: 'PARLER', act: () => { ctx.dire([phrases[parle % phrases.length]]); parle++; ctx.action('parler'); if (!ctx.E().sac.ticket && parle >= 3) ctx.donner('ticket') } },
@@ -88,12 +93,16 @@ enregistrer('maison', ctx => {
 enregistrer('etage', ctx => {
   const g = scene(false); g.background = new T.Color('#100c16'); g.fog = new T.Fog('#100c16', 14, 34)
   const sol = std('#fff', { map: rep(tatami(), 3, 2), roughness: .9 })
-  piece(g, { x0: -4, x1: 4, z0: -3.5, z1: 3.5, h: 2.7, sol, murs: '#e6e0d6' })
+  piece(g, { x0: -4, x1: 4, z0: -3.5, z1: 3.5, h: 3.0, sol, murs: '#ede4d2', plinthe: '#3e2214' })
+  poutres(g, -4, 4, -3.5, 3.5, 3.0, 4); { const pb = box(g, 8, .34, .34, std('#6a3a1e', { roughness: .5 }), 0, 2.6, -1.2); pb.rotation.z = .04 }
+  // les shoji le long du mur, une fenêtre aux lattes de bois, une lanterne
+  for (let i = 0; i < 4; i++) { const sh = shojiPanneau(g, .9, 2.4, 2, 6); sh.position.set(-3.93, 1.2, -2.6 + i * .95); sh.rotation.y = Math.PI / 2 }
+  fenetreJa(g, .6, 1.6, -3.43, 0, 1.8, 1.5, 8, 1, { vert: true }); soleilAuSol(g, .6, -2.4, 1.8, 1.4, 8, 1, 0, .2)
+  lanterne(g, -1.6, 2.3, -.8, .3, 'boule', 3.0, 1.4); lanterne(g, 1.8, 2.4, .8, .28, 'ovale', 3.0, 1.1)
   // trémie de l'escalier
   box(g, 1.2, .02, 1.6, std('#1a1410'), -3.4, .01, 2.6); for (let i = 0; i < 4; i++) box(g, 1, .06, .3, std('#7a5236'), -3.4, -.1 - i * .25, 2.2 + i * .3)
-  lit(g, -2.0, -2.2, 0, '#f2efe8', '#c84a52'); tapis(g, -2.0, -.6, 2.2, 1.2, '#2a3a5a', '#e8e4dc')
+  futon(g, -2.0, -2.2, 0)
   box(g, .5, .5, .4, std('#7a5236'), -3.4, .25, -3.1); lampe(g, -3.4, -3.1, .55)
-  fenetre(g, .6, 1.6, -3.43, 0, 1.4, 1.2)
   // le bureau avec les lettres
   const bu = grp(g, 3.55, 0, -1.2, -Math.PI / 2); box(bu, 1.4, .05, .6, std('#8a6038'), 0, .75, 0); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(bu, .05, .75, .05, std('#8a6038'), a * .64, .37, b * .25)
   for (let i = 0; i < 5; i++) { const e = box(bu, .22, .01, .15, std(i % 2 ? '#f2efe8' : '#f4e4c8'), -.4 + i * .06, .78 + i * .01, .05); e.rotation.y = (i - 2) * .15 } box(bu, .06, .02, .16, std('#c8261e'), .1, .8, .05)
@@ -111,7 +120,7 @@ enregistrer('etage', ctx => {
   const l = { nom: ['家 · 二階', 'LA CHAMBRE', '#9b7fe0', 'M'], scene: g, sol: 'tatami', ambiance: 'int',
     zones: [[-3.8, 3.8, -2.9, 3.3]],
     obst: [[-2.8, -3.4, -1.2, -1.1], [-3.7, -3.4, -3.1, -2.8], [3.2, -1.95, 3.9, -.45], [2.75, -1.45, 3.25, -.95], [3.4, .9, 3.9, 2.3], [-.85, -3.3, -.35, -2.8], [-4, 2.0, -2.8, 3.4]],
-    cam: { off: [0, 5.2, 6.0], look: [0, .8, -1.4], bornes: [-1.8, 1.8, -9, 12] },
+    cam: { off: [0, 2.7, 5.4], look: [0, 1.1, -1.8], bornes: [-1.8, 1.8, -9, 12] },
     spawns: { debut: { x: -2.4, z: 2.4, a: Math.PI / 2 }, escalier: { x: -2.4, z: 2.4, a: Math.PI / 2 }, toit: { x: 2.6, z: -2.4, a: Math.PI }, chambres: { x: -2.0, z: .2, a: Math.PI } },
     choses: [
       { x: -2.0, z: -.9, r: 1.3, lab: 'NOS CHAMBRES', act: () => ctx.aller('chambres', 'etage', ['部屋', 'NOS CHAMBRES']) },
