@@ -23,11 +23,11 @@ function contexte(page) {
     appli: matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'écran d’accueil' : 'navigateur', reseau: navigator.onLine === false ? 'hors connexion' : (c.effectiveType || '') + (c.downlink ? ' ' + c.downlink + ' Mb/s' : ''),
     erreurs: (window.__njErreurs || []).slice(-12) }
 }
-export function ouvrir(page = document.title) {
+export function ouvrir(page = document.title, depart = []) {
   if (!document.getElementById('sg-css')) { const s = document.createElement('style'); s.id = 'sg-css'; s.textContent = css; document.head.appendChild(s) }
   document.getElementById('sg')?.remove()
   const el = document.createElement('div'); el.id = 'sg'; document.body.appendChild(el)
-  const ctx = contexte(page), imgs = []; let quoi = 'bug'
+  const ctx = contexte(page), imgs = [...depart].filter(Boolean).slice(0, 4); let quoi = 'bug'
   const vue = () => { el.innerHTML = `<div class="in"><div class="hd"><div><div class="k">${esc(page)}</div><h2>Signaler un problème</h2></div><button class="x" type="button" aria-label="Fermer">✕</button></div>
     <div class="seg">${[['bug', 'Ça bug'], ['affichage', 'C’est mal affiché'], ['bloque', 'Je suis bloqué'], ['idee', 'Une idée']].map(([v, n]) => `<button type="button" data-v="${v}" class="${v === quoi ? 'on' : ''}">${n}</button>`).join('')}</div>
     <textarea id="sgT" placeholder="Dis ce qui se passe : ce que tu faisais, ce que tu voyais, ce qui aurait dû se passer…"></textarea>

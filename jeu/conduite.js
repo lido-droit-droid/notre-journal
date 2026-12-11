@@ -1,10 +1,10 @@
 // Conduire le 4x4 : on est assis au volant, on regarde autour de soi dans la voiture,
 // et on roule sur une boucle qui traverse la ville puis longe la mer.
 import * as T from 'three'
-import { defender } from './defender.js?v=1797012561'
-import { DESTINATIONS, trace, decor, biomeA, CIEL, NOM_BIOME } from './paysages.js?v=1797012561'
-import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1797012561'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1797012561'
+import { defender } from './defender.js?v=1797013733'
+import { DESTINATIONS, trace, decor, biomeA, CIEL, NOM_BIOME } from './paysages.js?v=1797013733'
+import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1797013733'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1797013733'
 
 let TRAJET = null, TRAVAIL = false, PASSAGER = false
 enregistrer('route', c => { const VOY = TRAJET ? DESTINATIONS[TRAJET] : null
@@ -87,8 +87,8 @@ enregistrer('route', c => { const VOY = TRAJET ? DESTINATIONS[TRAJET] : null
   cv.addEventListener('pointerdown', pd); addEventListener('pointermove', pm); addEventListener('pointerup', pu)
   // les boutons du conducteur
   document.getElementById('volant')?.remove(); document.getElementById('carteRoute')?.remove(); document.body.classList.toggle('passager', PASSAGER)
-  const D = document.createElement('div'); D.id = 'volant'; D.innerHTML = `<div class="pedales"><button type="button" class="ped" data-p="frein">FREIN</button><button type="button" class="ped gaz" data-p="gaz">GAZ</button></div><button type="button" data-k="auto">PILOTE AUTO</button><button type="button" data-k="klaxon">KLAXON</button><button type="button" data-k="radio">RADIO</button><button type="button" data-k="vue">VUE</button><button type="button" data-k="sortir">SORTIR</button>`; document.body.appendChild(D)
-  D.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; c.sfx.clic(); if (k === 'klaxon') { c.bip(392, 0, .35, .12, 'square'); c.bip(494, 0, .35, .1, 'square') } if (k === 'radio') c.mystere('radio'); if (k === 'vue') dehors = !dehors; if (k === 'auto') { pilote = !pilote; majP() } if (k === 'sortir') { moteur(false); if (!PASSAGER) publier(true); TRAVAIL = false; PASSAGER = false; c.aller('garage', 'auto', ['車庫', 'LE GARAGE']) } }
+  const D = document.createElement('div'); D.id = 'volant'; D.innerHTML = `<div class="pedales"><button type="button" class="ped" data-p="frein">FREIN</button><button type="button" class="ped gaz" data-p="gaz">GAZ</button></div><button type="button" data-k="auto">PILOTE AUTO</button><button type="button" data-k="klaxon">KLAXON</button><button type="button" data-k="radio">♪ RADIO</button><button type="button" data-k="parler">話 PARLER</button><button type="button" data-k="vue">VUE</button><button type="button" data-k="sortir">SORTIR</button>`; document.body.appendChild(D)
+  D.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; c.sfx.clic(); if (k === 'klaxon') { c.bip(392, 0, .35, .12, 'square'); c.bip(494, 0, .35, .1, 'square') } if (k === 'radio') radio(); if (k === 'parler') c.nous && c.nous(); if (k === 'vue') dehors = !dehors; if (k === 'auto') { pilote = !pilote; majP() } if (k === 'sortir') { moteur(false); if (!PASSAGER) publier(true); TRAVAIL = false; PASSAGER = false; c.aller('garage', 'auto', ['車庫', 'LE GARAGE']) } }
   c.sautRoute = f => { iS = Math.max(0, Math.min(N - 1, Math.floor(f * (N - 1)))); auto.position.copy(PTS[iS]); cap = Math.atan2(-TAN[iS].x, -TAN[iS].z) }
   c.etatRoute = () => { const p0 = PTS[iS], n0 = new T.Vector3(-TAN[iS].z, 0, TAN[iS].x); return { v: +v.toFixed(1), iS, off: +auto.position.clone().sub(p0).dot(n0).toFixed(2), lat } }
   const majP = () => { const b = D.querySelector('[data-k=auto]'); b.textContent = pilote ? 'PILOTE AUTO · ON' : 'PILOTE AUTO'; b.classList.toggle('actif', pilote) }
@@ -105,6 +105,9 @@ enregistrer('route', c => { const VOY = TRAJET ? DESTINATIONS[TRAJET] : null
     const [cx, cy] = px(auto.position); x.save(); x.translate(cx, cy); x.rotate(-cap); x.fillStyle = '#ff2a3a'; x.beginPath(); x.moveTo(0, -11); x.lineTo(8, 8); x.lineTo(-8, 8); x.closePath(); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke(); x.restore()
     const f = iS / (N - 1); CR.querySelector('b').textContent = VOY ? VOY.kj + ' · ' + VOY.nom : TRAVAIL ? '配達 · LES LIVRAISONS' : '東京 · LA BOUCLE'
     CR.querySelector('small').textContent = VOY ? NOM_BIOME[biomeA(VOY, f)] + ' · ENCORE ' + Math.max(0, Math.round(VOY.km * (1 - f))) + ' KM' : TRAVAIL ? livrees + ' livrée' + (livrees > 1 ? 's' : '') + ' · la suivante dans ' + Math.max(0, Math.round(500 - distLiv)) + ' m' : 'la ville, le pont, la côte' }
+  function radio() { c.panneau('ラジオ · LA RADIO DU 4x4', [['r', '']], async (k, C) => { const S = (await c.nosSons()) || [], joue = c.sonActuel && c.sonActuel() && !c.sonActuel().paused
+    C.innerHTML = `<div id="radioW"><p class="aide">Notre musique, pendant qu’on roule.</p><button type="button" class="gros" data-a="tout">${joue ? 'UN AUTRE MORCEAU' : 'ALLUMER LA RADIO'}</button>${joue ? '<button type="button" class="gros sec" data-a="stop">ÉTEINDRE</button>' : ''}<button type="button" class="gros sec" data-a="ici">CHOISIR LA MUSIQUE DE LA ROUTE</button><div class="pochettes">${S.map((t, i) => `<button type="button" data-i="${i}"><span style="background-image:url('${String(t.art || '').replace(/'/g, '%27')}')"></span><b>${(t.title || '').replace(/</g, '&lt;')}</b><small>${(t.artist || '').replace(/</g, '&lt;')}</small></button>`).join('')}</div><button type="button" class="gros sec" data-a="cadran">LE CADRAN ラジオ</button></div>`
+    C.querySelector('#radioW').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) { c.fermerPanneau(); c.jouerListe(S, +b.dataset.i); return } const a = b.dataset.a; if (a === 'tout') { c.fermerPanneau(); const l = S.slice().sort(() => Math.random() - .5); c.jouerListe(l, 0) } if (a === 'stop') { c.stopMusique(); c.fermerPanneau() } if (a === 'ici') c.musiqueIci && c.musiqueIci(C) ; if (a === 'cadran') { c.fermerPanneau(); c.mystere('radio') } } }) }
   let tPub = 0, cible = null
   const publier = async (fin) => { const db = await c.base(); if (!db) return; const p0 = PTS[iS], n0 = new T.Vector3(-TAN[iS].z, 0, TAN[iS].x); db.collection('reglages').doc('jeu-route-' + c.WHO).set(fin ? { at: 0 } : { trajet: TRAJET || '', travail: TRAVAIL, f: iS / (N - 1), off: +auto.position.clone().sub(p0).dot(n0).toFixed(2), v: +v.toFixed(1), at: Date.now() }).catch(() => { }) }
   if (PASSAGER) c.base().then(db => db && db.collection('reglages').onSnapshot(sn => { const d = sn.docs.find(x => x.id === 'jeu-route-' + (c.WHO === 'lina' ? 'evan' : 'lina')); cible = d ? d.data() : null }, () => { }))

@@ -1,6 +1,6 @@
 // Nous deux : se parler (les mots restent écrits) et se donner rendez-vous dans la ville.
 // Données : jeu_paroles { by, t, lieu, at }, jeu_rdv { by, lieu, quand, mot, at, rep, repAt, annule }
-import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797012561'
+import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797013733'
 
 const MOI = ctx.WHO, LUI = MOI === 'lina' ? 'evan' : 'lina', NOM = { lina: 'Lina', evan: 'Evan' }
 const LIEUX = [['maison', 'à la maison'], ['toit', 'sur le toit'], ['jardin', 'au jardin'], ['arcade', 'à la salle d’arcade'], ['lieu', 'au lieu d’Evan'], ['chambres', 'dans nos chambres'], ['rue', 'dans notre rue'], ['gare', 'à la gare'], ['bar', 'au kissa'], ['cinema', 'au cinéma'], ['salle-cine', 'dans la salle de cinéma'], ['disquaire', 'chez le disquaire'], ['planetarium-int', 'au planétarium'], ['belvedere', 'au belvédère'], ['sanctuaire', 'au sanctuaire'], ['galerie', 'à la galerie'], ['poste-int', 'à la poste'], ['konbini', 'au konbini'], ['garage', 'au garage'], ['falaise', 'à la cabine du vent'], ['cn-jeu', 'dans la chambre noire']]
@@ -53,7 +53,8 @@ function rdv(C) {
 }
 
 // ---- les annonces : un rendez-vous proposé, un rendez-vous qui approche, des mots non lus ----
-function majPastille() { const n = nonLus(), b = document.querySelector('#bCarnet'); if (b) b.classList.toggle('pastille', n > 0) }
+const BC = document.createElement('button'); BC.type = 'button'; BC.id = 'bChat'; BC.setAttribute('aria-label', 'Nous deux, se parler'); BC.innerHTML = '話<i></i>'; document.body.appendChild(BC); BC.onclick = () => { ctx.sfx && ctx.sfx.clic(); ctx.nous && ctx.nous() }
+function majPastille() { const n = nonLus(), b = document.querySelector('#bCarnet'); if (b) b.classList.toggle('pastille', n > 0); BC.querySelector('i').textContent = n ? (n > 9 ? '9+' : n) : ''; BC.classList.toggle('nouveau', n > 0) }
 const vus = JSON.parse(ls.get('nj-jeu-rdv-vus') || '{}')
 function annonces() {
   for (const r of aVenir()) {

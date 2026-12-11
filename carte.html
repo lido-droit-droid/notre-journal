@@ -127,16 +127,22 @@ body.nophotos .ph{display:none}
 .lbT p{text-transform:none;font:400 15px/1.5 'Archivo';color:#ece8ff;margin:0 0 14px}
 @media(max-width:760px),(orientation:portrait){.lb{flex-direction:column;overflow:auto;justify-content:flex-start}.lb img{max-width:100%;max-height:60vh}.lbT{width:100%}}
 .cph{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}.cph button{width:64px;height:64px;border-radius:8px;background:#111 center/cover;border:1px solid rgba(255,255,255,.18);padding:0}.cph .plus{display:grid;place-items:center;font-size:11px;letter-spacing:.06em;background:rgba(255,43,43,.12);border-color:rgba(255,43,43,.5);color:#fff;line-height:1.2;text-align:center}
+/* dans le jeu : tout petit, pour qu'on voie la carte */
+body.jeu .top{display:none}body.jeu .side{top:8px;left:8px;width:calc(100% - 16px);gap:4px}
+body.jeu .bar{padding:6px 9px;font-size:11px}body.jeu .side>.glass:not(.list){padding:5px 8px!important}body.jeu .cats button{padding:3px 6px;font-size:10px}
+body.jeu .list{display:none;max-height:30vh}body.jeu.liste .list{display:block}body.jeu .mark{display:none}
+body.jeu .side .row:last-child{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body data-page="carte">
+<script>if (/[?&]jeu=1/.test(location.search)) document.body.classList.add('jeu')</script>
 <div id="map" role="region" aria-label="Plan de nos adresses"></div>
 <div class="vig"></div>
 <div class="mark" id="mark">PARIS</div>
 <p class="nogl" id="nogl">Ce navigateur n’affiche pas les cartes 3D.</p>
 <header class="top"><a href="journal.html">← JOURNAL</a><span id="clk"></span></header>
 <aside class="side" aria-label="Nos adresses">
-  <div class="row" role="group" aria-label="Ville"><button class="bar on" data-c="paris">PARIS</button><button class="bar" data-c="lille">LILLE</button><button class="bar" data-c="tokyo">TOKYO</button></div>
+  <div class="row" role="group" aria-label="Ville"><button class="bar on" data-c="paris">PARIS</button><button class="bar" data-c="lille">LILLE</button><button class="bar" data-c="tokyo">TOKYO</button><button class="bar" id="bListe" type="button" hidden>LA LISTE</button></div>
   <div class="glass" style="padding:10px 12px;display:flex;gap:8px;align-items:center"><div class="cats" id="cats" style="flex:1"></div><button type="button" class="bar on" id="bTr" style="flex:0 0 auto" aria-pressed="true">MÉTRO · TRAINS</button></div>
   <div class="glass list" id="list"></div>
   <div class="row"><button class="bar red" id="addB" type="button">+ ADRESSE</button><button class="bar red" id="addP" type="button">+ PHOTO</button><button class="bar on" id="bPh" type="button" aria-pressed="true">PHOTOS</button></div>
@@ -175,6 +181,7 @@ body.nophotos .ph{display:none}
 import { store, watch, add, update, who, NAME, notify as notify0 } from './lib.js?v=19'
 // dans le jeu, la carte n'envoie aucune notification
 const notify = o => /[?&]jeu=1/.test(location.search) ? null : notify0(o)
+if (/[?&]jeu=1/.test(location.search)) { const bl = document.getElementById('bListe'); bl.hidden = false; bl.onclick = () => { const on = document.body.classList.toggle('liste'); bl.classList.toggle('on', on) } }
 const $ = s => document.querySelector(s)
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML }
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600) }

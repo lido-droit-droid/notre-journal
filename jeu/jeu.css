@@ -342,3 +342,6 @@ select.lv-q{appearance:none;-webkit-appearance:none}
 #musique.mini{right:auto;padding:3px;gap:0;border-radius:10px}#musique.mini span,#musique.mini button{display:none}
 #dlg.on~#musique{display:none}
 body.passager #volant .pedales,body.passager #volant [data-k=auto],body.passager #volant [data-k=klaxon]{display:none}
+#bChat{position:fixed;right:calc(26px + env(safe-area-inset-right));bottom:calc(168px + env(safe-area-inset-bottom));z-index:5;width:50px;height:50px;border-radius:50%;border:1.5px solid #ffffff55;background:#14102ae6;color:#fff;font:700 20px serif}
+#bChat i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#e8283a;color:#fff;font:700 11px -apple-system,sans-serif;font-style:normal;line-height:20px;display:none}#bChat.nouveau i{display:block}
+.ov.on~#bChat,#dlg.on~#bChat,#panneau.on~#bChat,body.au-volant #bChat{display:none}
