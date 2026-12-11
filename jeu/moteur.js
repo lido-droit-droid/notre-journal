@@ -5,10 +5,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import * as K from './kit.js?v=1796990981'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796990981'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796990981'
-import * as A from './annee.js?v=1796990981'
+import * as K from './kit.js?v=1796991600'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796991600'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796991600'
+import * as A from './annee.js?v=1796991600'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -198,11 +198,12 @@ const OUTILS = [
   ['index.html', '年', 'NOTRE ANNÉE', 'L’accueil du site, comme avant.']]
 function outils(C) { C.innerHTML = `<p class="aide">Toutes les pages du site, comme avant, avec leurs boutons et leurs explications. Elles s’ouvrent par-dessus le jeu, la croix en haut ramène ici.</p><div class="sons">${OUTILS.map(([h, kj, n, d, ok, pas], i) => { const o = !ok || ok(); return `<div class="ligne" style="display:flex;align-items:center;gap:8px"><span style="flex:1"><b>${kj} · ${n}</b><br><small style="opacity:.8">${o ? d : (pas || 'Pas encore ouvert.')}</small></span>${o ? `<button type="button" class="mot" data-h="${i}">OUVRIR</button>` : '<small>🔒</small>'}</div>` }).join('')}</div>`
   C.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { sfx.clic(); const [h, kj, n] = OUTILS[+b.dataset.h]; montre('#carnet', false); partir(h, n, kj) }) }
-const TUILES = [['nous', '話', 'NOUS DEUX', () => 'se parler, rendez-vous'], ['site', '道具', 'LE SITE', () => 'labo, magasin, carte…'], ['jour', '今日', 'AUJOURD’HUI', () => `${E.jour.faits.length}/3 quêtes du jour`], ['chap', '章', 'CHAPITRES', () => `${A.CHAPITRES.filter(c => E.chap[c.id]).length} finis`], ['mysteres', '謎', 'MYSTÈRES', () => `${Object.keys(E.mys || {}).length}/10`], ['quetes', '旅', 'QUÊTES', () => `${QUETES.filter(q => E.fini[q.id]).length}/${QUETES.length}`], ['tampons', '印', 'TAMPONS', () => `${Object.keys(E.tp).length}/${Object.keys(A.STATIONS).length}`], ['sac', '鞄', 'MON SAC', () => `¥${E.pieces * 5}`], ['enigmes', '問', 'ÉNIGMES', () => `${E.e.length}/12`], ['photos', '写', 'PHOTOS', () => `${Object.keys(E.ph).length}/5`], ['succes', '★', 'SUCCÈS', () => `${Object.keys(E.succ).length}/${A.SUCCES.length}`]]
+const TUILES = [['nous', '話', 'NOUS DEUX', () => 'se parler, rendez-vous'], ['quiz', '謎', 'LES ÉNIGMES DE LA VILLE', () => 'jazz, maths, astronomie…'], ['site', '道具', 'LE SITE', () => 'labo, magasin, carte…'], ['jour', '今日', 'AUJOURD’HUI', () => `${E.jour.faits.length}/3 quêtes du jour`], ['chap', '章', 'CHAPITRES', () => `${A.CHAPITRES.filter(c => E.chap[c.id]).length} finis`], ['mysteres', '謎', 'MYSTÈRES', () => `${Object.keys(E.mys || {}).length}/10`], ['quetes', '旅', 'QUÊTES', () => `${QUETES.filter(q => E.fini[q.id]).length}/${QUETES.length}`], ['tampons', '印', 'TAMPONS', () => `${Object.keys(E.tp).length}/${Object.keys(A.STATIONS).length}`], ['sac', '鞄', 'MON SAC', () => `¥${E.pieces * 5}`], ['enigmes', '問', 'ÉNIGMES', () => `${E.e.length}/12`], ['photos', '写', 'PHOTOS', () => `${Object.keys(E.ph).length}/5`], ['succes', '★', 'SUCCÈS', () => `${Object.keys(E.succ).length}/${A.SUCCES.length}`]]
 function carnet(o = 'accueil') { if (o === 'accueil') { jourNeuf(); $('#carnet .onglets').innerHTML = ''; $('#carnet .corps').innerHTML = `<div class="tuiles-c">${TUILES.map(([k, kj, n, f]) => `<button type="button" data-o="${k}"><i>${kj}</i><b>${n}</b><small>${f()}</small></button>`).join('')}</div>`; $('#carnet .corps').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { sfx.clic(); carnet(b.dataset.o) }); return montre('#carnet', true) }
   onglet = o; jourNeuf(); const C = $('#carnet .corps'), O = $('#carnet .onglets')
   O.innerHTML = '<button type="button" data-o="accueil" class="retourc">← LE CARNET</button>'; O.querySelector('button').onclick = () => { sfx.clic(); carnet('accueil') }; if (0) O.innerHTML = [['jour', 'AUJOURD’HUI'], ['chap', 'CHAPITRES'], ['quetes', 'QUÊTES'], ['tampons', 'TAMPONS'], ['sac', 'SAC'], ['mysteres', 'MYSTÈRES'], ['enigmes', 'ÉNIGMES'], ['photos', 'PHOTOS'], ['succes', 'SUCCÈS']].map(([k, n]) => `<button type="button" data-o="${k}" class="${k === o ? 'on' : ''}">${n}</button>`).join('')
   if (o === 'site') { outils(C); return montre('#carnet', true) }
+  if (o === 'quiz') { ctx.carnetEnigmes ? ctx.carnetEnigmes(C) : (C.innerHTML = ''); return montre('#carnet', true) }
   if (o === 'nous') { montre('#carnet', false); return ctx.nous && ctx.nous('parler') }
   const et = (ok, n) => `<div class="et${ok ? ' ok' : ''}">${ok ? '☑' : '☐'} ${n}</div>`
   if (o === 'jour') { const q = A.quetesDuJour(), pj = A.piecesDuJour(), f = A.FETES.filter(([k]) => A.saison()[k])
