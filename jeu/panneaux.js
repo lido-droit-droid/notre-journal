@@ -1,6 +1,6 @@
 // Les écrans du jeu qui gardent le site utile : la borne du cinéma (nos films, son Letterboxd),
 // le jukebox (notre playlist), les lettres, les écoutes, la fiche d'une adresse.
-import { ctx } from './moteur.js?v=1797010546'
+import { ctx } from './moteur.js?v=1797011124'
 
 const $ = s => document.querySelector(s)
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -48,7 +48,7 @@ export function borneCinema() { panneau('映画 · LA BORNE', [['nous', 'NOTRE L
 // ---------- le jukebox : notre musique en entier, avec les pochettes ----------
 // même lecteur que la page Saturne : le morceau complet, et l'extrait de 30 s seulement s'il est introuvable
 let L = null, liste = [], idx = -1, son = null, SONS = null, PLS = null
-async function lecteur() { if (L) return L; L = await import('../lecteur.js?v=12'); barre(); L.mount(document.querySelector('#musique .yt')); return L }
+async function lecteur() { if (L) return L; L = await import('../lecteur.js?v=13'); barre(); L.mount(document.querySelector('#musique .yt')); return L }
 function barre() { if (document.getElementById('musique')) return; const b = document.createElement('div'); b.id = 'musique'; b.innerHTML = `<div class="yt"></div><div class="cov"></div><span><b></b><small></small></span><button type="button" data-a="pp">❚❚</button><button type="button" data-a="nx">⏭</button><button type="button" data-a="x">✕</button>`; document.body.appendChild(b)
   b.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (a === 'pp' && son) { if (son.paused) son.play().catch(() => { }); else son.pause(); setTimeout(maj, 300) } if (a === 'nx') jouer(liste, (idx + 1) % liste.length); if (a === 'x') stopMusique() } }
 function maj() { const b = document.getElementById('musique'); if (!b) return; const t = liste[idx] || {}; b.classList.add('on'); b.querySelector('.cov').style.backgroundImage = t.art ? `url('${t.art}')` : ''; b.querySelector('b').textContent = t.title || ''; b.querySelector('small').textContent = (t.artist || '') + (t.album ? ' · ' + t.album : ''); b.querySelector('[data-a=pp]').textContent = son && !son.paused ? '❚❚' : '▶' }
@@ -56,7 +56,7 @@ export function stopMusique() { try { son && (son.stop ? son.stop() : son.pause(
 async function jouer(l, i) { liste = l; idx = i; const t = l[i]; await lecteur(); try { son && (son.stop ? son.stop() : son.pause()) } catch (e) { } son = null; maj(); const b = document.getElementById('musique'); b.querySelector('small').textContent = 'je cherche le morceau…'
   let tr = await L.track({ trackId: t.id, title: t.title, artist: t.artist, art: t.art }).catch(() => null)
   dispatchEvent(new CustomEvent('nj-morceau', { detail: t }))
-  if (tr) { son = tr; tr.volume = .8; tr.onended = () => { dispatchEvent(new CustomEvent('nj-fin-morceau', { detail: t })); jouer(liste, (idx + 1) % liste.length) }; tr.onplay = maj; tr.onblocked = () => { b.classList.add('vid'); b.querySelector('small').textContent = 'touche la petite vidéo pour lancer' }; b.classList.add('vid'); tr.play().then(maj).catch(() => { }); ctx.action('disque'); return }
+  if (tr) { son = tr; tr.volume = .8; tr.onended = () => { dispatchEvent(new CustomEvent('nj-fin-morceau', { detail: t })); jouer(liste, (idx + 1) % liste.length) }; tr.onplay = maj; tr.onblocked = () => { b.classList.add('vid'); b.querySelector('small').textContent = 'touche la petite vidéo pour lancer' }; tr.play().then(() => { b.classList.toggle('vid', !!tr.video); maj() }).catch(() => { if (tr.video) b.classList.add('vid') }); ctx.action('disque'); return }
   // sinon l'extrait
   let url = t.preview || ''; try { if (!url && t.id && /^\d+$/.test(String(t.id))) { const { preview } = await import('../nana.js'); url = await preview(t.id) } } catch (e) { }
   if (!url) { b.querySelector('small').textContent = 'introuvable, essaie un autre'; return } const a = new Audio(url); a.onended = () => { dispatchEvent(new CustomEvent('nj-fin-morceau', { detail: t })); jouer(liste, (idx + 1) % liste.length) }; son = a; b.classList.remove('vid'); a.play().then(maj).catch(() => { }); b.querySelector('small').textContent = (t.artist || '') + ' · extrait' }
@@ -80,7 +80,8 @@ function importer(C) { C.innerHTML = `<p class="aide">Colle le lien d’une play
       await ajoute('playlists', { name: p.title || 'Playlist', src: 'deezer', pid: String(id), url: p.link || 'https://www.deezer.com/playlist/' + id, cover: p.picture_big || p.picture_medium || '', n: tracks.length, tracks, by: ctx.WHO, at: Date.now() }); PLS = null; M().textContent = `C’est fait, ${tracks.length} morceaux.` } catch (e) { M().textContent = 'Impossible de la lire, elle est peut-être privée.' } }
   C.querySelector('#ipGo').onclick = async () => { const q = C.querySelector('#ipQ').value.trim(); if (!q) return; const id = (q.match(/playlist\/(\d+)/) || q.match(/^(\d{5,})$/) || [])[1]; if (id) return imp(id); M().textContent = 'Recherche…'
     try { const j = await dz('/search/playlist?limit=12&q=' + encodeURIComponent(q)); const a = j.data || []; M().textContent = a.length ? 'Choisis la bonne.' : 'Rien trouvé, essaie avec le lien.'; const R = C.querySelector('#ipR'); R.innerHTML = a.map(p => `<button type="button" data-id="${p.id}"><span style="background-image:url('${esc(p.picture_medium)}')"></span><b>${esc(p.title)}</b><small>${p.nb_tracks} morceaux</small></button>`).join(''); R.querySelectorAll('[data-id]').forEach(b => b.onclick = () => imp(b.dataset.id)) } catch (e) { M().textContent = 'Deezer ne répond pas, réessaie.' } } }
-export function jukebox() { panneau('土星 · SATURNE', [['nous', 'NOTRE MUSIQUE'], ['pl', 'NOS PLAYLISTS'], ['ajout', '+ UN SON'], ['import', '+ UNE PLAYLIST']], async (k, C) => {
+export function jukebox() { panneau('土星 · SATURNE', [['nous', 'NOTRE MUSIQUE'], ['pl', 'NOS PLAYLISTS'], ['ici', '♪ LA MUSIQUE D’ICI'], ['ajout', '+ UN SON'], ['import', '+ UNE PLAYLIST']], async (k, C) => {
+  if (k === 'ici') return ctx.musiqueIci ? ctx.musiqueIci(C) : null
   if (k === 'ajout') return ajouterSon(C)
   if (k === 'import') return importer(C)
   if (k === 'nous') return grilleSons(C, await nosSons(), 'Touche une pochette, le morceau passe en entier. La musique continue pendant que tu te promènes.')
@@ -144,4 +145,4 @@ export function album(depart) { panneau('写真 · NOS PHOTOS', [['a', '']], asy
 
 // une page du site, ouverte par-dessus le jeu : la croix ramène exactement où on était
 export function pageJeu(h, nm, kj) { const [h0, ha] = h.split('#'), url = h0 + (h0.includes('?') ? '&' : '?') + 'jeu=1' + (ha ? '#' + ha : ''); panneau(`${kj || ''} · ${nm || ''}`.trim(), [['p', '']], (k, C) => { C.innerHTML = `<iframe class="carte" src="${esc(url)}" title="${esc(nm || '')}" allow="autoplay; encrypted-media; fullscreen"></iframe>` }); P.classList.add('plein') }
-Object.assign(ctx, { jouerListe: jouer, pageJeu, nosSons, carte, album, lesPhotos, imageEntiere, borneCinema, jukebox, lettres, ecoutes, ficheAdresse, panneau, fermerPanneau: fermer, stopMusique })
+Object.assign(ctx, { sonActuel: () => son, jouerListe: jouer, pageJeu, nosSons, carte, album, lesPhotos, imageEntiere, borneCinema, jukebox, lettres, ecoutes, ficheAdresse, panneau, fermerPanneau: fermer, stopMusique })

@@ -1,5 +1,6 @@
 // Morceaux complets : on retrouve chaque morceau sur YouTube et on le joue dans un petit lecteur visible.
 // Si on ne trouve rien, la page retombe sur l'extrait de 30 s d'iTunes.
+// Sans pub : on essaie d'abord le son seul, par Invidious (pas de pub, pas de vidéo). Sinon le lecteur YouTube, qui se coupe pendant les pubs.
 import { store, watch, add, who } from './lib.js?v=19'
 
 const KEY = 'AIzaSyC7mbPmjkl-O18s6mxRa2IRovY9UwbLiYM'   // clé du projet : il faut que « YouTube Data API v3 » y soit activée
@@ -81,7 +82,7 @@ export function mount(host) {
   return ready = loadAPI().then(() => new Promise(res => {
     const d = document.createElement('div'); host.append(d)
     ytp = new YT.Player(d, {
-      width: '100%', height: '100%',
+      width: '100%', height: '100%', host: 'https://www.youtube-nocookie.com',
       playerVars: { playsinline: 1, controls: 0, rel: 0, disablekb: 1, iv_load_policy: 3, fs: 0, origin: location.origin },
       events: { onReady: () => { window.__yt = ytp; const f = host.querySelector('iframe'); if (f) f.setAttribute('allow', 'autoplay; encrypted-media'); res(ytp) }, onStateChange: e => cur && cur._state(e.data), onError: e => cur && cur._err(e.data) }
     })
@@ -101,7 +102,7 @@ class Track {
       const check = () => {
         if (!this._rej) return
         const t = ytp.getCurrentTime ? ytp.getCurrentTime() : 0
-        if (t > last + .3 && tries < 12) { last = t; tries++; this._to = setTimeout(check, 2500); return }   // ça avance : une pub passe avant le morceau, on attend
+        if (t > last + .3 && tries < 12) { last = t; tries++; try { ytp.mute() } catch (e) { } this._pub = true; this._to = setTimeout(check, 2500); return }   // ça avance : une pub passe avant le morceau, on coupe le son et on attend
         const r = this._rej; this._res = this._rej = null; this.paused = true; this.onblocked && this.onblocked(); r(new Error('bloqué'))
       }
       this._to = setTimeout(check, 4000)
@@ -116,7 +117,7 @@ class Track {
   get volume() { return this._vol }
   addEventListener() { }
   _state(s) {
-    if (s === 1) { this.paused = false; clearTimeout(this._to); this.onplay && this.onplay(); clearTimeout(this._lt); this._lt = setTimeout(() => { if (cur === this && !this.paused) this._log() }, 30000); if (this._res) { this._res(); this._res = this._rej = null } }
+    if (s === 1) { if (this._pub) { this._pub = false; try { ytp.unMute(); ytp.setVolume(this._vol * 100) } catch (e) { } } this.paused = false; clearTimeout(this._to); this.onplay && this.onplay(); clearTimeout(this._lt); this._lt = setTimeout(() => { if (cur === this && !this.paused) this._log() }, 30000); if (this._res) { this._res(); this._res = this._rej = null } }
     else if (s === 2) this.paused = true
     else if (s === 0) { this.paused = true; this._log(); this.onended && this.onended() }
   }
@@ -130,8 +131,38 @@ class Track {
     if (this._rej) { const r = this._rej; this._res = this._rej = null; r(new Error('introuvable')) }
   }
 }
+// le son seul, sans pub, par Invidious ; si aucun serveur ne répond, le lecteur YouTube prend le relais
+class Flux {
+  constructor(ids, rec) { this.ids = ids; this.rec = rec || {}; this.a = null; this.yt = null; this.onended = null; this.onplay = null; this.onblocked = null; this._vol = 1; this._start = 0; this.logged = false }
+  async play() {
+    if (this.yt) return this.yt.play()
+    if (this.a) { await this.a.play(); this.onplay && this.onplay(); return }
+    for (const v of this.ids.slice(0, 2)) for (const h of INV) {
+      const a = new Audio(); a.preload = 'auto'; a.playsInline = true; a.src = `${h}/latest_version?id=${v}&itag=140&local=true`; a.volume = this._vol
+      const ok = await new Promise(res => { const to = setTimeout(() => res(false), 7000); a.onplaying = () => { clearTimeout(to); res(true) }; a.onerror = () => { clearTimeout(to); res(false) }; if (this._start) a.currentTime = this._start; a.play().catch(e => { clearTimeout(to); res(e && e.name === 'NotAllowedError' ? 'bloque' : false) }) })
+      if (ok === true) { this.a = a; a.onended = () => { this._log(); this.onended && this.onended() }; a.onplaying = () => { this.onplay && this.onplay() }; setTimeout(() => { if (this.a === a && !a.paused) this._log() }, 30000); this.onplay && this.onplay(); return }
+      try { a.pause(); a.removeAttribute('src'); a.load() } catch (e) { }
+      if (ok === 'bloque') { this.a = null; break }
+    }
+    // repli : le lecteur YouTube, dont les pubs passent en silence
+    this.yt = new Track(this.ids, this.rec); this.yt.volume = this._vol; this.yt.currentTime = this._start
+    this.yt.onended = () => this.onended && this.onended(); this.yt.onplay = () => this.onplay && this.onplay(); this.yt.onblocked = () => this.onblocked && this.onblocked()
+    return this.yt.play()
+  }
+  get video() { return !!this.yt }
+  pause() { if (this.yt) return this.yt.pause(); if (this.a) this.a.pause() }
+  stop() { if (this.yt) return this.yt.stop(); if (this.a) { this.a.pause(); this.a.removeAttribute('src') } }
+  get paused() { return this.yt ? this.yt.paused : this.a ? this.a.paused : true }
+  get currentTime() { return this.yt ? this.yt.currentTime : this.a ? this.a.currentTime : this._start }
+  set currentTime(v) { if (this.yt) this.yt.currentTime = v; else if (this.a) this.a.currentTime = v; else this._start = v }
+  get duration() { return this.yt ? this.yt.duration : this.a && isFinite(this.a.duration) ? this.a.duration : 0 }
+  set volume(v) { this._vol = v; if (this.yt) this.yt.volume = v; if (this.a) this.a.volume = v }
+  get volume() { return this._vol }
+  addEventListener() { }
+  _log() { if (this.logged || !this.rec.artist) return; this.logged = true; add('plays', { by: who(), artist: this.rec.artist, title: this.rec.title || '', art: this.rec.art || '', trackId: this.rec.trackId || 0, at: Date.now() }).catch(() => { }) }
+}
 // le morceau complet, ou null s'il est introuvable
 export async function track(r) {
   if (!ytp) return null
-  const ids = await findVideos(r); return ids.length ? new Track(ids, r) : null
+  const ids = await findVideos(r); return ids.length ? new Flux(ids, r) : null
 }

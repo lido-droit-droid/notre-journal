@@ -1,15 +1,15 @@
 // Les récompenses visibles : des vêtements et des objets qui se débloquent en réussissant des choses précises (énigmes de jazz, de rap,
 // la cuisine, le jardin, le billard, le saxophone, le kissa). Ils apparaissent ensuite dans le miroir (E.deb, comme la machine à capsules).
-import { ctx } from './moteur.js?v=1797010546'
+import { ctx } from './moteur.js?v=1797011124'
 const lsj = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } }
 let cuisineFaites = 0
 async function majCuisine() { try { const a = await ctx.donnees('trouvailles'); const S = ['love-supreme', 'countdown', 'epices', 'mojo', 'detroit-313', 'house', 'vitesse', 'round-midnight']; cuisineFaites = new Set((a || []).filter(f => f && f.by === ctx.WHO && S.includes(f.sid)).map(f => f.sid)).size } catch (e) { } }
 const en = p => Object.keys((ctx.E() || {}).en2 || {}).filter(id => id.startsWith(p)).length
 export const RECOMPENSES = [
-  ['tete', 'pork pie', 'Le chapeau pork pie', 'Le chapeau des jazzmen, celui de Lester Young.', 'Trouver 3 énigmes de jazz', () => [en('j'), 3]],
-  ['cou', 'saxophone', 'Le saxophone ténor', 'À porter en bandoulière, partout.', 'Trouver toutes les énigmes de jazz', () => [en('j'), 10]],
+  ['tete', 'pork pie', 'Le chapeau pork pie', 'Le chapeau des jazzmen, celui de Lester Young.', 'Trouver certaines énigmes de la ville', () => [en('j'), 3]],
+  ['cou', 'saxophone', 'Le saxophone ténor', 'À porter en bandoulière, partout.', 'Trouver encore plus de ces énigmes', () => [en('j'), 10]],
   ['sac', 'étui à saxo', 'L’étui à saxophone', 'Pour aller au jam avec.', 'Jouer 3 fois au jam du jeudi', () => [(ctx.E().cpt || {}).jam || 0, 3]],
-  ['tete', 'casque studio', 'Le casque de studio', 'Blanc, fermé, pour écouter les basses.', 'Trouver 5 énigmes de rap', () => [en('h'), 5]],
+  ['tete', 'casque studio', 'Le casque de studio', 'Blanc, fermé, pour écouter les basses.', 'Trouver d’autres énigmes de la ville', () => [en('h'), 5]],
   ['cou', 'vinyle', 'Un vinyle', 'Porté comme un pendentif.', 'Mettre 5 disques sur la platine du kissa', () => [(ctx.E().cpt || {})['kissa-disque'] || 0, 5]],
   ['haut', 'costume', 'La veste de costume', 'Chemise blanche, cravate fine, pour les soirées de ton lieu.', 'Résoudre les 8 énigmes de la cuisine', () => [cuisineFaites, 8]],
   ['haut', 'haori', 'Le haori', 'La veste longue qu’on porte par-dessus le kimono.', 'Réussir 3 missions du jardin', () => { const J = lsj('nj-jeu-jardin'); return [J && J.M ? Object.keys(J.M).length : 0, 3] }],

@@ -1,8 +1,8 @@
 // Le jazz dans le jeu : un saxophone ténor au kissa (jouer, jammer avec le trio du jeudi, apprendre), la radio du métro qui passe sa musique,
 // ses films en affiches dans la ruelle, ses disques au mur du disquaire, et les histoires de jazz du patron.
 import * as T from 'three'
-import { ctx, ALLER } from './moteur.js?v=1797010546'
-import { std, put, box, cyl, grp, tex, plane } from './kit.js?v=1797010546'
+import { ctx, ALLER } from './moteur.js?v=1797011124'
+import { std, put, box, cyl, grp, tex, plane } from './kit.js?v=1797011124'
 
 // ---------- le son du saxophone (synthèse : souffle, anche, vibrato) ----------
 const AC = () => ctx.ac && ctx.ac(), OUT = () => (ctx.master && ctx.master()) || AC().destination
@@ -67,7 +67,7 @@ ALLER.push(L => { if (faits.has(L.scene)) return
     L.choses = L.choses || []; L.choses.push({ x: -2.3, z: .2, r: 1.0, lab: 'LE SAXOPHONE', act: () => saxophone() }, { x: -1.0, z: -.8, r: 1.0, lab: 'UNE HISTOIRE DE JAZZ', act: () => { const k = (ctx.E().cpt.histoire || 0) % HISTOIRES.length; ctx.action('histoire'); ctx.dire([HISTOIRES[k]], null, 'LE PATRON') } }) }
   if (L.id === 'ruelle') { faits.add(L.scene); affiches().then(l => l.slice(0, 5).forEach((u, i) => { const t = new T.TextureLoader(); t.setCrossOrigin('anonymous'); t.load(u, tx => { tx.colorSpace = T.SRGBColorSpace; const m = new T.Mesh(new T.PlaneGeometry(.7, 1.0), new T.MeshBasicMaterial({ map: tx, toneMapped: false })); const z = [-2.2, -4.4, -9.4, -11.4, -13.2][i]; m.position.set(-2.43, 1.7, z); m.rotation.y = Math.PI / 2; L.scene.add(m); box(L.scene, .02, 1.08, .78, std('#111'), -2.445, 1.7, z) }) })) }
   if (L.id === 'disquaire') { faits.add(L.scene); pochettes().then(l => l.slice(0, 8).forEach((u, i) => { const t = new T.TextureLoader(); t.setCrossOrigin('anonymous'); t.load(u, tx => { tx.colorSpace = T.SRGBColorSpace; const m = new T.Mesh(new T.PlaneGeometry(.5, .5), new T.MeshBasicMaterial({ map: tx, toneMapped: false })); m.position.set(-3.2 + i * .9, 2.45, -3.86); L.scene.add(m) }) })) }
-  if (L.id === 'train') radioMetro(true)
+  if (L.id === 'train' && !(ctx.ambianceDe && ctx.ambianceDe('train'))) radioMetro(true)
   else if (radioOn) radioMetro(false) })
 
 // ---------- ses films, ses disques ----------
