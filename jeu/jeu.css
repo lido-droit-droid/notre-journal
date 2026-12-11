@@ -341,3 +341,4 @@ select.lv-q{appearance:none;-webkit-appearance:none}
 #musique button{width:26px;height:26px;font-size:10px}
 #musique.mini{right:auto;padding:3px;gap:0;border-radius:10px}#musique.mini span,#musique.mini button{display:none}
 #dlg.on~#musique{display:none}
+body.passager #volant .pedales,body.passager #volant [data-k=auto],body.passager #volant [data-k=klaxon]{display:none}

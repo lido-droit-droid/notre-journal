@@ -1,7 +1,7 @@
 // Des énigmes partout dans la ville, sur tout ce qui l'intéresse : jazz, musique, maths, astronomie, anthropologie, physique, chimie, art, cinéma, mode.
 // Chacune est un petit « ? » lumineux. Une fois trouvée, on garde l'explication dans le carnet.
 import * as T from 'three'
-import { ctx, ALLER } from './moteur.js?v=1797012004'
+import { ctx, ALLER } from './moteur.js?v=1797012561'
 
 const DOM = { jazz: ['ジャズ', 'JAZZ', '#f2c21a'], musique: ['音楽', 'MUSIQUE', '#ff7ab0'], maths: ['数学', 'MATHS', '#5ad8ff'], astro: ['天文', 'ASTRONOMIE', '#9b7fff'], anthropo: ['人類学', 'ANTHROPOLOGIE', '#e8a05a'], physique: ['物理', 'PHYSIQUE', '#6aff9a'], chimie: ['化学', 'CHIMIE', '#ff6a5a'], art: ['美術', 'ART', '#ffffff'], cinema: ['映画', 'CINÉMA', '#ffd88a'], mode: ['服飾', 'MODE', '#c8a0ff'], rap: ['ラップ', 'RAP', '#ff9a3a'] }
 // [id, lieu, x, z, domaine, question, choix (ou null pour un code), réponse, explication]
@@ -84,7 +84,7 @@ const faites = new WeakSet()
 ALLER.push(L => { if (faites.has(L.scene)) return; faites.add(L.scene); const l = E.filter(e => e[1] === L.id); if (!l.length) return; L.choses = L.choses || []
   for (const e of l) { const D = DOM[e[4]], m = marque(D[2]); m.position.set(e[2], 1.25, e[3]); L.scene.add(m); const t0 = Math.random() * 6
     const anim = () => { if (!m.parent) return; m.position.y = 1.25 + Math.sin(performance.now() / 600 + t0) * .08; m.material.opacity = enig()[e[0]] ? .25 : 1; requestAnimationFrame(anim) }; anim()
-    L.choses.push({ x: e[2], z: e[3], r: .9, get lab() { return (enig()[e[0]] ? '✓ ' : '? ') + D[1] }, act: () => ouvrir(e) }) } })
+    L.choses.push({ x: e[2], z: e[3], r: .9, get lab() { return enig()[e[0]] ? '✓ ÉNIGME TROUVÉE' : '? UNE ÉNIGME' }, act: () => ouvrir(e) }) } })
 
 // le carnet des énigmes, par thème
 export function carnetEnigmes(C) { const f = enig(); const nom = { bar: 'au kissa', disquaire: 'chez le disquaire', ruelle: 'dans la ruelle', rue: 'dans notre rue', 'salle-cine': 'dans la salle de cinéma', arcade: 'à l’arcade', belvedere: 'au belvédère', gare: 'à la gare', sanctuaire: 'au sanctuaire', cinema: 'devant le cinéma', 'poste-int': 'à la poste', galerie: 'à la galerie', annee: 'au hall de l’année', chambres: 'dans nos chambres', planetarium: 'au planétarium', 'planetarium-int': 'sous la coupole', toit: 'sur le toit', falaise: 'à la falaise', konbini: 'au konbini', poste: 'devant la poste', garage: 'au garage', jardin: 'au jardin', maison: 'à la maison', serre: 'dans la grande serre' }

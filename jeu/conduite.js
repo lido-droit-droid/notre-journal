@@ -1,12 +1,12 @@
 // Conduire le 4x4 : on est assis au volant, on regarde autour de soi dans la voiture,
 // et on roule sur une boucle qui traverse la ville puis longe la mer.
 import * as T from 'three'
-import { defender } from './defender.js?v=1797012004'
-import { DESTINATIONS, trace, decor, biomeA, CIEL, NOM_BIOME } from './paysages.js?v=1797012004'
-import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1797012004'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1797012004'
+import { defender } from './defender.js?v=1797012561'
+import { DESTINATIONS, trace, decor, biomeA, CIEL, NOM_BIOME } from './paysages.js?v=1797012561'
+import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1797012561'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1797012561'
 
-let TRAJET = null, TRAVAIL = false
+let TRAJET = null, TRAVAIL = false, PASSAGER = false
 enregistrer('route', c => { const VOY = TRAJET ? DESTINATIONS[TRAJET] : null
   const g = scene(true); g.fog.near = 40; g.fog.far = 260
   // le tracé : la ville, un pont, la côte
@@ -72,7 +72,7 @@ enregistrer('route', c => { const VOY = TRAJET ? DESTINATIONS[TRAJET] : null
   // le vrai 4x4 du site remplace la maquette dès qu'il est chargé
   const TETE = new T.Vector3(-.45, 1.42, .4); let dehors = false
   defender().then(d => { auto.children.forEach(ch => { if (ch !== cab && !ch.isLight && ch !== phares.target) ch.visible = false }); cab.children.forEach(ch => { ch.visible = ch === pass }); auto.add(d)
-    const sc = d.userData.sieges.conducteur, sp = d.userData.sieges.passager; TETE.copy(sc); pass.position.set(sp.x, sp.y - 1.3, sp.z + .1) }).catch(() => { })
+    const sc = d.userData.sieges.conducteur, sp = d.userData.sieges.passager; if (PASSAGER) { TETE.copy(sp); pass.position.set(sc.x, sc.y - 1.3, sc.z + .1) } else { TETE.copy(sc); pass.position.set(sp.x, sp.y - 1.3, sp.z + .1) } }).catch(() => { })
   // ---------- la conduite ----------
   let iS = 0, lat = -LARG / 4, v = 0, cap = 0, yaw = 0, pitch = -.05, regarde = 0
   const P0 = PTS[0]; auto.position.copy(P0); cap = Math.atan2(-TAN[0].x, -TAN[0].z)
@@ -86,9 +86,9 @@ enregistrer('route', c => { const VOY = TRAJET ? DESTINATIONS[TRAJET] : null
   const pm = e => { if (!tire) return; yaw = Math.max(-2.6, Math.min(2.6, tire.yaw - (e.clientX - tire.x) * .006)); pitch = Math.max(-.7, Math.min(.5, tire.pitch - (e.clientY - tire.y) * .006)); regarde = 2.5 }, pu = () => tire = null
   cv.addEventListener('pointerdown', pd); addEventListener('pointermove', pm); addEventListener('pointerup', pu)
   // les boutons du conducteur
-  document.getElementById('volant')?.remove(); document.getElementById('carteRoute')?.remove()
+  document.getElementById('volant')?.remove(); document.getElementById('carteRoute')?.remove(); document.body.classList.toggle('passager', PASSAGER)
   const D = document.createElement('div'); D.id = 'volant'; D.innerHTML = `<div class="pedales"><button type="button" class="ped" data-p="frein">FREIN</button><button type="button" class="ped gaz" data-p="gaz">GAZ</button></div><button type="button" data-k="auto">PILOTE AUTO</button><button type="button" data-k="klaxon">KLAXON</button><button type="button" data-k="radio">RADIO</button><button type="button" data-k="vue">VUE</button><button type="button" data-k="sortir">SORTIR</button>`; document.body.appendChild(D)
-  D.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; c.sfx.clic(); if (k === 'klaxon') { c.bip(392, 0, .35, .12, 'square'); c.bip(494, 0, .35, .1, 'square') } if (k === 'radio') c.mystere('radio'); if (k === 'vue') dehors = !dehors; if (k === 'auto') { pilote = !pilote; majP() } if (k === 'sortir') { moteur(false); TRAVAIL = false; c.aller('garage', 'auto', ['車庫', 'LE GARAGE']) } }
+  D.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; c.sfx.clic(); if (k === 'klaxon') { c.bip(392, 0, .35, .12, 'square'); c.bip(494, 0, .35, .1, 'square') } if (k === 'radio') c.mystere('radio'); if (k === 'vue') dehors = !dehors; if (k === 'auto') { pilote = !pilote; majP() } if (k === 'sortir') { moteur(false); if (!PASSAGER) publier(true); TRAVAIL = false; PASSAGER = false; c.aller('garage', 'auto', ['車庫', 'LE GARAGE']) } }
   c.sautRoute = f => { iS = Math.max(0, Math.min(N - 1, Math.floor(f * (N - 1)))); auto.position.copy(PTS[iS]); cap = Math.atan2(-TAN[iS].x, -TAN[iS].z) }
   c.etatRoute = () => { const p0 = PTS[iS], n0 = new T.Vector3(-TAN[iS].z, 0, TAN[iS].x); return { v: +v.toFixed(1), iS, off: +auto.position.clone().sub(p0).dot(n0).toFixed(2), lat } }
   const majP = () => { const b = D.querySelector('[data-k=auto]'); b.textContent = pilote ? 'PILOTE AUTO · ON' : 'PILOTE AUTO'; b.classList.toggle('actif', pilote) }
@@ -105,6 +105,17 @@ enregistrer('route', c => { const VOY = TRAJET ? DESTINATIONS[TRAJET] : null
     const [cx, cy] = px(auto.position); x.save(); x.translate(cx, cy); x.rotate(-cap); x.fillStyle = '#ff2a3a'; x.beginPath(); x.moveTo(0, -11); x.lineTo(8, 8); x.lineTo(-8, 8); x.closePath(); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke(); x.restore()
     const f = iS / (N - 1); CR.querySelector('b').textContent = VOY ? VOY.kj + ' · ' + VOY.nom : TRAVAIL ? '配達 · LES LIVRAISONS' : '東京 · LA BOUCLE'
     CR.querySelector('small').textContent = VOY ? NOM_BIOME[biomeA(VOY, f)] + ' · ENCORE ' + Math.max(0, Math.round(VOY.km * (1 - f))) + ' KM' : TRAVAIL ? livrees + ' livrée' + (livrees > 1 ? 's' : '') + ' · la suivante dans ' + Math.max(0, Math.round(500 - distLiv)) + ' m' : 'la ville, le pont, la côte' }
+  let tPub = 0, cible = null
+  const publier = async (fin) => { const db = await c.base(); if (!db) return; const p0 = PTS[iS], n0 = new T.Vector3(-TAN[iS].z, 0, TAN[iS].x); db.collection('reglages').doc('jeu-route-' + c.WHO).set(fin ? { at: 0 } : { trajet: TRAJET || '', travail: TRAVAIL, f: iS / (N - 1), off: +auto.position.clone().sub(p0).dot(n0).toFixed(2), v: +v.toFixed(1), at: Date.now() }).catch(() => { }) }
+  if (PASSAGER) c.base().then(db => db && db.collection('reglages').onSnapshot(sn => { const d = sn.docs.find(x => x.id === 'jeu-route-' + (c.WHO === 'lina' ? 'evan' : 'lina')); cible = d ? d.data() : null }, () => { }))
+  let seul = 0
+  function suivre(dt, t) { if (!cible || !cible.at || Date.now() - cible.at > 15000) { if (!seul) seul = performance.now(); if (seul > 0 && performance.now() - seul > 5000) { seul = -1; c.banniere('車 · LE 4x4', 'Le conducteur est sorti de la voiture.'); setTimeout(() => { PASSAGER = false; c.aller('garage', 'auto', ['車庫', 'LE GARAGE']) }, 1500) } return }
+    if (seul > 0) seul = 0; const vise = Math.round(cible.f * (N - 1)); let d = vise - iS; if (!VOY && Math.abs(d) > N / 2) d -= Math.sign(d) * N; const pas = Math.max(-80, Math.min(80, d)) * Math.min(1, dt * 1.2); iS = Math.round((iS + pas + N) % N)
+    const p = PTS[iS], tg = TAN[iS], n = new T.Vector3(-tg.z, 0, tg.x); auto.position.copy(p).addScaledVector(n, cible.off || 0); cap = Math.atan2(-tg.x, -tg.z); v = cible.v || 0; auto.rotation.y = cap; auto.position.y = Math.sin(t * 14) * .006 * Math.min(1, Math.abs(v) / 5)
+    if (osc) { osc.frequency.value = 38 + Math.abs(v) * 4.5 } if (regarde > 0 && !tire) regarde -= dt; if (regarde <= 0 && !tire) { yaw *= 1 - Math.min(1, dt * 2); pitch += (-.05 - pitch) * Math.min(1, dt * 2) }
+    if (dehors) { const o = new T.Vector3(0, 2.6, 7.5).applyEuler(new T.Euler(0, cap + yaw, 0)).add(auto.position); cam.position.lerp(o, Math.min(1, dt * 5)); cam.rotation.order = 'YXZ'; cam.rotation.set(-.2 + pitch * .5, cap + yaw, 0) } else { const tete = TETE.clone().applyEuler(new T.Euler(0, cap, 0)).add(auto.position); cam.position.copy(tete); cam.rotation.order = 'YXZ'; cam.rotation.set(pitch, cap + yaw, 0) }
+    if (VOY && !arrive && iS >= N - 25) arriver()
+    tTab += dt; if (tTab > .15) { tTab = 0; dessineTableau(t); dessineCarte() } }
   let arrive = false
   function arriver() { arrive = true; pilote = false; majP(); c.banniere(VOY.kj + ' · ON EST ARRIVÉS', VOY.nom, 'quete'); c.action('weekend-' + TRAJET); setTimeout(() => c.weekend && c.weekend(TRAJET), 1800) }
   let osc = null, og = null
@@ -115,7 +126,7 @@ enregistrer('route', c => { const VOY = TRAJET ? DESTINATIONS[TRAJET] : null
   const l = { nom: ['車 · 4x4', 'AU VOLANT', '#00a86b', 'V'], scene: g, fixe: true, conduite: true, ambiance: 'rue', camFixe: { pos: [0, 1.4, 0], look: [0, 1.3, -5] },
     entrer() { cam.fov = innerWidth < innerHeight ? 80 : 62; cam.updateProjectionMatrix(); moteur(true); D.classList.add('on'); asseoir(); if (!c.E().vu.route) { c.E().vu.route = 1; c.sauver(); c.dire(['Le rond pour conduire, vers le haut pour avancer. Fais glisser ton doigt sur l’écran pour regarder autour de toi dans la voiture.', 'La route fait le tour de la ville et longe la mer. Je suis la passagère, je mets la musique.']) } },
     sortir() { moteur(false); D.classList.remove('on'); cam.fov = innerWidth < innerHeight ? 62 : 48; cam.updateProjectionMatrix() },
-    update(dt, t) { const ent = c.entree(); let acc = ent.bloque ? 0 : Math.max(-1, Math.min(1, -ent.y + gaz - frein)), vir = ent.bloque ? 0 : Math.max(-1, Math.min(1, ent.x + volX))
+    update(dt, t) { if (PASSAGER) return suivre(dt, t); const ent = c.entree(); let acc = ent.bloque ? 0 : Math.max(-1, Math.min(1, -ent.y + gaz - frein)), vir = ent.bloque ? 0 : Math.max(-1, Math.min(1, ent.x + volX))
       if (pilote && !ent.bloque) { const j = (iS + 8) % N, tg = TAN[j], voulu = Math.atan2(-tg.x, -tg.z); let e = cap - voulu; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI
         const p0 = PTS[iS], n0 = new T.Vector3(-TAN[iS].z, 0, TAN[iS].x), off = auto.position.clone().sub(p0).dot(n0); vir = Math.max(-1, Math.min(1, e * 2.2 - (off - lat) * .25 * Math.sign(Math.cos(cap - voulu)))); if (!frein) acc = v < 13 ? .6 : 0 }
       v += (acc > .1 ? acc * 9 : acc < -.1 ? acc * 14 : -Math.sign(v) * 3) * dt; if (Math.abs(v) < .2 && Math.abs(acc) < .1) v = 0; v = Math.max(-6, Math.min(26, v))
@@ -132,11 +143,12 @@ enregistrer('route', c => { const VOY = TRAJET ? DESTINATIONS[TRAJET] : null
       if (dehors) { const o = new T.Vector3(0, 2.6, 7.5).applyEuler(new T.Euler(0, cap + yaw, 0)).add(auto.position); cam.position.lerp(o, Math.min(1, dt * 5)); cam.rotation.order = 'YXZ'; cam.rotation.set(-.2 + pitch * .5, cap + yaw, 0) } else { const tete = TETE.clone().applyEuler(new T.Euler(0, cap, 0)).add(auto.position); cam.position.copy(tete); cam.rotation.order = 'YXZ'; cam.rotation.set(pitch, cap + yaw, 0) }
       for (const a of autos) { const u = a.userData; u.s = (u.s + u.v * dt * N / LONG) % N; const i0 = Math.floor(u.s), pp = PTS[i0], tt = TAN[i0]; a.position.set(pp.x - tt.z * u.cote * LARG / 4, 0, pp.z + tt.x * u.cote * LARG / 4); a.rotation.y = Math.atan2(tt.x, tt.z) + (u.cote > 0 ? Math.PI : 0); if (u.cote > 0) u.s = (u.s - 2 * u.v * dt * N / LONG + N) % N }
       tTab += dt; if (tTab > .15) { tTab = 0; dessineTableau(t); dessineCarte() }
+      tPub += dt; if (tPub > 2) { tPub = 0; publier() }
       if (VOY) { const b = biomeA(VOY, iS / (N - 1)); if (g.fog) g.fog.color.lerp(new T.Color(CIEL[b]), Math.min(1, dt * .5)); if (!arrive && iS >= N - 25) arriver(); if (iS >= N - 6 && v > 0) v *= .9 }
       else if (TRAVAIL && Math.abs(v) > 2) { distLiv += Math.abs(v) * dt; if (distLiv >= 500) { distLiv = 0; const E = c.E(), j = 'liv-' + new Date().toISOString().slice(0, 10); E.cpt[j] = (E.cpt[j] || 0) + 1; livrees++; if (E.cpt[j] <= 20) { c.gagner(3); c.banniere('配達 · LIVRAISON FAITE', '+¥15 · ' + E.cpt[j] + ' aujourd’hui', 'quete') } else c.banniere('配達 · LIVRAISON', 'Vingt pour aujourd’hui, le konbini ne paie plus. Reviens demain.') } }
       if (Math.abs(v) > 3) { c.E().cpt.km = (c.E().cpt.km || 0) + Math.abs(v) * dt / 1000 } } }
   return l
 })
-export function lancer(id, travail) { TRAJET = id || null; TRAVAIL = !!travail; ctx.oublier('route'); const d = id && DESTINATIONS[id]; ctx.aller('route', 'debut', d ? [d.kj, 'EN ROUTE POUR ' + d.nom] : ['車 · 4x4', travail ? 'LES LIVRAISONS' : 'EN ROUTE']) }
+export function lancer(id, travail, passager) { TRAJET = id || null; TRAVAIL = !!travail; PASSAGER = !!passager; ctx.oublier('route'); const d = id && DESTINATIONS[id]; ctx.aller('route', 'debut', d ? [d.kj, (passager ? 'À DEUX, ' : '') + 'EN ROUTE POUR ' + d.nom] : ['車 · 4x4', passager ? 'À CÔTÉ DE TOI' : travail ? 'LES LIVRAISONS' : 'EN ROUTE']) }
 export const trajetEnCours = () => TRAJET
 Object.assign(ctx, { lancer4x4: lancer, trajetEnCours })
