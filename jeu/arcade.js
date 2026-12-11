@@ -1,9 +1,9 @@
 // La salle d'arcade (ゲームセンター), au fond de la ruelle du kissa. Fermée par trois énigmes : les trois jetons perdus, le triangle, le meilleur score.
 // Dedans : les bornes, la machine à pinces, et le vrai billard.
 import * as T from 'three'
-import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1797007839'
-import { std, bas, put, box, cyl, sph, grp, tex, plane, lum } from './kit.js?v=1797007839'
-import { billard } from './billard.js?v=1797007839'
+import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1797008335'
+import { std, bas, put, box, cyl, sph, grp, tex, plane, lum } from './kit.js?v=1797008335'
+import { billard } from './billard.js?v=1797008335'
 
 const JETONS = { ruelle: [-1.8, -12.8], disquaire: [-3.8, 3.0], konbini: [-4.0, 3.0] }
 const arc = () => { const E = ctx.E(); return E.arc = E.arc || { j: {} } }

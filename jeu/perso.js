@@ -1,6 +1,6 @@
 // Les personnages : un modèle qu'on habille selon des réglages, et toutes les options.
 import * as T from 'three'
-import { std, em, put, box, rbox, cyl, sph, grp } from './kit.js?v=1797007839'
+import { std, em, put, box, rbox, cyl, sph, grp } from './kit.js?v=1797008335'
 
 export const OPTIONS = {
   peau: { nom: 'PEAU', v: ['#f6dcc4', '#eac4a2', '#d9a77e', '#b97f56', '#8d5a3a', '#5e3a24'] },
@@ -39,6 +39,8 @@ export function creer(cfg, fil = true) {
   if (c.haut === 'chemise') for (let i = 0; i < 4; i++) sph(g, .015, std('#eee'), 0, .88 + i * .12, .29)
   if (c.haut === 'pull') put(g, new T.TorusGeometry(.13, .04, 6, 16), haut, 0, 1.43, 0).rotation.x = Math.PI / 2
   if (c.haut === 'yukata') { box(g, .3, .03, .02, std('#111'), -.06, 1.18, .27).rotation.z = .7; cyl(g, .3, .3, .12, std('#c8261e'), 0, .95, 0, 18) }
+  if (c.haut === 'haori') { cyl(g, .33, .37, .62, std(c.hautC, { roughness: .9 }), 0, 1.0, 0, 18); box(g, .05, .6, .02, std('#f2efe8'), -.05, 1.02, .34); box(g, .05, .6, .02, std('#f2efe8'), .05, 1.02, .34) }
+  if (c.haut === 'costume') { box(g, .14, .3, .02, std('#f2efe8'), 0, 1.18, .29); box(g, .05, .16, .02, std('#111'), 0, 1.22, .3) }
   if (c.haut === 'hanten') { cyl(g, .31, .33, .42, std(c.hautC, { roughness: 1 }), 0, 1.1, 0, 18); box(g, .04, .4, .02, std('#111'), 0, 1.1, .32) }
   if (c.haut === 'marinière') for (let i = 0; i < 5; i++) cyl(g, .292 - i * .002, .292 - i * .002, .03, std('#1c2a5a'), 0, .82 + i * .11, 0, 18)
   if (c.haut === 'doudoune') for (let i = 0; i < 4; i++) put(g, new T.TorusGeometry(.29, .04, 6, 20), haut, 0, .85 + i * .14, 0).rotation.x = Math.PI / 2
@@ -67,6 +69,8 @@ export function creer(cfg, fil = true) {
   if (c.tete === 'bonnet') { put(tete, new T.SphereGeometry(.3, 20, 12, 0, 6.29, 0, 1.45), tc, 0, .06, -.01).rotation.x = -.15; cyl(tete, .305, .305, .09, tc, 0, .08, -.01, 20); sph(tete, .06, tc, 0, .36, -.06) }
   if (c.tete === 'casquette') { put(tete, new T.SphereGeometry(.295, 20, 12, 0, 6.29, 0, 1.3), tc, 0, .07, -.01).rotation.x = -.15; const v = put(tete, new T.CylinderGeometry(.2, .2, .02, 20, 1, false, -Math.PI / 2, Math.PI), tc, 0, .12, .2); v.rotation.y = Math.PI / 2; v.scale.set(1, 1, 1.1) }
   if (c.tete === 'béret') { const b = cyl(tete, .3, .28, .08, tc, .04, .24, -.02, 22); b.rotation.z = -.2 }
+  if (c.tete === 'pork pie') { cyl(tete, .25, .27, .16, tc, 0, .25, -.01, 22); cyl(tete, .42, .42, .025, tc, 0, .17, -.01, 26); cyl(tete, .272, .272, .04, std('#111'), 0, .19, -.01, 22) }
+  if (c.tete === 'casque studio') { const ar = new T.Mesh(new T.TorusGeometry(.33, .03, 8, 24, Math.PI), std('#e8e4dc', { roughness: .4 })); ar.position.set(0, .02, 0); tete.add(ar); for (const sx of [-1, 1]) { const o = cyl(tete, .11, .11, .07, std('#e8e4dc', { roughness: .4 }), sx * .33, -.02, 0, 18); o.rotation.z = Math.PI / 2 } }
   if (c.tete === 'bob') { put(tete, new T.SphereGeometry(.3, 20, 12, 0, 6.29, 0, 1.3), tc, 0, .06, 0); cyl(tete, .42, .36, .06, tc, 0, .17, 0, 24) }
   if (c.tete === 'paille') { put(tete, new T.SphereGeometry(.3, 20, 12, 0, 6.29, 0, 1.3), std('#e8d08a', { roughness: 1 }), 0, .06, 0); cyl(tete, .55, .55, .02, std('#e8d08a', { roughness: 1 }), 0, .17, 0, 28); cyl(tete, .305, .305, .05, std('#c8261e'), 0, .2, 0, 24) }
   if (c.tete === 'kitsune') { const m = put(tete, new T.SphereGeometry(.2, 16, 12, 0, 6.29, 0, 1.6), std('#f4f1ea', { roughness: .5 }), .2, .16, .12); m.rotation.set(-.4, .8, 0); for (const s of [-1, 1]) put(tete, new T.ConeGeometry(.05, .14, 4), std('#f4f1ea'), .2 + s * .09, .36, .1); box(tete, .12, .015, .01, std('#c8261e'), .24, .14, .3) }
@@ -81,9 +85,12 @@ export function creer(cfg, fil = true) {
   // autour du cou
   if (c.cou === 'GR II' || c.cou === 'Olympus') { const ap = c.cou === 'GR II'; rbox(g, ap ? .26 : .3, ap ? .14 : .19, ap ? .07 : .1, .02, std(ap ? '#151515' : '#c8c8c8', { roughness: .4, metalness: ap ? .2 : .6 }), 0, 1.12, .31); if (!ap) box(g, .3, .07, .1, std('#1a1a1a'), 0, 1.06, .31); const o = cyl(g, ap ? .045 : .07, ap ? .045 : .07, ap ? .05 : .09, std(ap ? '#2a2a2a' : '#111', { metalness: .6 }), 0, 1.12, ap ? .37 : .39, 18); o.rotation.x = Math.PI / 2; const s = put(g, new T.TorusGeometry(.22, .008, 4, 24, Math.PI), std('#111'), 0, 1.2, .18); s.rotation.set(-.4, 0, Math.PI) }
   if (c.cou === 'écharpe') { const e = put(g, new T.TorusGeometry(.19, .07, 8, 20), std('#c8261e', { roughness: 1 }), 0, 1.42, 0); e.rotation.x = Math.PI / 2; box(g, .12, .38, .05, std('#c8261e', { roughness: 1 }), .1, 1.2, .24).rotation.z = .1 }
+  if (c.cou === 'saxophone') { const o = std('#d9a441', { metalness: .85, roughness: .28 }); const corps = cyl(g, .05, .07, .55, o, .12, .85, .34, 14); corps.rotation.z = -.15; const pav = cyl(g, .14, .07, .12, o, .2, .55, .36, 18); pav.rotation.z = .5; const bec = cyl(g, .018, .025, .22, o, .06, 1.17, .33, 10); bec.rotation.z = .6; box(g, .02, .5, .02, std('#111'), 0, 1.25, .3) }
+  if (c.cou === 'vinyle') { const v = cyl(g, .17, .17, .01, std('#0c0c0c', { roughness: .3 }), 0, 1.1, .33, 28); v.rotation.x = Math.PI / 2; const e = cyl(g, .06, .06, .012, std('#e8283a'), 0, 1.1, .335, 18); e.rotation.x = Math.PI / 2 }
   if (c.cou === 'Polaroid') { rbox(g, .3, .2, .14, .03, std('#f2efe8'), 0, 1.1, .32); const o = cyl(g, .06, .06, .04, std('#111'), 0, 1.1, .4, 16); o.rotation.x = Math.PI / 2; box(g, .24, .03, .01, std('#e8283a'), 0, 1.0, .39) }
   if (c.cou === 'collier') { const k = put(g, new T.TorusGeometry(.17, .01, 6, 24), std('#e8c050', { metalness: .9, roughness: .2 }), 0, 1.42, .04); k.rotation.x = Math.PI / 2.3; sph(g, .03, std('#e8283a'), 0, 1.3, .21) }
   // sac
+  if (c.sac === 'étui à saxo') { rbox(g, .26, .62, .16, .06, std('#1a1614', { roughness: .6 }), 0, .95, -.32); box(g, .03, .55, .02, std('#3a2a1e'), .12, 1.2, .2).rotation.z = .4; box(g, .2, .04, .04, std('#c9a86a', { metalness: .7 }), 0, 1.27, -.41) }
   if (c.sac === 'furoshiki') { sph(g, .18, std('#2a6ad6', { roughness: 1 }), .38, .8, .05); sph(g, .05, std('#2a6ad6'), .38, .98, .05) }
   if (c.sac === 'tote bag') { box(g, .05, .5, .02, std('#d8ccb0'), .2, 1.15, .12).rotation.z = .5; rbox(g, .34, .4, .06, .02, std('#e8dcc0', { roughness: 1 }), .36, .82, .05) }
   if (c.sac === 'sac à dos') { rbox(g, .42, .5, .2, .06, std('#3a3a42'), 0, 1.08, -.36); for (const s of [-1, 1]) box(g, .05, .5, .03, std('#2a2a32'), s * .15, 1.1, .27) }
