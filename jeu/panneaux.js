@@ -1,6 +1,6 @@
 // Les écrans du jeu qui gardent le site utile : la borne du cinéma (nos films, son Letterboxd),
 // le jukebox (notre playlist), les lettres, les écoutes, la fiche d'une adresse.
-import { ctx } from './moteur.js?v=1796988302'
+import { ctx } from './moteur.js?v=1796990981'
 
 const $ = s => document.querySelector(s)
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -27,10 +27,15 @@ function grilleFilms(C, liste, vide) { if (!liste.length) { C.innerHTML = `<p cl
   C.innerHTML = `<div class="films">${liste.slice(0, 120).map((f, i) => `<button type="button" class="film" data-i="${i}"><span class="aff"></span><b>${esc(f.title)}</b><small>${f.year || ''}${f.rating ? ' · ' + '★'.repeat(Math.floor(f.rating / 2)) + (f.rating % 2 ? '½' : '') : ''}${f.liked ? ' ♥' : ''}</small></button>`).join('')}</div>`
   const els = C.querySelectorAll('.film'); els.forEach(b => b.onclick = () => { ctx.sfx.clic(); fiche(liste[+b.dataset.i]) })
   let i = 0; const suite = async () => { while (i < Math.min(liste.length, 120)) { const k = i++, el = els[k]; if (!el || !el.isConnected) return; const p = await affiche(liste[k]); if (p && el.isConnected) { liste[k].poster = p; el.querySelector('.aff').style.backgroundImage = `url(${IMG(p, 'w185')})` } } }; suite(); suite() }
+// la bande-annonce, dans le noir de la salle
+async function bandeAnnonce(f) { try { const T2 = await import('../tmdb.js'); let id = f.tmdbId || (affCache[f.title + '|' + (f.year || '')] || {}).id; if (!id) { const r = await T2.search(f.title); const b = (f.year ? r.find(x => Math.abs(+x.year - f.year) <= 1) : null) || r[0]; id = b && b.id } if (!id) return ''; const d = await T2.details(id); const m = (d.trailer || '').match(/v=([\w-]+)/); return m ? m[1] : '' } catch (e) { return '' } }
+function salleNoire(f, key) { stopMusique && stopMusique(); const O = document.createElement('div'); O.id = 'salleNoire'; O.innerHTML = `<div class="sn-titre"><small>映画 · BANDE-ANNONCE</small><b>${esc(f.title)}</b></div><div class="sn-ecran"><iframe src="https://www.youtube-nocookie.com/embed/${key}?autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div><div class="sn-sieges"></div><button type="button" class="sn-x">✕ RALLUMER LA SALLE</button>`
+  document.body.appendChild(O); requestAnimationFrame(() => O.classList.add('on')); ctx.action('bande-annonce'); O.querySelector('.sn-x').onclick = () => { O.classList.remove('on'); setTimeout(() => O.remove(), 400) } }
 function fiche(f) { const { C } = panneau('映画 · ' + f.title.toUpperCase().slice(0, 30), [], (k, C) => {
   C.innerHTML = `<div class="fiche"><div class="gaff" style="background-image:url(${IMG(f.poster, 'w500')})"></div><div><h3>${esc(f.title)}</h3><p class="aide">${f.year || ''}${f.rating ? ' · sa note ' + '★'.repeat(Math.floor(f.rating / 2)) + (f.rating % 2 ? '½' : '') : ''}${f.liked ? ' · il a adoré' : ''}${f.src === 'ours' ? ' · dans notre liste' : ''}</p>
-    <button type="button" class="gros" data-a="ecran">À L’ÉCRAN</button>${f.src !== 'ours' ? '<button type="button" class="gros sec" data-a="liste">AJOUTER À NOTRE LISTE</button>' : ''}<button type="button" class="gros sec" data-a="site">TOUTE LA FICHE</button></div></div>`
+    <button type="button" class="gros" data-a="ba">▶ LA BANDE-ANNONCE</button><button type="button" class="gros sec" data-a="ecran">L’AFFICHE À L’ÉCRAN</button>${f.src !== 'ours' ? '<button type="button" class="gros sec" data-a="liste">AJOUTER À NOTRE LISTE</button>' : ''}<button type="button" class="gros sec" data-a="site">TOUTE LA FICHE</button></div></div>`
   C.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { ctx.sfx.clic(); const a = b.dataset.a
+    if (a === 'ba') { b.textContent = 'JE CHERCHE…'; const k = await bandeAnnonce(f); if (!k) { b.textContent = 'PAS DE BANDE-ANNONCE TROUVÉE'; return } b.textContent = '▶ LA BANDE-ANNONCE'; ctx.filmChoisi = { title: f.title, url: IMG(f.poster, 'w780') }; fermer(); return salleNoire(f, k) }
     if (a === 'ecran') { ctx.filmChoisi = { title: f.title, url: IMG(f.poster, 'w780') }; ctx.action('salle'); fermer(); ctx.dire([`« ${f.title} ». Les lumières s’éteignent, je pose ma tête sur ton épaule.`]) }
     if (a === 'liste') { try { const db = await ctx.base(); if (db) await db.collection('films').doc().set({ title: f.title.slice(0, 80), year: f.year ? String(f.year) : '', poster: f.poster || '', tmdbId: 0, status: 'avoir', note: '', trailer: '', ratings: {}, wants: { [ctx.WHO]: true }, by: 'jeu', byWho: ctx.WHO, at: Date.now() }); b.textContent = '✓ DANS NOTRE LISTE'; b.disabled = true; FILMS = null } catch (e) { b.textContent = 'ÇA N’A PAS MARCHÉ' } }
     if (a === 'site') ctx.partir('salle.html', 'LE CINÉMA', '映画館') }) }) }
@@ -106,4 +111,4 @@ export function album(depart) { panneau('写真 · NOS PHOTOS', [['a', '']], asy
 
 // une page du site, ouverte par-dessus le jeu : la croix ramène exactement où on était
 export function pageJeu(h, nm, kj) { const [h0, ha] = h.split('#'), url = h0 + (h0.includes('?') ? '&' : '?') + 'jeu=1' + (ha ? '#' + ha : ''); panneau(`${kj || ''} · ${nm || ''}`.trim(), [['p', '']], (k, C) => { C.innerHTML = `<iframe class="carte" src="${esc(url)}" title="${esc(nm || '')}" allow="autoplay; encrypted-media; fullscreen"></iframe>` }); P.classList.add('plein') }
-Object.assign(ctx, { pageJeu, nosSons, carte, album, lesPhotos, imageEntiere, borneCinema, jukebox, lettres, ecoutes, ficheAdresse, panneau, fermerPanneau: fermer, stopMusique })
+Object.assign(ctx, { jouerListe: jouer, pageJeu, nosSons, carte, album, lesPhotos, imageEntiere, borneCinema, jukebox, lettres, ecoutes, ficheAdresse, panneau, fermerPanneau: fermer, stopMusique })
