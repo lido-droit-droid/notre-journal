@@ -1,6 +1,6 @@
 // Les récompenses visibles : des vêtements et des objets qui se débloquent en réussissant des choses précises (énigmes de jazz, de rap,
 // la cuisine, le jardin, le billard, le saxophone, le kissa). Ils apparaissent ensuite dans le miroir (E.deb, comme la machine à capsules).
-import { ctx } from './moteur.js?v=1797026246'
+import { ctx } from './moteur.js?v=1797026762'
 const lsj = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } }
 let cuisineFaites = 0
 async function majCuisine() { try { const a = await ctx.donnees('trouvailles'); const S = ['love-supreme', 'countdown', 'epices', 'mojo', 'detroit-313', 'house', 'vitesse', 'round-midnight']; cuisineFaites = new Set((a || []).filter(f => f && f.by === ctx.WHO && S.includes(f.sid)).map(f => f.sid)).size } catch (e) { } }

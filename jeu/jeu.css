@@ -383,3 +383,7 @@ body.passager #volant .pedales,body.passager #volant [data-k=auto],body.passager
 #tiroirMus .tm-r{display:flex;flex-direction:column;gap:4px;margin-top:6px}#tiroirMus .tm-m{font:400 11px -apple-system,sans-serif;color:#9fe0b0;margin:6px 0 0}
 .info-i{float:right;width:28px;height:28px;border-radius:50%;border:1.5px solid #ffffff70;background:transparent;color:#fff;font:italic 700 14px Georgia,serif;margin:0 0 6px 8px}.info-i.on{background:#fff;color:#111}
 .info-t{clear:both;margin-bottom:10px}
+#tiroirMus .tm-l button.tm-tout,#tiroirMus .tm-imp #ipGo{display:block;text-align:center;padding:9px;border:1.5px solid #ffffff40;border-radius:9px;font:600 11px -apple-system,sans-serif;color:#fff}
+#tiroirMus .tm-imp{display:flex;flex-direction:column;gap:6px}#tiroirMus .tm-imp .aide{font:400 12px -apple-system,sans-serif;color:#ccc;margin:0}
+#tiroirMus .tm-imp input{width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1.5px solid #ffffff40;background:#0a0814;color:#fff;font:400 16px -apple-system,sans-serif}
+#tiroirMus .tm-imp .pochettes{display:flex;flex-direction:column;gap:4px}
