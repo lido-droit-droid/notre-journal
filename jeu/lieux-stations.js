@@ -1,9 +1,9 @@
 // Les stations de la ville : chaque univers du site devient un vrai lieu.
 import * as T from 'three'
-import { defender } from './defender.js?v=1796999469'
-import { enregistrer, scene } from './moteur.js?v=1796999469'
-import { creer, animer } from './perso.js?v=1796999469'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1796999469'
+import { defender } from './defender.js?v=1796999947'
+import { enregistrer, scene } from './moteur.js?v=1796999947'
+import { creer, animer } from './perso.js?v=1796999947'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1796999947'
 
 // ---------- morceaux communs ----------
 const NOMS_BOUTIQUES = ['ラーメン', '本屋', '喫茶', '花屋', '古着', '銭湯', '居酒屋', 'パン屋', '写真館', '薬局', '八百屋', '豆腐']
@@ -135,7 +135,7 @@ enregistrer('disquaire', ctx => {
 // ======================= LE CINÉMA (S03), DEHORS =======================
 const AFFICHES_SECOURS = ['Ascenseur pour l’échafaud', 'In the Mood for Love', 'Paris, Texas', 'Tokyo Story', 'Lost in Translation', 'Le Voyage de Chihiro', 'Perfect Days', 'Drive My Car', 'Interstellar', 'Les Amants du Pont-Neuf', 'Chungking Express', 'Aftersun']
 function affiche(titre, i) { return tex(256, 380, (x, W, H) => { const c = [['#1a2a4a', '#e8283a'], ['#4a1a2a', '#e8b923'], ['#1a3a2a', '#f2efe8'], ['#2a1a3a', '#ff6a8a'], ['#3a2a1a', '#6ac8ff']][i % 5]; const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, c[0]); gr.addColorStop(1, '#05040a'); x.fillStyle = gr; x.fillRect(0, 0, W, H); x.fillStyle = c[1]; x.beginPath(); x.arc(W / 2, H * .38, 60 + (i % 3) * 15, 0, 7); x.fill(); x.fillStyle = '#fff'; x.font = '800 24px sans-serif'; x.textAlign = 'center'; const m = titre.split(' '); let l = '', y = H - 90; for (const w of m) { if ((l + w).length > 14) { x.fillText(l, W / 2, y); y += 28; l = '' } l += w + ' ' } x.fillText(l, W / 2, y) }) }
-function chargerAffiches(ctx, cb) { ctx.donnees('films').then(a => { const l = (a || []).filter(f => f && f.poster).slice(0, 24); if (l.length) cb(l.map(f => ({ t: f.title, url: 'https://image.tmdb.org/t/p/w342' + f.poster }))) }) }
+function chargerAffiches(ctx, cb) { ctx.donnees('films').then(a => { const l = (a || []).filter(f => f && f.poster && !f.hidden); if (l.length) cb(l.map(f => ({ t: f.title, url: 'https://image.tmdb.org/t/p/w342' + f.poster }))) }) }
 enregistrer('cinema', ctx => {
   const g = scene(true); sol(g, 10, -18, 6); facades(g, 1, 2.6, -18, 4); facades(g, -1, -2.6, -18, 4, [[-10, 0]]); poteaux(g, 2.5, -16, 4)
   const c = grp(g, -5.4, 0, -5); box(c, 5, 7, 9, std('#2a1a22'), 0, 3.5, 0); box(c, .1, 2.6, 4, std('#111'), 2.55, 1.3, 0); box(c, .06, 2.2, 3.4, em('#ffcf8a', .6), 2.57, 1.2, 0)
@@ -189,13 +189,13 @@ enregistrer('salle-cine', ctx => {
     spawns: { debut: { x: 3.6, z: 4.2, a: Math.PI }, entree: { x: 3.6, z: 4.2, a: Math.PI } },
     choses: [
       { x: 3.4, z: 2.2, r: 1.1, lab: 'POP-CORN', act: () => { ctx.action('popcorn'); for (let i = 0; i < 8; i++) ctx.bip(1800 + Math.random() * 1600, i * .06 + Math.random() * .05, .04, .03, 'square'); ctx.dire(['Un grand pot, moitié sucré moitié salé. Je pique dedans.']) } },
-      { x: 0, z: 2.8, r: 1.2, lab: 'LES AFFICHES', act: () => ctx.dire(['Toutes nos affiches tournent. Celle qui s’arrête devant toi, c’est peut-être le film de ce soir.']) },
+      { x: 0, z: 2.8, r: 1.2, lab: 'TOUTES NOS AFFICHES', act: () => ctx.borneCinema() },
       { x: 0, z: -8.8, r: 1.4, lab: 'S’ASSEOIR', act: () => { ctx.action('salle'); if (ctx.filmChoisi) return ctx.dire(['Les lumières baissent. « ' + ctx.filmChoisi.title + ' » commence.']); ctx.dire(['Les lumières baissent. Le projecteur fait son petit bruit. On choisit le film ensemble ?'], () => ctx.borneCinema()) } },
       { x: -3.4, z: 3.2, r: 1.1, lab: 'LA BORNE', act: () => ctx.borneCinema() },
       { x: -4.2, z: .4, r: 1.0, lab: 'LES BOBINES', act: () => ctx.mystere('bobines') },
       { x: 3.8, z: 4.4, r: .8, lab: 'SORTIR', act: () => { ctx.sfx.porte(); ctx.aller('cinema', 'sortie') } }],
     noeuds: [],
-    update(dt, t) { if (ctx.filmChoisi && ctx.filmChoisi !== montre_) { montre_ = ctx.filmChoisi; if (montre_.url) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 435; const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 435); x.filter = 'blur(18px) brightness(.45)'; x.drawImage(im, 0, -300, 1024, 1024 * im.height / im.width); x.filter = 'none'; const h = 435, w = h * im.width / im.height; x.drawImage(im, (1024 - w) / 2, 0, w, h); const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; ecran.material.map = tx; ecran.material.needsUpdate = true; ecranFilm = true }; im.src = montre_.url } } car.rotation.y += dt * .35; tA += dt; if (tA > 5) { tA = 0; const p = pans[k % pans.length], f = liste[(k + 8) % liste.length]; k++; if (f.url) charger(f.url, tx => { p.material.map = tx; p.material.needsUpdate = true }) }
+    update(dt, t) { if (ctx.filmChoisi && ctx.filmChoisi !== montre_) { montre_ = ctx.filmChoisi; if (montre_.url) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 435; const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 435); x.filter = 'blur(18px) brightness(.45)'; x.drawImage(im, 0, -300, 1024, 1024 * im.height / im.width); x.filter = 'none'; const h = 435, w = h * im.width / im.height; x.drawImage(im, (1024 - w) / 2, 0, w, h); const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; ecran.material.map = tx; ecran.material.needsUpdate = true; ecranFilm = true }; im.src = montre_.url } } { const pres = Math.hypot(ctx.pos.x, ctx.pos.z - 1.6) < 2.6; tA += dt; const cible = Math.round(car.rotation.y / (Math.PI / 4)) * (Math.PI / 4); if (pres || tA % 6 > 1.6) car.rotation.y += (cible - car.rotation.y) * Math.min(1, dt * 4); else car.rotation.y += dt * Math.PI / 4 / 1.6 } if (tA > 6) { tA = 0; const p = pans[k % pans.length], f = liste[(k + 8) % liste.length]; k++; if (f.url) charger(f.url, tx => { p.material.map = tx; p.material.needsUpdate = true }) }
       if (ecranFilm) return; const h = (t * 20) % 360; eT.fillStyle = `hsl(${(h + Math.sin(t) * 40) | 0},40%,${55 + Math.sin(t * 3) * 10}%)`; eT.fillRect(0, 0, 512, 220); eT.fillStyle = `hsla(${(h + 180) | 0},50%,30%,.6)`; eT.beginPath(); eT.arc(256 + Math.sin(t * .7) * 150, 110 + Math.cos(t * .5) * 40, 60, 0, 7); eT.fill(); ecT.needsUpdate = true } }
 })
 

@@ -52,8 +52,8 @@ export function systemeLivres(ctx, SEED, onChange) {
   // ---- les livres d'une chambre ----
   function liste(w) {
     ctx.panneau(w === me ? '本 · MES LIVRES' : '本 · LES LIVRES ' + DE(w), [], (k, C) => { const L = livresDe(w)
-      C.innerHTML = (w === me ? '<button type="button" class="gros" data-p>POSER UN LIVRE</button>' : '') + (L.length ? `<div class="films">${L.map((b, i) => { const m = marque(b.id, w); return `<button type="button" class="film" data-i="${i}"><span class="aff" style="background-image:url('${esc(b.cover)}')"></span><b>${esc(b.title)}</b><small>${esc(b.author || '')}${m && m.total ? ' · ' + Math.round(m.page / m.total * 100) + ' %' : ''}</small></button>` }).join('')}</div>` : `<p class="aide">${NOM[w]} n’a pas encore de livre.</p>`)
-      C.querySelector('[data-p]') && (C.querySelector('[data-p]').onclick = () => poser())
+      C.innerHTML = (w === me ? '<button type="button" class="gros" data-p>POSER UN LIVRE</button>' : '') + `<button type="button" class="gros sec" data-w>${w === me ? 'LES LIVRES ' + DE(them) : 'MES LIVRES'}</button>` + (L.length ? `<div class="films">${L.map((b, i) => { const m = marque(b.id, w); return `<button type="button" class="film" data-i="${i}"><span class="aff" style="background-image:url('${esc(b.cover)}')"></span><b>${esc(b.title)}</b><small>${esc(b.author || '')}${m && m.total ? ' · ' + Math.round(m.page / m.total * 100) + ' %' : ''}</small></button>` }).join('')}</div>` : `<p class="aide">${NOM[w]} n’a pas encore de livre.</p>`)
+      C.querySelector('[data-p]') && (C.querySelector('[data-p]').onclick = () => poser()); C.querySelector('[data-w]').onclick = () => liste(w === me ? them : me)
       C.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { ctx.sfx.clic(); fiche(L[+x.dataset.i]) }) })
   }
 

@@ -321,3 +321,9 @@ select.lv-q{appearance:none;-webkit-appearance:none}
 #studio808 .st-ligne button{aspect-ratio:1/1.6;border-radius:4px;background:#ffffff14;border:1px solid #ffffff22;padding:0;min-width:0}#studio808 .st-ligne button.temps{background:#ffffff22}#studio808 .st-ligne button.on{background:#ff9a3a;border-color:#ffd0a0}#studio808 .st-ligne button.lu{outline:2px solid #fff}
 #studio808 .st-bas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}#studio808 .st-bas .gros{flex:1}
 @media (orientation:landscape){#studio808 .st-ligne button{aspect-ratio:auto;height:26px}#studio808 .sx-aide{display:none}}
+
+#carnet .essentiel{margin-bottom:14px}#carnet .essentiel small{display:block;font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#ffcf7a;margin-bottom:8px}
+#carnet .essentiel>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#carnet .essentiel button{background:#ffcf7a18;border:1.5px solid #ffcf7a66;border-radius:14px;color:#fff;padding:10px 8px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
+#carnet .essentiel button i{font-style:normal;font-size:18px}#carnet .essentiel button b{font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.06em}
+@media (orientation:landscape){#carnet .essentiel>div{grid-template-columns:repeat(6,1fr)}}
