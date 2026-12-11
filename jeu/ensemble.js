@@ -1,6 +1,6 @@
 // Ensemble dans la ville : on voit où est l'autre, on peut le rejoindre, et se parler en bulles.
 import * as T from 'three'
-import { ctx, chaqueImage, ALLER } from './moteur.js?v=1796983455'
+import { ctx, chaqueImage, ALLER } from './moteur.js?v=1796984083'
 
 const $ = s => document.querySelector(s)
 const MOI = ctx.WHO, LUI = MOI === 'lina' ? 'evan' : 'lina', NOM = { lina: 'LINA', evan: 'EVAN' }
@@ -13,7 +13,8 @@ const bulles = document.createElement('div'); bulles.id = 'bulles'; document.bod
 const enLigne = () => autre && Date.now() - autre.at < 70000
 function majBandeau() { const L = ctx.L; if (!enLigne() || !L) { B.classList.remove('on'); return } const ici = autre.lieu === L.id; B.classList.add('on'); B.querySelector('span').textContent = `♥ ${NOM[LUI]} EST ${ici ? 'ICI' : 'DANS LA VILLE'}${ici ? '' : ' · ' + (NOMS_LIEUX[autre.lieu] || '').toUpperCase()}`; B.querySelector('[data-r]').style.display = ici || autre.lieu === 'train' ? 'none' : '' }
 B.querySelector('[data-r]').onclick = () => { ctx.sfx.clic(); if (!enLigne()) return; ctx.aller(autre.lieu, 'debut', [NOMS_LIEUX[autre.lieu] ? 'ON SE REJOINT' : '', NOM[LUI]]) }
-B.querySelector('[data-p]').onclick = () => { ctx.sfx.clic(); ctx.demander(`Ton message pour ${LUI === 'evan' ? 'Evan' : 'Lina'}`, () => true, () => { const t = $('#dIn').value.trim().slice(0, 160); document.querySelector('#dlg').classList.remove('on'); ctx.majCommandes(); if (!t) return; mesMsgs.push({ t, at: Date.now() }); mesMsgs = mesMsgs.slice(-12); bulle('moi', t); ecrire(true) }, NOM[MOI]) }
+B.querySelector('[data-p]').onclick = () => { ctx.sfx.clic(); ctx.nous && ctx.nous('parler') }
+addEventListener('nj-parole', e => { const p = e.detail; if (p.by === MOI) { bulle('moi', p.t); mesMsgs.push({ t: p.t, at: p.at }); mesMsgs = mesMsgs.slice(-12); ecrire(true) } else if (enLigne() && ctx.L && autre.lieu === ctx.L.id) bulle('lui', p.t) })
 
 // les bulles au-dessus des têtes
 const B2 = {}

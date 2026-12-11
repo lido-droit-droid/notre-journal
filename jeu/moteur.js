@@ -5,10 +5,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import * as K from './kit.js?v=1796983455'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796983455'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796983455'
-import * as A from './annee.js?v=1796983455'
+import * as K from './kit.js?v=1796984083'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1796984083'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1796984083'
+import * as A from './annee.js?v=1796984083'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -105,7 +105,7 @@ UI.innerHTML = `<div id="hud"><div id="lieu"><i>F</i><div><b></b><small></small>
 <div id="dlg"><span class="qui">LINA</span><div id="dTxt"></div><div id="dRep"><input id="dIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse"><button type="button" id="dOk">OK</button></div><span class="suite">▼</span></div>
 <div id="banniere"><small></small><b></b></div>
 <div id="carnet" class="ov"><div class="tete"><b>帳 · LE CARNET</b><button type="button" class="x">✕</button></div><div class="onglets"></div><div class="corps"></div></div>
-<div id="pause" class="ov"><div class="milieu"><h2>Ⅱ PAUSE</h2><button type="button" data-p="reprendre">REPRENDRE</button><button type="button" data-p="gare">RETOUR À LA GARE</button><button type="button" data-p="perso">MON PERSONNAGE</button><button type="button" data-p="son"></button><button type="button" data-p="joy"></button><button type="button" data-p="plan">LE PLAN DES LIGNES</button><button type="button" data-p="carte">NOTRE CARTE</button><button type="button" data-p="batir">CONSTRUIRE ICI</button><button type="button" data-p="outils">LE SITE (LABO, MAGASIN…)</button><button type="button" data-p="site">QUITTER LE JEU</button></div></div>
+<div id="pause" class="ov"><div class="milieu"><h2>Ⅱ PAUSE</h2><button type="button" data-p="reprendre">REPRENDRE</button><button type="button" data-p="gare">RETOUR À LA GARE</button><button type="button" data-p="perso">MON PERSONNAGE</button><button type="button" data-p="son"></button><button type="button" data-p="joy"></button><button type="button" data-p="plan">LE PLAN DES LIGNES</button><button type="button" data-p="carte">NOTRE CARTE</button><button type="button" data-p="batir">CONSTRUIRE ICI</button><button type="button" data-p="nous">NOUS DEUX (PARLER, RENDEZ-VOUS)</button><button type="button" data-p="outils">LE SITE (LABO, MAGASIN…)</button><button type="button" data-p="site">QUITTER LE JEU</button></div></div>
 <div id="plan" class="ov"><div class="tete"><b>路線図 · OÙ ON VA</b><button type="button" class="x">✕</button></div><p class="sous"></p><div class="corps"></div></div>
 <div id="studio" class="ov"><div class="tete"><b>鏡 · LE MIROIR</b><button type="button" class="x">✓ FINI</button></div><div class="qui"></div><div class="corps"></div></div>
 <div id="viseur"><div class="cadre"><i></i><i></i><i></i><i></i></div><div class="info">GR II · 28 mm · f/2.8 · ISO 400</div><div class="mis"></div><button type="button" id="bDecl" aria-label="Déclencher"></button><button type="button" id="bSortiePh" class="bt">✕ SORTIR</button></div>
@@ -198,11 +198,12 @@ const OUTILS = [
   ['index.html', '年', 'NOTRE ANNÉE', 'L’accueil du site, comme avant.']]
 function outils(C) { C.innerHTML = `<p class="aide">Toutes les pages du site, comme avant, avec leurs boutons et leurs explications. Elles s’ouvrent par-dessus le jeu, la croix en haut ramène ici.</p><div class="sons">${OUTILS.map(([h, kj, n, d, ok, pas], i) => { const o = !ok || ok(); return `<div class="ligne" style="display:flex;align-items:center;gap:8px"><span style="flex:1"><b>${kj} · ${n}</b><br><small style="opacity:.8">${o ? d : (pas || 'Pas encore ouvert.')}</small></span>${o ? `<button type="button" class="mot" data-h="${i}">OUVRIR</button>` : '<small>🔒</small>'}</div>` }).join('')}</div>`
   C.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { sfx.clic(); const [h, kj, n] = OUTILS[+b.dataset.h]; montre('#carnet', false); partir(h, n, kj) }) }
-const TUILES = [['site', '道具', 'LE SITE', () => 'labo, magasin, carte…'], ['jour', '今日', 'AUJOURD’HUI', () => `${E.jour.faits.length}/3 quêtes du jour`], ['chap', '章', 'CHAPITRES', () => `${A.CHAPITRES.filter(c => E.chap[c.id]).length} finis`], ['mysteres', '謎', 'MYSTÈRES', () => `${Object.keys(E.mys || {}).length}/10`], ['quetes', '旅', 'QUÊTES', () => `${QUETES.filter(q => E.fini[q.id]).length}/${QUETES.length}`], ['tampons', '印', 'TAMPONS', () => `${Object.keys(E.tp).length}/${Object.keys(A.STATIONS).length}`], ['sac', '鞄', 'MON SAC', () => `¥${E.pieces * 5}`], ['enigmes', '問', 'ÉNIGMES', () => `${E.e.length}/12`], ['photos', '写', 'PHOTOS', () => `${Object.keys(E.ph).length}/5`], ['succes', '★', 'SUCCÈS', () => `${Object.keys(E.succ).length}/${A.SUCCES.length}`]]
+const TUILES = [['nous', '話', 'NOUS DEUX', () => 'se parler, rendez-vous'], ['site', '道具', 'LE SITE', () => 'labo, magasin, carte…'], ['jour', '今日', 'AUJOURD’HUI', () => `${E.jour.faits.length}/3 quêtes du jour`], ['chap', '章', 'CHAPITRES', () => `${A.CHAPITRES.filter(c => E.chap[c.id]).length} finis`], ['mysteres', '謎', 'MYSTÈRES', () => `${Object.keys(E.mys || {}).length}/10`], ['quetes', '旅', 'QUÊTES', () => `${QUETES.filter(q => E.fini[q.id]).length}/${QUETES.length}`], ['tampons', '印', 'TAMPONS', () => `${Object.keys(E.tp).length}/${Object.keys(A.STATIONS).length}`], ['sac', '鞄', 'MON SAC', () => `¥${E.pieces * 5}`], ['enigmes', '問', 'ÉNIGMES', () => `${E.e.length}/12`], ['photos', '写', 'PHOTOS', () => `${Object.keys(E.ph).length}/5`], ['succes', '★', 'SUCCÈS', () => `${Object.keys(E.succ).length}/${A.SUCCES.length}`]]
 function carnet(o = 'accueil') { if (o === 'accueil') { jourNeuf(); $('#carnet .onglets').innerHTML = ''; $('#carnet .corps').innerHTML = `<div class="tuiles-c">${TUILES.map(([k, kj, n, f]) => `<button type="button" data-o="${k}"><i>${kj}</i><b>${n}</b><small>${f()}</small></button>`).join('')}</div>`; $('#carnet .corps').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { sfx.clic(); carnet(b.dataset.o) }); return montre('#carnet', true) }
   onglet = o; jourNeuf(); const C = $('#carnet .corps'), O = $('#carnet .onglets')
   O.innerHTML = '<button type="button" data-o="accueil" class="retourc">← LE CARNET</button>'; O.querySelector('button').onclick = () => { sfx.clic(); carnet('accueil') }; if (0) O.innerHTML = [['jour', 'AUJOURD’HUI'], ['chap', 'CHAPITRES'], ['quetes', 'QUÊTES'], ['tampons', 'TAMPONS'], ['sac', 'SAC'], ['mysteres', 'MYSTÈRES'], ['enigmes', 'ÉNIGMES'], ['photos', 'PHOTOS'], ['succes', 'SUCCÈS']].map(([k, n]) => `<button type="button" data-o="${k}" class="${k === o ? 'on' : ''}">${n}</button>`).join('')
   if (o === 'site') { outils(C); return montre('#carnet', true) }
+  if (o === 'nous') { montre('#carnet', false); return ctx.nous && ctx.nous('parler') }
   const et = (ok, n) => `<div class="et${ok ? ' ok' : ''}">${ok ? '☑' : '☐'} ${n}</div>`
   if (o === 'jour') { const q = A.quetesDuJour(), pj = A.piecesDuJour(), f = A.FETES.filter(([k]) => A.saison()[k])
     C.innerHTML = `<div class="q"><div class="qt"><span>今日</span><b>Les quêtes du jour</b><em>${A.jourId()}</em></div>${q.map(([k, n]) => et(E.jour.faits.includes(k), n)).join('')}<small>5 pièces par quête, et un bonus quand les trois sont faites.</small></div>
@@ -237,6 +238,7 @@ $('#pause').addEventListener('click', e => { const p = e.target.dataset && e.tar
   if (p === 'plan') { montre('#pause', false); ouvrirPlan(false) }
   if (p === 'carte') { montre('#pause', false); ctx.carte() }
   if (p === 'batir') { montre('#pause', false); ctx.carton() }
+  if (p === 'nous') { montre('#pause', false); return ctx.nous && ctx.nous('parler') }
   if (p === 'outils') { montre('#pause', false); return carnet('site') }
   if (p === 'site') { sauver(true); location.href = 'index.html' } })
 
