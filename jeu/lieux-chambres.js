@@ -1,9 +1,9 @@
 // Nos chambres (Paris et Tokyo, côte à côte, avec nos livres) et la chambre noire, en vraies pièces du jeu.
 import * as T from 'three'
-import { systemeLivres, papierPhrase } from './livres.js?v=1797089085'
-import { ctx as CTX } from './moteur.js?v=1797089085'
-import { enregistrer, scene } from './moteur.js?v=1797089085'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, plane, lum, rep, bois, tatami, piece, lit, etagere, lampe, plante, tapis, chaise, table, cadre, enseigne, tabouret } from './kit.js?v=1797089085'
+import { systemeLivres, papierPhrase } from './livres.js?v=1797089768'
+import { ctx as CTX } from './moteur.js?v=1797089768'
+import { enregistrer, scene } from './moteur.js?v=1797089768'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, plane, lum, rep, bois, tatami, piece, lit, etagere, lampe, plante, tapis, chaise, table, cadre, enseigne, tabouret } from './kit.js?v=1797089768'
 
 const SEED_LIVRES = [{"id": "s-coltrane", "by": "evan", "title": "Une prière pour John Coltrane", "author": "Jérôme Schmidt", "year": "2026", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/56/27/38/5627389d-4bb3-6952-7d87-67c1c7a14be2/9782889832293.jpg/600x600bb.jpg"}, {"id": "s-jazzlife", "by": "evan", "title": "Jazzlife", "author": "William Claxton, Joachim E. Berendt", "year": "1961", "cover": "https://covers.openlibrary.org/b/id/7873882-L.jpg"}, {"id": "s-joints", "by": "evan", "title": "Tokyo Jazz Joints", "author": "Philip Arneill, James Catchpole", "year": "2022", "cover": "https://wsrv.nl/?url=i.pinimg.com/736x/5a/db/d9/5adbd9f3e6f7f73b5b37642f4a151712.jpg&w=600"}, {"id": "s-joly", "by": "evan", "from": "lina", "lent": true, "title": "Introduction à l’analyse de l’image", "author": "Martine Joly", "year": "1993", "cover": "", "note": "On me l’a recommandé pendant mes études."}, {"id": "s-shore", "by": "evan", "from": "lina", "lent": true, "title": "Leçon de photographie", "author": "Stephen Shore", "year": "2007", "cover": "", "note": "On me l’a recommandé pendant mes études."}, {"id": "s-barthes", "by": "evan", "from": "lina", "lent": true, "title": "Rhétorique de l’image", "author": "Roland Barthes", "year": "1964", "cover": "", "note": "On me l’a recommandé pendant mes études."}]
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -36,6 +36,19 @@ function grandLivre(p, b, x, y, z) { const g = grp(p, x, y, z); const W = 1.0, H
 
 // les livres, accessibles de partout (le carnet, l'essentiel)
 let SG = null
+// les pochettes qui manquent : cherchées une fois (Open Library, puis Apple Livres), puis gardées sur le téléphone
+const Q_COUV = { 's-joly': ['Introduction à l’analyse de l’image Joly', 'Martine Joly analyse de l’image'], 's-shore': ['Leçon de photographie Stephen Shore', 'The Nature of Photographs Stephen Shore'], 's-barthes': ['L’obvie et l’obtus Barthes', 'Roland Barthes Image Music Text'] }
+const COUV = (() => { try { return JSON.parse(localStorage.getItem('nj-couv') || '{}') } catch (e) { return {} } })()
+for (const b of SEED_LIVRES) if (!b.cover && COUV[b.id]) b.cover = COUV[b.id]
+const RE_COUV = { 's-joly': /analyse de l.image/i, 's-shore': /photograph/i, 's-barthes': /obvie|image/i }
+async function chercheCouv(q, re) {
+  try { const j = await (await fetch('https://openlibrary.org/search.json?limit=6&fields=title,cover_i&q=' + encodeURIComponent(q))).json(); const d = (j.docs || []).find(x => x.cover_i && re.test(x.title || '')); if (d) return `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` } catch (e) { }
+  try { const j = await (await fetch('https://itunes.apple.com/search?media=ebook&country=fr&limit=4&term=' + encodeURIComponent(q))).json(); const d = (j.results || []).find(x => x.artworkUrl100 && re.test(x.trackName || '')); if (d) return d.artworkUrl100.replace('100x100bb', '600x600bb') } catch (e) { }
+  return '' }
+;(async () => { if (window.__NJ_VERIF) return; let neuf = false
+  for (const b of SEED_LIVRES) { if (b.cover || !Q_COUV[b.id]) continue
+    for (const q of Q_COUV[b.id]) { const u = await chercheCouv(q, RE_COUV[b.id]); if (u) { b.cover = COUV[b.id] = u; neuf = true; break } } }
+  if (neuf) { try { localStorage.setItem('nj-couv', JSON.stringify(COUV)) } catch (e) { } SG = null } })()
 CTX.mesLivres = (qui = CTX.WHO) => { SG = SG || systemeLivres(CTX, SEED_LIVRES.map(b => ({ ...b, seed: true, note: b.note || '', passage: '', at: 0 })), null); SG.recharger().then(() => SG.liste(qui)) }
 CTX.poserLivre = () => { SG = SG || systemeLivres(CTX, SEED_LIVRES.map(b => ({ ...b, seed: true, note: b.note || '', passage: '', at: 0 })), null); SG.poser() }
 // ======================= NOS CHAMBRES =======================
@@ -92,7 +105,7 @@ enregistrer('chambres', ctx => {
       { x: 3.6, z: -2.8, r: 1.1, lab: 'LA FENÊTRE', act: () => ctx.dire([`Tokyo, il est ${ctx.heure('Asia/Tokyo')}. C’est la tienne.`]) },
       { x: -6, z: -.9, r: 1.1, lab: 'LE LIT', act: () => ctx.dire(['Mon lit. Ça sent encore un peu ton parfum, je fais exprès de pas laver la taie.']) },
       { x: 6.9, z: 1.6, r: 1.0, bar: 5, aide: 'notre musique', lab: 'LA PLATINE', act: () => ctx.jukebox() },
-      { x: 1.4, z: -1.9, r: 1.0, lab: 'LE BUREAU', act: () => import('./labo.js?v=1797089085').then(m => m.poste('gr')) },
+      { x: 1.4, z: -1.9, r: 1.0, lab: 'LE BUREAU', act: () => import('./labo.js?v=1797089768').then(m => m.poste('gr')) },
       { x: -2.8, z: 2.6, r: 1.0, bar: 6, aide: 'affiches, photos, objets, meubles', lab: 'DÉCORER', act: () => ctx.carton() },
       { x: -1.4, z: 3.0, r: .8, lab: 'L’ÉTAGE', act: () => ctx.aller('etage', 'chambres', ['家 · 二階', 'LA CHAMBRE']) }],
     touchables, noeuds: [], update(dt, t) { for (const m of flottants) if (m.userData.f != null) { const i = m.userData.f; m.position.y = m.userData.y0 + Math.sin(t * .6 + i) * .14; if (m.userData.ombre) { const k = 1 - (m.position.y - m.userData.y0) * 1.2; m.userData.ombre.scale.setScalar(k); m.userData.ombre.material.opacity = .22 * k } m.rotation.y = Math.sin(t * .3 + i) * .22; m.rotation.x = -.12 + Math.sin(t * .4 + i) * .04 }
@@ -125,7 +138,7 @@ enregistrer('cn-jeu', ctx => {
   const ap = grp(g, -1.4, 0, 1.6); table(ap, 0, 0, 1, .6, '#2a2224', .75); rbox(ap, .24, .14, .1, .02, std('#c8c8c8', { metalness: .6 }), 0, .84, 0); const cel = rbox(g, .1, .16, .05, .02, std('#222'), -1.0, .85, 1.6)
   const uv = grp(g, 1.2, 0, 1.8); box(uv, .7, .4, .5, std('#2a2a3a'), 0, .7, 0); box(uv, .6, .02, .4, em('#7a5aff', .8), 0, .9, 0); table(g, 1.2, 1.8, .9, .6, '#2a2224', .5)
   plane(g, .5, .14, enseigne('暗室', 'LA CHAMBRE NOIRE', '#0a0404', '#ff5a5a', null, 256, 80), 0, 2.75, -3.93, 0, true)
-  const go = (k, n, kj) => () => import('./labo.js?v=1797089085').then(m => m.poste(k))
+  const go = (k, n, kj) => () => import('./labo.js?v=1797089768').then(m => m.poste(k))
   return { nom: ['暗室', 'LA CHAMBRE NOIRE', '#c8201c', 'M'], scene: g, sol: 'pierre', ambiance: 'int',
     zones: [[-4.6, 4.6, -2.9, 3.2]], obst: [[-.95, 1.25, .55, 1.95], [.7, 1.45, 1.7, 2.15], [3.65, .7, 4.35, 2.1], [-4.95, 1.1, -4.7, 2.8]],
     cam: { off: [0, 5, 6], look: [0, 1, -1.4], bornes: [-2, 2, -9, 12] },
