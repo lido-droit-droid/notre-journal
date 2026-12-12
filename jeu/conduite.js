@@ -1,10 +1,10 @@
 // Conduire le 4x4 : on est assis au volant, on regarde autour de soi dans la voiture,
 // et on roule sur une boucle qui traverse la ville puis longe la mer.
 import * as T from 'three'
-import { defender } from './defender.js?v=1797088846'
-import { DESTINATIONS, trace, decor, biomeA, CIEL, NOM_BIOME } from './paysages.js?v=1797088846'
-import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1797088846'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1797088846'
+import { defender } from './defender.js?v=1797089085'
+import { DESTINATIONS, trace, decor, biomeA, CIEL, NOM_BIOME } from './paysages.js?v=1797089085'
+import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1797089085'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1797089085'
 
 let TRAJET = null, TRAVAIL = false, PASSAGER = false
 enregistrer('route', c => { const VOY = TRAJET ? DESTINATIONS[TRAJET] : null
