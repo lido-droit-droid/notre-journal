@@ -1,8 +1,8 @@
 // La ville : la gare, le train, la rue de la maison, la ruelle du kissa et le kissa.
 import * as T from 'three'
-import { enregistrer, scene } from './moteur.js?v=1797066335'
-import { creer, animer } from './perso.js?v=1797066335'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, platine, chat, neon, lampe, plante, table, chaise, rnd } from './kit.js?v=1797066335'
+import { enregistrer, scene } from './moteur.js?v=1797067007'
+import { creer, animer } from './perso.js?v=1797067007'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, platine, chat, neon, lampe, plante, table, chaise, rnd } from './kit.js?v=1797067007'
 
 // ======================= LA GARE =======================
 enregistrer('gare', ctx => {
@@ -152,7 +152,7 @@ enregistrer('rue', ctx => {
     spawns: { lieu: { x: 2.2, z: -12, a: -Math.PI / 2 }, debut: { x: 2.4, z: 2.2, a: Math.PI }, gare: { x: 2.4, z: 2.2, a: Math.PI }, konbini: { x: 2.4, z: -24, a: -Math.PI / 2 }, sanctuaire: { x: 0, z: -28.4, a: 0 }, maison: { x: -2.3, z: -3.8, a: Math.PI / 2 }, magasin: { x: -2.3, z: -13.5, a: Math.PI / 2 } },
     choses: [
       { x: -3.0, z: -3.8, r: 1.2, lab: 'ENTRER', act: () => { ctx.sfx.porte(); ctx.ev('entrer'); ctx.aller('maison', 'entree') } },
-      { x: -3.0, z: -13.5, r: 1.6, lab: 'ENTRER', act: () => import('./magasin3d.js?v=1797066335').then(m => m.ouvrir()) },
+      { x: -3.0, z: -13.5, r: 1.6, lab: 'ENTRER', act: () => import('./magasin3d.js?v=1797067007').then(m => m.ouvrir()) },
       { x: -2.4, z: -1.6, r: .9, lab: 'ÉCRIRE', act: () => ctx.cabine() },
       { x: 3.0, z: -24, r: 1.6, lab: 'ENTRER', act: () => { [659, 523, 659, 784].forEach((f, i) => ctx.bip(f, i * .18, .25, .05)); ctx.aller('konbini', 'entree') } },
       { x: -99, z: -99, r: 0, lab: 'X', act: () => { ctx.sfx.piece(); [523, 659, 784, 659].forEach((f, i) => ctx.bip(f, i * .15, .2, .05)); ctx.dire([['Le konbini est ouvert toute la nuit, comme ceux en bas de chez toi.', 'Un onigiri au saumon et un thé au lait, comme d’hab.'], ['Un nikuman tout chaud. Fais attention c’est brûlant.'], ['Des mochi pour le nouvel an, et un magazine de photo.'], ['Une glace, même en hiver.']][(ctx.E().cpt.konbini || 0) % 4]); ctx.action('konbini') } },

@@ -1,5 +1,5 @@
 // Tuile du carnet visible seulement du côté de Lina : où en est la partie d'Evan (lu dans sa sauvegarde).
-import { ctx } from './moteur.js?v=1797066335'
+import { ctx } from './moteur.js?v=1797067007'
 const NOMS = { gare: 'la gare', train: 'le métro', rue: 'la rue', ruelle: 'la ruelle', bar: 'le bar', salon: 'la salle pour se parler', maison: 'la maison', etage: 'l’étage de la maison', toit: 'le toit', arcade: 'la salle d’arcade', route: 'la route, en voiture', konbini: 'le konbini', resto: 'le resto', jardin: 'le jardin', serre: 'la serre', chambres: 'les chambres', poste: 'la poste', 'poste-int': 'la poste', falaise: 'la falaise', planetarium: 'le planétarium', 'planetarium-int': 'le planétarium', disquaire: 'le disquaire', cinema: 'le cinéma', 'salle-cine': 'la salle de cinéma', garage: 'le garage', galerie: 'la galerie', belvedere: 'le belvédère', sanctuaire: 'le sanctuaire', annee: 'la salle de l’année', adresses: 'les adresses' }
 const n = o => Object.keys(o || {}).length
 function quand(at) { if (!at) return 'jamais'; const d = new Date(at), m = Math.round((Date.now() - at) / 60000), h = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), j = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })

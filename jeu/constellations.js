@@ -1,7 +1,7 @@
 // Les constellations, dans le jeu : le carnet d'avant (capsules, bocal, étoiles filantes, question du soir, histoire à quatre mains,
 // compte à rebours, météo, pulsar, bonne nuit) et nos souvenirs (ciels, polaroids, cassettes, sons). Mêmes collections que carnet.js.
 // Rien n'envoie de notification : l'autre trouve tout en passant dans le jeu.
-import { ctx } from './moteur.js?v=1797066335'
+import { ctx } from './moteur.js?v=1797067007'
 const NOM = { lina: 'Lina', evan: 'Evan' }, MOI = () => ctx.WHO, AUTRE = () => ctx.WHO === 'lina' ? 'evan' : 'lina', TZ = w => w === 'evan' ? 'Asia/Tokyo' : 'Europe/Paris'
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const lib = () => import('../lib.js?v=19')

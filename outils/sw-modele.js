@@ -15,17 +15,23 @@ self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil((async (
   const c = await caches.open(APP), vieux = await (await c.match(base + '__empreintes'))?.json().catch(() => ({})) || {}
   const neuf = {}
   // seulement ce qui a changé depuis la dernière fois : le reste est déjà sur le téléphone
-  for (const [u, h] of Object.entries(FICHIERS)) { const url = base + u
+  // les scripts d'abord, les pages en dernier, et seulement si tout le reste est arrivé :
+  // avec une mauvaise connexion, le téléphone garde l'ancienne version entière au lieu d'un mélange des deux
+  const tous = Object.entries(FICHIERS), estPage = u => /\.html$/.test(u); let rate = 0
+  for (const [u, h] of [...tous.filter(x => !estPage(x[0])), ...tous.filter(x => estPage(x[0]))]) { const url = base + u
     if (vieux[u] === h && await c.match(url)) { neuf[u] = h; continue }
-    try { const r = await fetch(url, { cache: 'reload' }); if (r.ok) { await c.put(url, r); neuf[u] = h } } catch (x) { } }
+    if (estPage(u) && rate) { if (vieux[u]) neuf[u] = vieux[u]; continue }
+    try { const r = await delai(fetch(url, { cache: 'reload' }), 30000); if (r.ok) { await c.put(url, r); neuf[u] = h } } catch (x) { rate++; if (vieux[u]) neuf[u] = vieux[u] } }
   await c.put(base + '__empreintes', new Response(JSON.stringify(neuf)))
+  if (rate) throw new Error('installation incomplète, reprise à la prochaine ouverture')
   const l = await caches.open(LIB); for (const u of CDN) { if (await l.match(u)) continue; try { const r = await fetch(u, { mode: u.includes('fonts.googleapis') ? 'no-cors' : 'cors' }); if (r.ok || r.type === 'opaque') await l.put(u, r) } catch (x) { } }
 })()) })
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()))
 
 const delai = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('lent')), ms))])
-async function page(req) { if (/\/jeu\.html$/.test(new URL(req.url).pathname)) { try { return await fetch(req, { cache: 'no-store' }) } catch (x) { } }
-  const c = await caches.open(APP), u0 = new URL(req.url), cle = u0.origin + u0.pathname
+async function page(req) { const c = await caches.open(APP), u0 = new URL(req.url), cle = u0.origin + u0.pathname
+  // le jeu : toujours la copie du téléphone si elle existe (elle va avec ses scripts) ; elle est remplacée à l'installation, quand tout est arrivé
+  if (/\/jeu\.html$/.test(u0.pathname) && !u0.searchParams.has('u')) { const hit = await c.match(cle); if (hit) return hit }
   // réseau lent : la copie tout de suite, et la mise à jour en arrière-plan (sauf juste après une nouvelle version : ?u=)
   if (!u0.searchParams.has('u')) { const hit = (await c.match(cle)) || (cle.endsWith('/') && await c.match(cle + 'index.html')); if (hit) { fetch(req).then(r => { if (r.ok) c.put(cle, r) }).catch(() => { }); return hit } }
   try { const r = await delai(fetch(req), 4000); if (r.ok) c.put(new URL(req.url).origin + new URL(req.url).pathname, r.clone()); return r }
