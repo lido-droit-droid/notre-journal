@@ -1,9 +1,9 @@
 // Les stations de la ville : chaque univers du site devient un vrai lieu.
 import * as T from 'three'
-import { defender } from './defender.js?v=1797029197'
-import { enregistrer, scene } from './moteur.js?v=1797029197'
-import { creer, animer } from './perso.js?v=1797029197'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1797029197'
+import { defender } from './defender.js?v=1797065730'
+import { enregistrer, scene } from './moteur.js?v=1797065730'
+import { creer, animer } from './perso.js?v=1797065730'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, ville, enseigne, tabouret, etagere, lampe, plante, table, chaise, rnd, bois, carrelage, piece, neon, chat, cadre, tapis } from './kit.js?v=1797065730'
 
 // ---------- morceaux communs ----------
 const NOMS_BOUTIQUES = ['ラーメン', '本屋', '喫茶', '花屋', '古着', '銭湯', '居酒屋', 'パン屋', '写真館', '薬局', '八百屋', '豆腐']
