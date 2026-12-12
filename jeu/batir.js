@@ -1,8 +1,8 @@
 // Bâtir la maison du jeu : on pose ses meubles (fabriqués au magasin ou dans le jeu) dans le salon,
 // la chambre, nos chambres et sur le toit. La maison est la même pour nous deux.
 import * as T from 'three'
-import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797067007'
-import { panneau, fermer } from './panneaux.js?v=1797067007'
+import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797068786'
+import { panneau, fermer } from './panneaux.js?v=1797068786'
 
 const PIECES = ['maison', 'etage', 'toit', 'chambres', 'cn-jeu']
 const $ = s => document.querySelector(s)

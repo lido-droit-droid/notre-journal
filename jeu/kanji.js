@@ -1,7 +1,7 @@
 // Réviser les kanji : des cartes à réviser chaque jour (répétition espacée, comme des boîtes de Leitner),
 // et des « 字 » dans la ville : un kanji lié à l'endroit, à reconnaître.
 import * as T from 'three'
-import { ctx, ALLER } from './moteur.js?v=1797067007'
+import { ctx, ALLER } from './moteur.js?v=1797068786'
 // [kanji, sens, lectures on, lectures kun]
 const K = [['一', 'un', 'イチ', 'ひと(つ)'], ['二', 'deux', 'ニ', 'ふた(つ)'], ['三', 'trois', 'サン', 'みっ(つ)'], ['四', 'quatre', 'シ', 'よん、よ(っつ)'], ['五', 'cinq', 'ゴ', 'いつ(つ)'], ['六', 'six', 'ロク', 'むっ(つ)'], ['七', 'sept', 'シチ', 'なな'], ['八', 'huit', 'ハチ', 'やっ(つ)'], ['九', 'neuf', 'キュウ、ク', 'ここの(つ)'], ['十', 'dix', 'ジュウ', 'とお'],
   ['百', 'cent', 'ヒャク', ''], ['千', 'mille', 'セン', 'ち'], ['万', 'dix mille', 'マン', ''], ['円', 'yen, cercle', 'エン', 'まる(い)'], ['日', 'jour, soleil', 'ニチ、ジツ', 'ひ、か'], ['月', 'lune, mois', 'ゲツ、ガツ', 'つき'], ['火', 'feu', 'カ', 'ひ'], ['水', 'eau', 'スイ', 'みず'], ['木', 'arbre', 'モク、ボク', 'き'], ['金', 'or, argent', 'キン', 'かね'],

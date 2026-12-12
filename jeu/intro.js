@@ -7,7 +7,7 @@ const apercu = /[?&]intro=1\b/.test(location.search)
 if (!window.__NJ_VERIF && (apercu || (POUR_EVAN && qui !== 'lina' && !vu))) lancer()
 
 function lancer() {
-  const O = document.createElement('div')
+  const O = document.createElement('div'); O.dataset.intro = '1'
   O.style.cssText = 'position:fixed;z-index:9999;top:calc(0px + env(safe-area-inset-top));bottom:calc(0px + env(safe-area-inset-bottom));left:calc(0px + env(safe-area-inset-left));right:calc(0px + env(safe-area-inset-right));background:#0b0912;box-shadow:0 0 0 100vmax #0b0912;opacity:1;transition:opacity 1.2s'
   const cv = document.createElement('canvas'); cv.style.cssText = 'width:100%;height:100%;display:block'
   const B = document.createElement('button'); B.type = 'button'; B.textContent = 'ENTRER'
