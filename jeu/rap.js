@@ -1,6 +1,6 @@
 // Le rap dans le jeu : Future et Zukenee à la radio du métro et au mur du disquaire, un studio avec une boîte à rythmes 808 pour faire des beats trap,
 // et des énigmes sur le rap, surtout celui d'Atlanta.
-import { ctx, ALLER } from './moteur.js?v=1797065730'
+import { ctx, ALLER } from './moteur.js?v=1797066335'
 
 export const RAP = [{ title: 'Mask Off', artist: 'Future' }, { title: 'March Madness', artist: 'Future' }, { title: 'Low Life', artist: 'Future' }, { title: 'Like That', artist: 'Future' }, { title: 'GAME WINNER', artist: 'Zukenee' }, { title: 'EAR BLEED', artist: 'Zukenee' }, { title: 'SGA', artist: 'Zukenee' }, { title: 'CUT YA HAND', artist: 'Zukenee' }]
 Object.assign(ctx, { sonsRap: () => RAP.map(t => ({ id: 0, ...t, art: '' })) })

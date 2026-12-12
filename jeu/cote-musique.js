@@ -1,6 +1,6 @@
 // La musique, toujours à côté : un onglet ♪ sur le bord droit de l'écran. Il ouvre un tiroir étroit
 // (le jeu reste visible et jouable à gauche) avec le morceau en cours, ses boutons, et toute notre musique à choisir.
-import { ctx } from './moteur.js?v=1797065730'
+import { ctx } from './moteur.js?v=1797066335'
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const T = document.createElement('button'); T.type = 'button'; T.id = 'ongletMus'; T.setAttribute('aria-label', 'La musique'); T.textContent = '♪'; document.body.appendChild(T)
 const D = document.createElement('div'); D.id = 'tiroirMus'; D.innerHTML = `<div class="tm-h"><b>♪ NOTRE MUSIQUE</b><button type="button" data-x aria-label="Fermer">✕</button></div><div class="tm-en"></div><div class="tm-o"><button type="button" data-o="nous" class="on">NOS SONS</button><button type="button" data-o="pl">PLAYLISTS</button><button type="button" data-o="ajout">+ UN SON</button><button type="button" data-o="ici">ICI</button></div><div class="tm-l"></div>`; document.body.appendChild(D)

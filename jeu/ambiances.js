@@ -2,7 +2,7 @@
 // qu'elle reste toujours la même ou qu'elle change. Deux façons d'écouter :
 //  ensemble : le choix est commun, et la musique suit l'horloge, donc on entend les mêmes morceaux, choisis par l’heure.quand on est là tous les deux ;
 //  chacun la sienne : le choix ne vaut que sur ce téléphone, chacun écoute ce qu'il veut.
-import { ctx, ALLER } from './moteur.js?v=1797065730'
+import { ctx, ALLER } from './moteur.js?v=1797066335'
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const lsg = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } }, lss = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } }
 const cle = t => String(t.id || ((t.artist || '') + '|' + (t.title || '')).toLowerCase())

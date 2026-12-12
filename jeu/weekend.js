@@ -1,10 +1,10 @@
 // Le 4x4 : rouler en ville, faire des livraisons pour gagner de l'argent, et partir en week-end (Kamakura, Hakone, Kyōto, Ōtsuchi).
 // Un voyage se paie avec les pièces gagnées dans le jeu. Les week-ends faits sont gardés pour nous deux (collection jeu_weekends).
-import { ctx } from './moteur.js?v=1797065730'
-import { DESTINATIONS } from './paysages.js?v=1797065730'
+import { ctx } from './moteur.js?v=1797066335'
+import { DESTINATIONS } from './paysages.js?v=1797066335'
 const NOM = { lina: 'Lina', evan: 'Evan' }, esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const yen = p => '¥' + (p * 5).toLocaleString('fr-FR')
-const lancer = async (id, t) => (await import('./conduite.js?v=1797065730')).lancer(id, t)
+const lancer = async (id, t) => (await import('./conduite.js?v=1797066335')).lancer(id, t)
 export function menu4x4(onglet = 'rouler') { const { va } = ctx.panneau('車 · LE 4x4', [['rouler', 'ROULER'], ['partir', 'PARTIR EN WEEK-END'], ['faits', 'NOS WEEK-ENDS']], async (k, C) => { const E = ctx.E()
   if (k === 'rouler') { const enCours = E.trajetPaye && DESTINATIONS[E.trajetPaye], autre = ctx.WHO === 'lina' ? 'evan' : 'lina'; let lui = null; try { const db = await ctx.base(); const d = db && await db.collection('reglages').doc('jeu-route-' + autre).get(); const v = d && (d.data ? d.data() : d); if (v && v.at && Date.now() - v.at < 20000) lui = v } catch (e) { }
     C.innerHTML = `${lui ? `<div class="papier"><small>${NOM[autre].toUpperCase()} CONDUIT EN CE MOMENT</small><p>${lui.trajet && DESTINATIONS[lui.trajet] ? 'En route pour ' + DESTINATIONS[lui.trajet].nom + '.' : 'Dans la ville.'}</p></div><button type="button" class="gros" data-m>MONTER À CÔTÉ ${autre === 'evan' ? 'D’EVAN' : 'DE LINA'}</button>` : ''}${enCours ? `<div class="papier"><small>EN ROUTE</small><p>Le voyage vers ${enCours.nom} n’est pas fini.</p></div><button type="button" class="gros" data-r>REPRENDRE LA ROUTE VERS ${enCours.nom}</button>` : ''}
@@ -22,6 +22,6 @@ export function weekend(id) { const d = DESTINATIONS[id]; if (!d) return; const 
   ctx.panneau(d.kj + ' · LE WEEK-END À ' + d.nom, [['w', '']], (k, C) => {
     const des = () => { C.innerHTML = `<p class="aide">On y est. Trois choses à faire pendant le week-end.</p>${d.weekend.map(([n, kj, t], i) => `<div class="lv-sec"><b>${kj} · ${esc(n.toUpperCase())}</b>${faits.has(i) ? `<small style="color:#ddd">${esc(t)}</small>` : `<button type="button" class="gros sec" data-i="${i}">Y ALLER</button>`}</div>`).join('')}<button type="button" class="gros" data-h>RENTRER À LA MAISON</button>`
       C.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { faits.add(+b.dataset.i); ctx.sfx.clic(); if (faits.size === d.weekend.length) { ctx.gagner(10); ctx.banniere('週末 · WEEK-END COMPLET', d.nom + ' · +¥50', 'quete') } des() })
-      C.querySelector('[data-h]').onclick = async () => { try { (await import('../lib.js?v=19')).add('jeu_weekends', { by: ctx.WHO, dest: id, faits: d.weekend.filter((_, i) => faits.has(i)).map(x => x[0]), at: Date.now() }) } catch (e) { } E.trajetPaye = null; ctx.sauver(); ctx.fermerPanneau(); const c = await import('./conduite.js?v=1797065730'); ctx.oublier('route'); c.lancer && 0; ctx.aller('garage', 'auto', ['車庫', 'LE GARAGE']) } }
+      C.querySelector('[data-h]').onclick = async () => { try { (await import('../lib.js?v=19')).add('jeu_weekends', { by: ctx.WHO, dest: id, faits: d.weekend.filter((_, i) => faits.has(i)).map(x => x[0]), at: Date.now() }) } catch (e) { } E.trajetPaye = null; ctx.sauver(); ctx.fermerPanneau(); const c = await import('./conduite.js?v=1797066335'); ctx.oublier('route'); c.lancer && 0; ctx.aller('garage', 'auto', ['車庫', 'LE GARAGE']) } }
     des() }) }
 Object.assign(ctx, { menu4x4, weekend })
