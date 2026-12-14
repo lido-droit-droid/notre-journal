@@ -1,6 +1,7 @@
 // Un mot de Lina, montré une seule fois du côté d'Evan (aperçu avec ?mot=1). Rien n'est envoyé, pas de notification.
 const MOTS = [['nj-mot-1', 'Petit truc pour le jeu, ta partie s’enregistre toute seule sur ton téléphone, t’as rien à faire. Ouvre le toujours depuis l’icône sur ton écran d’accueil et pas depuis le lien, sinon ça repart sur une autre partie et tu vois pas nos sons ni nos photos. Si ça te demande le code c’est le même qu’avant. Et si ta connexion est mauvaise c’est pas grave, une fois chargé le jeu marche même sans réseau, y a juste la musique qui a besoin d’internet.'],
-  ['nj-mot-2', 'Je t’ai prêté 3 livres, ils sont dans ta chambre.']]
+  ['nj-mot-2', 'Je t’ai prêté 3 livres, ils sont dans ta chambre.'],
+  ['nj-mot-3', 'Va souffler ta bougie dans la cuisine.']]
 const lu = k => { try { return localStorage.getItem(k) } catch (e) { return null } }
 const ap = (location.search.match(/[?&]mot=(\d)\b/) || [])[1]
 const file = ap ? [MOTS[+ap - 1]].filter(Boolean) : (lu('nj-who') !== 'lina' ? MOTS.filter(m => lu(m[0]) !== '1') : [])
