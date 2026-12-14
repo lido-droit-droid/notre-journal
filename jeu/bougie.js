@@ -2,7 +2,7 @@
 // On les souffle ensemble : chacun dit qu'il est prêt, et quand les deux le sont, un compte à rebours part des deux côtés.
 // Le vœu de chacun reste sur son téléphone, il n'est jamais envoyé. Pas de notification.
 import * as T from 'three'
-import { std, cyl, sph, grp, tex, plane, lum } from './kit.js?v=1797236380'
+import { std, cyl, sph, grp, tex, plane, lum } from './kit.js?v=1797237329'
 export function gateau(g, ctx, x = 2.6, z = -1.6) {
   const MOI = ctx.WHO === 'lina' ? 'lina' : 'evan', LUI = MOI === 'lina' ? 'evan' : 'lina', NOM = { lina: 'Lina', evan: 'Evan' }
   const G = grp(g, x, .38, z); G.scale.setScalar(1.5)
@@ -20,19 +20,23 @@ export function gateau(g, ctx, x = 2.6, z = -1.6) {
     const fu = sph(G, .03, new T.MeshBasicMaterial({ color: '#cfcfd6', transparent: true, opacity: 0 }), bx, .3, -.1)
     B[w] = { f, l, fu, eteinte: false, t0: 0 }
   }
-  const DOC = 'jeu-bougie2', VALIDE = 10 * 60000, PRET = MOI === 'lina' ? 'PRÊTE' : 'PRÊT'
+  const DOC = 'jeu-bougie3', VALIDE = 30 * 60000, PRET = MOI === 'lina' ? 'PRÊTE' : 'PRÊT'
   let D = { pret: {}, souffle: 0 }, temps = 0, O = null, minuteur = null, fait = false
   const voeu = () => { try { return localStorage.getItem('nj-voeu-6') || '' } catch (e) { return '' } }
-  const pretRecent = w => D.pret && D.pret[w] && Date.now() - D.pret[w] < VALIDE
+  const pretRecent = w => D.pret && D.pret[w] && Math.abs(Date.now() - D.pret[w]) < VALIDE
   const ecrire = async () => { try { const db = await ctx.base(); if (db) await db.collection('reglages').doc(DOC).set({ pret: D.pret || {}, souffle: D.souffle || 0 }) } catch (e) { } }
   function eteindre(anim) { if (fait) return; fait = true; for (const w of ['evan', 'lina']) { B[w].eteinte = true; B[w].t0 = anim ? temps : -9 }
     if (anim) { [1175, 988, 784].forEach((f, i) => ctx.bip && ctx.bip(f, i * .12, .25, .03)); fermer(); ctx.dire(['Vous avez soufflé les bougies ensemble.', voeu() ? 'Ton vœu est gardé sur ton téléphone.' : '6 mois.']) } }
+  // Dès que les deux ont appuyé, chacun calcule la même heure de soufflage (le dernier appui + 5 s) : pas besoin de se coordonner,
+  // et ça marche même si les horloges des deux téléphones sont décalées de quelques secondes.
+  let debut = true
   function recu() {
+    const deux = D.pret && D.pret[MOI] && D.pret[LUI] && Math.abs(D.pret[MOI] - D.pret[LUI]) < VALIDE && Math.abs(Date.now() - Math.max(D.pret[MOI], D.pret[LUI])) < VALIDE
+    if (deux && !D.souffle) D.souffle = Math.max(D.pret[MOI], D.pret[LUI]) + 5000
     if (D.souffle) { const reste = D.souffle - Date.now()
-      if (reste <= 0) return eteindre(reste > -8000)
+      if (reste <= 0) { eteindre(!(debut && reste < -60000)); debut = false; return }
       if (!minuteur) { minuteur = setInterval(() => { const r = D.souffle - Date.now(); if (r <= 0) { clearInterval(minuteur); minuteur = null; eteindre(true) } else dessiner() }, 200) } }
-    else if (pretRecent(MOI) && pretRecent(LUI) && D.pret[MOI] >= D.pret[LUI]) { D.souffle = Date.now() + 4000; ecrire(); return recu() }
-    dessiner() }
+    debut = false; dessiner() }
   ;(async () => { const db = await ctx.basePrete(); if (!db) return; db.collection('reglages').onSnapshot(sn => { const d = sn.docs.find(x => x.id === DOC); if (d) { const v = d.data(); D = { pret: v.pret || {}, souffle: v.souffle || 0 }; recu() } }, () => { }) })()
   function fermer() { if (O) { O.remove(); O = null } }
   function dessiner() { if (!O) return; const st = O.querySelector('[data-st]'), bt = O.querySelector('[data-pret]')
@@ -53,7 +57,7 @@ export function gateau(g, ctx, x = 2.6, z = -1.6) {
     document.body.appendChild(O)
     const ta = O.querySelector('[data-v]'); ta.value = voeu(); ta.oninput = () => { try { localStorage.setItem('nj-voeu-6', ta.value) } catch (e) { } }
     O.querySelector('[data-x]').onclick = fermer
-    O.querySelector('[data-pret]').onclick = () => { D.pret = { ...(D.pret || {}), [MOI]: Date.now() }; ecrire(); recu() }
+    O.querySelector('[data-pret]').onclick = () => { D.pret = { ...(D.pret || {}), [MOI]: Date.now() }; D.souffle = 0; recu(); ecrire() }
     dessiner() }
   return {
     chose: { x, z: z + 1.0, r: .9, get lab() { return fait ? 'LE GÂTEAU' : 'SOUFFLER LES BOUGIES' }, aide: 'nos 6 mois', act: ouvrir },

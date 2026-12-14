@@ -2,8 +2,8 @@
 // Les plantes vivent au rythme réel (plus vite que dans la vraie vie pour les plus lentes). Elles ont soif, aiment leur lumière, fanent si personne ne vient.
 // Données partagées : reglages/jeu-jardin
 import * as T from 'three'
-import { enregistrer, scene, ctx } from './moteur.js?v=1797236380'
-import { std, bas, put, box, cyl, sph, grp, tex, plane, lum, rep, bois, ville } from './kit.js?v=1797236380'
+import { enregistrer, scene, ctx } from './moteur.js?v=1797237329'
+import { std, bas, put, box, cyl, sph, grp, tex, plane, lum, rep, bois, ville } from './kit.js?v=1797237329'
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const NAT = ['froide', 'fraîche', 'neutre', 'tiède', 'chaude'], SAV = ['acide', 'amère', 'douce', 'piquante', 'salée']

@@ -1,6 +1,6 @@
 // Ensemble dans la ville : on voit où est l'autre, on peut le rejoindre, et se parler en bulles.
 import * as T from 'three'
-import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797236380'
+import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797237329'
 
 const $ = s => document.querySelector(s)
 const MOI = ctx.WHO, LUI = MOI === 'lina' ? 'evan' : 'lina', NOM = { lina: 'LINA', evan: 'EVAN' }
@@ -10,7 +10,9 @@ let autre = null, sonAvatar = null, cible = new T.Vector3(), angCible = 0, mesMs
 // l'interface : un bandeau quand l'autre est là, et le bouton pour parler
 const B = document.createElement('div'); B.id = 'ensemble'; B.innerHTML = `<span></span><button type="button" data-r>REJOINDRE</button><button type="button" data-p>話 PARLER</button>`; document.body.appendChild(B)
 const bulles = document.createElement('div'); bulles.id = 'bulles'; document.body.appendChild(bulles)
-const enLigne = () => autre && Date.now() - autre.at < 70000
+// présent = j'ai reçu quelque chose de lui il y a moins de 45 s, à l'horloge de MON téléphone (les deux horloges peuvent être décalées)
+let recuLe = 0
+const enLigne = () => autre && Date.now() - recuLe < 45000
 function majBandeau() { const L = ctx.L; if (!enLigne() || !L) { B.classList.remove('on'); return } const ici = autre.lieu === L.id; B.classList.add('on'); B.querySelector('span').textContent = `♥ ${NOM[LUI]} EST ${ici ? 'ICI' : 'DANS LA VILLE'}${ici ? '' : ' · ' + (NOMS_LIEUX[autre.lieu] || '').toUpperCase()}`; B.querySelector('[data-r]').style.display = ici || autre.lieu === 'train' ? 'none' : '' }
 B.querySelector('[data-r]').onclick = () => { ctx.sfx.clic(); if (!enLigne()) return; ctx.aller(autre.lieu, 'debut', [NOMS_LIEUX[autre.lieu] ? 'ON SE REJOINT' : '', NOM[LUI]]) }
 B.querySelector('[data-p]').onclick = () => { ctx.sfx.clic(); ctx.nous && ctx.nous('parler') }
@@ -40,7 +42,7 @@ chaqueImage((dt, t) => { tBoucle += dt; const L = ctx.L; if (!L) return
 ALLER.push(() => { tBoucle = 99; if (sonAvatar && sonAvatar.parent) sonAvatar.parent.remove(sonAvatar); sonAvatar = null })
 
 // écouter l'autre
-;(async () => { const db = await ctx.basePrete(); if (!db) return; db.collection('reglages').onSnapshot(s => { const d = s.docs.find(x => x.id === 'jeu-pos-' + LUI); if (!d) return; const v = d.data(), etait = enLigne(); autre = v; cible.set(v.x || 0, 0, v.z || 0)
+;(async () => { const db = await ctx.basePrete(); if (!db) return; db.collection('reglages').onSnapshot(s => { const d = s.docs.find(x => x.id === 'jeu-pos-' + LUI); if (!d) return; const v = d.data(), etait = enLigne(); if (!autre ? Math.abs(Date.now() - (v.at || 0)) < 600000 : v.at !== autre.at) recuLe = Date.now(); autre = v; cible.set(v.x || 0, 0, v.z || 0)
   if (sonAvatar && JSON.stringify(v.cfg) !== sonAvatar.userData.cfgS) { if (sonAvatar.parent) sonAvatar.parent.remove(sonAvatar); sonAvatar = null }
   if (sonAvatar) sonAvatar.userData.cfgS = JSON.stringify(v.cfg)
   for (const m of v.msgs || []) { if (vu[m.at]) continue; vu[m.at] = 1; if (Date.now() - m.at < 60000) { bulle('lui', m.t); if (!(ctx.L && ctx.L.id === v.lieu)) ctx.banniere(`話 · ${NOM[LUI]}`, m.t.slice(0, 60), 'ok') } }
