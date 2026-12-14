@@ -3,6 +3,8 @@
 ;(function () {
   var FERME = false
   var qui = null; try { if (location.search.indexOf('lina-5c95419743') >= 0) localStorage.setItem('nj-who', 'lina'); qui = localStorage.getItem('nj-who') } catch (e) { }
+  // Le lien privé de Lina fait aussi sortir du mode essai (l'espace de test séparé) : sinon elle joue dans une autre base qu'Evan et ils ne se voient pas.
+  try { var LS = localStorage; if (qui === 'lina' && location.search.indexOf('lina-') >= 0 && (LS.getItem('nj-essai') === '1' || LS.getItem('nj-cle') === 'essai-claude-verification-2026')) { var k = LS.getItem('nj-essai-cle'); if (k && k !== 'essai-claude-verification-2026') LS.setItem('nj-cle', k); else LS.removeItem('nj-cle'); var n = LS.getItem('nj-essai-notif'); if (n) LS.setItem('nj-notif', n); else LS.removeItem('nj-notif'); ['nj-essai', 'nj-essai-cle', 'nj-essai-notif'].forEach(function (x) { LS.removeItem(x) }) } } catch (e) { }
   var apercu = /apercu-ferme/.test(location.search)
   if (!FERME || window.__NJ_VERIF || (qui === 'lina' && !apercu)) return
   var css = 'html,body{background:#05040a!important;overflow:hidden!important}body>*:not(#nj-ferme){display:none!important}' +
