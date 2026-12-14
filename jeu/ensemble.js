@@ -1,6 +1,6 @@
 // Ensemble dans la ville : on voit où est l'autre, on peut le rejoindre, et se parler en bulles.
 import * as T from 'three'
-import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797227945'
+import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797235206'
 
 const $ = s => document.querySelector(s)
 const MOI = ctx.WHO, LUI = MOI === 'lina' ? 'evan' : 'lina', NOM = { lina: 'LINA', evan: 'EVAN' }
@@ -25,14 +25,14 @@ function placerBulle(qui, p) { const b = B2[qui]; if (!b || !b.classList.contain
 
 // écrire ma position : souvent quand on est ensemble, rarement sinon
 async function ecrire(vite) { const L = ctx.L; if (!L) return; const db = await ctx.base(); if (!db) return; const p = ctx.pos, d = { lieu: L.id, x: +p.x.toFixed(2), z: +p.z.toFixed(2), a: +(ctx.ang ? ctx.ang() : 0).toFixed(2), cfg: ctx.cfg[MOI], msgs: mesMsgs, at: Date.now() }
-  const sig = `${d.lieu}|${d.x}|${d.z}|${mesMsgs.length}`; if (!vite && sig === dernierEcrit && Date.now() - tEcrit < 30000) return; dernierEcrit = sig; tEcrit = Date.now(); db.collection('reglages').doc('jeu-pos-' + MOI).set(d).catch(() => { }) }
+  const sig = `${d.lieu}|${d.x}|${d.z}|${mesMsgs.length}`; if (!vite && sig === dernierEcrit && Date.now() - tEcrit < 20000) return; dernierEcrit = sig; tEcrit = Date.now(); db.collection('reglages').doc('jeu-pos-' + MOI).set(d).catch(() => { }) }
 let tBoucle = 0
 chaqueImage((dt, t) => { tBoucle += dt; const L = ctx.L; if (!L) return
-  if (tBoucle > (enLigne() ? 3 : 25)) { tBoucle = 0; ecrire(false) }
+  if (tBoucle > (enLigne() ? 1.2 : 10)) { tBoucle = 0; ecrire(false) }
   majBandeau()
   const ici = enLigne() && autre.lieu === L.id && !L.fixe
   if (ici) { if (!sonAvatar || sonAvatar.parent !== L.scene) { if (sonAvatar && sonAvatar.parent) sonAvatar.parent.remove(sonAvatar); sonAvatar = ctx.creer(autre.cfg || ctx.cfg[LUI]); sonAvatar.position.set(autre.x, 0, autre.z); L.scene.add(sonAvatar); for (const o of ctx.pnjCaches || []) o.visible = false }
-    const d = cible.clone().sub(sonAvatar.position); d.y = 0; const mv = Math.min(1, d.length() * 2); sonAvatar.position.lerp(cible, Math.min(1, dt * 2.5)); if (d.length() > .05) angCible = Math.atan2(d.x, d.z); sonAvatar.rotation.y += Math.atan2(Math.sin(angCible - sonAvatar.rotation.y), Math.cos(angCible - sonAvatar.rotation.y)) * Math.min(1, dt * 8)
+    const d = cible.clone().sub(sonAvatar.position); d.y = 0; const mv = Math.min(1, d.length() * 2); sonAvatar.position.lerp(cible, Math.min(1, dt * 3.5)); if (d.length() > .05) angCible = Math.atan2(d.x, d.z); sonAvatar.rotation.y += Math.atan2(Math.sin(angCible - sonAvatar.rotation.y), Math.cos(angCible - sonAvatar.rotation.y)) * Math.min(1, dt * 8)
     sonAvatar.userData.pas = (sonAvatar.userData.pas || 0) + dt * 10 * mv; ctx.animer(sonAvatar, sonAvatar.userData.pas, mv, t); placerBulle('lui', sonAvatar.position) }
   else if (sonAvatar && sonAvatar.parent) { sonAvatar.parent.remove(sonAvatar); for (const o of ctx.pnjCaches || []) o.visible = true }
   if (!ici && B2.lui) B2.lui.style.visibility = 'hidden'
@@ -45,3 +45,5 @@ ALLER.push(() => { tBoucle = 99; if (sonAvatar && sonAvatar.parent) sonAvatar.pa
   if (sonAvatar) sonAvatar.userData.cfgS = JSON.stringify(v.cfg)
   for (const m of v.msgs || []) { if (vu[m.at]) continue; vu[m.at] = 1; if (Date.now() - m.at < 60000) { bulle('lui', m.t); if (!(ctx.L && ctx.L.id === v.lieu)) ctx.banniere(`話 · ${NOM[LUI]}`, m.t.slice(0, 60), 'ok') } }
   if (!etait && enLigne() && ctx.L) { ctx.banniere('♥ · ' + NOM[LUI] + ' EST DANS LA VILLE', NOMS_LIEUX[v.lieu] || '', 'quete'); tBoucle = 99 } }, () => { }) })()
+// au retour sur le jeu (téléphone rallumé, appli rouverte), dire tout de suite où je suis
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ecrire(true) })

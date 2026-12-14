@@ -2,7 +2,7 @@
 // On les souffle ensemble : chacun dit qu'il est prêt, et quand les deux le sont, un compte à rebours part des deux côtés.
 // Le vœu de chacun reste sur son téléphone, il n'est jamais envoyé. Pas de notification.
 import * as T from 'three'
-import { std, cyl, sph, grp, tex, plane, lum } from './kit.js?v=1797227945'
+import { std, cyl, sph, grp, tex, plane, lum } from './kit.js?v=1797235206'
 export function gateau(g, ctx, x = 2.6, z = -1.6) {
   const MOI = ctx.WHO === 'lina' ? 'lina' : 'evan', LUI = MOI === 'lina' ? 'evan' : 'lina', NOM = { lina: 'Lina', evan: 'Evan' }
   const G = grp(g, x, .38, z); G.scale.setScalar(1.5)
