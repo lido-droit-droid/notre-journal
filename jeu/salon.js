@@ -4,9 +4,9 @@
 // compter ses respirations (susokukan), le kintsugi, et le tour de parole.
 // Elle aide à se parler, elle ne remplace pas une thérapie.
 import * as T from 'three'
-import { enregistrer, scene, ctx } from './moteur.js?v=1797227487'
-import { std, box, cyl, sph, grp, lum, piece } from './kit.js?v=1797227487'
-import { poutres, fenetreJa, lanterne, soleilAuSol, tapisZen, tableBasseNoire } from './kit-ja.js?v=1797227487'
+import { enregistrer, scene, ctx } from './moteur.js?v=1797227945'
+import { std, box, cyl, sph, grp, lum, piece } from './kit.js?v=1797227945'
+import { poutres, fenetreJa, lanterne, soleilAuSol, tapisZen, tableBasseNoire } from './kit-ja.js?v=1797227945'
 const TZ = w => w === 'evan' ? 'Asia/Tokyo' : 'Europe/Paris', NOM = { lina: 'Lina', evan: 'Evan' }, MOI = () => ctx.WHO, AUTRE = () => ctx.WHO === 'lina' ? 'evan' : 'lina'
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const lib = () => import('../lib.js?v=19')
