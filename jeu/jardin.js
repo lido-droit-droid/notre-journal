@@ -2,8 +2,8 @@
 // Les plantes vivent au rythme réel (plus vite que dans la vraie vie pour les plus lentes). Elles ont soif, aiment leur lumière, fanent si personne ne vient.
 // Données partagées : reglages/jeu-jardin
 import * as T from 'three'
-import { enregistrer, scene, ctx } from './moteur.js?v=1797235894'
-import { std, bas, put, box, cyl, sph, grp, tex, plane, lum, rep, bois, ville } from './kit.js?v=1797235894'
+import { enregistrer, scene, ctx } from './moteur.js?v=1797236380'
+import { std, bas, put, box, cyl, sph, grp, tex, plane, lum, rep, bois, ville } from './kit.js?v=1797236380'
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const NAT = ['froide', 'fraîche', 'neutre', 'tiède', 'chaude'], SAV = ['acide', 'amère', 'douce', 'piquante', 'salée']
@@ -174,7 +174,7 @@ function avancer() { const now = Date.now()
       p.sante = Math.max(0, Math.min(1, (p.sante ?? 1) + ds)); if (p.sante > .5) p.crois = (p.crois || 0) + d / 24 } }
 }
 async function sauver() { J.at = Date.now(); ls.set('nj-jeu-jardin', JSON.stringify(J)); const db = await ctx.base(); if (db) db.collection('reglages').doc('jeu-jardin').set(JSON.parse(JSON.stringify(J))).catch(() => { }); verifMissions() }
-;(async () => { const db = await ctx.base(); if (!db) return; db.collection('reglages').onSnapshot(s => { const d = s.docs.find(x => x.id === 'jeu-jardin'); if (!d) return; const v = d.data(); if (v && v.at > (J.at || 0)) { J = { P: {}, panier: {}, M: {}, c: {}, ...v }; ls.set('nj-jeu-jardin', JSON.stringify(J)); redessiner && redessiner() } }, () => { }) })()
+;(async () => { const db = await ctx.basePrete(); if (!db) return; db.collection('reglages').onSnapshot(s => { const d = s.docs.find(x => x.id === 'jeu-jardin'); if (!d) return; const v = d.data(); if (v && v.at > (J.at || 0)) { J = { P: {}, panier: {}, M: {}, c: {}, ...v }; ls.set('nj-jeu-jardin', JSON.stringify(J)); redessiner && redessiner() } }, () => { }) })()
 function verifMissions() { const m = MISSIONS.find(x => !J.M[x.id]); if (!m || m.quiz) return; if (m.ok(J)) { J.M[m.id] = Date.now(); ls.set('nj-jeu-jardin', JSON.stringify(J)); setTimeout(() => { ctx.banniere('庭 · MISSION RÉUSSIE', m.nom, 'quete'); ctx.gagner && ctx.gagner(15); setTimeout(() => ctx.dire([m.lecon]), 1800) }, 500); sauver() } }
 
 // ---------- les plantes en 3D ----------

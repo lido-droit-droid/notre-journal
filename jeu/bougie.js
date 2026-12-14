@@ -2,7 +2,7 @@
 // On les souffle ensemble : chacun dit qu'il est prêt, et quand les deux le sont, un compte à rebours part des deux côtés.
 // Le vœu de chacun reste sur son téléphone, il n'est jamais envoyé. Pas de notification.
 import * as T from 'three'
-import { std, cyl, sph, grp, tex, plane, lum } from './kit.js?v=1797235894'
+import { std, cyl, sph, grp, tex, plane, lum } from './kit.js?v=1797236380'
 export function gateau(g, ctx, x = 2.6, z = -1.6) {
   const MOI = ctx.WHO === 'lina' ? 'lina' : 'evan', LUI = MOI === 'lina' ? 'evan' : 'lina', NOM = { lina: 'Lina', evan: 'Evan' }
   const G = grp(g, x, .38, z); G.scale.setScalar(1.5)
@@ -33,12 +33,12 @@ export function gateau(g, ctx, x = 2.6, z = -1.6) {
       if (!minuteur) { minuteur = setInterval(() => { const r = D.souffle - Date.now(); if (r <= 0) { clearInterval(minuteur); minuteur = null; eteindre(true) } else dessiner() }, 200) } }
     else if (pretRecent(MOI) && pretRecent(LUI) && D.pret[MOI] >= D.pret[LUI]) { D.souffle = Date.now() + 4000; ecrire(); return recu() }
     dessiner() }
-  ;(async () => { const db = await ctx.base(); if (!db) return; db.collection('reglages').onSnapshot(sn => { const d = sn.docs.find(x => x.id === DOC); if (d) { const v = d.data(); D = { pret: v.pret || {}, souffle: v.souffle || 0 }; recu() } }, () => { }) })()
+  ;(async () => { const db = await ctx.basePrete(); if (!db) return; db.collection('reglages').onSnapshot(sn => { const d = sn.docs.find(x => x.id === DOC); if (d) { const v = d.data(); D = { pret: v.pret || {}, souffle: v.souffle || 0 }; recu() } }, () => { }) })()
   function fermer() { if (O) { O.remove(); O = null } }
   function dessiner() { if (!O) return; const st = O.querySelector('[data-st]'), bt = O.querySelector('[data-pret]')
     if (D.souffle && D.souffle > Date.now()) { st.textContent = String(Math.ceil((D.souffle - Date.now()) / 1000)); st.style.cssText = 'font:700 64px Georgia,serif;text-align:center;margin:8px 0'; bt.style.display = 'none'; return }
     st.style.cssText = 'font:400 14px/1.5 -apple-system,sans-serif;color:#555;margin:10px 0'
-    st.textContent = pretRecent(MOI) ? (pretRecent(LUI) ? '' : `Tu attends ${NOM[LUI]}. Les bougies se soufflent quand vous êtes là tous les deux.`) : (pretRecent(LUI) ? `${NOM[LUI]} t’attend pour souffler.` : `${NOM[LUI]} n’est pas encore là.`)
+    st.textContent = pretRecent(MOI) ? (pretRecent(LUI) ? '' : `Tu attends ${NOM[LUI]}. Les bougies se soufflent quand vous êtes là tous les deux.`) : (pretRecent(LUI) ? `${NOM[LUI]} t’attend pour souffler.` : `${NOM[LUI]} n’a pas encore appuyé de son côté.`)
     bt.style.display = pretRecent(MOI) ? 'none' : 'block' }
   function ouvrir() {
     if (fait) return ctx.dire(['Les bougies sont soufflées.', voeu() ? 'Ton vœu est gardé sur ton téléphone.' : '6 mois.'])

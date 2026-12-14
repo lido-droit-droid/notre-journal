@@ -1,10 +1,10 @@
 // Conduire le 4x4 : on est assis au volant, on regarde autour de soi dans la voiture,
 // et on roule sur une boucle qui traverse la ville puis longe la mer.
 import * as T from 'three'
-import { defender } from './defender.js?v=1797235894'
-import { DESTINATIONS, trace, decor, biomeA, CIEL, NOM_BIOME } from './paysages.js?v=1797235894'
-import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1797235894'
-import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1797235894'
+import { defender } from './defender.js?v=1797236380'
+import { DESTINATIONS, trace, decor, biomeA, CIEL, NOM_BIOME } from './paysages.js?v=1797236380'
+import { enregistrer, scene, ctx, ALLER } from './moteur.js?v=1797236380'
+import { std, bas, em, put, box, rbox, cyl, sph, grp, tex, redraw, plane, lum, rep, enseigne, rnd } from './kit.js?v=1797236380'
 
 let TRAJET = null, TRAVAIL = false, PASSAGER = false
 enregistrer('route', c => { const VOY = TRAJET ? DESTINATIONS[TRAJET] : null
@@ -110,7 +110,7 @@ enregistrer('route', c => { const VOY = TRAJET ? DESTINATIONS[TRAJET] : null
     C.querySelector('#radioW').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) { c.fermerPanneau(); c.jouerListe(S, +b.dataset.i); return } const a = b.dataset.a; if (a === 'tout') { c.fermerPanneau(); const l = S.slice().sort(() => Math.random() - .5); c.jouerListe(l, 0) } if (a === 'stop') { c.stopMusique(); c.fermerPanneau() } if (a === 'ici') c.musiqueIci && c.musiqueIci(C) ; if (a === 'cadran') { c.fermerPanneau(); c.mystere('radio') } } }) }
   let tPub = 0, cible = null
   const publier = async (fin) => { const db = await c.base(); if (!db) return; const p0 = PTS[iS], n0 = new T.Vector3(-TAN[iS].z, 0, TAN[iS].x); db.collection('reglages').doc('jeu-route-' + c.WHO).set(fin ? { at: 0 } : { trajet: TRAJET || '', travail: TRAVAIL, f: iS / (N - 1), off: +auto.position.clone().sub(p0).dot(n0).toFixed(2), v: +v.toFixed(1), at: Date.now() }).catch(() => { }) }
-  if (PASSAGER) c.base().then(db => db && db.collection('reglages').onSnapshot(sn => { const d = sn.docs.find(x => x.id === 'jeu-route-' + (c.WHO === 'lina' ? 'evan' : 'lina')); cible = d ? d.data() : null }, () => { }))
+  if (PASSAGER) (c.basePrete || c.base)().then(db => db && db.collection('reglages').onSnapshot(sn => { const d = sn.docs.find(x => x.id === 'jeu-route-' + (c.WHO === 'lina' ? 'evan' : 'lina')); cible = d ? d.data() : null }, () => { }))
   let seul = 0
   function suivre(dt, t) { if (!cible || !cible.at || Date.now() - cible.at > 15000) { if (!seul) seul = performance.now(); if (seul > 0 && performance.now() - seul > 5000) { seul = -1; c.banniere('車 · LE 4x4', 'Le conducteur est sorti de la voiture.'); setTimeout(() => { PASSAGER = false; c.aller('garage', 'auto', ['車庫', 'LE GARAGE']) }, 1500) } return }
     if (seul > 0) seul = 0; const vise = Math.round(cible.f * (N - 1)); let d = vise - iS; if (!VOY && Math.abs(d) > N / 2) d -= Math.sign(d) * N; const pas = Math.max(-80, Math.min(80, d)) * Math.min(1, dt * 1.2); iS = Math.round((iS + pas + N) % N)

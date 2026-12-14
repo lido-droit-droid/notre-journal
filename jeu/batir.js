@@ -1,8 +1,8 @@
 // Bâtir la maison du jeu : on pose ses meubles (fabriqués au magasin ou dans le jeu) dans le salon,
 // la chambre, nos chambres et sur le toit. La maison est la même pour nous deux.
 import * as T from 'three'
-import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797235894'
-import { panneau, fermer } from './panneaux.js?v=1797235894'
+import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797236380'
+import { panneau, fermer } from './panneaux.js?v=1797236380'
 
 const PIECES = ['maison', 'etage', 'toit', 'chambres', 'cn-jeu']
 const $ = s => document.querySelector(s)
@@ -11,7 +11,7 @@ let OBJ = [], FAB = null, CAT = null, porte = null, rendus = new Map()
 const lire = () => { try { return JSON.parse(localStorage.getItem('nj-jeu-maison') || '[]') } catch (e) { return [] } }
 OBJ = lire()
 async function ecrire() { try { localStorage.setItem('nj-jeu-maison', JSON.stringify(OBJ)) } catch (e) { } const db = await ctx.base(); if (db) db.collection('reglages').doc('jeu-maison').set({ objets: OBJ, at: Date.now(), by: ctx.WHO }).catch(() => { }) }
-;(async () => { const db = await ctx.base(); if (!db) return; db.collection('reglages').onSnapshot(s => { const d = s.docs.find(x => x.id === 'jeu-maison'); if (!d) return; const v = d.data(); if (!v.objets || porte) return; OBJ = v.objets; try { localStorage.setItem('nj-jeu-maison', JSON.stringify(OBJ)) } catch (e) { } dessiner() }, () => { }) })()
+;(async () => { const db = await ctx.basePrete(); if (!db) return; db.collection('reglages').onSnapshot(s => { const d = s.docs.find(x => x.id === 'jeu-maison'); if (!d) return; const v = d.data(); if (!v.objets || porte) return; OBJ = v.objets; try { localStorage.setItem('nj-jeu-maison', JSON.stringify(OBJ)) } catch (e) { } dessiner() }, () => { }) })()
 
 async function fab() { if (!FAB) FAB = await import('../fabrique.js?v=2'); return FAB }
 // une affiche, une pochette, une photo : un cadre au mur avec l'image

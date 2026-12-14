@@ -2,9 +2,9 @@
 // et où il programme lui-même des événements : conférences, débats, soirées, expos, défilés. Le public vient, pose des questions, la presse en parle.
 // Données : reglages/jeu-lieu { nom, bat, esp, rep, at } et la collection lieu_evts
 import * as T from 'three'
-import { enregistrer, scene, ctx, ALLER, chaqueImage } from './moteur.js?v=1797235894'
-import { std, bas, put, box, cyl, sph, grp, tex, plane, lum, rep, bois } from './kit.js?v=1797235894'
-import { creer, animer } from './perso.js?v=1797235894'
+import { enregistrer, scene, ctx, ALLER, chaqueImage } from './moteur.js?v=1797236380'
+import { std, bas, put, box, cyl, sph, grp, tex, plane, lum, rep, bois } from './kit.js?v=1797236380'
+import { creer, animer } from './perso.js?v=1797236380'
 
 const PROPRIO = 'evan'
 const BATS = { magasin: ['Un ancien grand magasin', 'Cinq étages, de grandes vitrines, des colonnes en fonte, une verrière tout en haut. Abandonné depuis la fermeture.'], entrepot: ['Un entrepôt en briques au bord du canal', 'Des murs de briques, de hautes fenêtres en arc, des poutres d’acier. Les péniches passent devant.'], halle: ['Une ancienne halle de gare', 'Une grande verrière en arc, des rails encore dans le sol, des quais en pierre.'] }
@@ -16,7 +16,7 @@ let LIB = null; const lib = async () => LIB || (LIB = await import('../lib.js?v=
 const ajoute = async (c, d) => (await lib()).add(c, d), change = async (c, id, d) => (await lib()).update(c, id, d)
 async function ecrireLieu() { LIEU.at = Date.now(); try { localStorage.setItem('nj-jeu-lieu', JSON.stringify(LIEU)) } catch (e) { } const db = await ctx.base(); if (db) db.collection('reglages').doc('jeu-lieu').set(JSON.parse(JSON.stringify(LIEU))).catch(() => { }) }
 try { LIEU = JSON.parse(localStorage.getItem('nj-jeu-lieu') || 'null') } catch (e) { }
-;(async () => { const db = await ctx.base(); if (!db) return
+;(async () => { const db = await ctx.basePrete(); if (!db) return
   db.collection('reglages').onSnapshot(s => { const d = s.docs.find(x => x.id === 'jeu-lieu'); if (d) { const v = d.data(); if (!LIEU || v.at > (LIEU.at || 0)) { LIEU = v; try { localStorage.setItem('nj-jeu-lieu', JSON.stringify(v)) } catch (e) { } refaire && refaire() } } }, () => { })
   db.collection('lieu_evts').onSnapshot(s => { EVTS = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => e && e.titre && !e.annule).sort((a, b) => a.quand - b.quand); majScene && majScene() }, () => { }) })()
 const moi = () => ctx.WHO === PROPRIO

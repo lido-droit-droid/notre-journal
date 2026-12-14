@@ -4,9 +4,9 @@
 // compter ses respirations (susokukan), le kintsugi, et le tour de parole.
 // Elle aide à se parler, elle ne remplace pas une thérapie.
 import * as T from 'three'
-import { enregistrer, scene, ctx } from './moteur.js?v=1797235894'
-import { std, box, cyl, sph, grp, lum, piece } from './kit.js?v=1797235894'
-import { poutres, fenetreJa, lanterne, soleilAuSol, tapisZen, tableBasseNoire } from './kit-ja.js?v=1797235894'
+import { enregistrer, scene, ctx } from './moteur.js?v=1797236380'
+import { std, box, cyl, sph, grp, lum, piece } from './kit.js?v=1797236380'
+import { poutres, fenetreJa, lanterne, soleilAuSol, tapisZen, tableBasseNoire } from './kit-ja.js?v=1797236380'
 const TZ = w => w === 'evan' ? 'Asia/Tokyo' : 'Europe/Paris', NOM = { lina: 'Lina', evan: 'Evan' }, MOI = () => ctx.WHO, AUTRE = () => ctx.WHO === 'lina' ? 'evan' : 'lina'
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const lib = () => import('../lib.js?v=19')
@@ -17,7 +17,7 @@ const SENTIMENTS = ['triste', 'blessé·e', 'seul·e', 'inquiet·e', 'en colère
 const BESOINS = ['être écouté·e', 'être compris·e', 'de la confiance', 'de la clarté', 'du respect', 'de la sécurité', 'de la tendresse', 'de l’attention', 'de l’espace', 'du temps', 'de l’honnêteté', 'de la reconnaissance', 'de la légèreté', 'de la paix', 'être rassuré·e', 'compter pour toi']
 const REGLES = ['On parle de ce qu’on ressent, pas de ce que l’autre est.', 'Une seule chose à la fois.', 'Pas de « toujours » ni de « jamais ».', 'Celui qui écoute reformule avant de répondre.', 'Chacun peut demander une pause en disant quand il revient.', 'Le but est de se comprendre.']
 let PRES = {}
-;(async () => { const db = await ctx.base(); if (!db) return; db.collection('reglages').onSnapshot(s => { const d = s.docs.find(x => x.id === 'jeu-salon'); PRES = d ? d.data() : {}; majCoussin() }, () => { }) })()
+;(async () => { const db = await ctx.basePrete(); if (!db) return; db.collection('reglages').onSnapshot(s => { const d = s.docs.find(x => x.id === 'jeu-salon'); PRES = d ? d.data() : {}; majCoussin() }, () => { }) })()
 const assis = w => PRES[w] && PRES[w].at && Date.now() - PRES[w].at < 20 * 60e3 && PRES[w].assis
 async function poser(v) { PRES[MOI()] = { assis: v, at: Date.now() }; const db = await ctx.base(); if (db) db.collection('reglages').doc('jeu-salon').set({ ...PRES, [MOI()]: { assis: v, at: Date.now() } }).catch(() => { }); majCoussin() }
 let autreAssis = null

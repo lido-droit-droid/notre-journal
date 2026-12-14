@@ -1,6 +1,6 @@
 // Ensemble dans la ville : on voit où est l'autre, on peut le rejoindre, et se parler en bulles.
 import * as T from 'three'
-import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797235894'
+import { ctx, chaqueImage, ALLER } from './moteur.js?v=1797236380'
 
 const $ = s => document.querySelector(s)
 const MOI = ctx.WHO, LUI = MOI === 'lina' ? 'evan' : 'lina', NOM = { lina: 'LINA', evan: 'EVAN' }
@@ -40,7 +40,7 @@ chaqueImage((dt, t) => { tBoucle += dt; const L = ctx.L; if (!L) return
 ALLER.push(() => { tBoucle = 99; if (sonAvatar && sonAvatar.parent) sonAvatar.parent.remove(sonAvatar); sonAvatar = null })
 
 // écouter l'autre
-;(async () => { const db = await ctx.base(); if (!db) return; db.collection('reglages').onSnapshot(s => { const d = s.docs.find(x => x.id === 'jeu-pos-' + LUI); if (!d) return; const v = d.data(), etait = enLigne(); autre = v; cible.set(v.x || 0, 0, v.z || 0)
+;(async () => { const db = await ctx.basePrete(); if (!db) return; db.collection('reglages').onSnapshot(s => { const d = s.docs.find(x => x.id === 'jeu-pos-' + LUI); if (!d) return; const v = d.data(), etait = enLigne(); autre = v; cible.set(v.x || 0, 0, v.z || 0)
   if (sonAvatar && JSON.stringify(v.cfg) !== sonAvatar.userData.cfgS) { if (sonAvatar.parent) sonAvatar.parent.remove(sonAvatar); sonAvatar = null }
   if (sonAvatar) sonAvatar.userData.cfgS = JSON.stringify(v.cfg)
   for (const m of v.msgs || []) { if (vu[m.at]) continue; vu[m.at] = 1; if (Date.now() - m.at < 60000) { bulle('lui', m.t); if (!(ctx.L && ctx.L.id === v.lieu)) ctx.banniere(`話 · ${NOM[LUI]}`, m.t.slice(0, 60), 'ok') } }
