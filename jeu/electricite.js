@@ -1,8 +1,8 @@
 // L'électricité de la maison : dix leçons qui s'ouvrent l'une après l'autre.
 // Chaque leçon : un cours, deux petites questions, puis tu câbles pour de vrai sur le schéma, et on met sous tension.
 // Le circuit est vraiment calculé (loi d'Ohm, nœuds), aux normes du Japon : 100 V, phase noire, neutre blanc, terre verte.
-import { ctx } from './moteur.js?v=1797237329'
-import { panneau, fermer } from './panneaux.js?v=1797237329'
+import { ctx } from './moteur.js?v=1797521856'
+import { panneau, fermer } from './panneaux.js?v=1797521856'
 
 const U = 100
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -25,7 +25,11 @@ const BORNES = {
 // puis on résout les tensions de chaque nœud (méthode des nœuds), phase à 100 V et neutre à 0 V.
 function resoudre(N) { const p = {}, f = x => p[x] === undefined ? (p[x] = x) : p[x] === x ? x : (p[x] = f(p[x])), u = (a, b) => { p[f(a)] = f(b) }
   const R = [], comp = N.comps
-  for (const w of N.fils) if (!w.coupe) u(w.a, w.b)
+  // un fil tiré de la phase du tableau vers un disjoncteur ne fait qu'alimenter ce disjoncteur : il ne doit pas le contourner
+  // (sinon, en câblant « phase → disjoncteur → appareil », tous les disjoncteurs se retrouvent reliés entre eux)
+  const types = {}; for (const c of comp) types[c.id] = c.t
+  const estO = t => types[t.split('.')[0]] === 'disj' && t.endsWith('.o'), estL = t => (types[t.split('.')[0]] === 'tableau' || types[t.split('.')[0]] === 'source') && t.endsWith('.L')
+  for (const w of N.fils) if (!w.coupe && !((estO(w.a) && estL(w.b)) || (estL(w.a) && estO(w.b)))) u(w.a, w.b)
   for (const c of comp) { const k = c.id + '.'
     if (c.t === 'inter' && c.on) u(k + 'a', k + 'b')
     if (c.t === 'va') u(k + 'c', k + (c.pos ? '2' : '1'))
