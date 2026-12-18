@@ -5,10 +5,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import * as K from './kit.js?v=1797619980'
-import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1797619980'
-import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1797619980'
-import * as A from './annee.js?v=1797619980'
+import * as K from './kit.js?v=1797620459'
+import { creer, animer, OPTIONS, DEFAUTS } from './perso.js?v=1797620459'
+import { QUETES, ENIGMES, bonne, PHOTOS, OBJETS, BRAVO } from './quetes.js?v=1797620459'
+import * as A from './annee.js?v=1797620459'
 
 const $ = s => document.querySelector(s)
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } }
@@ -63,8 +63,22 @@ const enLigne = !/claudeusercontent|claude\.ai/.test(location.hostname) && (WHO 
 async function base() { if (!enLigne) return null; if (DB) return DB; try { const { store } = await import('../lib.js?v=19'); await Promise.race([store.ready, new Promise(r => setTimeout(r, 6000))]); return DB = store.db || null } catch (e) { return null } }
 // pour les écoutes en direct (présence, bougies, salle) : attendre la base aussi longtemps qu'il faut, même si la connexion est lente au démarrage
 async function basePrete() { if (!enLigne) return null; if (DB) return DB; try { const { store } = await import('../lib.js?v=19'); await store.ready; return DB = store.db || null } catch (e) { return null } }
-// dans le menu Pause : dire si ce téléphone est relié à la base commune (et si c'est l'espace d'essai)
-setInterval(() => { const e = document.querySelector('#etatBase'); if (!e) return; const essai = ls.get('nj-cle') === 'essai-claude-verification-2026'; e.textContent = essai ? 'ESPACE D’ESSAI : TU N’ES PAS AVEC L’AUTRE' : DB ? 'RELIÉ À L’AUTRE' : 'PAS ENCORE RELIÉ (CONNEXION)' }, 1500)
+// dans le menu Pause : dire si ce téléphone est relié à la base commune (et si c'est l'espace d'essai),
+// et si ses envois partent bien. Sur un téléphone, un envoi trop lourd peut rester coincé en tête de file et bloquer tous les suivants :
+// le téléphone continue de recevoir, mais plus rien de ce qu'il fait n'arrive chez l'autre.
+let BLOQUE = false, rates = 0
+async function envoisPartent() { const fs = window.__njFS; if (!DB || !fs || !fs.F.waitForPendingWrites || navigator.onLine === false) return true
+  return Promise.race([fs.F.waitForPendingWrites(fs.db).then(() => true, () => true), new Promise(r => setTimeout(() => r(false), 12000))]) }
+setInterval(async () => { if (document.hidden) return; const ok = await envoisPartent(); rates = ok ? 0 : rates + 1; BLOQUE = rates >= 2 }, 20000)
+async function reparerEnvois() { const fs = window.__njFS; if (!fs) return
+  try { await fs.F.terminate(fs.db) } catch (e) { }
+  try { await fs.F.clearIndexedDbPersistence(fs.db) } catch (e) { }
+  location.replace(location.pathname + location.search.replace(/[?&]reparer=1/, '').replace(/^&/, '?')) }
+if (/[?&]reparer=1\b/.test(location.search)) basePrete().then(() => setTimeout(reparerEnvois, 800))
+setInterval(() => { const e = document.querySelector('#etatBase'); if (!e) return; const essai = ls.get('nj-cle') === 'essai-claude-verification-2026'
+  if (BLOQUE && !e.querySelector('button')) { e.innerHTML = 'TES ENVOIS SONT BLOQUÉS SUR CE TÉLÉPHONE<br><button type="button" style="margin-top:8px">RÉPARER</button>'; const b = e.querySelector('button'); b.onclick = () => { if (b.textContent === 'RÉPARER') return b.textContent = 'APPUIE ENCORE (LE JEU VA SE RECHARGER)'; b.textContent = 'RÉPARATION…'; reparerEnvois() }; return }
+  if (BLOQUE) return
+  e.textContent = essai ? 'ESPACE D’ESSAI : TU N’ES PAS AVEC L’AUTRE' : DB ? 'RELIÉ À L’AUTRE' : 'PAS ENCORE RELIÉ (CONNEXION)' }, 1500)
 function sauver(vite) { E.at = Date.now(); ls.set('nj-jeu2', JSON.stringify(E)); clearTimeout(tSauve); tSauve = setTimeout(async () => { const db = await base(); if (db) db.collection('reglages').doc('jeu-' + WHO).set({ ...E, at: Date.now() }).catch(() => { }) }, vite ? 200 : 4000) }
 async function charger() { const db = await base(); if (!db) return
   try { const d = await db.collection('reglages').doc('jeu-' + WHO).get(); if (d && d.at && d.at > (E.at || 0) + 2000) { const { at, ...r } = d; E = { ...ETAT0, ...r }; completer() } } catch (e) { }
@@ -202,7 +216,7 @@ const OUTILS = [
   ['annee', '年', 'NOTRE ANNÉE', 'L’année au Japon, les mois passés et nos souvenirs.'],
   ['index.html?site', '站', 'LE SITE D’AVANT', 'L’accueil du site, comme avant.']]
 function outils(C) { C.innerHTML = `<p class="aide">Toutes les pages du site, comme avant, avec leurs boutons et leurs explications. Elles s’ouvrent par-dessus le jeu, la croix en haut ramène ici.</p><div class="sons">${OUTILS.map(([h, kj, n, d, ok, pas], i) => { const o = !ok || ok(); return `<div class="ligne" style="display:flex;align-items:center;gap:8px"><span style="flex:1"><b>${kj} · ${n}</b><br><small style="opacity:.8">${o ? d : (pas || 'Pas encore ouvert.')}</small></span>${o ? `<button type="button" class="mot" data-h="${i}">OUVRIR</button>` : '<small>🔒</small>'}</div>` }).join('')}</div>`
-  C.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { sfx.clic(); const [h, kj, n] = OUTILS[+b.dataset.h]; montre('#carnet', false); const nat = { 'musique.html': 'jukebox', 'interstellar.html': 'kissa', 'journal.html': 'lettres', 'carnet.html': 'constellations', 'cabine.html': 'cabine', 'cadeaux.html': 'coffre', 'chambres.html': 'mesLivres', 'cuisine.html': 'cuisine', 'vues.html': 'deuxVues', 'voiture.html': 'gps', 'salle.html': 'borneCinema', 'titan.html': 'ecoutes', 'annee': 'notreAnnee' }[h]; if (nat && ctx[nat]) { montre('#pause', false); ctx[nat]() } else if (h === 'studio.html' || h === 'magasin.html') { montre('#pause', false); import(h === 'studio.html' ? './studio3d.js?v=1797619980' : './magasin3d.js?v=1797619980').then(m => m.ouvrir()) } else if (h === 'chambre-noire.html') { montre('#pause', false); aller('cn-jeu', 'debut') } else partir(h, n, kj) }) }
+  C.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { sfx.clic(); const [h, kj, n] = OUTILS[+b.dataset.h]; montre('#carnet', false); const nat = { 'musique.html': 'jukebox', 'interstellar.html': 'kissa', 'journal.html': 'lettres', 'carnet.html': 'constellations', 'cabine.html': 'cabine', 'cadeaux.html': 'coffre', 'chambres.html': 'mesLivres', 'cuisine.html': 'cuisine', 'vues.html': 'deuxVues', 'voiture.html': 'gps', 'salle.html': 'borneCinema', 'titan.html': 'ecoutes', 'annee': 'notreAnnee' }[h]; if (nat && ctx[nat]) { montre('#pause', false); ctx[nat]() } else if (h === 'studio.html' || h === 'magasin.html') { montre('#pause', false); import(h === 'studio.html' ? './studio3d.js?v=1797620459' : './magasin3d.js?v=1797620459').then(m => m.ouvrir()) } else if (h === 'chambre-noire.html') { montre('#pause', false); aller('cn-jeu', 'debut') } else partir(h, n, kj) }) }
 const ESSENTIEL = [['carte', '地図', 'NOS RESTOS'], ['photos', '写真', 'NOS PHOTOS SUR LA CARTE'], ['livres', '本', 'NOS LIVRES'], ['films', '映画', 'NOS FILMS · LETTERBOXD'], ['musique', '音', 'NOS PLAYLISTS'], ['ecoutes', '聴', 'NOS ÉCOUTES'], ['lettres', '糸', 'NOS LETTRES']]
 function essentiel(k) { montre('#carnet', false); montre('#pause', false); ({ photos: () => ctx.cartePhotos(), carte: () => ctx.carte(), livres: () => ctx.mesLivres ? ctx.mesLivres() : ctx.aller('chambres', 'debut'), films: () => ctx.borneCinema(), musique: () => ctx.jukebox(), ecoutes: () => ctx.ecoutes(), lettres: () => ctx.lettres() })[k]() }
 const TUILES = [['nous', '話', 'NOUS DEUX', () => 'se parler, rendez-vous'], ...(WHO === 'lina' ? [['suivi', '彼', 'OÙ EN EST EVAN', () => 'visible seulement de ton côté']] : []), ['salon', '和', 'LA SALLE POUR SE PARLER', () => 'dire les non-dits, ensemble'], ['recomp', '褒美', 'LES RÉCOMPENSES', () => 'vêtements à gagner'], ['kanji', '漢字', 'LES KANJI', () => 'réviser chaque jour'], ['quiz', '謎', 'LES ÉNIGMES DE LA VILLE', () => 'des « ? » dans toute la ville'], ['site', '道具', 'LE SITE', () => 'labo, magasin, carte…'], ['jour', '今日', 'AUJOURD’HUI', () => `${E.jour.faits.length}/3 quêtes du jour`], ['chap', '章', 'CHAPITRES', () => `${A.CHAPITRES.filter(c => E.chap[c.id]).length} finis`], ['mysteres', '謎', 'MYSTÈRES', () => `${Object.keys(E.mys || {}).length}/10`], ['quetes', '旅', 'QUÊTES', () => `${QUETES.filter(q => E.fini[q.id]).length}/${QUETES.length}`], ['tampons', '印', 'TAMPONS', () => `${Object.keys(E.tp).length}/${Object.keys(A.STATIONS).length}`], ['sac', '鞄', 'MON SAC', () => `¥${E.pieces * 5}`], ['enigmes', '問', 'ÉNIGMES', () => `${E.e.length}/12`], ['photos', '写', 'PHOTOS', () => `${Object.keys(E.ph).length}/5`], ['succes', '★', 'SUCCÈS', () => `${Object.keys(E.succ).length}/${A.SUCCES.length}`]]

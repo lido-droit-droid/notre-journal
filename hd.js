@@ -6,7 +6,8 @@ export async function hdEncode(file, max = 4032, q = .92) {
   c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height)
   return c.toDataURL('image/jpeg', q)
 }
-const TAILLE = 900000
+// morceaux petits : un gros envoi qui échoue sur un réseau lent bloque tous les envois suivants du téléphone
+const TAILLE = 200000
 export async function hdSave(db, data) { if (!db || !data) return {}
   const key = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), n = Math.ceil(data.length / TAILLE)
   for (let i = 0; i < n; i++) await db.collection('photos_hd').doc(key + '_' + i).set({ d: data.slice(i * TAILLE, (i + 1) * TAILLE), i, at: Date.now() })
