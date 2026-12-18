@@ -1,6 +1,6 @@
 // Les énigmes de la cuisine, dans le jeu : les mêmes que sur le site, et on repart de là où on en était.
 // Elles s'enregistrent comme sur le site (trouvailles { by, sid, at }), donc ce qui est trouvé ici l'est partout.
-import { ctx } from './moteur.js?v=1797521856'
+import { ctx } from './moteur.js?v=1797618944'
 
 const SIDS = ['love-supreme', 'countdown', 'epices', 'mojo', 'detroit-313', 'house', 'vitesse', 'round-midnight']
 const SEPT = SIDS.slice(0, 7)
@@ -37,7 +37,7 @@ const vues = {
     const maj = () => { const d = C.querySelector('#mwD'); if (d) { d.textContent = txt(); C.querySelector('#mwGo').textContent = MW.run ? 'STOP' : 'DÉMARRER' } }
     C.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { if (MW.run) return; const v = +b.dataset.v; MW.left = v ? Math.max(0, MW.left + v) : 0; note(900, .08, .1); maj() })
     C.querySelector('#mwGo').onclick = () => { if (MW.run) { MW.run = false; clearInterval(MW.iv); return maj() } if (!MW.left) return; MW.set = MW.left; MW.run = true; let last = Date.now(), acc = 0
-      MW.iv = setInterval(() => { const t = Date.now(); acc += t - last; last = t; while (acc >= 1000 && MW.left > 0) { acc -= 1000; MW.left-- } if (MW.left <= 0) { clearInterval(MW.iv); MW.run = false; [0, .35, .7].forEach(d => setTimeout(() => note(1318.5, .25, .18), d * 1000)); if (MW.set === 141) setTimeout(() => trouve('countdown'), 1200) } maj() }, 200); maj() } },
+      MW.iv = setInterval(() => { const t = Date.now(); acc += t - last; last = t; while (acc >= 1000 && MW.left > 0) { acc -= 1000; MW.left-- } if (MW.left <= 0) { clearInterval(MW.iv); MW.run = false; [0, .35, .7].forEach(d => setTimeout(() => note(1318.5, .25, .18), d * 1000)); if (MW.set >= 141 && MW.set <= 146) setTimeout(() => trouve('countdown'), 1200) /* 2:21 sur le vinyle d'origine, 2:25 ou 2:26 sur les rééditions et le streaming */ } maj() }, 200); maj() } },
   disque(C) { if (!FOUND.has('detroit-313')) { C.innerHTML = `<p class="aide">Un carton de vinyles fermé par un cadenas à trois chiffres.</p><div class="choix" style="justify-content:center">${CAD.map((v, i) => `<div style="text-align:center"><button type="button" class="mot" data-u="${i}">▲</button><div style="font:700 40px 'IBM Plex Mono';padding:6px 0">${v}</div><button type="button" class="mot" data-d="${i}">▼</button></div>`).join('')}</div>`
       C.querySelectorAll('[data-u],[data-d]').forEach(b => b.onclick = () => { const i = +(b.dataset.u ?? b.dataset.d); CAD[i] = (CAD[i] + (b.dataset.u != null ? 1 : 9)) % 10; note(900, .06, .1); if (CAD.join('') === '313') trouve('detroit-313').then(() => vues.disque(C)); else vues.disque(C) }); return }
     C.innerHTML = `${ok('vitesse')}<p class="aide">Le carton est ouvert. Un maxi sans pochette, l’étiquette rouge, sur la platine.</p><div class="choix" style="justify-content:center"><button type="button" class="mot ${RPM === 33 ? 'bon' : ''}" data-r="33">33 TOURS</button><button type="button" class="mot ${RPM === 45 ? 'bon' : ''}" data-r="45">45 TOURS</button></div><button type="button" class="gros" id="dP">${DISC ? '❚❚ ARRÊTER' : '▶ POSER LE DIAMANT'}</button><p class="aide" id="dM"></p>`
